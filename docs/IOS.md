@@ -43,6 +43,8 @@ Xcode дээр:
 2. Дээд мөрөнд scheme **App**-ыг сонгоод төхөөрөмжөөр **iPhone 16** (эсвэл дурын iPhone симулятор) сонгоно.
 3. **▶** (⌘R) дарна. Симулятор нээгдэж апп эхэлнэ.
 
+Xcode 27-д тусдаа *Simulator* апп байхгүй. Симуляторын цонх **DeviceHub** (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`) дотор нээгдэнэ.
+
 Симуляторт *Signing* шаардлагагүй. Жинхэнэ iPhone дээр туршихын тулд *App → Signing & Capabilities → Team* хэсэгт Apple ID-гаа нэмнэ.
 
 `index.html`, `i18n.js`, `native.js`-ийг өөрчилсний дараа `npm run sync` ажиллуулаад Xcode дээр ▶-ыг дахин дарна.
@@ -89,3 +91,17 @@ Xcode дээр:
 - Bundle ID: `mn.elsentsag.app` (`capacitor.config.json` ба Xcode-д). App Store Connect-д бүртгэхээс өмнө өөрийнхөөрөө сольж болно.
 - Зөвхөн iPhone, босоо дэлгэц. `ITSAppUsesNonExemptEncryption = NO`. Хэлүүд: mn, en, cs.
 - Icon (1024×1024, тунгалаг хэсэггүй) ба нээх дэлгэц `ios/App/App/Assets.xcassets`-д бий.
+
+## App Store Connect-д бөглөх зүйлс
+
+| Талбар | Утга |
+|---|---|
+| Privacy Policy URL | https://abudhuu-arch.github.io/elsen-tsag/privacy.html |
+| Support URL | https://abudhuu-arch.github.io/elsen-tsag/support.html |
+| App Privacy (өгөгдөл цуглуулах) | **Data Not Collected**: апп ямар ч өгөгдөл хөгжүүлэгч рүү илгээдэггүй, гуравдагч талын SDK, аналитик, зар байхгүй |
+| Tracking (ATT) | Үгүй |
+| Насны ангилал | Бүх асуултад «None / No». Хүчирхийлэл, мөрийтэй тоглоом, хэрэглэгчийн контент, интернэт хөтөч байхгүй. Хоолны хөтөлбөр нь эмнэлгийн зөвлөгөө биш гэсэн анхааруулгатай |
+| Export compliance | `ITSAppUsesNonExemptEncryption = NO` (Info.plist-д бий), асуулт гарахгүй |
+| Sign-in шаардлагатай юу | Үгүй (бүртгэлгүй) |
+
+Хоёр хуудас нь GitHub Pages дээр `main` салбараас автоматаар нийтлэгдэнэ. Апп дотор *Тохиргоо*-ны доод хэсэгт хоёуланд нь холбоос бий. iOS апп тэдгээрийг Safari-д нээнэ.
