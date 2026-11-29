@@ -490,7 +490,7 @@ ui:{
 "Сарын тойм":["Month in words","Měsíc v kostce"],
 "Энэ сард «{name}»-д {d} зарцууллаа.":["This month you spent {d} on “{name}”.","Tento měsíc jsi věnoval(a) {d} návyku „{name}“."],
 "«{name}»: нийт {v} {unit}.":["“{name}”: {v} {unit} in total.","„{name}“: celkem {v} {unit}."],
-"{n} өдөр бүх дадлаа биелүүлж, хамгийн урт дараалал {b} өдөр боллоо.":["{n} day with every habit done; longest streak {b} days.|{n} days with every habit done; longest streak {b} days.","{n} den se všemi návyky splněnými, nejdelší řada {b} dní.|{n} dny se všemi návyky splněnými, nejdelší řada {b} dní.|{n} dní se všemi návyky splněnými, nejdelší řada {b} dní."],
+"{n} өдөр бүх дадлаа биелүүлж, хамгийн урт дараалал {b} боллоо.":["{n} day with every habit done; longest streak: {b}.|{n} days with every habit done; longest streak: {b}.","{n} den se všemi splněnými návyky, nejdelší řada {b}.|{n} dny se všemi splněnými návyky, nejdelší řada {b}.|{n} dní se všemi splněnými návyky, nejdelší řada {b}."],
 "Хамгийн тогтвортой дадал: «{name}» ({p}%).":["Steadiest habit: “{name}” ({p}%).","Nejstálejší návyk: „{name}“ ({p} %)."],
 "Шинэ тэмдэг: {n}.":["New badges: {n}.","Nové odznaky: {n}."],
 "Дундаж биелэлт өмнөх сараас {d}% өслөө.":["Average completion rose {d}% from last month.","Průměrné plnění vzrostlo oproti minulému měsíci o {d} %."],

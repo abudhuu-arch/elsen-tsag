@@ -942,6 +942,33 @@ test('translations: every text the code shows has English and Czech', () => {
   assert.deepEqual(missing, []);
   for (const l of I18N.lessons) assert.equal(l.length, 4);
   for (const x of I18N.library) assert.equal(x.name.length, 3);
+  // the same {parts} in all three ({ord} is a Mongolian ordinal ending only)
+  const ph = s => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].filter(x => x !== 'ord').sort().join();
+  for (const [k, [en, cs]] of Object.entries(ui)) { const mn = k.replace(/^[a-z]+:/, ''); assert.equal(ph(en), ph(mn), `en ${k}`); assert.equal(ph(cs), ph(mn), `cs ${k}`); }
+  // number words: English one|other, Czech one|few|other (1 den, 2 dny, 5 dní)
+  for (const [k, [en, cs]] of Object.entries(ui)) {
+    if (en.includes('|')) assert.equal(en.split('|').length, 2, `en forms: ${k}`);
+    if (cs.includes('|')) assert.equal(cs.split('|').length, 3, `cs forms: ${k}`);
+  }
+});
+
+test('translations: Czech and English everywhere (Settings, library, first start) and number words follow the language', async t => {
+  for (const [lang, day] of [['cs', /^1 den\|2 dny\|5 dní\|0 dní$/], ['en', /^1 day\|2 days\|5 days\|0 days$/]]) {
+    const { page } = await open(t, null, { fresh: true, time: new Date(2026, 10, 17, 12, 0) });
+    const noMn = async (sel, why) => { const txt = (await page.evaluate(s => document.querySelector(s).innerText, sel)).replace(/Монгол/g, ''); assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яӨөҮү][^\n]*/) || [''])[0]}`); };
+    await page.locator('#onbBody .langs button').nth(lang === 'cs' ? 2 : 1).click();
+    await page.waitForFunction(l => document.documentElement.lang === l, lang);
+    for (let i = 0; i < 4 && await page.isVisible('#onb'); i++) {               // every welcome screen
+      await noMn('#onb', `first start ${i + 1}`);
+      if (i === 1) await page.locator('#onbBody .onbcats button').first().click();
+      if (i === 2) await page.locator('#onbBody .onbpick .li').first().click();
+      await page.click('#onbNext');
+    }
+    await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#save');
+    await page.click('#openLib'); await noMn('#lib', 'library');
+    await page.click('#libTabs [data-t="chal"]'); await noMn('#lib', 'challenges'); await page.click('#libClose');
+    assert.match(await page.evaluate(() => [1, 2, 5, 0].map(n => T('{n} өдөр', { n })).join('|')), day);
+  }
 });
 
 test('badges: 7 in a row earns one with a small celebration; old streaks earn quietly; badge page in Stats', async t => {

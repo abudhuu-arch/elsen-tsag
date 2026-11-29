@@ -828,12 +828,14 @@ cfg.onboarded=!FIRST_RUN;
 const I18=typeof I18N!=="undefined"?I18N:{langs:{},ui:{},lessons:[],cats:[],library:[],challenges:[]};
 const LI=()=>Math.max(0,LANGS.indexOf(cfg.lang));
 const tx=a=>Array.isArray(a)?(a[LI()]||a[0]):String(a??"");
+const PLURAL=["mn","en","cs"].map(l=>{try{return new Intl.PluralRules(l)}catch(e){return {select:n=>n===1?"one":"other"}}});
 function T(s,v){
   // "ctx:text" picks a meaning where one Mongolian word has two ("sw:Шинэчлэх" = reset); unknown ctx → plain text
   const c=/^[a-z]+:/.exec(s); let r=c?s.slice(c[0].length):s; const li=LI();
   if(li){const e=I18.ui[s]||(c&&I18.ui[r]); if(e&&e[li-1]) r=e[li-1]}
   if(r.includes("|")){const f=r.split("|"), n=v&&typeof v.n==="number"?Math.abs(v.n):5;   // no number: the plural
-    r=li===2?f[n===1?0:n>=2&&n<=4?1:Math.min(2,f.length-1)]:f[n===1?0:Math.min(1,f.length-1)]}
+    // forms in the order of the language's plural categories: English one|other, Czech one|few|other (1 den, 2 dny, 5 dní)
+    const c=PLURAL[li].select(n); r=f[Math.min(f.length-1,c==="one"?0:c==="few"?1:f.length-1)]}
   return v?r.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m):r;
 }
 const LOCALE=["mn-MN","en-GB","cs-CZ"][LI()];
@@ -2974,7 +2976,7 @@ function monthStory(y,m,counted,full,best,avg,prevAvg){
   const q=hab.filter(t=>t.unit).map(t=>({t,v:ks.reduce((a,k)=>a+((qty[k]||{})[t.id]||0),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0];
   if(q) out.push(T("«{name}»: нийт {v} {unit}.",{name:q.t.name,v:fmtQ(q.v),unit:q.t.unit}));
   // days
-  if(full) out.push(T("{n} өдөр бүх дадлаа биелүүлж, хамгийн урт дараалал {b} өдөр боллоо.",{n:full,b:best}));
+  if(full) out.push(T("{n} өдөр бүх дадлаа биелүүлж, хамгийн урт дараалал {b} боллоо.",{n:full,b:T("{n} өдөр",{n:best})}));
   // badges this month
   const pre=`${y}-${pad(m+1)}`; let nb=0; for(const id in badges) for(const n in badges[id]) if(badges[id][n].startsWith(pre)) nb++;
   if(nb) out.push(T("Шинэ тэмдэг: {n}.",{n:nb}));
