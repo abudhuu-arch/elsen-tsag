@@ -71,7 +71,7 @@ test('old saved data migrates without losing history', async t => {
   const hist = { [keyAgo(3)]: { t1: '08:00', t5: '21:00' } };
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', tasks: [{ id: 't1', name: 'Гадаад хэл' }, { id: 't5', name: 'Ном унших 30 минут' }] }))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`);
   const tasks = await page.evaluate(() => cfg.tasks);
-  assert.deepEqual(tasks, [{ id: 't1', name: 'Гадаад хэл', min: 0, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '' }, { id: 't5', name: 'Ном унших 30 минут', min: 30, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '' }]);
+  assert.deepEqual(tasks, [{ id: 't1', name: 'Гадаад хэл', min: 0, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }, { id: 't5', name: 'Ном унших 30 минут', min: 30, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }]);
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.elsen_hist)), hist);
   assert.deepEqual(await page.$$eval('.tbtn', b => b.map(x => x.textContent)), ['▶ 30м']);
 });
@@ -86,7 +86,7 @@ test('corrupted or hand-edited data does not break the app', async t => {
   const { page } = await open(t, `()=>{const b=${JSON.stringify(bad)};for(const k in b)localStorage.setItem(k,JSON.stringify(b[k]))}`);
   const c = await page.evaluate(() => cfg);
   assert.equal(c.dayStart, '00:00'); assert.equal(c.sleepS, '23:00');
-  assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '' }]);
+  assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }]);
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
   for (const v of ['v-sw', 'v-food', 'v-stat']) await page.click(`nav.tabs button[data-v="${v}"]`);
 });
@@ -569,8 +569,8 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
   // Settings: frequency editor saves weekdays and "N a week"
   await page.click('#openSet');
   const box = page.locator('.editbox').nth(0);
-  await box.locator('.fq:not(.dose):not(.after) select').selectOption('week');
-  await box.locator('.fq:not(.dose):not(.after) input').fill('4');
+  await box.locator('.fq:not(.dose):not(.after):not(.mini) select').selectOption('week');
+  await box.locator('.fq:not(.dose):not(.after):not(.mini) input').fill('4');
   await page.locator('.editbox').nth(3).locator('.fq select').selectOption('days');
   await page.click('#save');
   const saved = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.map(x => x.freq));
@@ -622,6 +622,50 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   await page.evaluate(() => { setRest(cfg.tasks[0], dayKey(new Date()), true); renderTasks(); });
   await row(0).locator('.t').click();
   assert.equal(await page.evaluate(() => restPicked(cfg.tasks[0], dayKey(new Date()))), false);
+});
+
+test('2-minute version: a busy day keeps the streak; full and small are told apart; set in Settings', async t => {
+  const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2,
+    tasks: [{ id: 'r', name: 'Ном унших', start: '2026-11-01', mini: 'Ганц хуудас' }, { id: 'w', name: 'Алхах', start: '2026-11-01' }] };
+  const hist = {};
+  for (let d = 1; d <= 17; d++) hist[`2026-11-${String(d).padStart(2, '0')}`] = { r: '08:00', w: '18:00' };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
+    { time: new Date(2026, 10, 18, 12, 0) });
+  const row = i => page.locator('#tasks .task').nth(i);
+  // an open habit offers both: tap the row = full, "⚡ 2 мин" = the smallest version
+  assert.equal(await row(0).locator('.mbtn').textContent(), '⚡ 2 мин');
+  assert.equal(await row(0).locator('.mbtn').getAttribute('title'), 'Ганц хуудас');
+  await row(0).locator('.mbtn').click();
+  assert.match(await row(0).getAttribute('class'), /\bdone\b.*\bmini\b/);
+  assert.match(await row(0).locator('.st').textContent(), /^🔥 18 дахь өдөр · ⚡ Ганц хуудас$/);   // the streak goes on
+  assert.equal(await page.textContent('#cnt'), '1');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), { '2026-11-18': { r: 1 } });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].r), '12:00');   // hist keeps its format
+  // stats: the day shows ⚡, the habit tells full from small
+  await page.click('nav.tabs [data-v="v-stat"]');
+  assert.match(await page.locator('#dayInfo .di.mini').textContent(), /⚡Ном унших · 2 мин/);
+  assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 бүтэн, 1 нь 2 мин/);
+  await page.click('nav.tabs [data-v="v-day"]');
+  // "Бүтэн болгох" turns it into a full day; untick clears the mark too
+  await row(0).locator('.mbtn').click();
+  assert.doesNotMatch(await row(0).getAttribute('class'), /\bmini\b/);
+  assert.match(await row(0).getAttribute('class'), /\bdone\b/);
+  assert.equal(await row(0).locator('.mbtn').count(), 0);
+  await row(1).locator('.mbtn').click(); await row(1).locator('.t').click();
+  assert.doesNotMatch(await row(1).getAttribute('class'), /\bdone\b/);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), {});
+  // next day without the smallest version marked: a mini day still counts for the streak
+  await row(1).locator('.mbtn').click();
+  await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
+  assert.match(await row(1).locator('.st').textContent(), /^🔥 18 өдөр дараалан · ☾ Амрах 2\/2$/);
+  // set in Settings, kept in backups
+  await page.click('#openSet');
+  const mi = page.locator('.editbox').nth(1).locator('.fq.mini input');
+  assert.equal(await mi.getAttribute('placeholder'), '2 мин: ганц хуудас унших');
+  await mi.fill('  5 минут алхах  ');
+  await page.click('#save');
+  assert.equal(await page.evaluate(() => cfg.tasks[1].mini), '5 минут алхах');
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_mini')));
 });
 
 test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changing the plan restarts its weeks', async t => {
