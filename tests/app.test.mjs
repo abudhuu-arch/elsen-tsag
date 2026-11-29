@@ -703,6 +703,36 @@ test('when, where, after what: every new habit asks once; the plan shows on the 
   assert.match(await row(2).locator('.st').textContent(), /📍 Цэцэрлэгт хүрээлэнд/);
 });
 
+test('Mongolian 12 hours: the current one under the clock, 12 parts on the day line, off in Settings', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', v: 2, tasks: [] }))}}`,
+    { time: new Date(2026, 10, 18, 12, 10) });
+  assert.equal(await page.isVisible('#mh'), true);                                 // on by default
+  assert.equal(await page.textContent('#mhA'), '🐴');
+  assert.equal(await page.textContent('#mh b'), 'Морь цаг');
+  assert.match(await page.textContent('#mh'), /11–13 · Үд дунд/);
+  assert.equal(await page.locator('#bar .mcut').count(), 12);
+  const cur = await page.$$eval('#bar .mcur', es => es.map(e => [e.style.left, e.style.width].map(v => Math.round(parseFloat(v) * 10) / 10)));
+  assert.deepEqual(cur, [[45.8, 8.3]]);                                              // 11:00–13:00 on a 00:00 day line
+  assert.equal(await page.locator('#mrow span').count(), 12);
+  assert.equal(await page.textContent('#mrow span.on'), '🐴');
+  // the Mouse hour (23–01) wraps over the end of the day line: two pieces
+  await page.clock.setFixedTime(new Date(2026, 10, 18, 23, 30)); await page.evaluate(() => tick());
+  assert.equal(await page.textContent('#mh b'), 'Хулгана цаг');
+  assert.match(await page.textContent('#mh'), /23–01 · Шөнө дунд/);
+  assert.equal(await page.locator('#bar .mcur').count(), 2);
+  await page.clock.setFixedTime(new Date(2026, 10, 19, 22, 59)); await page.evaluate(() => tick());
+  assert.equal(await page.textContent('#mh b'), 'Гахай цаг');
+  // English
+  await page.evaluate(() => { cfg.lang = 'en'; store.set('elsen_cfg', cfg); }); await page.reload();
+  assert.equal(await page.textContent('#mh b'), 'Hour of the Pig');
+  assert.match(await page.textContent('#mh'), /21–23 · Before sleep/);
+  // off in Settings
+  await page.click('#openSet'); await page.locator('#mhOn').evaluate(e => e.click()); await page.click('#save');
+  assert.equal(await page.isVisible('#mh'), false);
+  assert.equal(await page.locator('#bar .mcut').count(), 0);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).mhours), false);
+});
+
 test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changing the plan restarts its weeks', async t => {
   const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2,
     tasks: [{ id: 'm', name: 'Бясалгал', dose: { from: 5, to: 30, step: 5, unit: 'мин', since: '2026-11-01' } },
