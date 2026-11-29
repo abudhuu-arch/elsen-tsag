@@ -387,6 +387,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 :focus{outline:none}
 :focus-visible{outline:2px solid var(--sand3);outline-offset:2px;border-radius:6px}
 .task:focus-visible{outline-offset:-1px;border-radius:14px}
+[tabindex="-1"]:focus-visible{outline:none}   /* headings focused for screen readers: WebKit would ring them */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .lesson{background:linear-gradient(180deg,rgba(227,178,107,.08),rgba(227,178,107,.02));border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:4px 0 6px;text-align:center}
 .lesson .lk{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
