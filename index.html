@@ -112,8 +112,17 @@ h2{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:v
 .task.rest .box{border-color:var(--sleep);background:rgba(91,111,168,.15)}
 .rbtn{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;font:inherit;font-size:11px;padding:2px 7px;cursor:pointer;vertical-align:1px}
 .rbtn.on{border-color:var(--sleep);color:#aab6dd}
-.mbtn{flex:none;background:none;border:1px solid rgba(226,178,109,.4);color:var(--sand3);border-radius:10px;padding:7px 9px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.mbtn{flex:none;background:none;border:1px solid rgba(226,178,109,.4);color:var(--sand3);border-radius:10px;padding:6px 7px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .mbtn.up{border-color:var(--line);color:var(--mute);font-size:12px}
+.task.asking{flex-wrap:wrap}
+.plan{flex-basis:100%;margin-top:4px;padding:12px;border:1px solid rgba(226,178,109,.35);border-radius:12px;background:rgba(226,178,109,.06);cursor:default}
+.plan h4{margin:0 0 4px;font-size:14px;color:var(--sand3)}
+.plan p{margin:0 0 10px;font-size:12px;color:var(--mute)}
+.plan label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--mute)}
+.plan label span{flex:none;width:92px}
+.plan input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg2,#1a1512);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.plan .pv{margin:10px 0;font-size:13px;color:var(--ink);min-height:1.2em}
+.plan .pb{display:flex;gap:8px}.plan .pb .btn{flex:1;padding:9px}
 .task.mini .box{background:var(--sand);border-color:var(--sand)}
 .di.mini .ic{color:var(--sand)}
 .pw{display:flex;align-items:center;gap:8px;margin-top:6px}
@@ -129,7 +138,7 @@ h2{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:v
 .opts input:disabled{opacity:.45}
 .fq input.dn{width:52px}
 .fq input.du{width:70px}
-.fq.after input,.fq.mini input{flex:1;min-width:0;max-width:220px}
+.fq.after input,.fq.mini input,.fq.where input{flex:1;min-width:0;max-width:220px}
 .fq input{background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 8px;font:inherit;font-size:14px}
 .fq .wdb{width:34px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);color:var(--mute);font:inherit;font-size:12px;cursor:pointer}
 .fq .wdb.on{background:var(--sand);border-color:var(--sand);color:#2a1d0c}
@@ -879,7 +888,7 @@ cfg.tasks=cfg.tasks.filter(t=>isObj(t)&&t.id!=null&&typeof t.name==="string").ma
   const min=typeof t.min==="number"&&isFinite(t.min)?Math.max(0,Math.min(600,Math.round(t.min))):(m?Math.min(600,+m[1]):0);
   // ...t first: fields this version doesn't know (from a newer version or a backup) are kept, never dropped
   return {...t,id:String(t.id),name:t.name,min,rem:isHM(t.rem)?t.rem:"",unit:typeof t.unit==="string"?t.unit.trim().slice(0,12):"",link:t.link==="water"?"water":"",
-    freq:normFreq(t.freq),dose:normDose(t.dose),after:typeof t.after==="string"?t.after.trim().slice(0,40):"",mini:typeof t.mini==="string"?t.mini.trim().slice(0,40):"",...(isKey(t.start)?{start:t.start}:{})};
+    freq:normFreq(t.freq),dose:normDose(t.dose),after:typeof t.after==="string"?t.after.trim().slice(0,40):"",mini:typeof t.mini==="string"?t.mini.trim().slice(0,40):"",where:typeof t.where==="string"?t.where.trim().slice(0,40):"",...(isKey(t.start)?{start:t.start}:{})};
 });
 // Habits removed in Settings are kept here (with their history), so stats and old days still know them.
 cfg.archive=Array.isArray(cfg.archive)?cfg.archive.filter(t=>isObj(t)&&t.id!=null&&typeof t.name==="string").map(t=>({...t,id:String(t.id)})):[];
@@ -1191,6 +1200,36 @@ function setMini(id,k,on){
   store.set("elsen_mini",mini);
 }
 const miniText=t=>t.mini||T("2 минутын хувилбар");
+/* ---------- "when, where, after what": asked once for every new habit (implementation intentions) ---------- */
+const WHERE_IDEAS=["Гэртээ","Ажил дээрээ","Гадаа","Фитнесс заалд","Унтлагын өрөөнд"].map(x=>T(x));
+function planText(t,v){
+  const p=[v.after?T("{x} дараа",{x:v.after}):"",v.where||"",isHM(v.rem)?T("{t}-д",{t:v.rem}):""].filter(Boolean);
+  return p.length?p.join(", ")+" → "+t.name:"";
+}
+function planForm(t){
+  const f=document.createElement("div"); f.className="plan"; f.setAttribute("role","group"); f.setAttribute("aria-label",T("Хэзээ, хаана хийх вэ: {name}",{name:t.name}));
+  ["click","keydown"].forEach(ev=>f.addEventListener(ev,e=>e.stopPropagation()));      // typing here never ticks the habit
+  f.innerHTML=`<h4>${T("Хэзээ, хаана хийх вэ?")}</h4><p>${T("Тодорхой төлөвлөгөөтэй дадал илүү тогтдог. Жишээ: «Ажлаас ирээд, гэртээ 18:30-д → 30 мин гүйнэ».")}</p>`;
+  const row=(ic,lab,inp)=>{const l=document.createElement("label"); l.innerHTML=`<span>${ic} ${lab}</span>`; l.appendChild(inp); f.appendChild(l); return inp};
+  const mk=(type,val,ph,list)=>{const i=document.createElement("input"); i.type=type; i.value=val||""; if(ph)i.placeholder=ph; if(type==="text")i.maxLength=40; if(list)i.setAttribute("list",list); return i};
+  if(!$("whereIdeas")){const dl=document.createElement("datalist"); dl.id="whereIdeas"; WHERE_IDEAS.forEach(x=>{const o=document.createElement("option"); o.value=x; dl.appendChild(o)}); document.body.appendChild(dl)}
+  if(!$("afterIdeas")){const dl=document.createElement("datalist"); dl.id="afterIdeas"; AFTER_IDEAS.forEach(x=>{const o=document.createElement("option"); o.value=x; dl.appendChild(o)}); document.body.appendChild(dl)}
+  const after=row("🔗",T("Юуны дараа"),mk("text",t.after,T("Ажлаас ирсний"),"afterIdeas"));
+  const where=row("📍",T("Хаана"),mk("text",t.where,T("Гэртээ"),"whereIdeas"));
+  const when=row("⏰",T("Хэдэн цагт"),mk("time",t.rem));
+  const pv=document.createElement("div"); pv.className="pv"; pv.setAttribute("aria-live","polite"); f.appendChild(pv);
+  const val=()=>({after:after.value.trim().slice(0,40),where:where.value.trim().slice(0,40),rem:when.value});
+  const show=()=>{pv.textContent=planText(t,val())}; [after,where,when].forEach(i=>i.oninput=show); show();
+  const pb=document.createElement("div"); pb.className="pb";
+  const later=document.createElement("button"); later.className="btn"; later.textContent=T("Дараа");
+  const ok=document.createElement("button"); ok.className="btn primary"; ok.textContent=T("Хадгалах");
+  later.onclick=()=>{delete t.ask; store.set("elsen_cfg",cfg); renderTasks()};
+  ok.onclick=()=>{const v=val(); t.after=v.after; t.where=v.where; if(isHM(v.rem)) t.rem=v.rem; delete t.ask; store.set("elsen_cfg",cfg); renderTasks();
+    if(isHM(t.rem)&&typeof askNotify==="function"&&notifPerm()==="default") askNotify();
+    toast(T("Төлөвлөгөө хадгалагдлаа ✓"))};
+  pb.append(later,ok); f.appendChild(pb);
+  return f;
+}
 // Tick a habit for today: the full version, or the smallest one (small=true).
 function markDone(t,k,small){
   const d=todayDone(); d[t.id]=hhmm(new Date());
@@ -1225,13 +1264,14 @@ function renderTasks(){
     let mb=null;
     if(!wl&&(small||!done[t.id]&&isDue(t,k))){        // the smallest version: done on a busy day, the streak goes on
       mb=document.createElement("button"); mb.className="mbtn"+(small?" up":"");
-      mb.textContent=small?T("Бүтэн болгох"):"⚡ "+T("2 мин");
+      mb.textContent=small?"↑ "+T("Бүтэн"):"⚡ "+T("2 мин");
       mb.title=miniText(t);
       mb.setAttribute("aria-label",small?T("Бүтэн хийсэн гэж засах: {name}",{name:t.name}):T("Хамгийн бага хувилбарыг хийлээ: {name} ({x}). Дараалал тасрахгүй",{name:t.name,x:miniText(t)}));
       mb.onclick=e=>{e.stopPropagation(); if(small) setMini(t.id,k,false); else markDone(t,k,true); buzz(12); renderTasks(); renderWeek()};
     }
     stEl.hidden=!stEl.childNodes.length;
     if(small) el.setAttribute("aria-label",t.name+": "+T("хамгийн бага хувилбараар хийсэн"));
+    let pf=null; if(t.ask===1){el.classList.add("asking"); pf=planForm(t)}
     { const d=pathDay(t,k), pw=el.querySelector(".pw"), fin=d>=PATH;
       pw.classList.toggle("fin",fin); pw.querySelector("i").style.width=Math.min(100,d/PATH*100)+"%";
       pw.querySelector("span").textContent=fin?"66 ✓":`${d}/${PATH}`;
@@ -1249,6 +1289,7 @@ function renderTasks(){
       b.onclick=e=>{e.stopPropagation(); timerToggle(t)};
       el.append(r,b);
     }
+    if(pf) el.appendChild(pf);                         // last: it takes the card's full width under the row
     el.onclick=()=>{
       if(wl){ $("wPlus").click(); return }                 // water task: a tap is one more cup; it ticks itself at the goal
       const d=todayDone();
@@ -1508,6 +1549,7 @@ const pathDay=(t,k)=>daysBetween(startOf(t),k)+1;
 function habitLine(t,k){
   const s=streakOf(t,k), wk=(t.freq||{}).t==="week", p=[];
   if(t.after) p.push("🔗 "+T("{x} дараа",{x:t.after}));
+  if(t.where) p.push("📍 "+t.where);
   if(s>0) p.push("🔥 "+(doneOn(t,k)?T(wk?"{n} {ord} удаа":"{n} {ord} өдөр",{n:s,ord:ordSuf(s)}):T(wk?"{n} удаа дараалан":"{n} өдөр дараалан",{n:s})));
   if(!doneOn(t,k)&&restPicked(t,k)) p.push(T("☾ Амралтын өдөр"));
   if(isMini(t.id,k)) p.push("⚡ "+miniText(t));
@@ -1760,6 +1802,7 @@ function renderEdit(){
     o.appendChild(freqEditor(t));
     o.appendChild(doseEditor(t));
     o.appendChild(afterEditor(t));
+    o.appendChild(whereEditor(t));
     o.appendChild(miniEditor(t));
     const mv=document.createElement("div"); mv.className="mv";
     [["↑",-1,T("Дээш")],["↓",1,T("Доош")]].forEach(([s,d,lab])=>{
@@ -1810,6 +1853,15 @@ function afterEditor(t){
   if(LI()) w.append(d,i); else w.append(i,d);            // "after ___" in English/Czech, "___ дараа" in Mongolian
   return w;
 }
+function whereEditor(t){
+  const w=document.createElement("label"); w.className="fq where";
+  w.innerHTML=`<span>📍</span>`;
+  const i=document.createElement("input"); i.type="text"; i.maxLength=40; i.value=t.where||""; i.placeholder=T("Гэртээ");
+  i.setAttribute("aria-label",T("Хаана хийх: {name}",{name:t.name||T("зүйл")}));
+  i.oninput=()=>t.where=i.value;
+  w.appendChild(i);
+  return w;
+}
 // The smallest version of the habit, for busy days ("2 min: read one page").
 function miniEditor(t){
   const w=document.createElement("label"); w.className="fq mini";
@@ -1844,13 +1896,13 @@ function freqEditor(t){
 $("openSet").onclick=openSettings;
 $("close").onclick=closeSettings;
 $("sheet").onclick=e=>{if(e.target.id==="sheet")closeSettings()};
-$("addTask").onclick=()=>{draft.push({id:"t"+Date.now(),name:"",min:0,rem:"",unit:"",link:"",freq:{t:"daily"},start:dayKey(new Date())});renderEdit();const ins=$("editList").querySelectorAll("input.nm");ins[ins.length-1].focus()};
+$("addTask").onclick=()=>{draft.push({id:"t"+Date.now(),name:"",min:0,rem:"",unit:"",link:"",freq:{t:"daily"},start:dayKey(new Date()),ask:1});renderEdit();const ins=$("editList").querySelectorAll("input.nm");ins[ins.length-1].focus()};
 $("save").onclick=()=>{
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>{if($(id).value)cfg[id]=$(id).value});
   shDraft.list=shDraft.list.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim()}));
   shDraft.on=shDraft.on&&shDraft.list.length>0; shDraft.cur=Math.min(shDraft.cur,Math.max(0,shDraft.list.length-1));
   cfg.shifts=shDraft;
-  const kept=draft.filter(t=>t.name.trim()).map(t=>({...t,id:t.id,name:t.name.trim(),min:t.min||0,rem:t.rem||"",unit:(t.unit||"").trim().slice(0,12),link:t.link==="water"?"water":"",freq:normFreq(t.freq),dose:doseSaved(t),after:(t.after||"").trim().slice(0,40),mini:(t.mini||"").trim().slice(0,40)}));
+  const kept=draft.filter(t=>t.name.trim()).map(t=>({...t,id:t.id,name:t.name.trim(),min:t.min||0,rem:t.rem||"",unit:(t.unit||"").trim().slice(0,12),link:t.link==="water"?"water":"",freq:normFreq(t.freq),dose:doseSaved(t),after:(t.after||"").trim().slice(0,40),mini:(t.mini||"").trim().slice(0,40),where:(t.where||"").trim().slice(0,40)}));
   // a removed habit goes to the archive with its history; it is never erased
   cfg.tasks.filter(t=>!kept.some(x=>x.id===t.id)).forEach(t=>cfg.archive.push({...t,archived:dayKey(new Date())}));
   cfg.tasks=kept; applyDose();
@@ -2021,6 +2073,12 @@ $("notifTest").onclick=async()=>{unlockAudio(); chime();
   if(!await notify(T("Элсэн цаг"),T("Сануулга ингэж харагдана ⏳"),"test")) toast(T("Мэдэгдэл илгээж чадсангүй"))};
 // iOS app: the system shows reminders and timer ends while the app is closed. Plan the next 7 days again
 // whenever habits, history, timers or rest days change, and when the app comes back to the screen.
+// Reminder text: the habit's own plan ("after work · at home") when it has one.
+function remBody(t){
+  const w=t.min?T("{n} минутын таймераа эхлүүлэх цаг боллоо",{n:t.min}):T("Хийх цаг боллоо");
+  const p=[t.after?T("{x} дараа",{x:t.after}):"",t.where||""].filter(Boolean).join(" · ");
+  return p?p+" — "+w:w;
+}
 function nativePlan(){
   if(!window.NATIVE) return;
   clearTimeout(nativePlan.t);
@@ -2035,7 +2093,7 @@ function nativePlan(){
       if(+at<=now) return; const k=dayKey(at);
       if((hist[k]||{})[t.id]||!isDue(t,k)) return;
       out.push({key:"rem-"+t.id+"-"+k,at:+at,title:"⏰ "+t.name,
-        body:t.min?T("{n} минутын таймераа эхлүүлэх цаг боллоо",{n:t.min}):T("Хийх цаг боллоо")}) });
+        body:remBody(t)}) });
     out.sort((x,y)=>x.at-y.at);
     NativeApp.plan(out);
   }catch(e){console.warn(e)} },400);
@@ -2076,7 +2134,7 @@ function checkReminders(){
   });
   if(!due.length&&!missed.length) return;
   store.set("elsen_notified",notified);
-  due.forEach(t=>notify("⏰ "+t.name,t.min?T("{n} минутын таймераа эхлүүлэх цаг боллоо",{n:t.min}):T("Хийх цаг боллоо"),"rem-"+t.id));
+  due.forEach(t=>notify("⏰ "+t.name,remBody(t),"rem-"+t.id));
   if(due.length){
     chime(); const t=due[0];
     if(due.length===1&&t.min) toast(`⏰ ${t.name} · ${T("цаг боллоо")}`,T("Эхлүүлэх"),()=>timerToggle(t),15000);
@@ -2795,7 +2853,7 @@ function renderLib(){
 let habSeq=0;
 function habitFromLib(it){
   const k=dayKey(new Date());
-  const t={id:"h"+Date.now().toString(36)+(habSeq++),name:tx(it.name),min:0,rem:"",unit:"",link:"",freq:normFreq(it.freq),start:k,lib:it.id,after:"",mini:"",
+  const t={id:"h"+Date.now().toString(36)+(habSeq++),name:tx(it.name),min:0,rem:"",unit:"",link:"",freq:normFreq(it.freq),start:k,lib:it.id,after:"",mini:"",where:"",ask:1,
     dose:it.dose?normDose({from:it.dose[0],to:it.dose[1],step:it.dose[2],unit:tx(it.unit),since:k}):null};
   if(it.id==="bh"&&cfg.waterGoal>0&&!cfg.tasks.some(x=>x.link==="water")){t.link="water"; t.dose=null}   // water: the cup counter does the counting
   return t;

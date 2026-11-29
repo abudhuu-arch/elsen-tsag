@@ -71,7 +71,7 @@ test('old saved data migrates without losing history', async t => {
   const hist = { [keyAgo(3)]: { t1: '08:00', t5: '21:00' } };
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', tasks: [{ id: 't1', name: 'Гадаад хэл' }, { id: 't5', name: 'Ном унших 30 минут' }] }))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`);
   const tasks = await page.evaluate(() => cfg.tasks);
-  assert.deepEqual(tasks, [{ id: 't1', name: 'Гадаад хэл', min: 0, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }, { id: 't5', name: 'Ном унших 30 минут', min: 30, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }]);
+  assert.deepEqual(tasks, [{ id: 't1', name: 'Гадаад хэл', min: 0, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }, { id: 't5', name: 'Ном унших 30 минут', min: 30, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }]);
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.elsen_hist)), hist);
   assert.deepEqual(await page.$$eval('.tbtn', b => b.map(x => x.textContent)), ['▶ 30м']);
 });
@@ -86,7 +86,7 @@ test('corrupted or hand-edited data does not break the app', async t => {
   const { page } = await open(t, `()=>{const b=${JSON.stringify(bad)};for(const k in b)localStorage.setItem(k,JSON.stringify(b[k]))}`);
   const c = await page.evaluate(() => cfg);
   assert.equal(c.dayStart, '00:00'); assert.equal(c.sleepS, '23:00');
-  assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '' }]);
+  assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }]);
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
   for (const v of ['v-sw', 'v-food', 'v-stat']) await page.click(`nav.tabs button[data-v="${v}"]`);
 });
@@ -569,8 +569,8 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
   // Settings: frequency editor saves weekdays and "N a week"
   await page.click('#openSet');
   const box = page.locator('.editbox').nth(0);
-  await box.locator('.fq:not(.dose):not(.after):not(.mini) select').selectOption('week');
-  await box.locator('.fq:not(.dose):not(.after):not(.mini) input').fill('4');
+  await box.locator('.fq:not(.dose):not(.after):not(.mini):not(.where) select').selectOption('week');
+  await box.locator('.fq:not(.dose):not(.after):not(.mini):not(.where) input').fill('4');
   await page.locator('.editbox').nth(3).locator('.fq select').selectOption('days');
   await page.click('#save');
   const saved = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.map(x => x.freq));
@@ -646,7 +646,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   assert.match(await page.locator('#dayInfo .di.mini').textContent(), /⚡Ном унших · 2 мин/);
   assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 бүтэн, 1 нь 2 мин/);
   await page.click('nav.tabs [data-v="v-day"]');
-  // "Бүтэн болгох" turns it into a full day; untick clears the mark too
+  // "↑ Бүтэн" turns it into a full day; untick clears the mark too
   await row(0).locator('.mbtn').click();
   assert.doesNotMatch(await row(0).getAttribute('class'), /\bmini\b/);
   assert.match(await row(0).getAttribute('class'), /\bdone\b/);
@@ -666,6 +666,41 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   await page.click('#save');
   assert.equal(await page.evaluate(() => cfg.tasks[1].mini), '5 минут алхах');
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_mini')));
+});
+
+test('when, where, after what: every new habit asks once; the plan shows on the card and in the reminder', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', v: 2, tasks: [{ id: 'a', name: 'Ном унших' }] }))}}`,
+    { time: new Date(2026, 10, 18, 12, 0) });
+  const row = i => page.locator('#tasks .task').nth(i);
+  assert.equal(await row(0).locator('.plan').count(), 0);                      // old habits are not asked
+  // a habit from the library asks right away on its card
+  await page.click('#openLib'); await page.locator('#libBody .li button').first().click(); await page.click('#libClose');
+  const plan = row(1).locator('.plan');
+  assert.equal(await plan.locator('h4').textContent(), 'Хэзээ, хаана хийх вэ?');
+  await plan.locator('input').nth(0).fill('Ажлаас ирсний');
+  await plan.locator('input').nth(1).fill('Гэртээ');
+  await plan.locator('input[type=time]').fill('18:30');
+  const name = await row(1).locator('.t').textContent();
+  assert.equal(await plan.locator('.pv').textContent(), `Ажлаас ирсний дараа, Гэртээ, 18:30-д → ${name}`);
+  assert.doesNotMatch(await row(1).getAttribute('class'), /\bdone\b/);         // typing in the plan never ticks it
+  await plan.locator('.btn.primary').click();
+  assert.equal(await row(1).locator('.plan').count(), 0);
+  assert.match(await row(1).locator('.st').textContent(), /^🔗 Ажлаас ирсний дараа · 📍 Гэртээ/);
+  assert.match(await row(1).locator('.tm').textContent(), /⏰ 18:30/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[1]);
+  assert.equal(saved.after, 'Ажлаас ирсний'); assert.equal(saved.where, 'Гэртээ'); assert.equal(saved.rem, '18:30'); assert.equal(saved.ask, undefined);
+  assert.equal(await page.evaluate(() => remBody(cfg.tasks[1])), 'Ажлаас ирсний дараа · Гэртээ — Хийх цаг боллоо');
+  // a habit added in Settings is asked too; "Дараа" asks no more
+  await page.click('#openSet'); await page.click('#addTask');
+  await page.locator('#editList input.nm').last().fill('Гүйх'); await page.click('#save');
+  assert.equal(await row(2).locator('.plan').count(), 1);
+  await row(2).locator('.plan .btn:not(.primary)').click();
+  assert.equal(await row(2).locator('.plan').count(), 0);
+  assert.equal(await page.evaluate(() => 'ask' in cfg.tasks[2]), false);
+  // "where" can be changed later in Settings
+  await page.click('#openSet');
+  await page.locator('.editbox').nth(2).locator('.fq.where input').fill('Цэцэрлэгт хүрээлэнд'); await page.click('#save');
+  assert.match(await row(2).locator('.st').textContent(), /📍 Цэцэрлэгт хүрээлэнд/);
 });
 
 test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changing the plan restarts its weeks', async t => {
