@@ -11,7 +11,17 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "presentationOptions": ["banner", "sound", "list"]
+      "presentationOptions": [
+        "banner",
+        "sound",
+        "list"
+      ]
+    },
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#0f0d0b",
+      "showSpinner": false,
+      "launchFadeOutDuration": 250
     }
   }
 }

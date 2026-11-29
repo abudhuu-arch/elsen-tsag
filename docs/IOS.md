@@ -91,6 +91,7 @@ Xcode 27-д тусдаа *Simulator* апп байхгүй. Симуляторы
 - Bundle ID: `mn.elsentsag.app` (`capacitor.config.json` ба Xcode-д). App Store Connect-д бүртгэхээс өмнө өөрийнхөөрөө сольж болно.
 - Зөвхөн iPhone, босоо дэлгэц. `ITSAppUsesNonExemptEncryption = NO`. Хэлүүд: mn, en, cs.
 - Icon (1024×1024, тунгалаг хэсэггүй) ба нээх дэлгэц `ios/App/App/Assets.xcassets`-д бий.
+- Нээх дэлгэц (элсэн цаг) хуудас бүрэн зурагдтал харагдана (`@capacitor/splash-screen`, `native.js`). Ямар ч тохиолдолд 4 секундээс илүү үлдэхгүй.
 
 ## App Store Connect-д бөглөх зүйлс
 

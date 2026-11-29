@@ -953,9 +953,10 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{
   getPending:()=>call('lpending').then(notifications=>({notifications})),cancel:({notifications})=>call('lcancel',notifications.map(n=>n.id)),
   schedule:({notifications})=>call('lschedule',notifications.map(n=>({...n,at:+new Date(n.schedule.at)})))},
  Filesystem:{writeFile:({path,data})=>call('fwrite',path,data).then(()=>({uri:'file:///cache/'+path}))},
- Share:{share:o=>call('share',o)}}}})()`;
+ Share:{share:o=>call('share',o)},
+ SplashScreen:{hide:o=>call('splash',o)}}}})()`;
 function nativeApp(perm = 'granted') {
-  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm };
+  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0 };
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
@@ -970,6 +971,7 @@ function nativeApp(perm = 'granted') {
         case 'lschedule': a.forEach(n => st.pending.set(n.id, n)); return;
         case 'fwrite': st.file = { path: a, data: b }; return;
         case 'share': st.shared.push(a); return;
+        case 'splash': st.splash++; return;
       }
     });
     await ctx.addInitScript(FAKE_CAP);
@@ -985,6 +987,7 @@ test('iOS app: old localStorage is copied to Preferences, writes are mirrored, a
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfgOld))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(histOld))};localStorage.elsen_pantry='["Өндөг"]'}`, { setup: nat.setup });
   await until(() => nat.st.pref.elsen_native_v1, 'first copy');
   assert.equal(await page.evaluate(() => window.NATIVE), true);
+  await until(() => nat.st.splash === 1, 'launch screen hidden once the page has drawn');
   // every elsen_* key is in Preferences, byte for byte, and localStorage still has its own copy
   const ls = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => /^elsen_/.test(k)).map(k => [k, localStorage.getItem(k)])));
   for (const k in ls) if (k !== 'elsen_native_ls') assert.equal(nat.st.pref[k], ls[k], k);

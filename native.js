@@ -19,6 +19,21 @@
   const Pref = Plug.Preferences, LN = Plug.LocalNotifications, FS = Plug.Filesystem, Share = Plug.Share;
   const NativeApp = (window.NativeApp = {});
 
+  /* ---------- launch screen: keep the hourglass up until the page has drawn ---------- */
+  // Without this the launch image goes away at once and an empty dark screen shows while the page loads.
+  const Splash = Plug.SplashScreen;
+  let splashDone = false;
+  const hideSplash = () => {
+    if (splashDone || !Splash) return;
+    splashDone = true;
+    try { Splash.hide({ fadeOutDuration: 250 }).catch(() => {}); } catch (e) {}
+  };
+  NativeApp.hideSplash = hideSplash;
+  // After the data check: if the web storage has to be brought back, the page reloads behind the hourglass.
+  window.addEventListener("load", () => NativeApp.storageReady.then(() =>
+    requestAnimationFrame(() => requestAnimationFrame(hideSplash))));
+  setTimeout(hideSplash, 4000); // never keep it longer, even if something on the page fails
+
   /* ---------- storage: localStorage mirrored to Preferences ---------- */
   const MARK_P = "elsen_native_v1"; // in Preferences: the data has been copied there (value: when)
   const MARK_L = "elsen_native_ls"; // in localStorage: this localStorage is the one Preferences mirrors
