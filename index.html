@@ -85,13 +85,6 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .legend [hidden]{display:none}
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
 .marker{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--sand3);box-shadow:0 0 8px var(--sand);border-radius:2px}
-.mh{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mute)}
-.mh .ma{font-size:20px;line-height:1}.mh b{color:var(--sand3);font-weight:600}
-.bar .mcut{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.18);pointer-events:none}
-.bar .mcur{position:absolute;top:0;bottom:0;border:1.5px solid var(--sand3);border-radius:4px;box-sizing:border-box;pointer-events:none}
-.mrow{position:relative;height:16px;margin-top:3px}
-.mrow span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:16px;opacity:.4}
-.mrow span.on{opacity:1;font-size:13px}
 .ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:4px}
 .legend{display:flex;gap:14px;font-size:11px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -544,7 +537,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     </div>
     <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
     <div class="left" id="left"></div>
-    <div class="mh" id="mh" hidden><span class="ma" id="mhA" aria-hidden="true"></span><span><b id="mhN"></b> · <span id="mhT"></span> · <span id="mhD"></span></span></div>
   </div>
 
   <div class="now">
@@ -553,7 +545,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </div>
 
   <div class="bar" id="bar"></div>
-  <div class="mrow" id="mrow" hidden aria-hidden="true"></div>
   <div class="ticks" id="ticks"></div>
   <div class="shiftinfo" id="shiftInfo" hidden></div>
   <div class="legend">
@@ -742,7 +733,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>🔊 Дуу ба чичиргээ</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🐭 Монгол уламжлалт 12 цаг <small class="hint">Хулгана, Үхэр… цагийг элсэн цаг ба өдрийн шугам дээр</small></span><input type="checkbox" id="mhOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай үед өнгөрсөн сануулгыг дараа нээхэд улаанаар тэмдэглэнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
@@ -882,7 +872,6 @@ function normDose(d){
 ["dayStart","sleepS","sleepE","workS","workE"].forEach(k=>{if(!isHM(cfg[k]))cfg[k]=DEFAULT[k]});
 if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
-cfg.mhours=cfg.mhours!==false;               // Mongolian 12 hours: on unless turned off
 cfg.waterGoal=Number.isFinite(+cfg.waterGoal)&&cfg.waterGoal!==null&&cfg.waterGoal!==""?Math.max(0,Math.min(20,Math.round(+cfg.waterGoal))):8;
 // Shift rotation: shifts take turns every `every` days; `cur` was running on day `from`.
 const SHIFT_DEFAULT=()=>({on:false,every:7,cur:0,from:"",list:[
@@ -1166,30 +1155,6 @@ function sandSoundSync(){
 // browsers allow sound only after a tap: try again on the first one
 addEventListener("pointerdown",()=>{if(cfg.sandSound&&!sandSrc){unlockAudio(); setTimeout(sandSoundSync,50)}},{passive:true});
 
-/* ---------- Mongolian traditional 12 hours: two clock hours each, starting with the Mouse at 23:00 ---------- */
-const MHOURS=[["🐭","Хулгана","Шөнө дунд"],["🐮","Үхэр","Гүн шөнө"],["🐯","Бар","Үүр цайх"],["🐰","Туулай","Нар мандах"],
-  ["🐲","Луу","Өглөө"],["🐍","Могой","Үдийн өмнө"],["🐴","Морь","Үд дунд"],["🐑","Хонь","Үдээс хойш"],
-  ["🐵","Бич","Үдшийн өмнө"],["🐔","Тахиа","Нар жаргах"],["🐶","Нохой","Бүрэнхий"],["🐷","Гахай","Унтахын өмнө"]];
-const mhIndex=d=>Math.floor(((d.getHours()*60+d.getMinutes()+60)%1440)/120);
-const mhName=i=>T("{x} цаг",{x:T(MHOURS[i][1])});
-let mhShown=-1;
-function renderMH(force){
-  const on=cfg.mhours, i=mhIndex(new Date());
-  $("mh").hidden=!on; $("mrow").hidden=!on;
-  if(!on||(!force&&i===mhShown)) return;
-  mhShown=i;
-  const [a,,d]=MHOURS[i], from=(23+i*2)%24, to=(from+2)%24;
-  $("mhA").textContent=a; $("mhN").textContent=mhName(i); $("mhT").textContent=`${pad(from)}–${pad(to)}`; $("mhD").textContent=T(d);
-  $("mh").setAttribute("aria-label",`${mhName(i)}, ${pad(from)}:00–${pad(to)}:00, ${T(d)}`);
-  const bar=$("bar"), ds=toMin(cfg.dayStart), pos=m=>((m-ds)%1440+1440)%1440/1440*100;
-  bar.querySelectorAll(".mcut,.mcur").forEach(e=>e.remove());
-  for(let k=0;k<12;k++){const c=document.createElement("div"); c.className="mcut"; c.style.left=pos((23+k*2)%24*60)+"%"; bar.appendChild(c)}
-  const s=pos(from*60), cur=(l,w)=>{const c=document.createElement("div"); c.className="mcur"; c.style.left=l+"%"; c.style.width=w+"%"; bar.insertBefore(c,$("marker"))};
-  if(s+120/1440*100<=100.01) cur(s,120/1440*100); else {cur(s,100-s); cur(0,s+120/1440*100-100)}   // the hour runs over the day line's end
-  const row=$("mrow"); row.innerHTML="";
-  MHOURS.forEach(([e],k)=>{const sp=document.createElement("span"); sp.textContent=e; if(k===i) sp.className="on";
-    const c=pos(((23+k*2)%24*60+60)%1440); sp.style.left=Math.min(97,Math.max(3,c))+"%"; sp.title=mhName(k); row.appendChild(sp)});
-}
 /* ---------- timeline bar ---------- */
 function drawBar(){
   renderShiftInfo();
@@ -1212,7 +1177,6 @@ function drawBar(){
   const mk=document.createElement("div");mk.className="marker";mk.id="marker";bar.appendChild(mk);
   const t=$("ticks");t.innerHTML="";
   for(let i=0;i<=4;i++){const m=(ds+i*360)%1440;const sp=document.createElement("span");sp.textContent=`${pad(Math.floor(m/60))}:${pad(m%60)}`;t.appendChild(sp)}
-  renderMH(true);
 }
 
 /* ---------- tasks ---------- */
@@ -1754,7 +1718,6 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  renderMH();
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -1786,7 +1749,6 @@ function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false;
   $("sandOn").checked=cfg.sandSound;
-  $("mhOn").checked=cfg.mhours;
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
@@ -1946,7 +1908,6 @@ $("save").onclick=()=>{
   cfg.tasks=kept; applyDose();
   cfg.sound=$("soundOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
-  cfg.mhours=$("mhOn").checked;
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
