@@ -214,6 +214,16 @@ test('works offline after the first visit (service worker)', async t => {
   assert.equal(await page.locator('#tasks .task').count(), 6);
   assert.ok(await page.evaluate(() => document.fonts.check('16px Manrope', 'Өдөр')));
   await ctx.setOffline(false);
+  // opening the privacy page must not replace the app's offline copy
+  await page.goto(base + 'privacy.html?lang=en');
+  assert.match(await page.textContent('article.on h1'), /Privacy/);
+  await ctx.setOffline(true);
+  await page.goto(base);
+  assert.equal(await page.title(), 'Элсэн цаг');
+  assert.equal(await page.locator('#tasks .task').count(), 6);
+  await page.goto(base + 'privacy.html');
+  assert.match(await page.textContent('article.on h1'), /Privacy|Нууцлал|soukromí/, 'the privacy page opens offline too');
+  await ctx.setOffline(false);
 });
 
 test('phone: back button, settings scroll lock, reminder clear, keyboard, 16px fields', async t => {
@@ -1046,6 +1056,9 @@ test('iOS app: food plan never asks Claude, shows the medical note; backup goes 
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_plan).src), 'local');
   await page.click('#openSet');
   assert.ok(await page.isHidden('#appSec'));
+  assert.ok(await page.isHidden('#remNoteWeb')); assert.match(await page.textContent('#remNoteNat'), /апп хаалттай үед ч ирнэ/);
+  await page.evaluate(() => { cfg.tasks[0].rem = '23:59'; lastRemCheck = -1; tick(); });
+  assert.equal(await page.getAttribute('#remHint', 'hidden'), '', 'no "only while open" hint');
   await page.click('#exportBtn');
   await until(() => nat.st.shared.length, 'share sheet');
   assert.match(nat.st.file.path, /^elsen-tsag-\d{4}-\d\d-\d\d\.json$/);
@@ -1059,4 +1072,27 @@ test('web: the medical note is there in every language and native.js stays out o
   await page.click('#openSet'); await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.match(await page.textContent('#v-food .disclaim'), /not medical advice/);
+});
+
+test('privacy and support pages: one language at a time, the other page keeps it; linked from Settings', async t => {
+  const { page, ctx } = await open(t);
+  await page.click('#openSet'); await page.selectOption('#langSel', 'cs');
+  await page.waitForFunction(() => document.documentElement.lang === 'cs');
+  await page.click('#openSet');
+  assert.equal(await page.textContent('#privLink'), '🔒 Ochrana soukromí');
+  assert.match(await page.getAttribute('#privLink', 'href'), /^https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/privacy\.html\?lang=cs$/);
+  assert.equal(await page.getAttribute('#helpLink', 'target'), '_blank');
+  for (const name of ['privacy', 'support']) {
+    const p = await ctx.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400) errs.push(r.url()); });
+    await p.goto(base + name + '.html?lang=en');
+    assert.equal(await p.locator('article:visible').count(), 1);
+    assert.equal(await p.getAttribute('html', 'lang'), 'en');
+    assert.match(await p.textContent('article:visible h1'), name === 'privacy' ? /Privacy Policy/ : /Support/);
+    await p.click('.lang button[data-l="mn"]');
+    assert.equal(await p.locator('article:visible').getAttribute('lang'), 'mn');
+    assert.match(await p.locator('article:visible a[href*="' + (name === 'privacy' ? 'support' : 'privacy') + '.html"]').first().getAttribute('href'), /\?lang=mn$/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+    assert.deepEqual(errs, []); await p.close();
+  }
 });

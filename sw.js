@@ -1,5 +1,5 @@
 /* Элсэн цаг — service worker: works offline by caching every file the app needs. */
-const VERSION = "elsen-v8";
+const VERSION = "elsen-v9";
 const SHELL = [
   "./",
   "./index.html",
@@ -57,6 +57,18 @@ async function page(req) {
   return cached || net;
 }
 
+// Any other page (privacy.html, support.html): network first, its own cached copy when offline.
+async function other(req) {
+  const cache = await caches.open(VERSION);
+  try {
+    const res = await fetch(req, { cache: "no-cache" });
+    if (res.ok && new URL(req.url).origin === location.origin) cache.put(req, res.clone());
+    return res;
+  } catch (_) {
+    return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+  }
+}
+
 // Same-origin files: cache first, refresh in the background.
 async function asset(req) {
   const cache = await caches.open(VERSION);
@@ -69,7 +81,11 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (req.mode === "navigate") return e.respondWith(page(req));
+  if (req.mode === "navigate") {
+    // Only the app itself is "the page"; the privacy and support pages must never be stored as index.html.
+    const app = url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname);
+    return e.respondWith(app ? page(req) : other(req));
+  }
   if (url.origin === location.origin) return e.respondWith(asset(req));
 });
 

@@ -231,6 +231,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 .use{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
 .use b{color:var(--sand3);flex:none;min-width:80px}
 .status{font-size:13px;color:var(--mute);text-align:center;margin:10px 0}
+.legal{text-align:center;font-size:14px;color:var(--mute);margin:18px 0 6px}.legal a{color:var(--sand);display:inline-block;padding:8px 4px}
 .disclaim{font-size:12px;line-height:1.5;color:var(--mute);margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .tip{font-size:14px;line-height:1.5;padding:6px 0;color:var(--mute)}
 .tip::before{content:"• ";color:var(--sand)}
@@ -720,7 +721,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>🔊 Дуу ба чичиргээ</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
-    <div class="note">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай үед өнгөрсөн сануулгыг дараа нээхэд улаанаар тэмдэглэнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
+    <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай үед өнгөрсөн сануулгыг дараа нээхэд улаанаар тэмдэглэнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
+    <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="sub">Өгөгдөл</div>
     <div class="note" id="backupNote"></div>
     <button class="btn" id="exportBtn">💾 Нөөц хуулбар хадгалах</button>
@@ -736,6 +738,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <div class="note" id="installNote"></div>
       <button class="btn" id="installBtn" hidden>📲 Нүүр дэлгэцэнд суулгах</button>
     </div>
+    <p class="legal"><a id="privLink" href="https://abudhuu-arch.github.io/elsen-tsag/privacy.html" target="_blank" rel="noopener">🔒 Нууцлалын бодлого</a> · <a id="helpLink" href="https://abudhuu-arch.github.io/elsen-tsag/support.html" target="_blank" rel="noopener">💬 Тусламж</a></p>
     <button class="btn primary" id="save">Хадгалах</button>
     <button class="btn" id="close">Хаах</button>
   </div>
@@ -1989,7 +1992,10 @@ function nativePlan(){
     NativeApp.plan(out);
   }catch(e){console.warn(e)} },400);
 }
+// privacy and support pages open in the browser, in the app's language (the iOS app hands other sites to Safari)
+["privLink","helpLink"].forEach(id=>{const a=$(id); a.href=a.href.split("?")[0]+"?lang="+cfg.lang});
 if(window.NATIVE){
+  $("remNoteWeb").hidden=true; $("remNoteNat").hidden=false;
   NativeApp.notifReady.then(()=>{renderNotif(); nativePlan()});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible") nativePlan()});
 }
@@ -2011,7 +2017,7 @@ function reminderLabel(t,done,el){
 }
 function checkReminders(){
   const ns=nowSince(); if(ns===lastRemCheck) return; lastRemCheck=ns;
-  $("remHint").hidden=!cfg.tasks.some(t=>t.rem);
+  $("remHint").hidden=!!window.NATIVE||!cfg.tasks.some(t=>t.rem);   // the iOS app sends them while closed
   const k=dayKey(new Date()), done=hist[k]||{};
   if(!notified[k]) notified={[k]:{}};                 // keep only today's record
   const sent=notified[k], due=[], missed=[];

@@ -103,6 +103,7 @@ npm test
 | `splash/` | iPhone-ийн нээх үеийн дэлгэц |
 | `native.js` | iOS апп (Capacitor) давхарга: localStorage-ийг Preferences руу хуулах, апп хаалттай үеийн сануулга, нөөцийг хуваалцах. Вэб дээр юу ч хийхгүй |
 | `ios/`, `capacitor.config.json`, `package.json`, `scripts/build-web.mjs` | iOS апп. Заавар: [docs/IOS.md](docs/IOS.md) |
+| `privacy.html`, `support.html`, `docs.css`, `docs.js` | Нууцлалын бодлого ба тусламжийн хуудас (3 хэлээр, `?lang=mn/en/cs`). App Store-д эдгээрийн холбоосыг өгнө. Тохиргооны доод хэсгээс нээгдэнэ |
 | `tests/` | Автомат тест (зөвхөн хөгжүүлэлтэд) |
 | `docs/screenshots/` | iPhone ба Android хэмжээний дэлгэцийн зураг, 3 хэлээр |
 
