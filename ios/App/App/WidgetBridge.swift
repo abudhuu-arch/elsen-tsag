@@ -25,6 +25,7 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         store.set(json, forKey: "snapshot")
         WidgetCenter.shared.reloadAllTimelines()
+        if #available(iOS 17.0, *) { ElsenShortcuts.updateAppShortcutParameters() }   // Siri learns the habit names
         call.resolve()
     }
 

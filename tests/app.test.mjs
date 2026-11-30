@@ -1352,9 +1352,10 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{
  Filesystem:{writeFile:({path,data})=>call('fwrite',path,data).then(()=>({uri:'file:///cache/'+path}))},
  Share:{share:o=>call('share',o)},
  SplashScreen:{hide:o=>call('splash',o)},
- WidgetBridge:{update:({json})=>call('wupdate',json),takePending:()=>call('wtake').then(items=>({items}))}}}})()`;
+ WidgetBridge:{update:({json})=>call('wupdate',json),takePending:()=>call('wtake').then(items=>({items}))},
+ Speech:{available:({locale})=>call('savail',locale),start:({locale})=>call('slisten',locale),stop:()=>call('sstop')}}}})()`;
 function nativeApp(perm = 'granted') {
-  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [] };
+  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '' };
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
@@ -1372,6 +1373,9 @@ function nativeApp(perm = 'granted') {
         case 'splash': st.splash++; return;
         case 'wupdate': st.widget = JSON.parse(a); return;
         case 'wtake': { const t = st.ticks; st.ticks = []; return t; }
+        case 'savail': return { available: a !== 'mn-MN', onDevice: true };
+        case 'slisten': st.heard.push(a); if (a === 'mn-MN') throw Object.assign(new Error('UNSUPPORTED'), { code: 'UNSUPPORTED' }); return { text: st.say };
+        case 'sstop': return;
       }
     });
     await ctx.addInitScript(FAKE_CAP);
@@ -1492,6 +1496,30 @@ test('iOS widget: today is handed to the widget, ticks made on it come back into
   await page.evaluate(() => widgetPending());
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].a), undefined);
   await until(() => !nat.st.widget.done.a, 'snapshot follows');
+  // Siri / Shortcuts (BUD-82): habits carry their timer, answers come in the app's language, "start the timer" opens the app
+  assert.deepEqual(nat.st.widget.habits.map(h => h.min), [0, 0]);
+  assert.equal(nat.st.widget.l.sStatus, 'Өнөөдөр {a}/{b} хийсэн. Үлдсэн: {list}.');
+  assert.equal(nat.st.widget.l.sAlready, '«{name}» аль хэдийн хийгдсэн ✓');
+  nat.st.ticks = [{ k: '2026-11-18', id: 'a', action: 'timer' }];
+  await page.evaluate(() => widgetPending());
+  assert.ok(await page.evaluate(() => !!tm['2026-11-18'].a.run), 'timer started');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[0].min), 30);     // a habit without a timer gets 30 min
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].a), undefined);   // a timer request is not a tick
+});
+
+test('iOS voice: the 🎤 listens through the native plugin in the app language; an unknown language says so and leaves typing', async t => {
+  const nat = nativeApp();
+  const cfg = { dayStart: '00:00', v: 2, lang: 'en', onboarded: true, tasks: [{ id: 'r', name: 'Гүйх', lib: 'br', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { setup: nat.setup, time: new Date(2026, 10, 18, 12, 0) });
+  nat.st.say = 'Run done';
+  await page.click('#micBtn');
+  await until(async () => (await page.textContent('#voiceR')) === '✓ Run', 'ticked by voice');
+  assert.deepEqual(nat.st.heard, ['en-GB']);
+  assert.equal(await page.textContent('#voiceT'), '“Run done”');
+  await page.evaluate(() => { cfg.lang = 'mn'; });
+  await page.evaluate(() => voiceStart());
+  await until(async () => /танихгүй/.test(await page.textContent('#voiceSt')), 'Mongolian not recognised → message');
+  assert.ok(await page.isVisible('#voiceIn'));
 });
 
 test('iOS first start ends with how to add the widget; the web version has no such step', async t => {

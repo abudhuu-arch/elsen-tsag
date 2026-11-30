@@ -2377,20 +2377,25 @@ function widgetSync(){
     const k=dayKey(new Date()), list=cfg.tasks.filter(t=>t.link!=="water"), days={};
     for(let i=0;i<7;i++){const d=addDays(k,i); days[d]=list.filter(t=>i?isDue(t,d)&&d>=startOf(t):countsOn(t,d)).map(t=>t.id)}
     const wc=wordAt(new Date());
-    NativeApp.widget({v:1,day:k,word:wc?{w:wc.e[0],m:meaningOf(wc.e)}:null,dayStart:cfg.dayStart,habits:list.map(t=>({id:t.id,name:HN(t)})),days,done:{...(hist[k]||{})},streak:dayStreakN,
+    NativeApp.widget({v:1,day:k,word:wc?{w:wc.e[0],m:meaningOf(wc.e)}:null,dayStart:cfg.dayStart,habits:list.map(t=>({id:t.id,name:HN(t),min:t.min||0})),days,done:{...(hist[k]||{})},streak:dayStreakN,
       l:{title:T("Элсэн цаг"),desc:T("Өдрийн элсэн цаг ба өнөөдрийн дадал"),habits:T("Өнөөдрийн дадал"),empty:T("Өнөөдөр хийх дадал алга"),
-         open:T("Аппыг нээж дадлаа нэмээрэй"),allDone:T("Бүгдийг хийлээ ✓"),streak:T("өдөр дараалан"),streakTitle:T("Дараалал"),
+         open:T("Аппыг нээж дадлаа нэмээрэй"),allDone:T("Бүгдийг хийлээ ✓"),
+         // Siri / Shortcuts answers (ElsenIntents.swift), "{…}" filled in there
+         sLogged:"✓ {name}",sAlready:T("«{name}» аль хэдийн хийгдсэн ✓"),sStatus:T("Өнөөдөр {a}/{b} хийсэн. Үлдсэн: {list}."),sAll:T("Өнөөдөр бүгдийг хийлээ: {n}."),sNone:T("Өнөөдөр хийх дадал алга."),streak:T("өдөр дараалан"),streakTitle:T("Дараалал"),
          streakDesc:T("Бүх дадлаа хийсэн өдрүүд дараалан")}});
   }catch(e){console.warn(e)} },500);
 }
 async function widgetPending(){
   if(!window.NATIVE||!window.NativeApp||!NativeApp.widgetPending) return;
   const items=await NativeApp.widgetPending(); if(!items.length) return;
+  let timer=null;
   items.forEach(x=>{ if(!isObj(x)||!isKey(x.k)||!cfg.tasks.some(t=>t.id===x.id)) return;
+    if(x.action==="timer"){ timer=cfg.tasks.find(t=>t.id===x.id); return }      // Siri / Shortcuts: "start the timer" (opens the app)
     const d=hist[x.k]||(hist[x.k]={});
     if(x.done){ if(!d[x.id]) d[x.id]=isHM(x.at)?x.at:hhmm(new Date()) }
     else { delete d[x.id]; if(isObj(mini[x.k])&&mini[x.k][x.id]) setMini(x.id,x.k,false) } });
   store.set("elsen_hist",hist); renderTasks(); renderWeek();
+  if(timer){ if(!timer.min){ timer.min=30; store.set("elsen_cfg",cfg) } const s=tmGet(dayKey(new Date()),timer.id); if(!s.run) timerToggle(timer); showView("v-day") }
 }
 // Reminder text: the habit's own plan ("after work · at home") when it has one.
 function remBody(t){
@@ -3477,7 +3482,7 @@ async function voiceStart(){
       ? T("Таны утас энэ хэлийг танихгүй байна. Англи эсвэл чехээр хэлэх, эсвэл бичих боломжтой.")
       : code==="DENIED"||code==="not-allowed" ? T("Микрофоны зөвшөөрөл алга. Утасны тохиргооноос зөвшөөрнө үү.") : T("Сонсож чадсангүй. Дахин оролдоно уу.")) };
   if(eng==="native"){
-    try{ done((await NativeApp.speech.listen(VOICE_LOCALE())).trim()) }catch(e){ fail(e&&e.code) }
+    try{ done((await NativeApp.speech.listen(VOICE_LOCALE())).trim()) }catch(e){ fail(e&&(e.code||(/UNSUPPORTED|DENIED/.exec(String(e.message))||[])[0])) }
     return;
   }
   try{

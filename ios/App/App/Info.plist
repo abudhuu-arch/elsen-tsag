@@ -32,6 +32,19 @@
 	<string>The 🎤 button listens to a short command, like “Run done”. 🎤 товч богино тушаал сонсоно.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Your words are turned into a command on this phone (Apple speech recognition). Хэлсэн үгийг тань тушаал болгоно.</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Elsen Tsag</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>El-sen Tsag</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Sand Clock</string>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

@@ -100,6 +100,23 @@ Xcode 27-д тусдаа *Simulator* апп байхгүй. Симуляторы
 - Xcode → *Settings → Accounts*-д Apple ID нэвтэрсэн байх ёстой. Анх удаа build хийхэд Xcode App Group бүхий профайлыг автоматаар үүсгэнэ (`-allowProvisioningUpdates`).
 - Үнэгүй Personal Team App Group дэмжихгүй байвал App Store-ын төлбөртэй бүртгэл (BUD-28) хэрэгтэй.
 
+## 🎤 Дуугаар тушаах (BUD-81)
+
+- `ios/App/App/SpeechPlugin.swift`: Apple Speech. Утас дэмждэг хэлийг төхөөрөмж дээрээ (офлайн) таньдаг.
+  JS тал: `NativeApp.speech` (`native.js`), `voiceStart` / `parseVoice` (`index.html`).
+- Info.plist: `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`. Анх 🎤 дарахад утас зөвшөөрөл асууна.
+- Монгол хэлийг (mn-MN) iOS таних эсэхийг жинхэнэ утсан дээр шалгана. Танихгүй бол апп «танихгүй байна» гэж хэлээд бичих талбарыг үлдээнэ.
+
+## Siri, Shortcuts, Action товч (BUD-82)
+
+- `ios/App/App/ElsenIntents.swift` (iOS 17+): «Log a habit», «Start a habit timer», «What's left today».
+- Siri-д хэлэх нь: “Hey Siri, log Run in Elsen Tsag”, “Start Read a book timer in Elsen Tsag”, “What's left today in Elsen Tsag”.
+  Апп-ын ярианы нэр: «Elsen Tsag», «Sand Clock» (Info.plist → `INAlternativeAppNames`).
+- Виджеттэй ижил App Group-ээр ажиллана: тэмдэглэх үед апп нээгдэхгүй, ✓ нь «pending» болж хадгалагдана, апп нээгдэхэд түүхэнд нэмэгдэнэ.
+  Таймер апп-ыг нээнэ.
+- Siri зөвхөн өөрийн дэмждэг хэлээр ярина (монгол, чех биш). Shortcuts апп ба Action товчоор бүх хэлээр ажиллана, хариулт нь апп-ын хэлээр.
+- App Group шаардлагатай тул үнэгүй Personal Team-ээр суулгавал ажиллахгүй байж магадгүй (виджеттэй ижил).
+
 ## Тохиргоо
 
 - Bundle ID: `mn.elsentsag.app` (`capacitor.config.json` ба Xcode-д). App Store Connect-д бүртгэхээс өмнө өөрийнхөөрөө сольж болно.
