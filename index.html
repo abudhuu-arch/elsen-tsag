@@ -418,6 +418,13 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .journey .jrow{display:flex;gap:8px;flex-wrap:wrap}.journey .jrow .btn{flex:1;padding:9px;font-size:13px}
 .journey .pledge{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .journey .pd{display:flex;gap:6px;margin:8px 0}.journey .pd i{flex:1;height:8px;border-radius:4px;background:var(--line)}.journey .pd i.on{background:var(--sand)}
+.word{position:relative;margin:10px auto 0;max-width:340px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px 40px 10px 12px}
+.word .wk{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.word .wbody{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:4px 0}
+.word .ww{font-family:"Cormorant Garamond",serif;font-size:24px;color:var(--sand3)}.word .wp{font-size:13px;color:var(--dim)}
+.word .wsay{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer}
+.word .wm{font-size:14px;color:var(--ink);line-height:1.45}.word .wm i{display:block;color:var(--mute);margin-top:4px}
+.word .wrev{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.word .wrev .jrow{display:flex;gap:8px;margin-top:8px}.word .wrev .btn{flex:1;padding:8px}
 .minbtn{margin-top:8px;background:none;border:1px solid var(--line);color:var(--sand3);border-radius:10px;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
 .minute{text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .minute .mp{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
@@ -569,6 +576,14 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     </div>
     <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
     <div class="left" id="left"></div>
+    <div class="word" id="word" hidden>
+      <div class="wk" id="wordK"></div>
+      <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
+      <button class="wsay" id="wordSay" aria-label="Сонсох">🔊</button>
+      <div class="wm" id="wordM" hidden></div>
+      <button class="minbtn" id="revOpen" hidden></button>
+      <div class="wrev" id="wordRev" hidden></div>
+    </div>
   </div>
 
   <div class="now">
@@ -745,6 +760,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel"><option value="auto">Утасны тохиргоогоор</option><option value="24">24 цаг</option><option value="12">12 цаг (AM/PM)</option></select></div>
     <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel"><option value="auto">Бүс нутгаар</option><option value="1">Даваа</option><option value="0">Ням</option></select></div>
     <div class="row"><label>Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
+    <div class="row"><label for="wordSel">🗣 Ямар хэл сурах вэ? <small class="hint">Элсэн цагийн доор цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
     <div class="row"><label for="waterGoalIn">💧 Өдөрт уух ус <small class="hint">0 бол нуух</small></label><div class="pair"><input type="number" id="waterGoalIn" min="0" max="20" inputmode="numeric" style="width:70px">аяга</div></div>
     <label class="switch"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
     <div id="fixedSch">
@@ -816,6 +832,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 
 <script src="native.js"></script>
 <script src="i18n.js"></script>
+<script src="words.js"></script>
 <script>
 // A first start has no habits: the welcome screens help pick them. LEGACY_TASKS is the list early versions
 // started with; a saved setup from then that never stored its list keeps seeing (and keeps the history of) these.
@@ -909,6 +926,7 @@ function normDose(d){
 ["dayStart","sleepS","sleepE","workS","workE"].forEach(k=>{if(!isHM(cfg[k]))cfg[k]=DEFAULT[k]});
 if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
+if(!["","en","cs"].includes(cfg.wordLang)) cfg.wordLang="";                // word of the hour: language being learned
 cfg.rituals=cfg.rituals!==false;             // morning and evening minute reminders: on unless turned off
 if(!["auto","24","12"].includes(cfg.clock)) cfg.clock="auto";            // 24 h / 12 h AM-PM / as the phone does
 if(!["auto",0,1].includes(cfg.weekStart)) cfg.weekStart="auto";          // week starts Monday / Sunday / by region
@@ -1366,6 +1384,7 @@ function renderTasks(){
   if(typeof renderReview==="function") renderReview();
   if(typeof renderMorning==="function") renderMorning();
   if(typeof renderJourney==="function") renderJourney();
+  if(typeof renderWord==="function") renderWord();
   if(typeof renderSleep==="function") renderSleep();
   if(typeof renderWeekDay==="function") renderWeekDay();
   if(window.chalReady){renderLesson(); renderChal(); if(window.badgesReady) checkBadges()}            // set once the challenge data below has loaded
@@ -1433,6 +1452,71 @@ function renderReview(){
   $("rates").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-checked",!!v&&v.r===i+1));
   if(document.activeElement!==$("revNote")) $("revNote").value=v?v.n:"";
   $("revWhen").textContent=v?T("✓ Хадгалсан"):"";
+}
+
+/* ---------- word of the hour (BUD-77) and spaced review (BUD-78) ---------- */
+const WD_=typeof WORDS!=="undefined"?WORDS:{topics:{},en:{},cs:{}};
+const TOPICS=Object.keys(WD_.topics), REV_DAYS=[1,3,7,14,30];
+let words=store.get("elsen_words",{});
+if(!isObj(words)) words={};
+for(const l of ["en","cs"]){ if(!isObj(words[l])) words[l]={}; for(const w in words[l]){const v=words[l][w]; if(!isObj(v)||!isKey(v.d)||!(v.s>=0)) delete words[l][w]} }
+if(!isObj(words.rev)) words.rev={};
+const saveWords=()=>store.set("elsen_words",words);
+const meaningOf=e=>(cfg.wordLang==="en"?(LI()===2?e[3]:e[2]):(LI()===1?e[3]:e[2]));      // in the app's language (Mongolian otherwise)
+// The day's topic and the word for date d: one topic a day, a new word every hour
+function wordAt(d){
+  const L=cfg.wordLang&&WD_[cfg.wordLang]; if(!L||!TOPICS.length) return null;
+  const k=dayKey(d), n=daysBetween("2026-01-01",k), topic=TOPICS[((n%TOPICS.length)+TOPICS.length)%TOPICS.length], list=L[topic]||[];
+  if(!list.length) return null;
+  const e=list[(d.getHours()+n*7)%list.length];
+  return {topic,e,w:e[0]};
+}
+const dueWords=k=>Object.entries(words[cfg.wordLang]||{}).filter(([,v])=>v.d<=k).map(([w])=>w);
+const findWord=w=>{const L=WD_[cfg.wordLang]||{}; for(const t in L){const e=L[t].find(x=>x[0]===w); if(e) return e} return null};
+function sayWord(w){ try{ const u=new SpeechSynthesisUtterance(w); u.lang=cfg.wordLang==="cs"?"cs-CZ":"en-GB"; speechSynthesis.cancel(); speechSynthesis.speak(u) }catch(e){} }
+let wordOpen=false, wordShown="", revQ=null;
+function renderWord(){
+  const box=$("word"), cur=wordAt(new Date()); box.hidden=!cur; if(!cur) return;
+  if(cur.w!==wordShown){wordShown=cur.w; wordOpen=false}
+  $("wordK").textContent=`🗣 ${T("Цагийн үг")} · ${tx(WD_.topics[cur.topic])}`;
+  $("wordW").textContent=cur.e[0]; $("wordP").textContent=cur.e[1];
+  $("wordBtn").setAttribute("aria-expanded",String(wordOpen)); $("wordBtn").title=wordOpen?"":T("Эхлээд өөрөө санаад, дараа нь дарж утгыг нь үз");
+  const m=$("wordM"); m.hidden=!wordOpen;
+  if(wordOpen){m.textContent=meaningOf(cur.e); const i=document.createElement("i"); i.textContent=cur.e[4]; m.appendChild(i)}
+  const k=dayKey(new Date()), due=dueWords(k).length;
+  $("revOpen").hidden=!due||!!revQ; $("revOpen").textContent=T("🔁 Давтах үг: {n}",{n:due});
+  renderReviewWords();
+}
+// Seen a word (opened its meaning) → it joins the review: first again tomorrow.
+function learnWord(w){const L=words[cfg.wordLang]; if(!L[w]){L[w]={s:0,d:addDays(dayKey(new Date()),1)}; saveWords()}}
+$("wordBtn").onclick=()=>{wordOpen=!wordOpen; if(wordOpen) learnWord(wordShown); renderWord()};
+$("wordSay").onclick=()=>sayWord(wordShown);
+$("revOpen").onclick=()=>{revQ={list:dueWords(dayKey(new Date())),i:0,open:false}; renderWord()};
+function renderReviewWords(){
+  const box=$("wordRev"); box.hidden=!revQ; if(!revQ) return;
+  box.innerHTML="";
+  const w=revQ.list[revQ.i];
+  if(!w){ const d=document.createElement("div"); d.textContent=T("Өнөөдрийн давталт дууслаа ✓"); box.appendChild(d); setTimeout(()=>{revQ=null; renderWord()},1500); return }
+  const e=findWord(w)||[w,"","","",""];
+  const h=document.createElement("button"); h.className="wbody"; h.innerHTML=`<span class="ww"></span> <span class="wp"></span>`;
+  h.querySelector(".ww").textContent=w; h.querySelector(".wp").textContent=`${revQ.i+1}/${revQ.list.length}`;
+  h.onclick=()=>{revQ.open=true; renderReviewWords()}; box.appendChild(h);
+  if(revQ.open){
+    const m=document.createElement("div"); m.className="wm"; m.textContent=meaningOf(e); const i=document.createElement("i"); i.textContent=e[4]; m.appendChild(i); box.appendChild(m);
+    const row=document.createElement("div"); row.className="jrow";
+    [["✓ "+T("Мэдсэн"),true],["✗ "+T("Мэдээгүй"),false]].forEach(([lab,ok])=>{const b=document.createElement("button"); b.className="btn"+(ok?" primary":""); b.textContent=lab;
+      b.onclick=()=>{gradeWord(w,ok); revQ.i++; revQ.open=false; renderWord()}; row.appendChild(b)});
+    box.appendChild(row);
+  } else { const t=document.createElement("div"); t.className="small"; t.textContent=T("Утгыг нь санаад, дараа нь дарж шалга"); box.appendChild(t) }
+}
+// Known: next review after 1, 3, 7, 14, 30 days. Not known: back to the start, again tomorrow (and once more today).
+function gradeWord(w,ok){
+  const k=dayKey(new Date()), v=words[cfg.wordLang][w]||{s:0};
+  if(ok){ const s=Math.min(v.s,REV_DAYS.length-1); v.d=addDays(k,REV_DAYS[s]); v.s=v.s+1 }
+  else { v.s=0; v.d=addDays(k,1); if(revQ&&revQ.list.filter(x=>x===w).length<2) revQ.list.push(w) }
+  words[cfg.wordLang][w]=v; words.rev[k]=(words.rev[k]||0)+1; saveWords(); buzz(10);
+  if(words.rev[k]===10){ const t=cfg.tasks.find(t=>{const it=t.lib&&I18.library.find(x=>x.id===t.lib); return it&&it.cat==="lang"&&!t.link});
+    if(t&&!(hist[k]||{})[t.id]){ completeTask(k,t.id,new Date()); renderTasks(); renderWeek(); toast(T("10 үг давтлаа: «{name}» ✓",{name:t.name})) } }
 }
 
 /* ---------- morning minute: from waking (today's schedule) for 4 hours, or all day once answered ---------- */
@@ -1870,7 +1954,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview()}} }   // morning / evening minute appear on time
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -1902,7 +1986,7 @@ function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false;
   $("sandOn").checked=cfg.sandSound;
-  $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
+  $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
@@ -2062,7 +2146,7 @@ $("save").onclick=()=>{
   cfg.tasks=kept; applyDose();
   cfg.sound=$("soundOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
-  cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
+  cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
@@ -2238,7 +2322,8 @@ function widgetSync(){
   widgetSync.t=setTimeout(()=>{ try{
     const k=dayKey(new Date()), list=cfg.tasks.filter(t=>t.link!=="water"), days={};
     for(let i=0;i<7;i++){const d=addDays(k,i); days[d]=list.filter(t=>i?isDue(t,d)&&d>=startOf(t):countsOn(t,d)).map(t=>t.id)}
-    NativeApp.widget({v:1,day:k,dayStart:cfg.dayStart,habits:list.map(t=>({id:t.id,name:t.name})),days,done:{...(hist[k]||{})},streak:dayStreakN,
+    const wc=wordAt(new Date());
+    NativeApp.widget({v:1,day:k,word:wc?{w:wc.e[0],m:meaningOf(wc.e)}:null,dayStart:cfg.dayStart,habits:list.map(t=>({id:t.id,name:t.name})),days,done:{...(hist[k]||{})},streak:dayStreakN,
       l:{title:T("Элсэн цаг"),desc:T("Өдрийн элсэн цаг ба өнөөдрийн дадал"),habits:T("Өнөөдрийн дадал"),empty:T("Өнөөдөр хийх дадал алга"),
          open:T("Аппыг нээж дадлаа нэмээрэй"),allDone:T("Бүгдийг хийлээ ✓"),streak:T("өдөр дараалан"),streakTitle:T("Дараалал"),
          streakDesc:T("Бүх дадлаа хийсэн өдрүүд дараалан")}});
@@ -2259,6 +2344,8 @@ function remBody(t){
   const p=[t.after?T("{x} дараа",{x:t.after}):"",t.where||""].filter(Boolean).join(" · ");
   return p?p+" — "+w:w;
 }
+// "🗣 word — meaning" for a notification at time d (the word of that hour), or "".
+function wordLine(d){const c=wordAt(d); return c?`🗣 ${c.e[0]} — ${meaningOf(c.e)}`:""}
 function nativePlan(){
   if(!window.NATIVE) return;
   clearTimeout(nativePlan.t);
@@ -2273,10 +2360,10 @@ function nativePlan(){
       if(+at<=now) return; const k=dayKey(at);
       if((hist[k]||{})[t.id]||!isDue(t,k)) return;
       out.push({key:"rem-"+t.id+"-"+k,at:+at,title:"⏰ "+t.name,
-        body:remBody(t)}) });
+        body:[remBody(t),wordLine(at)].filter(Boolean).join("\n")}) });
     if(cfg.rituals) for(let i=0;i<7;i++){ const day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i), k=dayKey(new Date(day.getTime()+12*3600000)), s=sch(k);
       const am=atWall(day,s.sleepE), pm=atWall(day,(s.sleepS-60+1440)%1440);
-      if(+am>now&&!focus[k]) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:T("Өнөөдрийн ганц чухал зүйл юу вэ?")});
+      if(+am>now&&!focus[k]) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:[T("Өнөөдрийн ганц чухал зүйл юу вэ?"),wordLine(am)].filter(Boolean).join("\n")});
       if(+pm>now&&!review[k]) out.push({key:"pm-"+k,at:+pm,title:T("🌙 Оройн 1 минут"),body:T("Өнөөдөр ямар өдөр байв?")}) }
     out.sort((x,y)=>x.at-y.at);
     NativeApp.plan(out);
@@ -2571,6 +2658,8 @@ function renderMore(counted,today){
     tiles.push(tile(T("Нойр · дундаж"),Math.floor(m/60),T("ц {m}м",{m:m%60})+" · "+T("{n} шөнө",{n:sd.length})))}
   const rd=counted.filter(x=>review[x.k]);
   if(rd.length) tiles.push(tile(T("Өдрийн үнэлгээ"),(rd.reduce((a,x)=>a+review[x.k].r,0)/rd.length).toFixed(1),"/ 5 · "+T("{n} өдөр",{n:rd.length})));
+  if(cfg.wordLang){ const L=words[cfg.wordLang]||{}, n=Object.keys(L).length;
+    if(n) tiles.push(tile(T("Сурсан үг"),n,"· "+T("давтах {d}",{d:dueWords(today).length}))) }
   $("moreTiles").innerHTML=tiles.join(""); $("moreSec").hidden=!tiles.length;
 }
 $("mPrev").onclick=()=>{if(--statM<0){statM=11;statY--} statSel=null; renderStats()};
@@ -2857,7 +2946,7 @@ $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{
 renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
-const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey"];
+const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words"];
 function backupData(){
   const data={};
   DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});

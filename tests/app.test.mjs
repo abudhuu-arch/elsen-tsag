@@ -459,6 +459,57 @@ test('first week: one small new thing a day, day 3 warns about days 3–4; the 7
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_journey')));
 });
 
+test('word of the hour: a new word each hour on the topic of the day; tapping shows the meaning and adds it to review (1, 3, 7… days)', async t => {
+  const cfg = { dayStart: '00:00', v: 2, onboarded: true, lang: 'mn', wordLang: 'en',
+    tasks: [{ id: 'l', name: 'Шинэ үг цээжлэх', lib: 'lw', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))}}`, { time: new Date(2026, 10, 18, 9, 5) });
+  assert.ok(await page.isVisible('#word'));
+  const w1 = await page.textContent('#wordW');
+  assert.match(await page.textContent('#wordP'), /^\/.+\/$/);                          // IPA
+  assert.ok(await page.isHidden('#wordM'));                                           // try to remember first
+  await page.click('#wordBtn');
+  assert.ok(await page.isVisible('#wordM'));
+  const e = await page.evaluate(w => findWord(w), w1);
+  assert.equal(await page.evaluate(() => document.querySelector('#wordM').firstChild.textContent), e[2]);   // meaning in Mongolian
+  assert.deepEqual(await page.evaluate(w => words.en[w], w1), { s: 0, d: '2026-11-19' });
+  // the next hour brings another word
+  await page.clock.setFixedTime(new Date(2026, 10, 18, 10, 5)); await page.evaluate(() => tick());
+  assert.notEqual(await page.textContent('#wordW'), w1);
+  // tomorrow it is due: known → in 1 day, then 3; not known → back to tomorrow
+  await page.clock.setFixedTime(new Date(2026, 10, 19, 9, 0)); await page.evaluate(() => tick());
+  assert.equal(await page.textContent('#revOpen'), '🔁 Давтах үг: 1');
+  await page.click('#revOpen'); await page.click('#wordRev .wbody');
+  await page.locator('#wordRev .btn', { hasText: 'Мэдсэн' }).click();
+  assert.deepEqual(await page.evaluate(w => words.en[w], w1), { s: 1, d: '2026-11-20' });
+  await page.evaluate(w => gradeWord(w, true), w1);
+  assert.deepEqual(await page.evaluate(w => words.en[w], w1), { s: 2, d: '2026-11-22' });
+  await page.evaluate(w => gradeWord(w, false), w1);
+  assert.deepEqual(await page.evaluate(w => words.en[w], w1), { s: 0, d: '2026-11-20' });
+  // 10 reviews in a day tick the language habit
+  await page.evaluate(w => { for (let i = 0; i < 7; i++) gradeWord(w, true); }, w1);
+  assert.equal(await page.evaluate(() => words.rev['2026-11-19']), 10);
+  assert.ok(await page.evaluate(() => !!hist['2026-11-19'].l));
+  // stats and reminders carry it; off when no language is chosen
+  await page.click('nav.tabs [data-v="v-stat"]');
+  assert.match(await page.textContent('#moreTiles'), /Сурсан үг\s*1/);
+  assert.match(await page.evaluate(() => wordLine(new Date(2026, 10, 19, 18, 0))), /^🗣 \S/);
+  await page.evaluate(() => { cfg.wordLang = ''; renderWord(); });
+  assert.ok(await page.isHidden('#word'));
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_words')));
+});
+
+test('words: 8 topics × 20 words in English and Czech, every entry complete', () => {
+  const W = new Function(fs.readFileSync(path.join(ROOT, 'words.js'), 'utf8') + ';return WORDS')();
+  for (const l of ['en', 'cs']) {
+    assert.deepEqual(Object.keys(W[l]).sort(), Object.keys(W.topics).sort());
+    for (const [tp, list] of Object.entries(W[l])) {
+      assert.equal(list.length, 20, `${l}/${tp}`);
+      for (const e of list) assert.ok(e.length === 5 && e.every(x => typeof x === 'string' && x.trim()), `${l}/${tp}/${e[0]}`);
+      assert.equal(new Set(list.map(e => e[0])).size, list.length, `${l}/${tp} duplicates`);
+    }
+  }
+});
+
 test('sleep log: times give the duration, 7-day average, stats', async t => {
   const prev = { [keyAgo(1)]: { s: '22:00', w: '06:00' }, [keyAgo(2)]: { s: '00:30', w: '07:30' }, [keyAgo(9)]: { s: '20:00', w: '10:00' } };
   const { page } = await open(t, `()=>{localStorage.elsen_sleep=${JSON.stringify(JSON.stringify(prev))}}`);

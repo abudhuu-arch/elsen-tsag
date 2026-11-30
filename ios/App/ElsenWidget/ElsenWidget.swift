@@ -8,6 +8,7 @@ import AppIntents
 let elsenAppGroup = "group.mn.elsentsag.app"
 
 struct Habit: Codable, Hashable { let id: String; let name: String }
+struct WordSnap: Codable { let w: String; let m: String }
 
 struct Snapshot: Codable {
     var v: Int
@@ -18,6 +19,7 @@ struct Snapshot: Codable {
     var done: [String: String]         // habit id → "HH:mm" for `day`
     var streak: Int                    // whole-day streak as the app counts it
     var l: [String: String]            // labels in the app's language
+    var word: WordSnap?                // word of the hour, when the person is learning a language
 }
 
 enum Store {
@@ -77,6 +79,7 @@ struct DayEntry: TimelineEntry {
     let streak: Int
     let labels: [String: String]
     let hasData: Bool
+    var word: WordSnap? = nil
 
     var doneCount: Int { items.filter { $0.done }.count }
 
@@ -88,7 +91,7 @@ struct DayEntry: TimelineEntry {
         let done = key == s.day ? s.done : [:]
         let due = s.days[key] ?? []
         let items = due.compactMap { id in s.habits.first { $0.id == id } }.map { Item(habit: $0, done: done[$0.id] != nil) }
-        return DayEntry(date: date, fraction: Store.dayFraction(date, start), items: items, streak: s.streak, labels: s.l, hasData: true)
+        return DayEntry(date: date, fraction: Store.dayFraction(date, start), items: items, streak: s.streak, labels: s.l, hasData: true, word: s.word)
     }
 }
 
@@ -227,6 +230,9 @@ struct DayView: View {
                             ForEach(Array(entry.items.prefix(limit)), id: \.self) { HabitRow(habit: $0.habit, done: $0.done) }
                             if entry.items.count > limit { Text("+\(entry.items.count - limit)").font(.system(size: 11)).foregroundStyle(mute) }
                             if entry.doneCount == entry.items.count { Text(entry.labels["allDone"] ?? "✓").font(.system(size: 11)).foregroundStyle(ok) }
+                        }
+                        if let w = entry.word, family == .systemLarge {
+                            Text("🗣 \(w.w) — \(w.m)").font(.system(size: 12)).foregroundStyle(sand).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }

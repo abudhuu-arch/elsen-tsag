@@ -9,6 +9,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "www");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-for (const f of ["index.html", "i18n.js", "native.js", "manifest.json", "icons", "fonts"])
+for (const f of ["index.html", "i18n.js", "words.js", "native.js", "manifest.json", "icons", "fonts"])
   cpSync(join(root, f), join(out, f), { recursive: true });
 console.log("www/ ready");
