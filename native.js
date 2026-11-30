@@ -156,6 +156,22 @@
     stop: () => SP.stop().catch(() => {})
   } : null;
 
+  /* ---------- over-the-air updates from GitHub Pages (ios/App/App/LiveUpdate.swift, BUD-87) ---------- */
+  const LU = Plug.LiveUpdate || (typeof C.nativePromise === "function" ? {
+    info: () => C.nativePromise("LiveUpdate", "info", {}),
+    check: () => C.nativePromise("LiveUpdate", "check", {}),
+    apply: () => C.nativePromise("LiveUpdate", "apply", {}),
+    ok: () => C.nativePromise("LiveUpdate", "ok", {})
+  } : null);
+  // An app built before this plugin existed simply has no updates: every call answers "nothing".
+  const safe = (fn, dflt) => async () => { try { return (await fn()) || dflt; } catch (e) { return dflt; } };
+  NativeApp.update = LU ? {
+    info: safe(() => LU.info(), {}),
+    check: safe(() => LU.check(), { status: "error" }),   // {status: none | ready | app | busy | error, version}
+    apply: safe(() => LU.apply(), { applied: false }),    // the page reloads with the new files
+    ok: safe(() => LU.ok(), {})                           // this version drew fine: keep it
+  } : null;
+
   /* ---------- files: the backup goes out through the share sheet ---------- */
   NativeApp.shareFile = async (name, text, title) => {
     const { uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });

@@ -45,8 +45,16 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
 
 /// The app's web view controller; registers the plugins that live in this app (not in npm packages).
 class MainViewController: CAPBridgeViewController {
+    /// The web files to load: the app's own, or a version downloaded over the air (LiveUpdate.swift).
+    override open func instanceDescriptor() -> InstanceDescriptor {
+        let d = super.instanceDescriptor()
+        if let dir = LiveUpdate.launchDirectory() { d.appLocation = dir }
+        return d
+    }
+
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(SpeechPlugin())
+        bridge?.registerPluginInstance(LiveUpdatePlugin())
     }
 }

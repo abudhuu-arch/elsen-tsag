@@ -835,6 +835,11 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <div class="note" id="installNote"></div>
       <button class="btn" id="installBtn" hidden>📲 Нүүр дэлгэцэнд суулгах</button>
     </div>
+    <div id="otaSec" hidden>
+      <div class="sub">Шинэчлэлт</div>
+      <div class="note" id="otaNote"></div>
+      <button class="btn" id="otaBtn">🔄 Шинэчлэлт шалгах</button>
+    </div>
     <p class="legal"><a id="privLink" href="https://abudhuu-arch.github.io/elsen-tsag/privacy.html" target="_blank" rel="noopener">🔒 Нууцлалын бодлого</a> · <a id="helpLink" href="https://abudhuu-arch.github.io/elsen-tsag/support.html" target="_blank" rel="noopener">💬 Тусламж</a></p>
     <button class="btn primary" id="save">Хадгалах</button>
     <button class="btn" id="close">Хаах</button>
@@ -2430,11 +2435,38 @@ function nativePlan(){
 }
 // privacy and support pages open in the browser, in the app's language (the iOS app hands other sites to Safari)
 ["privLink","helpLink"].forEach(id=>{const a=$(id); a.href=a.href.split("?")[0]+"?lang="+cfg.lang});
+let otaLast=0, otaVer="", otaBusy=false;  // over-the-air updates, below
 if(window.NATIVE){
   $("remNoteWeb").hidden=true; $("remNoteNat").hidden=false;
   NativeApp.notifReady.then(()=>{renderNotif(); nativePlan()});
   NativeApp.storageReady.then(()=>{widgetPending(); widgetSync()});
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){nativePlan(); widgetPending()} else widgetSync()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){nativePlan(); widgetPending(); otaCheck(false)} else widgetSync()});
+  if(NativeApp.update) otaStart();
+}
+/* ---------- the iOS app updates itself over the air from GitHub Pages (BUD-87) ----------
+   The page says ok() once it has drawn (a broken new version is rolled back by the app), then looks for a
+   new version on start, when it comes back to the screen (at most every 30 min) and from Settings. */
+function otaNote(msg){ $("otaNote").textContent=[T("Хувилбар {v}",{v:otaVer||"—"}),msg].filter(Boolean).join(" · ") }
+function otaStart(){
+  $("otaSec").hidden=false; otaNote(T("Шинэ хувилбар интернэтээр өөрөө татагдана."));
+  addEventListener("load",()=>NativeApp.storageReady.then(()=>requestAnimationFrame(async()=>{
+    const r=await NativeApp.update.ok(); otaVer=String(r.running||"").slice(0,7); otaNote(T("Шинэ хувилбар интернэтээр өөрөө татагдана."));
+    setTimeout(()=>otaCheck(false),3000);
+  })));
+  $("otaBtn").onclick=()=>otaCheck(true);
+}
+async function otaCheck(asked){
+  if(!window.NATIVE||!NativeApp.update||otaBusy) return;
+  if(!asked&&Date.now()-otaLast<30*60000) return;
+  otaBusy=true; otaLast=Date.now();
+  if(asked) otaNote(T("Шалгаж байна…"));
+  const r=await NativeApp.update.check(); otaBusy=false;
+  if(r.status==="ready"){
+    otaNote(T("Шинэ хувилбар бэлэн боллоо"));
+    toast(T("Шинэ хувилбар бэлэн боллоо"),T("Шинэчлэх"),()=>NativeApp.update.apply(),0);
+  }else if(r.status==="app") otaNote(T("Шинэ хувилбарт апп-аа App Store-оос шинэчлэх хэрэгтэй."));
+  else if(r.status==="error") otaNote(asked?T("Интернэтэд холбогдож чадсангүй. Дараа дахин оролдоно."):"");
+  else if(r.status==="none") otaNote(asked?T("Хамгийн сүүлийн хувилбар байна ✓"):T("Шинэ хувилбар интернэтээр өөрөө татагдана."));
 }
 function remEditor(t){
   const l=document.createElement("label"); l.innerHTML=`<span>⏰ ${T("Сануулга")}</span>`;

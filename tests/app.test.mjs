@@ -1353,9 +1353,10 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{
  Share:{share:o=>call('share',o)},
  SplashScreen:{hide:o=>call('splash',o)},
  WidgetBridge:{update:({json})=>call('wupdate',json),takePending:()=>call('wtake').then(items=>({items}))},
- Speech:{available:({locale})=>call('savail',locale),start:({locale})=>call('slisten',locale),stop:()=>call('sstop')}}}})()`;
+ Speech:{available:({locale})=>call('savail',locale),start:({locale})=>call('slisten',locale),stop:()=>call('sstop')},
+ LiveUpdate:{info:()=>call('uinfo'),check:()=>call('ucheck'),apply:()=>call('uapply'),ok:()=>call('uok')}}}})()`;
 function nativeApp(perm = 'granted') {
-  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '' };
+  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '', ota: { status: 'none', checks: 0, ok: 0, applied: 0 } };
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
@@ -1376,6 +1377,10 @@ function nativeApp(perm = 'granted') {
         case 'savail': return { available: a !== 'mn-MN', onDevice: true };
         case 'slisten': st.heard.push(a); if (a === 'mn-MN') throw Object.assign(new Error('UNSUPPORTED'), { code: 'UNSUPPORTED' }); return { text: st.say };
         case 'sstop': return;
+        case 'uinfo': return { running: 'abc1234def56', bundled: 'abc1234def56' };
+        case 'ucheck': st.ota.checks++; return { status: st.ota.status, version: '0123456789ab' };
+        case 'uapply': st.ota.applied++; return { applied: true };
+        case 'uok': st.ota.ok++; return { running: 'abc1234def56' };
       }
     });
     await ctx.addInitScript(FAKE_CAP);
@@ -1522,6 +1527,40 @@ test('iOS voice: the 🎤 listens through the native plugin in the app language;
   assert.ok(await page.isVisible('#voiceIn'));
 });
 
+test('iOS over-the-air update (BUD-87): the page says it drew, finds a new version, offers it; Settings checks on request', async t => {
+  const nat = nativeApp();
+  nat.st.ota.status = 'ready';
+  const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { setup: nat.setup });
+  await until(() => nat.st.ota.ok === 1, 'ok() once the page has drawn');
+  await until(() => nat.st.ota.checks === 1, 'looks for a new version after start', 8000);
+  await until(async () => (await page.textContent('#toastMsg')) === 'Шинэ хувилбар бэлэн боллоо', 'offered');
+  await page.click('#toastBtn');
+  await until(() => nat.st.ota.applied === 1, 'applied on the button');
+  // Settings: version and a check on request
+  nat.st.ota.status = 'none';
+  await page.click('#openSet');
+  assert.ok(await page.isVisible('#otaSec'));
+  await page.click('#otaBtn');
+  await until(async () => /Хувилбар abc1234 · Хамгийн сүүлийн хувилбар байна ✓/.test(await page.textContent('#otaNote')), 'up to date');
+  nat.st.ota.status = 'app';
+  await page.click('#otaBtn');
+  await until(async () => /App Store/.test(await page.textContent('#otaNote')), 'needs a new app');
+  // coming back to the screen does not check again within 30 min
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  assert.equal(nat.st.ota.checks, 3);
+  // the data is untouched by all of it
+  assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.elsen_cfg)).tasks.map(x => x.id), ['a']);
+});
+
+test('update.json lists every web file with its sha256 (run npm run build before committing)', async () => {
+  const { manifest } = await import('../scripts/build-web.mjs');
+  const live = JSON.parse(fs.readFileSync(path.join(ROOT, 'update.json'), 'utf8'));
+  assert.deepEqual(live, manifest(), 'update.json is out of date: run npm run build');
+  for (const f of ['index.html', 'i18n.js', 'words.js', 'native.js', 'fonts/fonts.css']) assert.ok(live.files[f], f);
+  assert.equal(live.minNative, 1);
+});
+
 test('iOS first start ends with how to add the widget; the web version has no such step', async t => {
   const nat = nativeApp();
   const { page } = await open(t, null, { setup: nat.setup, fresh: true, time: new Date(2026, 10, 18, 12, 0) });
@@ -1541,6 +1580,7 @@ test('web: the medical note is there in every language and native.js stays out o
   await page.click('#openSet'); await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.match(await page.textContent('#v-food .disclaim'), /not medical advice/);
+  assert.ok(await page.isHidden('#otaSec'), 'the web version updates through its service worker, no update section');
 });
 
 test('privacy and support pages: one language at a time, the other page keeps it; linked from Settings', async t => {

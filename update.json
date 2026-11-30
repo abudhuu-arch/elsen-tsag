@@ -1,0 +1,26 @@
+{
+ "version": "8a3a852213b2",
+ "minNative": 1,
+ "files": {
+  "index.html": "82ff508037fcd1b72eec1cb85dd4c4d30f962e040e6488c2c66f2a573deb45f0",
+  "i18n.js": "53679b50883a051a2a5d66f88abdaea012e8cc033bf7478fe6e2dae7173799f7",
+  "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
+  "native.js": "d41c9efcd31a077e5962f8b00867ebe6a0b36c9e5bb92b47d5b1c350498bdae8",
+  "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",
+  "icons/apple-touch-icon.png": "7984779a11d2263cf28cc8d6a33c0a33109c70465608e1aa6f40f2871623fa37",
+  "icons/badge-96.png": "2b2b63df9c7dd42a0c260b2cd1ca2cc2d383dacae62e947c8cbe9db50fff8181",
+  "icons/favicon-32.png": "a48afbccbc370d1b31c57845f84733198e741e021b441586dd5aaa061870faeb",
+  "icons/icon-192.png": "35ea829f7a6f5e6f1b5a9492e639e48fd018e85f5b302e1a210e2e8c901ef1ec",
+  "icons/icon-512.png": "0288ed0a868738e9ed0cd468fd48f05f083071f1cb9a2a1090e27832459b3328",
+  "icons/icon-maskable-192.png": "01a01d4676db876b2419d469654642b34e5af6c9b0e9a64b447bb4ff7c2253a7",
+  "icons/icon-maskable-512.png": "5067ad77c229453e745bd30a3db995a031457e07398904a2dddab4149ed7f3b7",
+  "icons/icon.svg": "febbe40c481870c4da032c37b041d2c3ed02b34bf39cc5409ffe35d72bfae53e",
+  "fonts/cormorant-garamond-cyrillic-ext.woff2": "d04439363ec805132dc6c6e6a925f76efe17646f9811af8e10e218ea3dba5335",
+  "fonts/cormorant-garamond-cyrillic.woff2": "d81372bae1f872f1418c0b7eb412f8a92a156a950fda8d2383701c75d38969df",
+  "fonts/cormorant-garamond-latin.woff2": "5d618c462b7a5b74f442e1548880086af71764d9cc7d35c16ab45353da934621",
+  "fonts/fonts.css": "75dd0feb1190a05977571828e5b0194acf5b2fa5ef1e7d0769902d21b15ea122",
+  "fonts/manrope-cyrillic-ext.woff2": "347c589d57130c68f9829c2cd24969eed590328078ff921ca6000a56e5a2cc84",
+  "fonts/manrope-cyrillic.woff2": "93bef303b8220d2f59dbe8db119891c9f38d94f48a26d373c28256fb2b50cba7",
+  "fonts/manrope-latin.woff2": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+ }
+}
