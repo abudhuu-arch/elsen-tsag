@@ -132,6 +132,18 @@
     } catch (e) { console.warn("native plan", e); }
   }));
 
+  /* ---------- widgets: today's snapshot out, ticks made on the widget back in ---------- */
+  // A plugin of this app (not an npm package): the bridge may not have made a proxy for it, so call it directly.
+  const W = Plug.WidgetBridge || (typeof C.nativePromise === "function" ? {
+    update: o => C.nativePromise("WidgetBridge", "update", o),
+    takePending: () => C.nativePromise("WidgetBridge", "takePending", {})
+  } : null);
+  NativeApp.widget = snap => { if (W) W.update({ json: JSON.stringify(snap) }).catch(() => {}); };
+  NativeApp.widgetPending = async () => {
+    if (!W) return [];
+    try { const r = await W.takePending(); return Array.isArray(r && r.items) ? r.items : []; } catch (e) { return []; }
+  };
+
   /* ---------- files: the backup goes out through the share sheet ---------- */
   NativeApp.shareFile = async (name, text, title) => {
     const { uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });

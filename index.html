@@ -421,6 +421,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .langs{display:grid;gap:8px;margin-top:8px}
 .langs button{text-align:left}
 .langs button.on{border-color:var(--sand);background:rgba(227,178,107,.12)}
+.onbsteps{margin:14px 0 0;padding-left:22px;line-height:1.5;color:var(--ink)}
+.onbsteps li{margin:6px 0}
 .onbcats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .onbcats button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 10px;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
 .onbcats button span{font-size:28px}
@@ -1720,6 +1722,7 @@ function renderWeek(){
     if(tot&&c===tot) s++; else if(i===0) continue; else if(!tot&&k>=firstUseKey()) continue; else if(ok) continue; else break;
   }
   $("streak").innerHTML = s ? T("<b>{n}</b> өдөр дараалан бүгдийг биелүүлсэн",{n:s}) : T("Өнөөдрөөс дараалал эхлүүлээрэй");
+  dayStreakN=s; widgetSync();
 }
 
 /* ---------- tick ---------- */
@@ -2095,6 +2098,31 @@ $("notifTest").onclick=async()=>{unlockAudio(); chime();
   if(!await notify(T("Элсэн цаг"),T("Сануулга ингэж харагдана ⏳"),"test")) toast(T("Мэдэгдэл илгээж чадсангүй"))};
 // iOS app: the system shows reminders and timer ends while the app is closed. Plan the next 7 days again
 // whenever habits, history, timers or rest days change, and when the app comes back to the screen.
+/* ---------- iOS home and lock screen widgets ---------- */
+// The widget reads a snapshot of today (and which habits are due the next 6 days, so it stays right when
+// the app isn't opened); ticks made on the widget come back as "pending" and are written into the history here.
+var dayStreakN=0;                                  // var: renderWeek may run before this line
+function widgetSync(){
+  if(!window.NATIVE||!window.NativeApp||!NativeApp.widget) return;
+  clearTimeout(widgetSync.t);
+  widgetSync.t=setTimeout(()=>{ try{
+    const k=dayKey(new Date()), list=cfg.tasks.filter(t=>t.link!=="water"), days={};
+    for(let i=0;i<7;i++){const d=addDays(k,i); days[d]=list.filter(t=>i?isDue(t,d)&&d>=startOf(t):countsOn(t,d)).map(t=>t.id)}
+    NativeApp.widget({v:1,day:k,dayStart:cfg.dayStart,habits:list.map(t=>({id:t.id,name:t.name})),days,done:{...(hist[k]||{})},streak:dayStreakN,
+      l:{title:T("Элсэн цаг"),desc:T("Өдрийн элсэн цаг ба өнөөдрийн дадал"),habits:T("Өнөөдрийн дадал"),empty:T("Өнөөдөр хийх дадал алга"),
+         open:T("Аппыг нээж дадлаа нэмээрэй"),allDone:T("Бүгдийг хийлээ ✓"),streak:T("өдөр дараалан"),streakTitle:T("Дараалал"),
+         streakDesc:T("Бүх дадлаа хийсэн өдрүүд дараалан")}});
+  }catch(e){console.warn(e)} },500);
+}
+async function widgetPending(){
+  if(!window.NATIVE||!window.NativeApp||!NativeApp.widgetPending) return;
+  const items=await NativeApp.widgetPending(); if(!items.length) return;
+  items.forEach(x=>{ if(!isObj(x)||!isKey(x.k)||!cfg.tasks.some(t=>t.id===x.id)) return;
+    const d=hist[x.k]||(hist[x.k]={});
+    if(x.done){ if(!d[x.id]) d[x.id]=isHM(x.at)?x.at:hhmm(new Date()) }
+    else { delete d[x.id]; if(isObj(mini[x.k])&&mini[x.k][x.id]) setMini(x.id,x.k,false) } });
+  store.set("elsen_hist",hist); renderTasks(); renderWeek();
+}
 // Reminder text: the habit's own plan ("after work · at home") when it has one.
 function remBody(t){
   const w=t.min?T("{n} минутын таймераа эхлүүлэх цаг боллоо",{n:t.min}):T("Хийх цаг боллоо");
@@ -2125,7 +2153,8 @@ function nativePlan(){
 if(window.NATIVE){
   $("remNoteWeb").hidden=true; $("remNoteNat").hidden=false;
   NativeApp.notifReady.then(()=>{renderNotif(); nativePlan()});
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible") nativePlan()});
+  NativeApp.storageReady.then(()=>{widgetPending(); widgetSync()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){nativePlan(); widgetPending()} else widgetSync()});
 }
 function remEditor(t){
   const l=document.createElement("label"); l.innerHTML=`<span>⏰ ${T("Сануулга")}</span>`;
@@ -3023,7 +3052,7 @@ function renderMonthStory(y,m,counted,full,best,avg,prev){
 let onb={step:0,cats:[],picks:[]};
 try{const o=JSON.parse(sessionStorage.getItem("elsen_onb")||"null"); if(isObj(o)) onb={...onb,...o}}catch(e){}
 const saveOnb=()=>{try{sessionStorage.setItem("elsen_onb",JSON.stringify(onb))}catch(e){}};
-const ONB_STEPS=()=>I18.library.length?["hi","cats","picks","day"]:["hi","day"];
+const ONB_STEPS=()=>[...(I18.library.length?["hi","cats","picks","day"]:["hi","day"]),...(window.NATIVE?["widget"]:[])];
 const ONB_MAX=3;
 function showOnb(){$("onb").hidden=false; document.body.classList.add("noscroll"); renderOnb()}
 function renderOnb(){
@@ -3072,6 +3101,14 @@ function renderOnb(){
     h("div",T("{n}/3 сонгосон",{n:onb.picks.length})).className="small";
     body.appendChild(list);
     $("onbNext").disabled=!onb.picks.length;
+  } else if(st==="widget"){
+    h("div","🧩").className="onbglass";
+    h("h2",T("Нүүр дэлгэцэнд виджет нэм"),"onbTitle");
+    h("p",T("Аппыг нээлгүйгээр элсэн цаг, өнөөдрийн дадлаа харж, ✓ дарж тэмдэглэнэ."));
+    const ol=document.createElement("ol"); ol.className="onbsteps";
+    [T("Нүүр дэлгэцийн хоосон хэсгийг удаан дар"),T("Зүүн дээд буланд «+» (Edit → Add Widget) дар"),T("«Элсэн цаг»-ийг хайж, хэмжээгээ сонгоод «Add Widget» дар"),
+     T("Түгжээтэй дэлгэцэнд: түгжээтэй дэлгэцийг удаан дарж «Customize» → дарааллын виджет")].forEach(x=>{const li=document.createElement("li"); li.textContent=x; ol.appendChild(li)});
+    body.appendChild(ol);
   } else {
     h("h2",T("Таны өдөр"),"onbTitle");
     h("p",T("Хэзээ унтаж, хэзээ ажилладгаа оруулбал өдрийн элсэн цаг чиний хэмнэлээр урсана."));
@@ -3096,8 +3133,9 @@ function endOnb(apply){
   drawBar(); renderTasks(); renderWeek(); tick();
   if(apply&&cfg.tasks.length) toast(T("Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳"));
 }
-$("onbNext").onclick=()=>{const n=ONB_STEPS().length; if(onb.step>=n-1){
-    ["sleepS","sleepE","workS","workE"].forEach(k=>{const i=$("onb_"+k); if(i&&isHM(i.value)) (onb.day=onb.day||{})[k]=i.value});
+$("onbNext").onclick=()=>{const n=ONB_STEPS().length;
+  ["sleepS","sleepE","workS","workE"].forEach(k=>{const i=$("onb_"+k); if(i&&isHM(i.value)) (onb.day=onb.day||{})[k]=i.value});
+  if(onb.step>=n-1){
     endOnb(true)} else {onb.step++; saveOnb(); renderOnb(); $("onb").scrollTop=0}};
 $("onbBack").onclick=()=>{if(onb.step>0){onb.step--; saveOnb(); renderOnb()}};
 $("onbSkip").onclick=()=>endOnb(false);

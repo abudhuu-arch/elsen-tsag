@@ -1093,9 +1093,10 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{
   schedule:({notifications})=>call('lschedule',notifications.map(n=>({...n,at:+new Date(n.schedule.at)})))},
  Filesystem:{writeFile:({path,data})=>call('fwrite',path,data).then(()=>({uri:'file:///cache/'+path}))},
  Share:{share:o=>call('share',o)},
- SplashScreen:{hide:o=>call('splash',o)}}}})()`;
+ SplashScreen:{hide:o=>call('splash',o)},
+ WidgetBridge:{update:({json})=>call('wupdate',json),takePending:()=>call('wtake').then(items=>({items}))}}}})()`;
 function nativeApp(perm = 'granted') {
-  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0 };
+  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [] };
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
@@ -1111,6 +1112,8 @@ function nativeApp(perm = 'granted') {
         case 'fwrite': st.file = { path: a, data: b }; return;
         case 'share': st.shared.push(a); return;
         case 'splash': st.splash++; return;
+        case 'wupdate': st.widget = JSON.parse(a); return;
+        case 'wtake': { const t = st.ticks; st.ticks = []; return t; }
       }
     });
     await ctx.addInitScript(FAKE_CAP);
@@ -1206,6 +1209,44 @@ test('iOS app: food plan never asks Claude, shows the medical note; backup goes 
   assert.match(nat.st.file.path, /^elsen-tsag-\d{4}-\d\d-\d\d\.json$/);
   assert.deepEqual(JSON.parse(nat.st.file.data).data.elsen_hist, { [keyAgo(1)]: { t1: '08:00' } });
   assert.deepEqual(nat.st.shared[0].files, ['file:///cache/' + nat.st.file.path]);
+});
+
+test('iOS widget: today is handed to the widget, ticks made on it come back into the history; first start explains it', async t => {
+  const nat = nativeApp();
+  nat.st.ticks = [{ k: '2026-11-18', id: 'b', done: true, at: '07:10' }, { k: '2026-11-18', id: 'x', done: true, at: '07:11' }];   // x: unknown, ignored
+  const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [
+    { id: 'a', name: 'Ном унших', start: '2026-11-01' }, { id: 'b', name: 'Алхах', start: '2026-11-01', freq: { t: 'days', d: [3, 5] } },
+    { id: 'w', name: 'Ус уух 8 аяга', start: '2026-11-01', link: 'water' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=JSON.stringify({'2026-11-18':{a:'06:30'}})}`,
+    { setup: nat.setup, time: new Date(2026, 10, 18, 12, 0) });                         // Wednesday
+  await until(() => nat.st.widget && nat.st.widget.done.b, 'snapshot with the widget tick');
+  const w = nat.st.widget;
+  assert.equal(w.day, '2026-11-18');
+  assert.deepEqual(w.habits.map(h => h.id), ['a', 'b']);                               // the water counter is not ticked on the widget
+  assert.deepEqual(w.days['2026-11-18'], ['a', 'b']);
+  assert.deepEqual(w.days['2026-11-19'], ['a']);                                        // walking: Wednesdays and Fridays
+  assert.deepEqual(w.days['2026-11-20'], ['a', 'b']);
+  assert.equal(w.l.habits, 'Өнөөдрийн дадал');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].b), '07:10');
+  assert.match(await page.locator('#tasks .task[data-id="b"]').getAttribute('class'), /\bdone\b/);
+  // unticked on the widget later
+  nat.st.ticks = [{ k: '2026-11-18', id: 'a', done: false, at: '12:01' }];
+  await page.evaluate(() => widgetPending());
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].a), undefined);
+  await until(() => !nat.st.widget.done.a, 'snapshot follows');
+});
+
+test('iOS first start ends with how to add the widget; the web version has no such step', async t => {
+  const nat = nativeApp();
+  const { page } = await open(t, null, { setup: nat.setup, fresh: true, time: new Date(2026, 10, 18, 12, 0) });
+  assert.equal(await page.evaluate(() => ONB_STEPS().at(-1)), 'widget');
+  await page.evaluate(() => { onb.step = ONB_STEPS().length - 1; renderOnb(); });
+  assert.equal(await page.textContent('#onbTitle'), 'Add a widget to your Home Screen');   // a new phone in English
+  assert.equal(await page.locator('#onbBody .onbsteps li').count(), 4);
+  await page.click('#onbNext');
+  assert.ok(await page.isHidden('#onb'));
+  const { page: web } = await open(t, null, { fresh: true });
+  assert.ok(!(await web.evaluate(() => ONB_STEPS())).includes('widget'));
 });
 
 test('web: the medical note is there in every language and native.js stays out of the way', async t => {
