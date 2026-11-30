@@ -409,6 +409,10 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .lesson{background:linear-gradient(180deg,rgba(227,178,107,.08),rgba(227,178,107,.02));border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:4px 0 6px;text-align:center}
 .lesson .lk{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
 .lesson .lt{font-size:15px;line-height:1.45;color:var(--ink);margin-top:4px}
+.morning{margin:6px 0}.morning .mh2{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.morning label{display:block;font-size:15px;color:var(--ink);margin-bottom:8px}.morning .amrow{display:flex;gap:8px;align-items:stretch}.morning .amrow input{flex:1;min-width:0;width:auto}.morning .amrow .btn{flex:none;width:auto;padding:10px 16px}
+.morning .amf{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);cursor:pointer}.morning .amf .box{width:22px;height:22px}
+.morning .amf[aria-checked=true] .box{background:var(--ok);border-color:var(--ok)}.morning .amf[aria-checked=true] #amText{text-decoration:line-through;color:var(--mute)}
 .minbtn{margin-top:8px;background:none;border:1px solid var(--line);color:var(--sand3);border-radius:10px;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
 .minute{text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .minute .mp{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
@@ -503,6 +507,13 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   <div class="view on" id="v-day">
   <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div>
     <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div></div>
+  <div class="card morning" id="morning" hidden>
+    <div class="mh2">☀️ Өглөөний 1 минут</div>
+    <div id="amAsk"><label for="amIn">Өнөөдрийн ганц чухал зүйл юу вэ?</label>
+      <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
+    <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
+    <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
+  </div>
   <div class="hero">
     <div class="hg" id="hg" aria-hidden="true">
     <svg class="ring" viewBox="0 0 300 300">
@@ -589,7 +600,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </section>
 
   <section id="reviewSec" hidden>
-    <div class="sh"><h2>Өдрийн тойм</h2><div class="count" id="revWhen"></div></div>
+    <div class="sh"><h2>🌙 Оройн 1 минут</h2><div class="count" id="revWhen"></div></div>
     <div class="card review">
       <div class="small" style="margin:0 0 10px">Өнөөдөр ямар өдөр байв?</div>
       <div class="rates" id="rates" role="radiogroup" aria-label="Өдрийн үнэлгээ"></div>
@@ -749,6 +760,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div class="note" id="notifNote"></div>
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
+    <label class="switch"><span>☀️🌙 Өглөө, оройн сануулга <small class="hint">Сэрэх цагт ба унтахаас 1 цагийн өмнө</small></span><input type="checkbox" id="ritualOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🔊 Дуу ба чичиргээ</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
@@ -891,6 +903,7 @@ function normDose(d){
 ["dayStart","sleepS","sleepE","workS","workE"].forEach(k=>{if(!isHM(cfg[k]))cfg[k]=DEFAULT[k]});
 if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
+cfg.rituals=cfg.rituals!==false;             // morning and evening minute reminders: on unless turned off
 if(!["auto","24","12"].includes(cfg.clock)) cfg.clock="auto";            // 24 h / 12 h AM-PM / as the phone does
 if(!["auto",0,1].includes(cfg.weekStart)) cfg.weekStart="auto";          // week starts Monday / Sunday / by region
 cfg.waterGoal=Number.isFinite(+cfg.waterGoal)&&cfg.waterGoal!==null&&cfg.waterGoal!==""?Math.max(0,Math.min(20,Math.round(+cfg.waterGoal))):8;
@@ -1345,6 +1358,7 @@ function renderTasks(){
   updateTaskTimers();
   if(typeof renderWater==="function") renderWater();
   if(typeof renderReview==="function") renderReview();
+  if(typeof renderMorning==="function") renderMorning();
   if(typeof renderSleep==="function") renderSleep();
   if(typeof renderWeekDay==="function") renderWeekDay();
   if(window.chalReady){renderLesson(); renderChal(); if(window.badgesReady) checkBadges()}            // set once the challenge data below has loaded
@@ -1399,14 +1413,39 @@ $("revNote").onchange=$("revNote").onblur=()=>{
   if(v.n!==n){v.n=n; store.set("elsen_review",review); toast(T("Тойм хадгалагдлаа ✓"))}
 };
 $("revNote").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
-// Shown in the last 6 hours of the day (the evening, whatever the shift), or once something is saved.
+// Shown from an hour before bedtime (today's schedule, shifts included) to the end of the day, or once saved.
+// Sleeping after the day has turned (bed past midnight): the last 6 hours of the day instead.
+function eveningNow(n){
+  const {k,end}=dayBounds(n), s=sch(k), pm=(s.sleepS-60+1440)%1440, ds=toMin(cfg.dayStart), m=n.getHours()*60+n.getMinutes();
+  return pm!==ds&&daysBetween(k,dayKey(atWall(n,pm)))===0?inRange(m,pm,ds):end-n<=6*3600000;
+}
 function renderReview(){
-  const n=new Date(), {k,end}=dayBounds(n), v=review[k], show=!!v||end-n<=6*3600000;
+  const n=new Date(), {k}=dayBounds(n), v=review[k], show=!!v||eveningNow(n);
   $("reviewSec").hidden=!show; if(!show) return;
+  $("revNote").hidden=!v;                                   // one tap is enough; the line is optional, after the rating
   $("rates").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-checked",!!v&&v.r===i+1));
   if(document.activeElement!==$("revNote")) $("revNote").value=v?v.n:"";
   $("revWhen").textContent=v?T("✓ Хадгалсан"):"";
 }
+
+/* ---------- morning minute: from waking (today's schedule) for 4 hours, or all day once answered ---------- */
+let focus=store.get("elsen_focus",{});
+if(!isObj(focus)) focus={};
+for(const k in focus){const v=focus[k]; if(!isObj(v)||typeof v.t!=="string"||!v.t.trim()) delete focus[k]; else focus[k]={t:v.t.slice(0,80),d:v.d===true}}
+function morningNow(n){const s=sch(dayKey(n)), m=n.getHours()*60+n.getMinutes(); return inRange(m,s.sleepE,(s.sleepE+240)%1440)}
+function renderMorning(){
+  const n=new Date(), k=dayKey(n), f=focus[k], show=!!f||morningNow(n);
+  $("morning").hidden=!show; if(!show) return;
+  $("amAsk").hidden=!!f; $("amShow").hidden=!f;
+  if(f){$("amText").textContent="🎯 "+f.t; $("amFocus").setAttribute("aria-checked",String(f.d))}
+  $("amLesson").hidden=!I18.minute.length;
+}
+$("amSave").onclick=()=>{const t=$("amIn").value.trim().slice(0,80); if(!t){$("amIn").focus(); return}
+  focus[dayKey(new Date())]={t,d:false}; store.set("elsen_focus",focus); buzz(12); renderMorning()};
+$("amIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); $("amSave").click()}};
+$("amFocus").onclick=()=>{const f=focus[dayKey(new Date())]; if(!f) return; f.d=!f.d; store.set("elsen_focus",focus); if(f.d) buzz(15); renderMorning()};
+$("amFocus").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("amFocus").click()}};
+$("amLesson").onclick=()=>{minuteOpen=true; renderMinute(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
 
 /* ---------- sleep: when you fell asleep and woke up; saved on the day you woke ---------- */
 let sleepLog=store.get("elsen_sleep",{});
@@ -1751,6 +1790,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -1782,7 +1822,7 @@ function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false;
   $("sandOn").checked=cfg.sandSound;
-  $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
+  $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
@@ -1942,7 +1982,7 @@ $("save").onclick=()=>{
   cfg.tasks=kept; applyDose();
   cfg.sound=$("soundOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
-  cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
+  cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
@@ -2154,6 +2194,10 @@ function nativePlan(){
       if((hist[k]||{})[t.id]||!isDue(t,k)) return;
       out.push({key:"rem-"+t.id+"-"+k,at:+at,title:"⏰ "+t.name,
         body:remBody(t)}) });
+    if(cfg.rituals) for(let i=0;i<7;i++){ const day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i), k=dayKey(new Date(day.getTime()+12*3600000)), s=sch(k);
+      const am=atWall(day,s.sleepE), pm=atWall(day,(s.sleepS-60+1440)%1440);
+      if(+am>now&&!focus[k]) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:T("Өнөөдрийн ганц чухал зүйл юу вэ?")});
+      if(+pm>now&&!review[k]) out.push({key:"pm-"+k,at:+pm,title:T("🌙 Оройн 1 минут"),body:T("Өнөөдөр ямар өдөр байв?")}) }
     out.sort((x,y)=>x.at-y.at);
     NativeApp.plan(out);
   }catch(e){console.warn(e)} },400);
@@ -2193,6 +2237,10 @@ function checkReminders(){
     const rs=sinceStart(toMin(t.rem)); if(ns<rs) return;
     sent[t.id]=1; (ns-rs<=15?due:missed).push(t);     // >15 min late = app was closed: just mark it
   });
+  if(cfg.rituals&&!window.NATIVE){ const n=new Date(), s=sch(k), m=n.getHours()*60+n.getMinutes();
+    if(!sent.am&&!focus[k]&&inRange(m,s.sleepE,(s.sleepE+15)%1440)){sent.am=1; store.set("elsen_notified",notified); notify(T("☀️ Өглөөний 1 минут"),T("Өнөөдрийн ганц чухал зүйл юу вэ?"),"am")}
+    const pm=(s.sleepS-60+1440)%1440;
+    if(!sent.pm&&!review[k]&&inRange(m,pm,(pm+15)%1440)){sent.pm=1; store.set("elsen_notified",notified); notify(T("🌙 Оройн 1 минут"),T("Өнөөдөр ямар өдөр байв?"),"pm")} }
   if(!due.length&&!missed.length) return;
   store.set("elsen_notified",notified);
   due.forEach(t=>notify("⏰ "+t.name,remBody(t),"rem-"+t.id));
@@ -2729,7 +2777,7 @@ $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{
 renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
-const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute"];
+const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus"];
 function backupData(){
   const data={};
   DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});

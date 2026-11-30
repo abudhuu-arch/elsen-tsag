@@ -385,14 +385,17 @@ test('task amounts: log km on a task, shown in day details and month total', asy
   assert.equal(await card.locator('.tqty').textContent(), '+ км');
 });
 
-test('evening review: hidden by day, shown in the evening, rating + note saved and in stats', async t => {
-  const day = new Date(); day.setHours(11, 0, 0, 0);
+test('evening review: from an hour before bed (23:00 → 22:00), one tap, the line after it; saved and in stats', async t => {
+  const day = new Date(); day.setHours(21, 30, 0, 0);
   const { page: p1 } = await open(t, null, { time: day });
   assert.ok(!(await p1.isVisible('#reviewSec')));
-  const eve = new Date(); eve.setHours(20, 30, 0, 0);
+  const eve = new Date(); eve.setHours(22, 30, 0, 0);
   const { page } = await open(t, null, { time: eve });
   assert.ok(await page.isVisible('#reviewSec'));
+  assert.equal(await page.textContent('#reviewSec h2'), '🌙 Оройн 1 минут');
+  assert.ok(await page.isHidden('#revNote'));                                    // one tap is enough
   await page.click('#rates button >> nth=3');
+  assert.ok(await page.isVisible('#revNote'));
   await page.fill('#revNote', 'Гүйлт сайхан байлаа');
   await page.press('#revNote', 'Enter');
   const r = await page.evaluate(() => review[dayKey(new Date())]);
@@ -401,6 +404,26 @@ test('evening review: hidden by day, shown in the evening, rating + note saved a
   await page.click('nav.tabs button[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /4\/5 · «Гүйлт сайхан байлаа»/);
   assert.match(await page.textContent('#moreTiles'), /Өдрийн үнэлгээ\s*4\.0/);
+});
+
+test('morning minute: from waking for 4 hours, "the one important thing" stays for the day and can be ticked; follows shifts', async t => {
+  const cfg = { dayStart: '00:00', v: 2, onboarded: true, sleepS: '23:00', sleepE: '07:00', tasks: [] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))}}`, { time: new Date(2026, 10, 18, 6, 30) });
+  assert.ok(await page.isHidden('#morning'));                                    // before waking
+  await page.clock.setFixedTime(new Date(2026, 10, 18, 7, 5)); await page.evaluate(() => tick());
+  assert.ok(await page.isVisible('#morning'));
+  await page.fill('#amIn', 'Тайлангаа дуусгах'); await page.click('#amSave');
+  assert.equal(await page.textContent('#amText'), '🎯 Тайлангаа дуусгах');
+  await page.click('#amFocus');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_focus)), { '2026-11-18': { t: 'Тайлангаа дуусгах', d: true } });
+  await page.clock.setFixedTime(new Date(2026, 10, 18, 16, 0)); await page.evaluate(() => tick());
+  assert.ok(await page.isVisible('#amShow'));                                    // answered: stays all day
+  await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
+  assert.ok(await page.isHidden('#morning'));                                    // next day, 5 h after waking, nothing written
+  await page.click('#amLesson').catch(() => {});
+  // the times follow the plan: reminders at waking and an hour before bed (iOS app plans them)
+  assert.deepEqual(await page.evaluate(() => [eveningNow(new Date(2026, 10, 19, 21, 59)), eveningNow(new Date(2026, 10, 19, 22, 1))]), [false, true]);
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_focus')));
 });
 
 test('sleep log: times give the duration, 7-day average, stats', async t => {
