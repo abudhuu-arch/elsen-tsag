@@ -65,6 +65,9 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .clock .ss{font-size:30px;color:var(--sand);margin-left:2px}
 .clock .ss .d{min-width:.52em}
 @keyframes roll{0%{transform:translateY(-.35em);opacity:0;filter:blur(2px)}100%{transform:none;opacity:1;filter:none}}
+.clock .ampm{font-size:.32em;margin-left:.3em;letter-spacing:.05em;color:var(--mute)}
+.clock .ampm:empty{display:none}
+.clock .d:empty{min-width:0}
 .left{font-size:13px;color:var(--mute);margin-top:6px;text-align:center}
 .left b{color:var(--sand);font-weight:600}
 
@@ -649,7 +652,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <section>
       <div class="sh"><h2>Өдөр бүрийн биелэлт</h2></div>
       <div class="card">
-        <div class="cal cal-h"><span>Да</span><span>Мя</span><span>Лх</span><span>Пү</span><span>Ба</span><span>Бя</span><span>Ня</span></div>
+        <div class="cal cal-h" id="calHead"><span>Да</span><span>Мя</span><span>Лх</span><span>Пү</span><span>Ба</span><span>Бя</span><span>Ня</span></div>
         <div class="cal" id="cal"></div>
         <div class="cal-legend"><span>0%</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>100%</span></div>
       </div>
@@ -710,6 +713,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h3 id="sheetTitle" tabindex="-1">Тохиргоо</h3>
     <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
+    <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel"><option value="auto">Утасны тохиргоогоор</option><option value="24">24 цаг</option><option value="12">12 цаг (AM/PM)</option></select></div>
+    <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel"><option value="auto">Бүс нутгаар</option><option value="1">Даваа</option><option value="0">Ням</option></select></div>
     <div class="row"><label>Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
     <div class="row"><label for="waterGoalIn">💧 Өдөрт уух ус <small class="hint">0 бол нуух</small></label><div class="pair"><input type="number" id="waterGoalIn" min="0" max="20" inputmode="numeric" style="width:70px">аяга</div></div>
     <label class="switch"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
@@ -874,6 +879,8 @@ function normDose(d){
 ["dayStart","sleepS","sleepE","workS","workE"].forEach(k=>{if(!isHM(cfg[k]))cfg[k]=DEFAULT[k]});
 if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
+if(!["auto","24","12"].includes(cfg.clock)) cfg.clock="auto";            // 24 h / 12 h AM-PM / as the phone does
+if(!["auto",0,1].includes(cfg.weekStart)) cfg.weekStart="auto";          // week starts Monday / Sunday / by region
 cfg.waterGoal=Number.isFinite(+cfg.waterGoal)&&cfg.waterGoal!==null&&cfg.waterGoal!==""?Math.max(0,Math.min(20,Math.round(+cfg.waterGoal))):8;
 // Shift rotation: shifts take turns every `every` days; `cur` was running on day `from`.
 const SHIFT_DEFAULT=()=>({on:false,every:7,cur:0,from:"",list:[
@@ -926,6 +933,14 @@ const fmtDur = m => {m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%6
 // Dates: Mongolian is written by hand; English and Czech come from the browser's own calendar names.
 const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
 const intl=o=>{try{return new Intl.DateTimeFormat(LOCALE,o)}catch(e){return new Intl.DateTimeFormat("en-GB",o)}};
+/* ---------- international standards: 12/24 h clock and the first day of the week follow the phone's region ---------- */
+const REGION=(()=>{try{return navigator.languages&&navigator.languages[0]||navigator.language||"en-GB"}catch(e){return "en-GB"}})();
+const H12=()=>cfg.clock==="12"||cfg.clock==="auto"&&(()=>{try{return /h1[12]/.test(new Intl.DateTimeFormat(REGION,{hour:"numeric"}).resolvedOptions().hourCycle||"")}catch(e){return false}})();
+const WEEK0=()=>{ if(cfg.weekStart===0||cfg.weekStart===1) return cfg.weekStart;
+  try{const l=new Intl.Locale(REGION), w=(l.getWeekInfo?l.getWeekInfo():l.weekInfo); if(w&&w.firstDay) return w.firstDay%7}catch(e){}
+  return 1 };                                                              // no data: Monday (ISO 8601)
+// "18:30" (always saved as 24 h) as the person wants to read it: "18:30" or "6:30 PM"
+const fmtHM=s=>{ if(!isHM(s)||!H12()) return s; const [h,m]=s.split(":").map(Number); return `${(h+11)%12+1}:${pad(m)} ${h<12?"AM":"PM"}` };
 const wdNames=w=>Array.from({length:7},(_,i)=>cap(intl({weekday:w}).format(new Date(2026,10,15+i))));
 const MONTHS=LI()?Array.from({length:12},(_,m)=>cap(intl({month:"long"}).format(new Date(2026,m,1)))):["1-р сар","2-р сар","3-р сар","4-р сар","5-р сар","6-р сар","7-р сар","8-р сар","9-р сар","10-р сар","11-р сар","12-р сар"];
 const WD=LI()?wdNames("short"):["Ням","Дав","Мяг","Лха","Пүр","Баа","Бям"];
@@ -1038,21 +1053,24 @@ function drawRing(now){
 // Clock HH:MM:SS; each digit rolls in when it changes.
 let clockEls=null, clockTxt="";
 function setClock(n){
-  const t=`${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}`;
+  const h12=H12(), hh=h12?(n.getHours()+11)%12+1:n.getHours();
+  const t=`${h12?String(hh).padStart(2," "):pad(hh)}${pad(n.getMinutes())}${pad(n.getSeconds())}`;   // 6 characters; a 12 h clock leaves the first one blank
   if(!clockEls){
     const c=$("clock"); c.textContent="";
     const mk=()=>{const e=document.createElement("span");e.className="d";return e};
     clockEls=[mk(),mk(),mk(),mk(),mk(),mk()];
     const hm=document.createElement("span"); hm.append(clockEls[0],clockEls[1],":",clockEls[2],clockEls[3]);
     const ss=document.createElement("span"); ss.className="ss"; ss.append(":",clockEls[4],clockEls[5]);
-    c.append(hm,ss);
+    const ap=document.createElement("span"); ap.className="ampm"; ap.id="ampm";
+    c.append(hm,ss,ap);
   }
+  $("ampm").textContent=h12?(n.getHours()<12?"AM":"PM"):"";
   for(let i=0;i<6;i++) if(t[i]!==clockTxt[i]){
-    const e=clockEls[i]; e.textContent=t[i];
+    const e=clockEls[i]; e.textContent=t[i].trim();
     if(clockTxt&&!REDUCED){e.classList.remove("roll"); void e.offsetWidth; e.classList.add("roll")}
   }
   clockTxt=t;
-  $("clock").setAttribute("aria-label",T("Цаг {t}",{t:`${n.getHours()}:${pad(n.getMinutes())}`}));
+  $("clock").setAttribute("aria-label",T("Цаг {t}",{t:fmtHM(`${pad(n.getHours())}:${pad(n.getMinutes())}`)}));
   if(REDUCED||!grainsOn) drawRing(n);
 }
 
@@ -1175,10 +1193,10 @@ function drawBar(){
   // reminder times as small dots on the day line
   $("lgRem").hidden=!cfg.tasks.some(t=>t.rem);
   cfg.tasks.forEach(t=>{if(!t.rem)return; const r=document.createElement("div"); r.className="rmk";
-    r.style.left=`calc(${((toMin(t.rem)-ds)%1440+1440)%1440/1440*100}% - 3px)`; r.title=`⏰ ${t.rem} · ${t.name}`; bar.appendChild(r)});
+    r.style.left=`calc(${((toMin(t.rem)-ds)%1440+1440)%1440/1440*100}% - 3px)`; r.title=`⏰ ${fmtHM(t.rem)} · ${t.name}`; bar.appendChild(r)});
   const mk=document.createElement("div");mk.className="marker";mk.id="marker";bar.appendChild(mk);
   const t=$("ticks");t.innerHTML="";
-  for(let i=0;i<=4;i++){const m=(ds+i*360)%1440;const sp=document.createElement("span");sp.textContent=`${pad(Math.floor(m/60))}:${pad(m%60)}`;t.appendChild(sp)}
+  for(let i=0;i<=4;i++){const m=(ds+i*360)%1440;const sp=document.createElement("span");sp.textContent=fmtHM(`${pad(Math.floor(m/60))}:${pad(m%60)}`).replace(":00 "," ");t.appendChild(sp)}
 }
 
 /* ---------- tasks ---------- */
@@ -1205,7 +1223,7 @@ const miniText=t=>t.mini||T("2 минутын хувилбар");
 /* ---------- "when, where, after what": asked once for every new habit (implementation intentions) ---------- */
 const WHERE_IDEAS=["Гэртээ","Ажил дээрээ","Гадаа","Фитнесс заалд","Унтлагын өрөөнд"].map(x=>T(x));
 function planText(t,v){
-  const p=[v.after?T("{x} дараа",{x:v.after}):"",v.where||"",isHM(v.rem)?T("{t}-д",{t:v.rem}):""].filter(Boolean);
+  const p=[v.after?T("{x} дараа",{x:v.after}):"",v.where||"",isHM(v.rem)?T("{t}-д",{t:fmtHM(v.rem)}):""].filter(Boolean);
   return p.length?p.join(", ")+" → "+t.name:"";
 }
 function planForm(t){
@@ -1630,7 +1648,7 @@ function updateTaskTimers(){
       b.setAttribute("aria-label",T(running?"Таймер зогсоох: {name}":"Таймер эхлүүлэх: {name}",{name:t.name}));
     }
     const tmEl=el.querySelector(".tm");
-    tmEl.textContent=done[t.id]||""; tmEl.className="tm";
+    tmEl.textContent=fmtHM(done[t.id]||""); tmEl.className="tm";
     if(typeof reminderLabel==="function") reminderLabel(t,done,tmEl);
     // water task: cups so far, plus its reminder if it has one
     if(t.link==="water"&&cfg.waterGoal>0&&!done[t.id]){const r=tmEl.textContent; tmEl.textContent=`💧 ${water[k]||0}/${cfg.waterGoal}`+(r?` · ${r}`:"")}
@@ -1733,7 +1751,7 @@ function tick(){
     $("nowProg").parentNode.hidden=false;
   } else { $("nowSub").textContent=""; $("nowProg").parentNode.hidden=true; }
   $("nextBlock").textContent=nx?NAMES[nx.b]:"—";
-  if(nx){const t=(Math.floor(m)+nx.at)%1440;$("nextSub").textContent=T("{t}-д",{t:`${pad(Math.floor(t/60))}:${pad(t%60)}`})}
+  if(nx){const t=(Math.floor(m)+nx.at)%1440;$("nextSub").textContent=T("{t}-д",{t:fmtHM(`${pad(Math.floor(t/60))}:${pad(t%60)}`)})}
 
   if(n.getMinutes()!==lastMin){lastMin=n.getMinutes(); if(typeof renderReview==="function"){renderReview(); renderWeekDay()}}
   $("date").textContent=fmtLong(n);
@@ -1751,6 +1769,7 @@ function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false;
   $("sandOn").checked=cfg.sandSound;
+  $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
@@ -1910,6 +1929,7 @@ $("save").onclick=()=>{
   cfg.tasks=kept; applyDose();
   cfg.sound=$("soundOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
+  cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
@@ -2120,7 +2140,7 @@ function remEditor(t){
 }
 function reminderLabel(t,done,el){
   if(!t.rem||done[t.id]||!isDue(t,dayKey(new Date()))) return;
-  el.textContent=`⏰ ${t.rem}`;
+  el.textContent=`⏰ ${fmtHM(t.rem)}`;
   if(nowSince()>=sinceStart(toMin(t.rem))) el.classList.add("late");
 }
 function checkReminders(){
@@ -2227,9 +2247,10 @@ function renderStats(){
   ins.innerHTML=parts.join(""); ins.hidden=!parts.length;
   renderMonthStory(y,m,counted,full,best,avg,prev);
 
-  // calendar heatmap (weeks start on Monday)
+  // calendar heatmap (weeks start on Monday or Sunday, see WEEK0)
   const cal=$("cal"); cal.innerHTML="";
-  const lead=(new Date(y,m,1).getDay()+6)%7;
+  const lead=(new Date(y,m,1).getDay()-WEEK0()+7)%7;
+  $("calHead").innerHTML=Array.from({length:7},(_,i)=>`<span>${WD[(WEEK0()+i)%7]}</span>`).join("");
   for(let i=0;i<lead;i++) cal.appendChild(document.createElement("span"));
   days.forEach(x=>{
     const b=document.createElement("button"); b.textContent=x.d;
@@ -2297,8 +2318,9 @@ function renderStats(){
     pt.appendChild(r);
   });
 }
-/* ---------- weekly report (Monday–Sunday) ---------- */
-const mondayOf=k=>addDays(k,-((dayDate(k).getDay()+6)%7));
+/* ---------- weekly report (the 7 days from the first day of the week) ---------- */
+// First day of k's week (Monday or Sunday, see WEEK0); the name is kept from when weeks always began on Monday.
+const mondayOf=k=>addDays(k,-((dayDate(k).getDay()-WEEK0()+7)%7));
 function weekData(mon){
   const today=dayKey(new Date()), first=firstUseKey(), days=[];
   for(let i=0;i<7;i++){const k=addDays(mon,i); days.push({k,i,on:k>=first&&k<=today,s:scoreFor(k)})}
@@ -2350,9 +2372,10 @@ function renderWeekStat(){
 }
 $("wkPrev").onclick=()=>{wkMon=addDays(wkMon,-7); renderWeekStat()};
 $("wkNext").onclick=()=>{wkMon=addDays(wkMon,7); renderWeekStat()};
-// Sunday: the week's report on the Day tab, and once in the evening as a notification.
+// Last day of the week (Sunday, or Saturday where weeks start on Sunday): the week's report on the Day tab,
+// and once in the evening as a notification.
 function renderWeekDay(){
-  const k=dayKey(new Date()), sun=dayDate(k).getDay()===0;
+  const k=dayKey(new Date()), sun=dayDate(k).getDay()===(WEEK0()+6)%7;
   $("wkDaySec").hidden=!sun; if(!sun) return;
   renderWeekReport($("wkDay"),mondayOf(k));
   const {end}=dayBounds(new Date()), mon=mondayOf(k);

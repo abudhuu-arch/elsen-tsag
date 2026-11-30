@@ -31,7 +31,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 // A fresh phone-sized page with empty storage; fails the test on any page error.
 async function open(t, seed, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['notifications', 'clipboard-read', 'clipboard-write'], acceptDownloads: true, ...(opts.mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 3 } : {}), ...(opts.tz ? { timezoneId: opts.tz } : {}) });
+  const ctx = await browser.newContext({ locale: opts.locale || 'en-GB', viewport: { width: 390, height: 844 }, permissions: ['notifications', 'clipboard-read', 'clipboard-write'], acceptDownloads: true, ...(opts.mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 3 } : {}), ...(opts.tz ? { timezoneId: opts.tz } : {}) });
   const page = await ctx.newPage();
   if (opts.time) await page.clock.setFixedTime(opts.time);     // Date fixed, timers still run
   const errors = [];
@@ -701,6 +701,39 @@ test('when, where, after what: every new habit asks once; the plan shows on the 
   await page.click('#openSet');
   await page.locator('.editbox').nth(2).locator('.fq.where input').fill('Цэцэрлэгт хүрээлэнд'); await page.click('#save');
   assert.match(await row(2).locator('.st').textContent(), /📍 Цэцэрлэгт хүрээлэнд/);
+});
+
+test('international: 12 h AM/PM or 24 h clock, the week starts on Monday or Sunday; saved times stay 24 h', async t => {
+  const cfg = { dayStart: '00:00', v: 2, lang: 'en', clock: '12', weekStart: 0,
+    tasks: [{ id: 'a', name: 'Run', rem: '18:30', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=JSON.stringify({'2026-11-18':{a:'07:05'}})}`,
+    { time: new Date(2026, 10, 18, 19, 4, 9) });                                   // Wednesday 18 Nov, 7:04 PM
+  assert.equal((await page.textContent('#clock')).replace(/\s/g, ''), '7:04:09PM');
+  assert.equal(await page.textContent('#ampm'), 'PM');
+  assert.equal(await page.locator('#tasks .task .tm').first().textContent(), '7:05 AM');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].a), '07:05');   // data stays 24 h
+  assert.match(await page.textContent('#ticks'), /^12 AM6 AM12 PM6 PM12 AM$/);
+  // week from Sunday: the calendar starts with Sunday, Saturday shows the week's report
+  await page.click('nav.tabs [data-v="v-stat"]');
+  assert.equal(await page.locator('#calHead span').first().textContent(), 'Sun');
+  assert.equal(await page.locator('#cal span:not([class])').count(), 0);             // 1 Nov 2026 is a Sunday: no blank lead
+  assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), '2026-11-15');
+  // 24 h and Monday
+  await page.click('nav.tabs [data-v="v-day"]');
+  await page.click('#openSet'); await page.selectOption('#clockSel', '24'); await page.selectOption('#weekSel', '1'); await page.click('#save');
+  assert.equal((await page.textContent('#clock')).replace(/\s/g, ''), '19:04:09');
+  assert.equal(await page.locator('#tasks .task .tm').first().textContent(), '07:05');
+  assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), '2026-11-16');
+  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
+  assert.equal(c.clock, '24'); assert.equal(c.weekStart, 1);
+});
+
+test('international: "as on the phone" follows the region (en-US: 12 h, weeks from Sunday; cs-CZ: 24 h, Monday)', async t => {
+  for (const [locale, clock, wk] of [['en-US', /^7:04:09PM$/, '2026-11-15'], ['cs-CZ', /^19:04:09$/, '2026-11-16']]) {
+    const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'en',v:2,tasks:[]})}`, { locale, time: new Date(2026, 10, 18, 19, 4, 9) });
+    assert.match((await page.textContent('#clock')).replace(/\s/g, ''), clock, locale);
+    assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), wk, locale);
+  }
 });
 
 test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changing the plan restarts its weeks', async t => {
