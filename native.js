@@ -144,6 +144,18 @@
     try { const r = await W.takePending(); return Array.isArray(r && r.items) ? r.items : []; } catch (e) { return []; }
   };
 
+  /* ---------- 🎤 speech: the phone's own recognition (ios/App/App/SpeechPlugin.swift) ---------- */
+  const SP = Plug.Speech || (typeof C.nativePromise === "function" ? {
+    available: o => C.nativePromise("Speech", "available", o),
+    start: o => C.nativePromise("Speech", "start", o),
+    stop: () => C.nativePromise("Speech", "stop", {})
+  } : null);
+  NativeApp.speech = SP ? {
+    available: async locale => { try { return await SP.available({ locale }); } catch (e) { return { available: false }; } },
+    listen: async locale => { const r = await SP.start({ locale }); return (r && r.text) || ""; },  // rejects with code UNSUPPORTED / DENIED
+    stop: () => SP.stop().catch(() => {})
+  } : null;
+
   /* ---------- files: the backup goes out through the share sheet ---------- */
   NativeApp.shareFile = async (name, text, title) => {
     const { uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });

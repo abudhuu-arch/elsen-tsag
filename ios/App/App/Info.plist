@@ -28,6 +28,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The 🎤 button listens to a short command, like “Run done”. 🎤 товч богино тушаал сонсоно.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Your words are turned into a command on this phone (Apple speech recognition). Хэлсэн үгийг тань тушаал болгоно.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

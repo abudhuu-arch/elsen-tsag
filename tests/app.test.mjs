@@ -1264,6 +1264,41 @@ test('praise: a short warm line after each tick, by habit kind, never the same w
   assert.match(await page.evaluate(() => { cfg.lang = 'cs'; return pickPraise('streak', { n: 3 }); }), /3 dny v řadě/);
 });
 
+test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer, set a reminder and answer how many are done', async t => {
+  const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2, onboarded: true, tasks: [
+    { id: 'r', name: 'Гүйх', start: '2026-11-01', lib: 'br' }, { id: 'b', name: 'Ном унших', start: '2026-11-01', min: 30 }, { id: 'm', name: 'Бясалгал', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}';localStorage.elsen_journey='{"done":1}'}`,
+    { time: new Date(2026, 10, 18, 12, 0) });
+  assert.ok(await page.isVisible('#micBtn'));
+  await page.click('nav.tabs button[data-v="v-stat"]'); assert.ok(await page.isHidden('#micBtn'));         // only on the Day tab
+  await page.click('nav.tabs button[data-v="v-day"]');
+  // the parser alone
+  const p = s => page.evaluate(x => { const c = parseVoice(x); return [c.kind, c.habit && c.habit.id, c.time, c.min, c.tomorrow]; }, s);
+  assert.deepEqual(await p('Гүйлт хийлээ'), ['done', 'r', '', 0, false]);
+  assert.deepEqual(await p('Ном уншиж эхэлье'), ['timer', 'b', '', 0, false]);
+  assert.deepEqual(await p('Маргааш 7 цагт гүйлт сануул'), ['remind', 'r', '07:00', 0, true]);
+  assert.deepEqual(await p('Маргааш долоон цагт гүйлт сануул'), ['remind', 'r', '07:00', 0, true]);
+  assert.deepEqual(await p('Өнөөдөр хэдийг хийсэн бэ?'), ['status', null, '', 0, false]);
+  assert.deepEqual(await p('Remind me to run at 7 pm tomorrow'), ['remind', 'r', '19:00', 0, true]);
+  assert.deepEqual(await p('Start reading for 20 minutes'), ['timer', 'b', '', 20, false]);
+  assert.deepEqual(await p('Běh hotovo'), ['done', 'r', '', 0, false]);
+  assert.deepEqual(await p('Kolik mám dnes hotovo?'), ['status', null, '', 0, false]);
+  assert.deepEqual(await p('Zítra v 7:30 připomeň běh'), ['remind', 'r', '07:30', 0, true]);
+  assert.deepEqual(await p('хоол идлээ'), ['', null, '', 0, false]);
+  // typed in the panel (also where speech is not available): the commands act
+  await page.evaluate(() => voiceUI(true));
+  const say = async x => { await page.fill('#voiceIn', x); await page.press('#voiceIn', 'Enter'); return page.textContent('#voiceR'); };
+  assert.equal(await say('Гүйлт хийлээ'), '✓ Гүйх');
+  assert.ok(await page.evaluate(() => !!hist[dayKey(new Date())].r));
+  assert.match(await say('Ном уншиж эхэлье'), /Ном унших · 30 минут/);
+  assert.ok(await page.evaluate(() => !!tm[dayKey(new Date())].b.run));
+  assert.match(await say('Маргааш 7 цагт бясалгал сануул'), /Бясалгал: маргаашаас өдөр бүр 07:00/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2].rem), '07:00');
+  assert.equal(await say('Өнөөдөр хэдийг хийсэн бэ?'), 'Өнөөдөр 1/3 хийсэн. Үлдсэн: Ном унших, Бясалгал.');
+  assert.match(await say('Гүйлт хийлээ'), /аль хэдийн/);
+  assert.match(await say('сайн уу'), /Ойлгосонгүй/);
+});
+
 test('offline in English: translations, lessons and the library come from the cache', async t => {
   const { page, ctx } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en'})}`);
   await page.evaluate(() => navigator.serviceWorker.ready);

@@ -1,0 +1,123 @@
+import Foundation
+import Capacitor
+import Speech
+import AVFoundation
+
+/// The 🎤 button (BUD-81): the phone's own speech recognition (Apple Speech), on the device when the language
+/// allows it. No server of ours, no AI: the web app turns the words into a command with simple keywords.
+///  - available({locale}) → {available, onDevice}: can this phone recognise the language?
+///  - start({locale})     → {text}: listens until a pause (or stop(), or 10 s) and gives the words heard.
+///  - stop()              → ends listening; the pending start() then resolves with what was heard so far.
+@objc(SpeechPlugin)
+public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "SpeechPlugin"
+    public let jsName = "Speech"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let engine = AVAudioEngine()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private var pending: CAPPluginCall?
+    private var heard = ""
+    private var silence: DispatchWorkItem?
+
+    private func recognizer(_ call: CAPPluginCall) -> SFSpeechRecognizer? {
+        SFSpeechRecognizer(locale: Locale(identifier: call.getString("locale") ?? "en-GB"))
+    }
+
+    @objc func available(_ call: CAPPluginCall) {
+        let r = recognizer(call)
+        call.resolve(["available": r?.isAvailable ?? false, "onDevice": r?.supportsOnDeviceRecognition ?? false])
+    }
+
+    @objc func start(_ call: CAPPluginCall) {
+        guard let rec = recognizer(call), rec.isAvailable else {
+            call.reject("This language is not recognised on this phone", "UNSUPPORTED")
+            return
+        }
+        SFSpeechRecognizer.requestAuthorization { status in
+            DispatchQueue.main.async {
+                guard status == .authorized else { call.reject("Speech recognition not allowed", "DENIED"); return }
+                AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                    DispatchQueue.main.async {
+                        guard ok else { call.reject("Microphone not allowed", "DENIED"); return }
+                        self.begin(rec, call)
+                    }
+                }
+            }
+        }
+    }
+
+    @objc func stop(_ call: CAPPluginCall) {
+        request?.endAudio()
+        if engine.isRunning { engine.stop(); engine.inputNode.removeTap(onBus: 0) }
+        call.resolve()
+    }
+
+    private func begin(_ rec: SFSpeechRecognizer, _ call: CAPPluginCall) {
+        if let old = pending { pending = nil; old.resolve(["text": heard]) }
+        teardown()
+        heard = ""
+        pending = call
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch { finish(); return }
+        let req = SFSpeechAudioBufferRecognitionRequest()
+        req.shouldReportPartialResults = true
+        if rec.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
+        request = req
+        let input = engine.inputNode
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in req.append(buffer) }
+        engine.prepare()
+        do { try engine.start() } catch { finish(); return }
+        task = rec.recognitionTask(with: req) { [weak self] result, error in
+            guard let self = self else { return }
+            if let r = result {
+                self.heard = r.bestTranscription.formattedString
+                if r.isFinal { self.finish(); return }
+                self.waitForPause()
+            }
+            if error != nil { self.finish() }
+        }
+        // never listen for more than 10 seconds
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            if let self = self, self.pending === call { self.request?.endAudio(); self.finish() }
+        }
+    }
+
+    /// 1.5 s without new words ends the listening (a command is short).
+    private func waitForPause() {
+        DispatchQueue.main.async {
+            self.silence?.cancel()
+            let w = DispatchWorkItem { [weak self] in self?.request?.endAudio(); self?.finish() }
+            self.silence = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: w)
+        }
+    }
+
+    private func finish() {
+        DispatchQueue.main.async {
+            guard let call = self.pending else { return }
+            self.pending = nil
+            let text = self.heard
+            self.teardown()
+            call.resolve(["text": text])
+        }
+    }
+
+    private func teardown() {
+        silence?.cancel(); silence = nil
+        if engine.isRunning { engine.stop() }
+        engine.inputNode.removeTap(onBus: 0)
+        request?.endAudio(); request = nil
+        task?.cancel(); task = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+}
