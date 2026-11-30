@@ -498,15 +498,18 @@ test('word of the hour: a new word each hour on the topic of the day; tapping sh
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_words')));
 });
 
-test('words: 8 topics × 20 words in English and Czech, every entry complete', () => {
+test('words: 10 topics × 50 words (500) in English and Czech, every entry complete, no word twice', () => {
   const W = new Function(fs.readFileSync(path.join(ROOT, 'words.js'), 'utf8') + ';return WORDS')();
   for (const l of ['en', 'cs']) {
     assert.deepEqual(Object.keys(W[l]).sort(), Object.keys(W.topics).sort());
     for (const [tp, list] of Object.entries(W[l])) {
-      assert.equal(list.length, 20, `${l}/${tp}`);
+      assert.equal(list.length, 50, `${l}/${tp}`);
       for (const e of list) assert.ok(e.length === 5 && e.every(x => typeof x === 'string' && x.trim()), `${l}/${tp}/${e[0]}`);
       assert.equal(new Set(list.map(e => e[0])).size, list.length, `${l}/${tp} duplicates`);
     }
+    const all = Object.values(W[l]).flat().map(e => e[0]);
+    assert.equal(all.length, 500); assert.equal(new Set(all).size, 500, `${l}: a word in two topics`);
+    for (const e of Object.values(W[l]).flat()) assert.match(e[1], l === 'en' ? /^\/.+\/$/ : /^\[.+\]$/, `${l}/${e[0]} pronunciation`);
   }
 });
 

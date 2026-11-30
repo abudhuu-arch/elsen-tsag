@@ -1,5 +1,5 @@
 /* Элсэн цаг — service worker: works offline by caching every file the app needs. */
-const VERSION = "elsen-v12";
+const VERSION = "elsen-v13";
 const SHELL = [
   "./",
   "./index.html",

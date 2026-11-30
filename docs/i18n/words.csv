@@ -1,0 +1,1001 @@
+lang,topic,word,pronunciation,Монгол,"meaning (cs for English words, en for Czech)",example
+en,work,job,/dʒɒb/,ажил,práce,I started a new job on Monday.
+en,work,work,/wɜːk/,ажиллах,pracovat,I work from nine to five.
+en,work,boss,/bɒs/,дарга,šéf,My boss is very kind.
+en,work,colleague,/ˈkɒliːɡ/,хамт ажиллагч,kolega,My colleague helped me today.
+en,work,meeting,/ˈmiːtɪŋ/,хурал,schůzka,The meeting starts at ten.
+en,work,office,/ˈɒfɪs/,"оффис, ажлын өрөө",kancelář,She is in the office now.
+en,work,salary,/ˈsæləri/,цалин,plat,The salary comes at the end of the month.
+en,work,shift,/ʃɪft/,ээлж,směna,I have a night shift tomorrow.
+en,work,break,/breɪk/,завсарлага,přestávka,Let's take a short break.
+en,work,task,/tɑːsk/,"даалгавар, ажил",úkol,This task is easy.
+en,work,deadline,/ˈdedlaɪn/,эцсийн хугацаа,termín,The deadline is Friday.
+en,work,email,/ˈiːmeɪl/,имэйл,e-mail,I will send you an email.
+en,work,contract,/ˈkɒntrækt/,гэрээ,smlouva,Please sign the contract.
+en,work,holiday,/ˈhɒlədeɪ/,амралт,dovolená,I am on holiday next week.
+en,work,sick leave,/ˈsɪk liːv/,өвчний чөлөө,nemocenská,He is on sick leave.
+en,work,busy,/ˈbɪzi/,завгүй,zaneprázdněný,I am busy right now.
+en,work,help,/help/,туслах,pomoct,"Can you help me, please?"
+en,work,finish,/ˈfɪnɪʃ/,дуусгах,dokončit,I will finish it today.
+en,work,late,/leɪt/,хоцорсон,pozdě,"Sorry, I am late."
+en,work,team,/tiːm/,баг,tým,Our team is small.
+en,work,manager,/ˈmænɪdʒə/,менежер,vedoucí,The manager is on the phone.
+en,work,company,/ˈkʌmpəni/,компани,firma,She works for a big company.
+en,work,customer,/ˈkʌstəmə/,үйлчлүүлэгч,zákazník,The customer wants a refund.
+en,work,interview,/ˈɪntəvjuː/,ярилцлага,pohovor,I have a job interview today.
+en,work,experience,/ɪkˈspɪəriəns/,туршлага,zkušenost,Do you have any experience?
+en,work,skill,/skɪl/,ур чадвар,dovednost,Cooking is a useful skill.
+en,work,project,/ˈprɒdʒekt/,төсөл,projekt,We are starting a new project.
+en,work,report,/rɪˈpɔːt/,тайлан,zpráva,I must write a report.
+en,work,plan,/plæn/,төлөвлөгөө,plán,What is the plan for today?
+en,work,computer,/kəmˈpjuːtə/,компьютер,počítač,My computer is very slow.
+en,work,phone,/fəʊn/,утас,telefon,Please answer the phone.
+en,work,desk,/desk/,ширээ (ажлын),psací stůl,My desk is near the window.
+en,work,paper,/ˈpeɪpə/,цаас,papír,I need a piece of paper.
+en,work,print,/prɪnt/,хэвлэх,tisknout,Can you print this page?
+en,work,start,/stɑːt/,эхлэх,začít,We start work at eight.
+en,work,earn,/ɜːn/,олох (мөнгө),vydělávat,He earns good money.
+en,work,payday,/ˈpeɪdeɪ/,цалингийн өдөр,výplata,Friday is payday.
+en,work,staff,/stɑːf/,ажилтнууд,zaměstnanci,We need more staff.
+en,work,problem,/ˈprɒbləm/,асуудал,problém,There is a problem with the printer.
+en,work,question,/ˈkwestʃən/,асуулт,otázka,Can I ask a question?
+en,work,answer,/ˈɑːnsə/,хариулт,odpověď,I am still waiting for an answer.
+en,work,agree,/əˈɡriː/,санал нийлэх,souhlasit,I agree with you.
+en,work,important,/ɪmˈpɔːtnt/,чухал,důležitý,This email is important.
+en,work,ready,/ˈredi/,бэлэн,připravený,Are you ready to start?
+en,work,uniform,/ˈjuːnɪfɔːm/,дүрэмт хувцас,uniforma,We wear a uniform at work.
+en,work,factory,/ˈfæktəri/,үйлдвэр,továrna,My uncle works in a factory.
+en,work,overtime,/ˈəʊvətaɪm/,илүү цаг,přesčas,I worked overtime yesterday.
+en,work,day off,/ˌdeɪ ˈɒf/,чөлөөтэй өдөр,volno,Tomorrow is my day off.
+en,work,training,/ˈtreɪnɪŋ/,сургалт,školení,The training lasts two days.
+en,work,job advert,/ˈdʒɒb ˌædvɜːt/,ажлын зар,inzerát na práci,I saw a job advert online.
+en,family,mother,/ˈmʌðə/,ээж,matka,My mother lives in Ulaanbaatar.
+en,family,father,/ˈfɑːðə/,аав,otec,My father is a driver.
+en,family,parents,/ˈpeərənts/,эцэг эх,rodiče,My parents are visiting us.
+en,family,son,/sʌn/,хүү,syn,Our son is five years old.
+en,family,daughter,/ˈdɔːtə/,охин,dcera,My daughter goes to school.
+en,family,child,/tʃaɪld/,хүүхэд,dítě,The child is sleeping.
+en,family,brother,/ˈbrʌðə/,"ах, дүү (эрэгтэй)",bratr,My brother works in Prague.
+en,family,sister,/ˈsɪstə/,"эгч, дүү (эмэгтэй)",sestra,My sister is a teacher.
+en,family,husband,/ˈhʌzbənd/,нөхөр,manžel,Her husband cooks very well.
+en,family,wife,/waɪf/,эхнэр,manželka,His wife is from Mongolia.
+en,family,grandmother,/ˈɡrænmʌðə/,эмээ,babička,My grandmother tells stories.
+en,family,grandfather,/ˈɡrænfɑːðə/,өвөө,dědeček,My grandfather likes horses.
+en,family,family,/ˈfæməli/,гэр бүл,rodina,We eat together as a family.
+en,family,baby,/ˈbeɪbi/,нялх хүүхэд,miminko,The baby is hungry.
+en,family,birthday,/ˈbɜːθdeɪ/,төрсөн өдөр,narozeniny,Happy birthday!
+en,family,love,/lʌv/,хайрлах,milovat,I love my family.
+en,family,visit,/ˈvɪzɪt/,зочлох,navštívit,We visit grandma on Sunday.
+en,family,call,/kɔːl/,залгах,zavolat,Call me when you arrive.
+en,family,together,/təˈɡeðə/,хамт,spolu,Let's go together.
+en,family,play,/pleɪ/,тоглох,hrát si,The children play outside.
+en,family,uncle,/ˈʌŋkl/,"авга ах, нагац ах",strýc,My uncle lives in the country.
+en,family,aunt,/ɑːnt/,"авга эгч, нагац эгч",teta,My aunt makes great cakes.
+en,family,cousin,/ˈkʌzn/,үеэл,"bratranec, sestřenice",My cousin is my best friend.
+en,family,grandson,/ˈɡrænsʌn/,"ач хүү, зээ хүү",vnuk,Her grandson is five.
+en,family,granddaughter,/ˈɡrændɔːtə/,"ач охин, зээ охин",vnučka,My granddaughter loves books.
+en,family,relatives,/ˈrelətɪvz/,хамаатан садан,příbuzní,All our relatives came to the party.
+en,family,wedding,/ˈwedɪŋ/,хурим,svatba,The wedding is in June.
+en,family,married,/ˈmærid/,гэрлэсэн,"ženatý, vdaná",Are you married?
+en,family,single,/ˈsɪŋɡl/,ганц бие,svobodný,He is single.
+en,family,divorced,/dɪˈvɔːst/,салсан,rozvedený,My parents are divorced.
+en,family,boyfriend,/ˈbɔɪfrend/,найз залуу,přítel,Her boyfriend is from Spain.
+en,family,girlfriend,/ˈɡɜːlfrend/,найз охин,přítelkyně,My girlfriend is a nurse.
+en,family,twins,/twɪnz/,ихэр,dvojčata,They are twins.
+en,family,teenager,/ˈtiːneɪdʒə/,өсвөр насны хүүхэд,teenager,Our son is a teenager now.
+en,family,adult,/ˈædʌlt/,насанд хүрэгч,dospělý,"One adult ticket, please."
+en,family,grow up,/ˌɡrəʊ ˈʌp/,өсөж том болох,vyrůst,I grew up in a small town.
+en,family,look after,/ˌlʊk ˈɑːftə/,"асрах, харж хандах",starat se o,I look after my little sister.
+en,family,hug,/hʌɡ/,тэврэх,obejmout,Give me a hug!
+en,family,kiss,/kɪs/,үнсэх,políbit,She kissed the baby.
+en,family,proud,/praʊd/,бахархсан,hrdý,We are proud of you.
+en,family,kind,/kaɪnd/,"эелдэг, сайхан сэтгэлтэй",laskavý,Your mother is very kind.
+en,family,photo,/ˈfəʊtəʊ/,зураг,fotka,Look at this old family photo.
+en,family,gift,/ɡɪft/,бэлэг,dárek,This gift is for you.
+en,family,celebrate,/ˈselɪbreɪt/,тэмдэглэх,slavit,We celebrate New Year together.
+en,family,name,/neɪm/,нэр,jméno,What is your daughter's name?
+en,family,age,/eɪdʒ/,нас,věk,What age is your son?
+en,family,born,/bɔːn/,төрсөн,narozený,I was born in Ulaanbaatar.
+en,family,dog,/dɒɡ/,нохой,pes,Our dog is part of the family.
+en,family,miss,/mɪs/,санах (дурсах),chybět,I miss my family.
+en,family,home town,/ˌhəʊm ˈtaʊn/,төрсөн нутаг,rodné město,I visit my home town every summer.
+en,shop,shop,/ʃɒp/,дэлгүүр,obchod,The shop opens at eight.
+en,shop,buy,/baɪ/,худалдаж авах,koupit,I need to buy bread.
+en,shop,price,/praɪs/,үнэ,cena,What is the price?
+en,shop,cheap,/tʃiːp/,хямд,levný,These shoes are cheap.
+en,shop,expensive,/ɪkˈspensɪv/,үнэтэй,drahý,This coat is too expensive.
+en,shop,money,/ˈmʌni/,мөнгө,peníze,I don't have much money.
+en,shop,cash,/kæʃ/,бэлэн мөнгө,hotovost,Can I pay in cash?
+en,shop,card,/kɑːd/,карт,karta,I will pay by card.
+en,shop,bag,/bæɡ/,"цүнх, уут",taška,Do you need a bag?
+en,shop,receipt,/rɪˈsiːt/,баримт,účtenka,Here is your receipt.
+en,shop,size,/saɪz/,хэмжээ,velikost,Do you have a bigger size?
+en,shop,sale,/seɪl/,хямдрал,výprodej,Everything is on sale today.
+en,shop,open,/ˈəʊpən/,нээлттэй,otevřeno,Is the pharmacy open?
+en,shop,closed,/kləʊzd/,хаалттай,zavřeno,The bank is closed on Sunday.
+en,shop,checkout,/ˈtʃekaʊt/,касс,pokladna,Please go to the checkout.
+en,shop,try on,/traɪ ɒn/,өмсөж үзэх,vyzkoušet,Can I try this on?
+en,shop,how much,/haʊ ˈmʌtʃ/,хэд вэ,kolik,How much is this?
+en,shop,change,/tʃeɪndʒ/,хариулт мөнгө,drobné,Keep the change.
+en,shop,need,/niːd/,хэрэгтэй,potřebovat,I need some milk.
+en,shop,want,/wɒnt/,хүсэх,chtít,I want this one.
+en,shop,supermarket,/ˈsuːpəmɑːkɪt/,супермаркет,supermarket,The supermarket is open until ten.
+en,shop,market,/ˈmɑːkɪt/,зах,trh,I buy vegetables at the market.
+en,shop,wallet,/ˈwɒlɪt/,түрийвч,peněženka,I left my wallet at home.
+en,shop,cost,/kɒst/,"үнэтэй байх, өртөх",stát,How much does it cost?
+en,shop,discount,/ˈdɪskaʊnt/,хямдрал,sleva,Is there a student discount?
+en,shop,return,/rɪˈtɜːn/,буцааж өгөх,vrátit,I want to return these shoes.
+en,shop,exchange,/ɪksˈtʃeɪndʒ/,солих,vyměnit,Can I exchange this shirt?
+en,shop,queue,/kjuː/,дараалал (хүмүүсийн),fronta,The queue is very long.
+en,shop,basket,/ˈbɑːskɪt/,сагс,košík,"Take a basket, please."
+en,shop,trolley,/ˈtrɒli/,тэрэг (дэлгүүрийн),vozík,The trolley needs a coin.
+en,shop,shelf,/ʃelf/,тавиур,regál,The milk is on the top shelf.
+en,shop,clothes,/kləʊðz/,хувцас,oblečení,I need new clothes.
+en,shop,shoes,/ʃuːz/,гутал,boty,These shoes are too small.
+en,shop,jacket,/ˈdʒækɪt/,хүрэм,bunda,This jacket is warm.
+en,shop,shirt,/ʃɜːt/,цамц,košile,He bought a white shirt.
+en,shop,trousers,/ˈtraʊzəz/,өмд,kalhoty,These trousers are too long.
+en,shop,dress,/dres/,даашинз,šaty,She is wearing a red dress.
+en,shop,colour,/ˈkʌlə/,өнгө,barva,Do you have it in another colour?
+en,shop,big,/bɪɡ/,том,velký,This bag is too big.
+en,shop,small,/smɔːl/,жижиг,malý,I need a small size.
+en,shop,fitting room,/ˈfɪtɪŋ ruːm/,өмсөж үзэх өрөө,kabinka,Where is the fitting room?
+en,shop,bottle,/ˈbɒtl/,лонх,láhev,"A bottle of water, please."
+en,shop,packet,/ˈpækɪt/,боодол,balíček,I'll take a packet of rice.
+en,shop,kilo,/ˈkiːləʊ/,кило,kilo,"A kilo of apples, please."
+en,shop,fresh,/freʃ/,"шинэ, шинэхэн",čerstvý,Is the bread fresh?
+en,shop,sell,/sel/,зарах,prodávat,They sell fresh fish here.
+en,shop,shop assistant,/ˈʃɒp əˌsɪstənt/,худалдагч,prodavač,Ask the shop assistant.
+en,shop,online,/ˌɒnˈlaɪn/,онлайн,online,I often buy books online.
+en,shop,delivery,/dɪˈlɪvəri/,хүргэлт,doručení,Delivery is free today.
+en,shop,opening hours,/ˈəʊpənɪŋ ˌaʊəz/,ажлын цаг (дэлгүүрийн),otevírací doba,What are the opening hours?
+en,doctor,doctor,/ˈdɒktə/,эмч,lékař,I need to see a doctor.
+en,doctor,appointment,/əˈpɔɪntmənt/,цаг товлол,objednání,I have an appointment at nine.
+en,doctor,pain,/peɪn/,өвдөлт,bolest,I have pain in my back.
+en,doctor,headache,/ˈhedeɪk/,толгой өвдөх,bolest hlavy,I have a headache.
+en,doctor,fever,/ˈfiːvə/,халуурах,horečka,The child has a fever.
+en,doctor,cough,/kɒf/,ханиах,kašel,I have a bad cough.
+en,doctor,cold,/kəʊld/,ханиад,nachlazení,I caught a cold.
+en,doctor,medicine,/ˈmedsən/,эм,lék,Take this medicine twice a day.
+en,doctor,pharmacy,/ˈfɑːməsi/,эмийн сан,lékárna,The pharmacy is next to the bank.
+en,doctor,prescription,/prɪˈskrɪpʃən/,жор,recept,You need a prescription.
+en,doctor,sick,/sɪk/,өвчтэй,nemocný,I feel sick today.
+en,doctor,healthy,/ˈhelθi/,эрүүл,zdravý,Vegetables are healthy.
+en,doctor,hospital,/ˈhɒspɪtəl/,эмнэлэг,nemocnice,He is in hospital.
+en,doctor,emergency,/ɪˈmɜːdʒənsi/,яаралтай тусламж,pohotovost,"Call an ambulance, it's an emergency!"
+en,doctor,blood,/blʌd/,цус,krev,They took a blood test.
+en,doctor,stomach,/ˈstʌmək/,гэдэс,břicho,My stomach hurts.
+en,doctor,tooth,/tuːθ/,шүд,zub,My tooth hurts.
+en,doctor,allergy,/ˈælədʒi/,харшил,alergie,I have an allergy to nuts.
+en,doctor,rest,/rest/,амрах,odpočívat,You should rest for two days.
+en,doctor,better,/ˈbetə/,дээрдсэн,lépe,I feel better now.
+en,doctor,nurse,/nɜːs/,сувилагч,zdravotní sestra,The nurse will call your name.
+en,doctor,patient,/ˈpeɪʃnt/,өвчтөн,pacient,The patient is waiting.
+en,doctor,ill,/ɪl/,өвчтэй,nemocný,I feel ill today.
+en,doctor,hurt,/hɜːt/,өвдөх,bolet,My back hurts.
+en,doctor,sore throat,/ˌsɔː ˈθrəʊt/,хоолой өвдөх,bolest v krku,I have a sore throat.
+en,doctor,temperature,/ˈtemprətʃə/,халуун (биеийн),teplota,You have a high temperature.
+en,doctor,flu,/fluː/,томуу,chřipka,She has the flu.
+en,doctor,tablet,/ˈtæblət/,шахмал эм,tableta,Take one tablet after meals.
+en,doctor,injection,/ɪnˈdʒekʃn/,тариа,injekce,The injection doesn't hurt much.
+en,doctor,dentist,/ˈdentɪst/,шүдний эмч,zubař,I have to go to the dentist.
+en,doctor,head,/hed/,толгой,hlava,My head is hot.
+en,doctor,back,/bæk/,нуруу,záda,I have pain in my back.
+en,doctor,arm,/ɑːm/,гар (мөрнөөс),paže,I broke my arm.
+en,doctor,leg,/leɡ/,хөл,noha,My leg hurts when I walk.
+en,doctor,eye,/aɪ/,нүд,oko,Something is in my eye.
+en,doctor,ear,/ɪə/,чих,ucho,My ear hurts.
+en,doctor,heart,/hɑːt/,зүрх,srdce,Your heart is healthy.
+en,doctor,chest,/tʃest/,цээж,hrudník,I have pain in my chest.
+en,doctor,skin,/skɪn/,арьс,kůže,My skin is very dry.
+en,doctor,dizzy,/ˈdɪzi/,толгой эргэх,mít závrať,I feel dizzy.
+en,doctor,sneeze,/sniːz/,найтаах,kýchat,I can't stop sneezing.
+en,doctor,breathe,/briːð/,амьсгалах,dýchat,Breathe in slowly.
+en,doctor,check-up,/ˈtʃek ʌp/,үзлэг,prohlídka,I have a check-up once a year.
+en,doctor,x-ray,/ˈeks reɪ/,рентген,rentgen,You need an x-ray.
+en,doctor,ambulance,/ˈæmbjələns/,түргэн тусламж,sanitka,Call an ambulance!
+en,doctor,insurance,/ɪnˈʃʊərəns/,даатгал,pojištění,Do you have health insurance?
+en,doctor,vitamin,/ˈvɪtəmɪn/,витамин,vitamín,I take vitamin D in winter.
+en,doctor,diet,/ˈdaɪət/,хоолны дэглэм,dieta,You should change your diet.
+en,doctor,exercise,/ˈeksəsaɪz/,дасгал,cvičení,Exercise is good for your heart.
+en,doctor,feel better,/ˌfiːl ˈbetə/,бие сайжрах,cítit se lépe,I hope you feel better soon.
+en,home,house,/haʊs/,байшин,dům,Our house is near the park.
+en,home,flat,/flæt/,орон сууц,byt,We live in a small flat.
+en,home,room,/ruːm/,өрөө,pokoj,This room is warm.
+en,home,kitchen,/ˈkɪtʃɪn/,гал тогоо,kuchyně,She is in the kitchen.
+en,home,bathroom,/ˈbɑːθruːm/,угаалгын өрөө,koupelna,Where is the bathroom?
+en,home,bedroom,/ˈbedruːm/,унтлагын өрөө,ložnice,The bedroom is upstairs.
+en,home,door,/dɔː/,хаалга,dveře,Please close the door.
+en,home,window,/ˈwɪndəʊ/,цонх,okno,"Open the window, please."
+en,home,key,/kiː/,түлхүүр,klíč,I lost my key.
+en,home,table,/ˈteɪbəl/,ширээ,stůl,Dinner is on the table.
+en,home,chair,/tʃeə/,сандал,židle,Take a chair.
+en,home,bed,/bed/,ор,postel,I go to bed at eleven.
+en,home,rent,/rent/,түрээс,nájem,The rent is due on the first.
+en,home,neighbour,/ˈneɪbə/,хөрш,soused,Our neighbour is friendly.
+en,home,clean,/kliːn/,цэвэрлэх,uklízet,We clean the flat on Saturday.
+en,home,wash,/wɒʃ/,угаах,umýt,Wash your hands.
+en,home,light,/laɪt/,гэрэл,světlo,Turn off the light.
+en,home,heating,/ˈhiːtɪŋ/,халаалт,topení,The heating is off.
+en,home,floor,/flɔː/,шал; давхар,podlaha; patro,We live on the third floor.
+en,home,sleep,/sliːp/,унтах,spát,I sleep eight hours.
+en,home,living room,/ˈlɪvɪŋ ruːm/,зочны өрөө,obývací pokoj,We watch TV in the living room.
+en,home,sofa,/ˈsəʊfə/,буйдан,pohovka,The cat is on the sofa.
+en,home,wardrobe,/ˈwɔːdrəʊb/,хувцасны шүүгээ,skříň,My clothes are in the wardrobe.
+en,home,fridge,/frɪdʒ/,хөргөгч,lednička,Put the milk in the fridge.
+en,home,cooker,/ˈkʊkə/,"зуух, плитка",sporák,The cooker is new.
+en,home,washing machine,/ˈwɒʃɪŋ məˌʃiːn/,угаалгын машин,pračka,The washing machine is broken.
+en,home,shower,/ˈʃaʊə/,шүршүүр,sprcha,I take a shower every morning.
+en,home,toilet,/ˈtɔɪlət/,бие засах газар,záchod,Where is the toilet?
+en,home,sink,/sɪŋk/,угаалтуур,"dřez, umyvadlo",The sink is full of dishes.
+en,home,mirror,/ˈmɪrə/,толь,zrcadlo,There is a mirror in the hall.
+en,home,wall,/wɔːl/,хана,zeď,The walls are white.
+en,home,roof,/ruːf/,дээвэр,střecha,The roof is old.
+en,home,stairs,/steəz/,шат,schody,Go up the stairs.
+en,home,lift,/lɪft/,лифт,výtah,The lift doesn't work.
+en,home,garden,/ˈɡɑːdn/,цэцэрлэг (гэрийн),zahrada,We have a small garden.
+en,home,balcony,/ˈbælkəni/,тагт,balkon,I drink coffee on the balcony.
+en,home,carpet,/ˈkɑːpɪt/,хивс,koberec,The carpet is soft.
+en,home,pillow,/ˈpɪləʊ/,дэр,polštář,I need another pillow.
+en,home,blanket,/ˈblæŋkɪt/,хөнжил,deka,"It's cold, take a blanket."
+en,home,towel,/ˈtaʊəl/,алчуур,ručník,Here is a clean towel.
+en,home,rubbish,/ˈrʌbɪʃ/,хог,odpadky,Please take out the rubbish.
+en,home,dishes,/ˈdɪʃɪz/,аяга таваг,nádobí,I'll wash the dishes.
+en,home,tidy,/ˈtaɪdi/,цэгцтэй,uklizený,Your room is very tidy.
+en,home,dirty,/ˈdɜːti/,бохир,špinavý,The floor is dirty.
+en,home,move,/muːv/,нүүх,stěhovat se,We are moving next month.
+en,home,landlord,/ˈlændlɔːd/,байрны эзэн,majitel bytu,I pay the rent to the landlord.
+en,home,bill,/bɪl/,төлбөрийн баримт,účet,The electricity bill is high.
+en,home,lock,/lɒk/,"цоож, түгжих",zamknout,Don't forget to lock the door.
+en,home,comfortable,/ˈkʌmftəbl/,тухтай,pohodlný,This bed is very comfortable.
+en,home,wake up,/ˌweɪk ˈʌp/,сэрэх,vzbudit se,I wake up at seven.
+en,food,bread,/bred/,талх,chléb,I buy fresh bread every day.
+en,food,water,/ˈwɔːtə/,ус,voda,"A glass of water, please."
+en,food,milk,/mɪlk/,сүү,mléko,Do you have milk?
+en,food,meat,/miːt/,мах,maso,I don't eat much meat.
+en,food,chicken,/ˈtʃɪkɪn/,тахианы мах,kuře,We have chicken for dinner.
+en,food,rice,/raɪs/,будаа,rýže,"Rice with vegetables, please."
+en,food,egg,/eɡ/,өндөг,vejce,I eat two eggs for breakfast.
+en,food,vegetables,/ˈvedʒtəbəlz/,ногоо,zelenina,Eat more vegetables.
+en,food,fruit,/fruːt/,жимс,ovoce,Fruit is a good snack.
+en,food,apple,/ˈæpəl/,алим,jablko,This apple is sweet.
+en,food,soup,/suːp/,шөл,polévka,The soup is hot.
+en,food,breakfast,/ˈbrekfəst/,өглөөний цай,snídaně,Breakfast is at seven.
+en,food,lunch,/lʌntʃ/,өдрийн хоол,oběd,Let's have lunch together.
+en,food,dinner,/ˈdɪnə/,оройн хоол,večeře,Dinner is ready.
+en,food,tea,/tiː/,цай,čaj,Would you like some tea?
+en,food,coffee,/ˈkɒfi/,кофе,káva,"A coffee with milk, please."
+en,food,salt,/sɔːlt/,давс,sůl,"Pass me the salt, please."
+en,food,hungry,/ˈhʌŋɡri/,өлссөн,hladový,I am hungry.
+en,food,delicious,/dɪˈlɪʃəs/,амттай,chutný,This is delicious!
+en,food,cook,/kʊk/,хоол хийх,vařit,I cook dinner every evening.
+en,food,butter,/ˈbʌtə/,цөцгийн тос,máslo,"Bread and butter, please."
+en,food,cheese,/tʃiːz/,бяслаг,sýr,I like cheese on toast.
+en,food,sugar,/ˈʃʊɡə/,элсэн чихэр,cukr,"No sugar in my tea, thanks."
+en,food,oil,/ɔɪl/,тос (ургамлын),olej,Put some oil in the pan.
+en,food,pepper,/ˈpepə/,перец,pepř,Add salt and pepper.
+en,food,potato,/pəˈteɪtəʊ/,төмс,brambora,We have potatoes with meat.
+en,food,onion,/ˈʌnjən/,сонгино,cibule,Cut the onion first.
+en,food,carrot,/ˈkærət/,лууван,mrkev,Rabbits like carrots.
+en,food,tomato,/təˈmɑːtəʊ/,улаан лооль,rajče,"A tomato salad, please."
+en,food,banana,/bəˈnɑːnə/,гадил,banán,I eat a banana every morning.
+en,food,orange,/ˈɒrɪndʒ/,жүрж,pomeranč,This orange is sweet.
+en,food,fish,/fɪʃ/,загас,ryba,We eat fish on Friday.
+en,food,pork,/pɔːk/,гахайн мах,vepřové,Do you eat pork?
+en,food,beef,/biːf/,үхрийн мах,hovězí,This soup is made with beef.
+en,food,noodles,/ˈnuːdlz/,гоймон,nudle,I'll make noodles for dinner.
+en,food,dumplings,/ˈdʌmplɪŋz/,"бууз, банш",knedlíky,Mongolian dumplings are called buuz.
+en,food,cake,/keɪk/,бялуу,dort,Who wants some cake?
+en,food,juice,/dʒuːs/,жүүс,džus,"A glass of orange juice, please."
+en,food,yoghurt,/ˈjɒɡət/,тараг,jogurt,I have yoghurt for breakfast.
+en,food,plate,/pleɪt/,таваг,talíř,"Pass me a plate, please."
+en,food,cup,/kʌp/,аяга,hrnek,A cup of tea?
+en,food,knife,/naɪf/,хутга,nůž,"Be careful, the knife is sharp."
+en,food,fork,/fɔːk/,сэрээ,vidlička,I need a fork.
+en,food,spoon,/spuːn/,халбага,lžíce,Eat the soup with a spoon.
+en,food,thirsty,/ˈθɜːsti/,цангасан,mít žízeň,I am thirsty.
+en,food,sweet,/swiːt/,"амттай, чихэрлэг",sladký,This cake is too sweet.
+en,food,hot,/hɒt/,халуун,horký,"Careful, the soup is hot."
+en,food,restaurant,/ˈrestrɒnt/,ресторан,restaurace,Let's go to a restaurant.
+en,food,menu,/ˈmenjuː/,цэс,jídelní lístek,Can I see the menu?
+en,food,the bill,/ðə ˈbɪl/,тооцоо (ресторанд),účet,"Can we have the bill, please?"
+en,city,street,/striːt/,гудамж,ulice,I live on this street.
+en,city,bus,/bʌs/,автобус,autobus,The bus is late.
+en,city,tram,/træm/,трамвай,tramvaj,Take tram number nine.
+en,city,train,/treɪn/,галт тэрэг,vlak,The train leaves at six.
+en,city,station,/ˈsteɪʃən/,буудал,nádraží,Where is the station?
+en,city,stop,/stɒp/,зогсоол,zastávka,Get off at the next stop.
+en,city,ticket,/ˈtɪkɪt/,тасалбар,jízdenka,I need a ticket to Brno.
+en,city,car,/kɑː/,машин,auto,Our car is red.
+en,city,left,/left/,зүүн,vlevo,Turn left here.
+en,city,right,/raɪt/,баруун,vpravo,The shop is on the right.
+en,city,straight on,/streɪt ɒn/,чигээрээ,rovně,Go straight on.
+en,city,near,/nɪə/,ойрхон,blízko,The park is near.
+en,city,far,/fɑː/,хол,daleko,Is it far from here?
+en,city,map,/mæp/,газрын зураг,mapa,Can you show me on the map?
+en,city,bank,/bæŋk/,банк,banka,The bank is closed today.
+en,city,post office,/ˈpəʊst ɒfɪs/,шуудан,pošta,Where is the post office?
+en,city,park,/pɑːk/,цэцэрлэгт хүрээлэн,park,We walk in the park.
+en,city,bridge,/brɪdʒ/,гүүр,most,Cross the bridge.
+en,city,address,/əˈdres/,хаяг,adresa,What is your address?
+en,city,walk,/wɔːk/,алхах,jít pěšky,I walk to work.
+en,city,taxi,/ˈtæksi/,такси,taxi,Let's take a taxi.
+en,city,metro,/ˈmetrəʊ/,метро,metro,The metro is fast.
+en,city,platform,/ˈplætfɔːm/,тавцан (буудлын),nástupiště,The train leaves from platform two.
+en,city,timetable,/ˈtaɪmteɪbl/,цагийн хуваарь,jízdní řád,Check the timetable.
+en,city,return ticket,/rɪˌtɜːn ˈtɪkɪt/,буцах билет,zpáteční jízdenka,"A return ticket to Brno, please."
+en,city,get on,/ˌɡet ˈɒn/,суух (тээврийн хэрэгсэлд),nastoupit,Get on the bus here.
+en,city,get off,/ˌɡet ˈɒf/,буух,vystoupit,Get off at the next stop.
+en,city,change trains,/ˌtʃeɪndʒ ˈtreɪnz/,галт тэрэг сольж суух,přestoupit,You change trains in Prague.
+en,city,airport,/ˈeəpɔːt/,нисэх онгоцны буудал,letiště,How do I get to the airport?
+en,city,plane,/pleɪn/,онгоц,letadlo,The plane is late.
+en,city,bicycle,/ˈbaɪsɪkl/,унадаг дугуй,kolo,I go to work by bicycle.
+en,city,corner,/ˈkɔːnə/,булан,roh,The shop is on the corner.
+en,city,crossroads,/ˈkrɒsrəʊdz/,уулзвар,křižovatka,Turn left at the crossroads.
+en,city,traffic lights,/ˈtræfɪk laɪts/,гэрлэн дохио,semafor,Stop at the traffic lights.
+en,city,pavement,/ˈpeɪvmənt/,явган хүний зам,chodník,Walk on the pavement.
+en,city,square,/skweə/,талбай,náměstí,Meet me in the main square.
+en,city,church,/tʃɜːtʃ/,сүм (Христийн),kostel,The church is very old.
+en,city,museum,/mjuˈziːəm/,музей,muzeum,The museum is closed on Monday.
+en,city,library,/ˈlaɪbrəri/,номын сан,knihovna,I study in the library.
+en,city,school,/skuːl/,сургууль,škola,My son's school is near.
+en,city,police,/pəˈliːs/,цагдаа,policie,Call the police!
+en,city,hotel,/həʊˈtel/,зочид буудал,hotel,Our hotel is in the centre.
+en,city,centre,/ˈsentə/,төв,centrum,Is this the way to the centre?
+en,city,traffic jam,/ˈtræfɪk dʒæm/,түгжрэл,zácpa,"Sorry, I'm in a traffic jam."
+en,city,parking,/ˈpɑːkɪŋ/,зогсоол,parkování,Is there parking here?
+en,city,petrol station,/ˈpetrəl ˌsteɪʃn/,шатахуун түгээх станц,benzínka,We need a petrol station.
+en,city,lost,/lɒst/,төөрсөн,ztracený,"Excuse me, I'm lost."
+en,city,opposite,/ˈɒpəzɪt/,эсрэг талд,naproti,The bank is opposite the park.
+en,city,next to,/ˈnekst tə/,хажууд,vedle,The café is next to the station.
+en,city,how far,/ˌhaʊ ˈfɑː/,хэр хол,jak daleko,How far is the station?
+en,time,today,/təˈdeɪ/,өнөөдөр,dnes,Today is Monday.
+en,time,tomorrow,/təˈmɒrəʊ/,маргааш,zítra,See you tomorrow.
+en,time,yesterday,/ˈjestədeɪ/,өчигдөр,včera,Yesterday was cold.
+en,time,morning,/ˈmɔːnɪŋ/,өглөө,ráno,Good morning!
+en,time,evening,/ˈiːvnɪŋ/,орой,večer,I read in the evening.
+en,time,night,/naɪt/,шөнө,noc,Good night!
+en,time,week,/wiːk/,долоо хоног,týden,I work five days a week.
+en,time,month,/mʌnθ/,сар,měsíc,Next month I have a holiday.
+en,time,year,/jɪə/,жил,rok,Happy New Year!
+en,time,hour,/aʊə/,цаг,hodina,The film is two hours long.
+en,time,minute,/ˈmɪnɪt/,минут,minuta,"Wait a minute, please."
+en,time,early,/ˈɜːli/,эрт,brzy,I get up early.
+en,time,now,/naʊ/,одоо,teď,I am busy now.
+en,time,later,/ˈleɪtə/,дараа,později,Call me later.
+en,time,always,/ˈɔːlweɪz/,үргэлж,vždycky,She is always on time.
+en,time,never,/ˈnevə/,хэзээ ч,nikdy,I never drink coffee at night.
+en,time,often,/ˈɒfən/,байнга,často,We often go to the park.
+en,time,weekend,/ˌwiːkˈend/,амралтын өдөр (бямба-ням),víkend,What are you doing at the weekend?
+en,time,o'clock,/əˈklɒk/,цаг (яг),hodin,It's seven o'clock.
+en,time,soon,/suːn/,удахгүй,brzy,The bus will come soon.
+en,time,second,/ˈsekənd/,секунд,sekunda,"Wait a second, please."
+en,time,day,/deɪ/,өдөр,den,Have a nice day!
+en,time,afternoon,/ˌɑːftəˈnuːn/,үдээс хойш,odpoledne,See you this afternoon.
+en,time,midnight,/ˈmɪdnaɪt/,шөнө дунд,půlnoc,The shop closes at midnight.
+en,time,noon,/nuːn/,үд дунд,poledne,We have lunch at noon.
+en,time,half past,/ˈhɑːf pɑːst/,хагас (цаг),půl,It's half past six.
+en,time,quarter,/ˈkwɔːtə/,дөрөвний нэг (цаг),čtvrt,It's a quarter to three.
+en,time,Monday,/ˈmʌndeɪ/,даваа гараг,pondělí,I start work on Monday.
+en,time,Friday,/ˈfraɪdeɪ/,баасан гараг,pátek,See you on Friday.
+en,time,Sunday,/ˈsʌndeɪ/,ням гараг,neděle,On Sunday we rest.
+en,time,January,/ˈdʒænjuəri/,нэгдүгээр сар,leden,It snows in January.
+en,time,summer,/ˈsʌmə/,зун,léto,We travel in summer.
+en,time,winter,/ˈwɪntə/,өвөл,zima,Winter in Mongolia is cold.
+en,time,spring,/sprɪŋ/,хавар,jaro,Flowers come out in spring.
+en,time,autumn,/ˈɔːtəm/,намар,podzim,The leaves fall in autumn.
+en,time,date,/deɪt/,огноо,datum,What's the date today?
+en,time,calendar,/ˈkælɪndə/,хуанли,kalendář,Write it in your calendar.
+en,time,clock,/klɒk/,цаг (ханын),hodiny,The clock is five minutes fast.
+en,time,watch,/wɒtʃ/,бугуйн цаг,hodinky,My watch has stopped.
+en,time,tonight,/təˈnaɪt/,өнөө орой,dnes večer,What are you doing tonight?
+en,time,on time,/ˌɒn ˈtaɪm/,цагтаа,včas,The train is on time.
+en,time,wait,/weɪt/,хүлээх,čekat,Please wait here.
+en,time,last week,/ˌlɑːst ˈwiːk/,өнгөрсөн долоо хоног,minulý týden,I saw her last week.
+en,time,next year,/ˌnekst ˈjɪə/,ирэх жил,příští rok,Next year I want to learn Czech.
+en,time,ago,/əˈɡəʊ/,өмнө,před,I came here two years ago.
+en,time,usually,/ˈjuːʒuəli/,ихэвчлэн,obvykle,I usually get up at six.
+en,time,sometimes,/ˈsʌmtaɪmz/,заримдаа,někdy,Sometimes I walk to work.
+en,time,every day,/ˌevri ˈdeɪ/,өдөр бүр,každý den,I read every day.
+en,time,still,/stɪl/,одоо ч,pořád,Are you still at work?
+en,time,already,/ɔːlˈredi/,аль хэдийн,už,I have already eaten.
+en,people,person,/ˈpɜːsn/,хүн,člověk,She is a very nice person.
+en,people,people,/ˈpiːpl/,хүмүүс,lidé,There are many people here.
+en,people,friend,/frend/,найз,kamarád,He is my old friend.
+en,people,man,/mæn/,эрэгтэй хүн,muž,Who is that man?
+en,people,woman,/ˈwʊmən/,эмэгтэй хүн,žena,The woman at the desk can help you.
+en,people,boy,/bɔɪ/,хүү,chlapec,The boy is playing football.
+en,people,girl,/ɡɜːl/,охин,dívka,The girl has long hair.
+en,people,happy,/ˈhæpi/,аз жаргалтай,šťastný,I am happy to see you.
+en,people,sad,/sæd/,гунигтай,smutný,Why are you sad?
+en,people,angry,/ˈæŋɡri/,уурласан,naštvaný,Don't be angry with me.
+en,people,afraid,/əˈfreɪd/,айсан,vystrašený,I am afraid of dogs.
+en,people,worried,/ˈwʌrid/,санаа зовсон,ustaraný,She is worried about her exam.
+en,people,calm,/kɑːm/,тайван,klidný,Stay calm.
+en,people,excited,/ɪkˈsaɪtɪd/,догдолсон,nadšený,The children are excited.
+en,people,bored,/bɔːd/,уйдсан,znuděný,I am bored at home.
+en,people,surprised,/səˈpraɪzd/,гайхсан,překvapený,I was surprised by the news.
+en,people,lonely,/ˈləʊnli/,ганцаардсан,osamělý,He feels lonely in a new city.
+en,people,nervous,/ˈnɜːvəs/,сандарсан,nervózní,I'm nervous before the interview.
+en,people,friendly,/ˈfrendli/,нөхөрсөг,přátelský,Our neighbours are friendly.
+en,people,funny,/ˈfʌni/,инээдтэй,vtipný,Your brother is very funny.
+en,people,polite,/pəˈlaɪt/,"эелдэг, соёлтой",zdvořilý,Please be polite.
+en,people,shy,/ʃaɪ/,ичимхий,stydlivý,She is a little shy.
+en,people,clever,/ˈklevə/,ухаалаг,chytrý,What a clever idea!
+en,people,lazy,/ˈleɪzi/,залхуу,líný,I feel lazy today.
+en,people,tall,/tɔːl/,өндөр (биетэй),vysoký,My brother is very tall.
+en,people,short,/ʃɔːt/,намхан,malý,She is short and has dark hair.
+en,people,young,/jʌŋ/,залуу,mladý,He is too young to drive.
+en,people,old,/əʊld/,"хөгшин, настай",starý,My grandfather is old but strong.
+en,people,beautiful,/ˈbjuːtɪfl/,үзэсгэлэнтэй,krásný,What a beautiful baby!
+en,people,smile,/smaɪl/,инээмсэглэл,úsměv,She has a lovely smile.
+en,people,laugh,/lɑːf/,инээх,smát se,We laughed all evening.
+en,people,cry,/kraɪ/,уйлах,plakat,The baby is crying.
+en,people,thank,/θæŋk/,талархах,děkovat,I want to thank you.
+en,people,sorry,/ˈsɒri/,уучлаарай,promiň,"Sorry, I didn't hear you."
+en,people,please,/pliːz/,гуйя,prosím,"A coffee, please."
+en,people,hello,/həˈləʊ/,сайн байна уу,ahoj,"Hello, how are you?"
+en,people,goodbye,/ɡʊdˈbaɪ/,баяртай,na shledanou,"Goodbye, see you tomorrow."
+en,people,meet,/miːt/,"уулзах, танилцах",potkat,Nice to meet you.
+en,people,talk,/tɔːk/,ярих,mluvit,Can we talk later?
+en,people,listen,/ˈlɪsn/,сонсох,poslouchat,"Listen to me, please."
+en,people,understand,/ˌʌndəˈstænd/,ойлгох,rozumět,I don't understand.
+en,people,know,/nəʊ/,мэдэх,vědět,I don't know his name.
+en,people,think,/θɪŋk/,бодох,myslet,I think you are right.
+en,people,feel,/fiːl/,мэдрэх,cítit se,How do you feel today?
+en,people,like,/laɪk/,таалагдах,mít rád,I like your new haircut.
+en,people,hate,/heɪt/,үзэн ядах,nenávidět,I hate waiting.
+en,people,hope,/həʊp/,найдах,doufat,I hope you are well.
+en,people,trust,/trʌst/,итгэх,důvěřovat,I trust you.
+en,people,neighbour's child,/ˈneɪbəz ˌtʃaɪld/,хөршийн хүүхэд,dítě od sousedů,The neighbour's child is very polite.
+en,people,stranger,/ˈstreɪndʒə/,танихгүй хүн,cizí člověk,Don't open the door to strangers.
+en,nature,weather,/ˈweðə/,цаг агаар,počasí,What's the weather like today?
+en,nature,sun,/sʌn/,нар,slunce,The sun is shining.
+en,nature,rain,/reɪn/,бороо,déšť,"Take an umbrella, it's going to rain."
+en,nature,snow,/snəʊ/,цас,sníh,The children play in the snow.
+en,nature,wind,/wɪnd/,салхи,vítr,The wind is very strong today.
+en,nature,cloud,/klaʊd/,үүл,mrak,There isn't a cloud in the sky.
+en,nature,sky,/skaɪ/,тэнгэр,nebe,The sky is so blue.
+en,nature,storm,/stɔːm/,шуурга,bouřka,There was a storm last night.
+en,nature,ice,/aɪs/,мөс,led,"Be careful, there's ice on the road."
+en,nature,freezing,/ˈfriːzɪŋ/,тэсгим хүйтэн,mrazivý,It's freezing outside.
+en,nature,warm,/wɔːm/,дулаан,teplý,It's warm in the sun.
+en,nature,sunny,/ˈsʌni/,нартай,slunečno,It's sunny today.
+en,nature,rainy,/ˈreɪni/,бороотой,deštivý,It's a rainy day.
+en,nature,umbrella,/ʌmˈbrelə/,шүхэр,deštník,Don't forget your umbrella.
+en,nature,degree,/dɪˈɡriː/,градус,stupeň,It's minus twenty degrees.
+en,nature,forecast,/ˈfɔːkɑːst/,цаг агаарын мэдээ,předpověď,The forecast says rain.
+en,nature,tree,/triː/,мод,strom,There is a big tree in the garden.
+en,nature,flower,/ˈflaʊə/,цэцэг,květina,These flowers are for you.
+en,nature,grass,/ɡrɑːs/,өвс,tráva,The grass is green.
+en,nature,leaf,/liːf/,навч,list,The leaves are yellow.
+en,nature,forest,/ˈfɒrɪst/,ой,les,We walked in the forest.
+en,nature,mountain,/ˈmaʊntən/,уул,hora,We climbed the mountain.
+en,nature,hill,/hɪl/,толгод,kopec,The house is on a hill.
+en,nature,river,/ˈrɪvə/,гол,řeka,The river is very wide.
+en,nature,lake,/leɪk/,нуур,jezero,Khövsgöl is a big lake.
+en,nature,sea,/siː/,далай,moře,I have never seen the sea.
+en,nature,steppe,/step/,тал хээр,step,Horses run across the steppe.
+en,nature,desert,/ˈdezət/,цөл,poušť,The Gobi is a desert.
+en,nature,sand,/sænd/,элс,písek,The sand is hot.
+en,nature,stone,/stəʊn/,чулуу,kámen,He threw a stone into the river.
+en,nature,animal,/ˈænɪml/,амьтан,zvíře,What is your favourite animal?
+en,nature,horse,/hɔːs/,морь,kůň,He rides a horse.
+en,nature,cat,/kæt/,муур,kočka,The cat is sleeping.
+en,nature,bird,/bɜːd/,шувуу,pták,A bird is singing.
+en,nature,sheep,/ʃiːp/,хонь,ovce,There are many sheep on the hill.
+en,nature,cow,/kaʊ/,үнээ,kráva,The cow gives milk.
+en,nature,moon,/muːn/,сар (тэнгэрийн),měsíc,The moon is full tonight.
+en,nature,star,/stɑː/,од,hvězda,Look at the stars!
+en,nature,air,/eə/,агаар,vzduch,The air is fresh in the mountains.
+en,nature,fire,/ˈfaɪə/,гал,oheň,We sat by the fire.
+en,nature,earth,/ɜːθ/,"дэлхий, газар",země,We must take care of the earth.
+en,nature,field,/fiːld/,талбай (тариалангийн),pole,The field is full of flowers.
+en,nature,season,/ˈsiːzn/,улирал,roční období,Which season do you like best?
+en,nature,wet,/wet/,нойтон,mokrý,My shoes are wet.
+en,nature,dry,/draɪ/,хуурай,suchý,The air is very dry.
+en,nature,fog,/fɒɡ/,манан,mlha,There is fog this morning.
+en,nature,nature,/ˈneɪtʃə/,байгаль,příroda,I love being in nature.
+en,nature,outside,/ˌaʊtˈsaɪd/,гадаа,venku,Let's play outside.
+en,nature,picnic,/ˈpɪknɪk/,зугаалга,piknik,Let's have a picnic by the river.
+en,nature,camp,/kæmp/,майхан барьж хонох,stanovat,We camped by the lake.
+cs,work,práce,[ˈpraːtsɛ],ажил,"work, job",Mám novou práci.
+cs,work,pracovat,[ˈpratsovat],ажиллах,to work,Pracuji od devíti do pěti.
+cs,work,šéf,[ʃɛːf],дарга,boss,Můj šéf je moc milý.
+cs,work,kolega,[ˈkolɛɡa],хамт ажиллагч,colleague,Kolega mi dnes pomohl.
+cs,work,schůzka,[ˈsxuːska],"хурал, уулзалт",meeting,Schůzka začíná v deset.
+cs,work,kancelář,[ˈkantsɛlaːr̝],оффис,office,Je teď v kanceláři.
+cs,work,plat,[plat],цалин,salary,Plat chodí na konci měsíce.
+cs,work,směna,[ˈsmɲɛna],ээлж,shift,Zítra mám noční směnu.
+cs,work,přestávka,[ˈpr̝ɛstaːfka],завсарлага,break,Dáme si krátkou přestávku.
+cs,work,úkol,[ˈuːkol],даалгавар,task,Tento úkol je snadný.
+cs,work,termín,[ˈtɛrmiːn],"хугацаа, товлосон өдөр","deadline, date",Termín je v pátek.
+cs,work,smlouva,[ˈsmlou̯va],гэрээ,contract,Podepište prosím smlouvu.
+cs,work,dovolená,[ˈdovolɛnaː],амралт,holiday,Příští týden mám dovolenou.
+cs,work,nemocenská,[ˈnɛmotsɛnskaː],өвчний чөлөө,sick leave,Je na nemocenské.
+cs,work,zaměstnání,[ˈzamɲɛstnaːɲiː],ажлын байр,employment,Hledám zaměstnání.
+cs,work,firma,[ˈfɪrma],компани,company,Ta firma je velká.
+cs,work,pomoct,[ˈpomotst],туслах,to help,Můžeš mi pomoct?
+cs,work,hotovo,[ˈɦotovo],дууссан,done,"Hotovo, můžeme jít."
+cs,work,pozdě,[ˈpozɟɛ],хоцорч,late,"Promiň, jdu pozdě."
+cs,work,zaneprázdněný,[ˈzanɛpraːzɲɛniː],завгүй,busy,Teď jsem zaneprázdněný.
+cs,work,vedoucí,[ˈvɛdou̯tsiː],"менежер, удирдагч",manager,Vedoucí je na poradě.
+cs,work,zákazník,[ˈzaːkazɲiːk],үйлчлүүлэгч,customer,Zákazník chce vrátit peníze.
+cs,work,pohovor,[ˈpoɦovor],ярилцлага,job interview,Dnes mám pracovní pohovor.
+cs,work,zkušenost,[ˈskuʃɛnost],туршлага,experience,Máte nějakou zkušenost?
+cs,work,projekt,[ˈprojɛkt],төсөл,project,Začínáme nový projekt.
+cs,work,zpráva,[ˈspraːva],"тайлан, мэдээ","report, message",Musím napsat zprávu.
+cs,work,plán,[plaːn],төлөвлөгөө,plan,Jaký je plán na dnešek?
+cs,work,počítač,[ˈpotʃiːtatʃ],компьютер,computer,Můj počítač je pomalý.
+cs,work,telefon,[ˈtɛlɛfon],утас,phone,Zvedni prosím telefon.
+cs,work,psací stůl,[ˈpsatsiː stuːl],ажлын ширээ,desk,Můj psací stůl je u okna.
+cs,work,papír,[ˈpapiːr],цаас,paper,Potřebuju kus papíru.
+cs,work,tisknout,[ˈcɪsknou̯t],хэвлэх,to print,Můžeš to vytisknout?
+cs,work,začít,[ˈzatʃiːt],эхлэх,to start,Začínáme v osm.
+cs,work,vydělávat,[ˈvɪɟɛlaːvat],мөнгө олох,to earn,Vydělává dobré peníze.
+cs,work,platit,[ˈplacɪt],төлөх,to pay,Platí nás každý měsíc.
+cs,work,unavený,[ˈunavɛniː],ядарсан,tired,Po práci jsem unavený.
+cs,work,problém,[ˈproblɛːm],асуудал,problem,S tiskárnou je problém.
+cs,work,otázka,[ˈotaːska],асуулт,question,Mám jednu otázku.
+cs,work,odpověď,[ˈotpovjɛc],хариулт,answer,Pořád čekám na odpověď.
+cs,work,souhlasit,[ˈsou̯ɦlasɪt],санал нийлэх,to agree,Souhlasím s tebou.
+cs,work,důležitý,[ˈduːlɛʒɪtiː],чухал,important,Tento e-mail je důležitý.
+cs,work,připravený,[ˈpr̝̊ɪpravɛniː],бэлэн,ready,Jsi připravený začít?
+cs,work,továrna,[ˈtovaːrna],үйлдвэр,factory,Strýc pracuje v továrně.
+cs,work,přesčas,[ˈpr̝̊ɛstʃas],илүү цаг,overtime,Včera jsem pracoval přesčas.
+cs,work,volno,[ˈvolno],чөлөөтэй өдөр,day off,Zítra mám volno.
+cs,work,školení,[ˈʃkolɛɲiː],сургалт,training,Školení trvá dva dny.
+cs,work,inzerát,[ˈɪnzɛraːt],зар,advert,Viděl jsem inzerát na práci.
+cs,work,e-mail,[ˈiːmɛjl],имэйл,email,Pošlu ti e-mail.
+cs,work,tým,[tiːm],баг,team,Náš tým je skvělý.
+cs,work,dokončit,[ˈdokontʃɪt],дуусгах,to finish,Dnes to dokončím.
+cs,family,matka,[ˈmatka],ээж,mother,Moje matka žije v Ulánbátaru.
+cs,family,máma,[ˈmaːma],ээж (ярианы),mum,Máma vaří večeři.
+cs,family,otec,[ˈotɛts],аав,father,Můj otec je řidič.
+cs,family,táta,[ˈtaːta],аав (ярианы),dad,Táta je doma.
+cs,family,rodiče,[ˈroɟɪt͡ʃɛ],эцэг эх,parents,Rodiče k nám přijedou.
+cs,family,syn,[sɪn],хүү,son,Náš syn má pět let.
+cs,family,dcera,[ˈtsɛra],охин,daughter,Dcera chodí do školy.
+cs,family,dítě,[ˈɟiːcɛ],хүүхэд,child,Dítě spí.
+cs,family,děti,[ˈɟɛcɪ],хүүхдүүд,children,Děti si hrají venku.
+cs,family,bratr,[ˈbratr̩],"ах, дүү (эрэгтэй)",brother,Bratr pracuje v Praze.
+cs,family,sestra,[ˈsɛstra],"эгч, дүү (эмэгтэй)",sister,Sestra je učitelka.
+cs,family,manžel,[ˈmanʒɛl],нөхөр,husband,Její manžel vaří moc dobře.
+cs,family,manželka,[ˈmanʒɛlka],эхнэр,wife,Jeho manželka je z Mongolska.
+cs,family,babička,[ˈbabɪt͡ʃka],эмээ,grandmother,Babička vypráví pohádky.
+cs,family,dědeček,[ˈɟɛdɛt͡ʃɛk],өвөө,grandfather,Dědeček má rád koně.
+cs,family,rodina,[ˈroɟɪna],гэр бүл,family,Jíme spolu jako rodina.
+cs,family,narozeniny,[ˈnarozɛɲɪnɪ],төрсөн өдөр,birthday,Všechno nejlepší k narozeninám!
+cs,family,navštívit,[ˈnafʃciːvɪt],зочлох,to visit,V neděli navštívíme babičku.
+cs,family,spolu,[ˈspolu],хамт,together,Půjdeme spolu.
+cs,family,hrát si,[ˈɦraːt sɪ],тоглох,to play,Děti si hrají na hřišti.
+cs,family,strýc,[striːts],"авга ах, нагац ах",uncle,Strýc bydlí na vesnici.
+cs,family,teta,[ˈtɛta],"авга эгч, нагац эгч",aunt,Teta peče skvělé koláče.
+cs,family,bratranec,[ˈbratranɛts],үеэл (эрэгтэй),cousin (male),Bratranec je můj nejlepší kamarád.
+cs,family,sestřenice,[ˈsɛstr̝ɛɲɪtsɛ],үеэл (эмэгтэй),cousin (female),Sestřenice studuje v Praze.
+cs,family,vnuk,[vnuk],"ач хүү, зээ хүү",grandson,Její vnuk má pět let.
+cs,family,vnučka,[ˈvnutʃka],"ач охин, зээ охин",granddaughter,Vnučka miluje knížky.
+cs,family,příbuzní,[ˈpr̝̊iːbuzɲiː],хамаатан садан,relatives,Přijeli všichni příbuzní.
+cs,family,svatba,[ˈsvadba],хурим,wedding,Svatba je v červnu.
+cs,family,ženatý,[ˈʒɛnatiː],гэрлэсэн (эрэгтэй),married (man),Jsi ženatý?
+cs,family,vdaná,[ˈvdanaː],гэрлэсэн (эмэгтэй),married (woman),Moje sestra je vdaná.
+cs,family,svobodný,[ˈsvobodniː],ганц бие,single,Je svobodný.
+cs,family,rozvedený,[ˈrozvɛdɛniː],салсан,divorced,Moji rodiče jsou rozvedení.
+cs,family,přítel,[ˈpr̝̊iːtɛl],"найз залуу, найз","boyfriend, friend",Její přítel je ze Španělska.
+cs,family,přítelkyně,[ˈpr̝̊iːtɛlkɪɲɛ],найз охин,girlfriend,Moje přítelkyně je zdravotní sestra.
+cs,family,dvojčata,[ˈdvojtʃata],ихэр,twins,Jsou to dvojčata.
+cs,family,dospělý,[ˈdospjɛliː],насанд хүрэгч,adult,Jednu jízdenku pro dospělého.
+cs,family,vyrůst,[ˈvɪruːst],өсөж том болох,to grow up,Vyrostl jsem v malém městě.
+cs,family,starat se,[ˈstarat sɛ],асрах,to look after,Starám se o malou sestru.
+cs,family,obejmout,[ˈobɛjmou̯t],тэврэх,to hug,"Pojď, obejmi mě!"
+cs,family,pusa,[ˈpusa],үнсэлт,kiss,Dej mamince pusu.
+cs,family,hrdý,[ˈɦr̩diː],бахархсан,proud,Jsme na tebe hrdí.
+cs,family,laskavý,[ˈlaskaviː],эелдэг,kind,Tvoje maminka je laskavá.
+cs,family,fotka,[ˈfotka],зураг,photo,Podívej se na tuhle starou fotku.
+cs,family,dárek,[ˈdaːrɛk],бэлэг,gift,Tenhle dárek je pro tebe.
+cs,family,slavit,[ˈslavɪt],тэмдэглэх,to celebrate,Nový rok slavíme spolu.
+cs,family,jméno,[ˈjmɛːno],нэр,name,Jaké jméno má tvoje dcera?
+cs,family,narodit se,[ˈnarocɪt sɛ],төрөх,to be born,Narodil jsem se v Ulánbátaru.
+cs,family,pes,[pɛs],нохой,dog,Náš pes patří do rodiny.
+cs,family,chybět,[ˈxɪbjɛt],санагдах (дурсах),to miss,Chybí mi rodina.
+cs,family,miminko,[ˈmɪmɪŋko],нялх хүүхэд,baby,Miminko spí.
+cs,shop,obchod,[ˈopxot],дэлгүүр,shop,Obchod otevírá v osm.
+cs,shop,koupit,[ˈkou̯pɪt],худалдаж авах,to buy,Musím koupit chleba.
+cs,shop,cena,[ˈtsɛna],үнэ,price,Jaká je cena?
+cs,shop,levný,[ˈlɛvniː],хямд,cheap,Tyhle boty jsou levné.
+cs,shop,drahý,[ˈdraɦiː],үнэтэй,expensive,Ten kabát je moc drahý.
+cs,shop,peníze,[ˈpɛɲiːzɛ],мөнгө,money,Nemám moc peněz.
+cs,shop,hotovost,[ˈɦotovost],бэлэн мөнгө,cash,Můžu platit v hotovosti?
+cs,shop,kartou,[ˈkartou̯],картаар,by card,Zaplatím kartou.
+cs,shop,taška,[ˈtaʃka],"цүнх, уут",bag,Potřebujete tašku?
+cs,shop,účtenka,[ˈuːt͡ʃtɛŋka],баримт,receipt,Tady je vaše účtenka.
+cs,shop,velikost,[ˈvɛlɪkost],хэмжээ,size,Máte větší velikost?
+cs,shop,sleva,[ˈslɛva],хямдрал,discount,Dnes je na všechno sleva.
+cs,shop,otevřeno,[ˈotɛvr̝ɛno],нээлттэй,open,Je lékárna otevřená?
+cs,shop,zavřeno,[ˈzavr̝ɛno],хаалттай,closed,V neděli je zavřeno.
+cs,shop,pokladna,[ˈpokladna],касс,checkout,Jděte prosím k pokladně.
+cs,shop,vyzkoušet,[ˈvɪskou̯ʃɛt],өмсөж үзэх,to try on,Můžu si to vyzkoušet?
+cs,shop,kolik,[ˈkolɪk],хэд,"how much, how many",Kolik to stojí?
+cs,shop,stojí,[ˈstojiː],үнэтэй байна (... кронын),it costs,Chleba stojí třicet korun.
+cs,shop,potřebovat,[ˈpotr̝ɛbovat],хэрэгтэй байх,to need,Potřebuji mléko.
+cs,shop,chtít,[xciːt],хүсэх,to want,Chci tohle.
+cs,shop,supermarket,[ˈsupɛrmarkɛt],супермаркет,supermarket,Supermarket má otevřeno do deseti.
+cs,shop,trh,[tr̩x],зах,market,Zeleninu kupuju na trhu.
+cs,shop,zaplatit,[ˈzaplacɪt],төлөх,to pay,Můžu zaplatit kartou?
+cs,shop,vrátit,[ˈvraːcɪt],буцааж өгөх,to return,Chci vrátit tyhle boty.
+cs,shop,vyměnit,[ˈvɪmɲɛɲɪt],солих,to exchange,Můžu vyměnit tuhle košili?
+cs,shop,fronta,[ˈfronta],дараалал,queue,Fronta je hrozně dlouhá.
+cs,shop,košík,[ˈkoʃiːk],сагс,basket,Vezměte si košík.
+cs,shop,vozík,[ˈvoziːk],тэрэг,trolley,Na vozík potřebuješ minci.
+cs,shop,regál,[ˈrɛɡaːl],тавиур,shelf,Mléko je v horním regálu.
+cs,shop,oblečení,[ˈoblɛtʃɛɲiː],хувцас,clothes,Potřebuju nové oblečení.
+cs,shop,boty,[ˈbotɪ],гутал,shoes,Tyhle boty jsou malé.
+cs,shop,bunda,[ˈbunda],хүрэм,jacket,Tahle bunda je teplá.
+cs,shop,košile,[ˈkoʃɪlɛ],цамц,shirt,Koupil si bílou košili.
+cs,shop,kalhoty,[ˈkalɦotɪ],өмд,trousers,Kalhoty jsou moc dlouhé.
+cs,shop,šaty,[ˈʃatɪ],даашинз,dress,Má na sobě červené šaty.
+cs,shop,barva,[ˈbarva],өнгө,colour,Máte to v jiné barvě?
+cs,shop,velký,[ˈvɛlkiː],том,big,Ta taška je moc velká.
+cs,shop,malý,[ˈmaliː],жижиг,small,Potřebuju malou velikost.
+cs,shop,kabinka,[ˈkabɪŋka],өмсөж үзэх өрөө,fitting room,Kde je kabinka?
+cs,shop,láhev,[ˈlaːɦɛf],лонх,bottle,"Láhev vody, prosím."
+cs,shop,balíček,[ˈbaliːtʃɛk],боодол,packet,Vezmu si balíček rýže.
+cs,shop,kilo,[ˈkɪlo],кило,kilo,"Kilo jablek, prosím."
+cs,shop,čerstvý,[ˈtʃɛrstviː],"шинэ, шинэхэн",fresh,Je ten chleba čerstvý?
+cs,shop,prodávat,[ˈprodaːvat],зарах,to sell,Prodávají tu čerstvé ryby.
+cs,shop,prodavač,[ˈprodavatʃ],худалдагч,shop assistant,Zeptej se prodavače.
+cs,shop,nakupovat,[ˈnakupovat],дэлгүүр хэсэх,to shop,V sobotu nakupujeme.
+cs,shop,doručení,[ˈdorutʃɛɲiː],хүргэлт,delivery,Doručení je dnes zdarma.
+cs,shop,otevírací doba,[ˈotɛviːratsiː ˈdoba],ажлын цаг,opening hours,Jaká je otevírací doba?
+cs,shop,zdarma,[ˈzdarma],үнэгүй,free (of charge),Taška je zdarma.
+cs,shop,drobné,[ˈdrobnɛː],задгай мөнгө,small change,Nemám drobné.
+cs,doctor,lékař,[ˈlɛːkar̝],эмч,doctor,Potřebuji k lékaři.
+cs,doctor,doktor,[ˈdoktor],эмч (ярианы),doctor,Jdu k doktorovi.
+cs,doctor,bolest,[ˈbolɛst],өвдөлт,pain,Mám bolest v zádech.
+cs,doctor,bolí mě hlava,[ˈbolɪː mɲɛ ˈɦlava],толгой өвдөж байна,I have a headache,Bolí mě hlava.
+cs,doctor,horečka,[ˈɦorɛt͡ʃka],халуурах,fever,Dítě má horečku.
+cs,doctor,kašel,[ˈkaʃɛl],ханиалга,cough,Mám silný kašel.
+cs,doctor,nachlazení,[ˈnaxlazɛɲiː],ханиад,cold,Mám nachlazení.
+cs,doctor,lék,[lɛːk],эм,medicine,Berte ten lék dvakrát denně.
+cs,doctor,lékárna,[ˈlɛːkaːrna],эмийн сан,pharmacy,Lékárna je vedle banky.
+cs,doctor,recept,[ˈrɛtsɛpt],жор,prescription,Potřebujete recept.
+cs,doctor,nemocný,[ˈnɛmotsniː],өвчтэй,sick,Dnes jsem nemocný.
+cs,doctor,zdravý,[ˈzdraviː],эрүүл,healthy,Zelenina je zdravá.
+cs,doctor,nemocnice,[ˈnɛmotsɲɪtsɛ],эмнэлэг,hospital,Je v nemocnici.
+cs,doctor,pohotovost,[ˈpoɦotovost],яаралтай тусламж,emergency service,Musíme na pohotovost.
+cs,doctor,krev,[krɛf],цус,blood,Vzali mi krev.
+cs,doctor,břicho,[ˈbr̝ɪxo],гэдэс,"stomach, belly",Bolí mě břicho.
+cs,doctor,zub,[zup],шүд,tooth,Bolí mě zub.
+cs,doctor,alergie,[ˈalɛrɡɪjɛ],харшил,allergy,Mám alergii na ořechy.
+cs,doctor,pojištění,[ˈpojɪʃcɛɲiː],даатгал,insurance,Máte kartičku pojištění?
+cs,doctor,lépe,[ˈlɛːpɛ],дээрдсэн,better,Už je mi lépe.
+cs,doctor,zdravotní sestra,[ˈzdravotɲiː ˈsɛstra],сувилагч,nurse,Sestra vás zavolá.
+cs,doctor,pacient,[ˈpatsɪjɛnt],өвчтөн,patient,Pacient čeká.
+cs,doctor,bolet,[ˈbolɛt],өвдөх,to hurt,Bolí mě záda.
+cs,doctor,bolest v krku,[ˈbolɛzd f ˈkr̩ku],хоолой өвдөх,sore throat,Mám bolest v krku.
+cs,doctor,teplota,[ˈtɛplota],халуун (биеийн),temperature,Máte vysokou teplotu.
+cs,doctor,chřipka,[ˈxr̝̊ɪpka],томуу,flu,Má chřipku.
+cs,doctor,tableta,[ˈtablɛta],шахмал эм,tablet,Berte jednu tabletu po jídle.
+cs,doctor,injekce,[ˈɪɲɛktsɛ],тариа,injection,Injekce moc nebolí.
+cs,doctor,zubař,[ˈzubar̝̊],шүдний эмч,dentist,Musím k zubaři.
+cs,doctor,hlava,[ˈɦlava],толгой,head,Hlava mě pálí.
+cs,doctor,záda,[ˈzaːda],нуруу,back,Bolí mě záda.
+cs,doctor,ruka,[ˈruka],гар,"hand, arm",Zlomil jsem si ruku.
+cs,doctor,noha,[ˈnoɦa],хөл,"leg, foot","Noha mě bolí, když chodím."
+cs,doctor,oko,[ˈoko],нүд,eye,Něco mám v oku.
+cs,doctor,ucho,[ˈuxo],чих,ear,Bolí mě ucho.
+cs,doctor,srdce,[ˈsr̩tsɛ],зүрх,heart,Srdce máte zdravé.
+cs,doctor,hrudník,[ˈɦrudɲiːk],цээж,chest,Bolí mě na hrudníku.
+cs,doctor,kůže,[ˈkuːʒɛ],арьс,skin,Mám velmi suchou kůži.
+cs,doctor,závrať,[ˈzaːvrac],толгой эргэх,dizziness,Mám závrať.
+cs,doctor,dýchat,[ˈdiːxat],амьсгалах,to breathe,Dýchejte pomalu.
+cs,doctor,prohlídka,[ˈproɦliːtka],үзлэг,check-up,Na prohlídku chodím jednou za rok.
+cs,doctor,rentgen,[ˈrɛndɡɛn],рентген,x-ray,Potřebujete rentgen.
+cs,doctor,sanitka,[ˈsanɪtka],түргэн тусламж,ambulance,Zavolejte sanitku!
+cs,doctor,vitamín,[ˈvɪtamiːn],витамин,vitamin,V zimě beru vitamín D.
+cs,doctor,cvičení,[ˈtsvɪtʃɛɲiː],дасгал,exercise,Cvičení je dobré pro srdce.
+cs,doctor,objednat se,[ˈobjɛdnat sɛ],цаг захиалах,to make an appointment,Chci se objednat k lékaři.
+cs,doctor,čekárna,[ˈtʃɛkaːrna],хүлээлгийн өрөө,waiting room,Počkejte v čekárně.
+cs,doctor,omdlít,[ˈomdliːt],ухаан алдах,to faint,Málem jsem omdlel.
+cs,doctor,zvracet,[ˈzvratsɛt],бөөлжих,to vomit,Celou noc jsem zvracel.
+cs,doctor,uzdravit se,[ˈuzdravɪt sɛ],эдгэрэх,to get well,Brzy se uzdrav!
+cs,home,dům,[duːm],байшин,house,Náš dům je u parku.
+cs,home,byt,[bɪt],орон сууц,flat,Bydlíme v malém bytě.
+cs,home,pokoj,[ˈpokoj],өрөө,room,Tento pokoj je teplý.
+cs,home,kuchyně,[ˈkuxɪɲɛ],гал тогоо,kitchen,Je v kuchyni.
+cs,home,koupelna,[ˈkou̯pɛlna],угаалгын өрөө,bathroom,Kde je koupelna?
+cs,home,ložnice,[ˈloʒɲɪtsɛ],унтлагын өрөө,bedroom,Ložnice je nahoře.
+cs,home,dveře,[ˈdvɛr̝ɛ],хаалга,door,Zavřete prosím dveře.
+cs,home,okno,[ˈokno],цонх,window,"Otevři okno, prosím."
+cs,home,klíč,[kliːt͡ʃ],түлхүүр,key,Ztratil jsem klíč.
+cs,home,stůl,[stuːl],ширээ,table,Večeře je na stole.
+cs,home,židle,[ˈʒɪdlɛ],сандал,chair,Vezmi si židli.
+cs,home,postel,[ˈpostɛl],ор,bed,Jdu do postele v jedenáct.
+cs,home,nájem,[ˈnaːjɛm],түрээс,rent,Nájem se platí prvního.
+cs,home,soused,[ˈsou̯sɛt],хөрш,neighbour,Náš soused je milý.
+cs,home,uklízet,[ˈuklɪːzɛt],цэвэрлэх,"to tidy, to clean",V sobotu uklízíme byt.
+cs,home,umýt,[ˈumiːt],угаах,to wash,Umyj si ruce.
+cs,home,světlo,[ˈsvjɛtlo],гэрэл,light,Zhasni světlo.
+cs,home,topení,[ˈtopɛɲiː],халаалт,heating,Topení nejde.
+cs,home,patro,[ˈpatro],давхар,floor (storey),Bydlíme ve třetím patře.
+cs,home,spát,[spaːt],унтах,to sleep,Spím osm hodin.
+cs,home,obývací pokoj,[ˈobiːvatsiː ˈpokoj],зочны өрөө,living room,V obývacím pokoji se díváme na televizi.
+cs,home,pohovka,[ˈpoɦofka],буйдан,sofa,Kočka spí na pohovce.
+cs,home,skříň,[skr̝̊iːɲ],шүүгээ,wardrobe,Oblečení mám ve skříni.
+cs,home,lednička,[ˈlɛdɲɪtʃka],хөргөгч,fridge,Dej mléko do ledničky.
+cs,home,sporák,[ˈsporaːk],зуух,cooker,Sporák je nový.
+cs,home,pračka,[ˈpratʃka],угаалгын машин,washing machine,Pračka je rozbitá.
+cs,home,sprcha,[ˈspr̩xa],шүршүүр,shower,Sprcha je v koupelně.
+cs,home,záchod,[ˈzaːxot],бие засах газар,toilet,Kde je záchod?
+cs,home,dřez,[dr̝ɛs],угаалтуур (гал тогооны),kitchen sink,Dřez je plný nádobí.
+cs,home,zrcadlo,[ˈzr̩tsadlo],толь,mirror,V předsíni je zrcadlo.
+cs,home,zeď,[zɛc],хана,wall,Zdi jsou bílé.
+cs,home,střecha,[ˈstr̝̊ɛxa],дээвэр,roof,Střecha je stará.
+cs,home,schody,[ˈsxodɪ],шат,stairs,Jděte po schodech nahoru.
+cs,home,výtah,[ˈviːtax],лифт,lift,Výtah nejede.
+cs,home,zahrada,[ˈzaɦrada],цэцэрлэг,garden,Máme malou zahradu.
+cs,home,balkon,[ˈbalkon],тагт,balcony,Na balkoně piju kávu.
+cs,home,koberec,[ˈkobɛrɛts],хивс,carpet,Koberec je měkký.
+cs,home,polštář,[ˈpolʃtaːr̝̊],дэр,pillow,Potřebuju další polštář.
+cs,home,deka,[ˈdɛka],хөнжил,blanket,"Je zima, vezmi si deku."
+cs,home,ručník,[ˈrutʃɲiːk],алчуур,towel,Tady je čistý ručník.
+cs,home,odpadky,[ˈotpatkɪ],хог,rubbish,Vynes prosím odpadky.
+cs,home,nádobí,[ˈnaːdobiː],аяга таваг,dishes,Umyju nádobí.
+cs,home,uklizený,[ˈuklɪzɛniː],цэгцтэй,tidy,Máš uklizený pokoj.
+cs,home,špinavý,[ˈʃpɪnaviː],бохир,dirty,Podlaha je špinavá.
+cs,home,stěhovat se,[ˈscɛɦovat sɛ],нүүх,to move house,Příští měsíc se stěhujeme.
+cs,home,majitel,[ˈmajɪtɛl],эзэн,"owner, landlord",Nájem platím majiteli.
+cs,home,účet,[ˈuːtʃɛt],төлбөрийн баримт,bill,Účet za elektřinu je vysoký.
+cs,home,zamknout,[ˈzamknou̯t],түгжих,to lock,Nezapomeň zamknout dveře.
+cs,home,pohodlný,[ˈpoɦodlniː],тухтай,comfortable,Tahle postel je pohodlná.
+cs,home,vstávat,[ˈfstaːvat],босох,to get up,Vstávám v sedm.
+cs,food,chleba,[ˈxlɛba],талх,bread,Každý den kupuji čerstvý chleba.
+cs,food,voda,[ˈvoda],ус,water,"Sklenici vody, prosím."
+cs,food,mléko,[ˈmlɛːko],сүү,milk,Máte mléko?
+cs,food,maso,[ˈmaso],мах,meat,Nejím moc masa.
+cs,food,kuře,[ˈkur̝ɛ],тахиа,chicken,K večeři je kuře.
+cs,food,rýže,[ˈriːʒɛ],будаа,rice,"Rýži se zeleninou, prosím."
+cs,food,vejce,[ˈvɛjtsɛ],өндөг,egg,K snídani jím dvě vejce.
+cs,food,zelenina,[ˈzɛlɛɲɪna],ногоо,vegetables,Jez víc zeleniny.
+cs,food,ovoce,[ˈovotsɛ],жимс,fruit,Ovoce je dobrá svačina.
+cs,food,jablko,[ˈjablko],алим,apple,To jablko je sladké.
+cs,food,polévka,[ˈpolɛːfka],шөл,soup,Polévka je horká.
+cs,food,snídaně,[ˈsɲiːdaɲɛ],өглөөний цай,breakfast,Snídaně je v sedm.
+cs,food,oběd,[ˈobjɛt],өдрийн хоол,lunch,Dáme si spolu oběd.
+cs,food,večeře,[ˈvɛt͡ʃɛr̝ɛ],оройн хоол,dinner,Večeře je hotová.
+cs,food,čaj,[t͡ʃaj],цай,tea,Dáš si čaj?
+cs,food,káva,[ˈkaːva],кофе,coffee,"Kávu s mlékem, prosím."
+cs,food,sůl,[suːl],давс,salt,Podej mi prosím sůl.
+cs,food,mám hlad,[maːm ɦlat],би өлсөж байна,I am hungry,Mám hlad.
+cs,food,chutná,[ˈxutnaː],амттай байна,it tastes good,"To je dobré, moc mi chutná!"
+cs,food,vařit,[ˈvar̝ɪt],хоол хийх,to cook,Každý večer vařím večeři.
+cs,food,máslo,[ˈmaːslo],цөцгийн тос,butter,"Chleba s máslem, prosím."
+cs,food,sýr,[siːr],бяслаг,cheese,Mám rád sýr.
+cs,food,cukr,[ˈtsukr̩],элсэн чихэр,sugar,"Do čaje bez cukru, děkuju."
+cs,food,olej,[ˈolɛj],тос (ургамлын),oil,Dej na pánev trochu oleje.
+cs,food,pepř,[pɛpr̝̊],перец,pepper,Přidej sůl a pepř.
+cs,food,brambory,[ˈbrambori],төмс,potatoes,K masu jsou brambory.
+cs,food,cibule,[ˈtsɪbulɛ],сонгино,onion,Nejdřív nakrájej cibuli.
+cs,food,mrkev,[ˈmr̩kɛf],лууван,carrot,Králíci mají rádi mrkev.
+cs,food,rajče,[ˈrajtʃɛ],улаан лооль,tomato,"Rajčatový salát, prosím."
+cs,food,banán,[ˈbanaːn],гадил,banana,Každé ráno sním banán.
+cs,food,pomeranč,[ˈpomɛrantʃ],жүрж,orange,Tenhle pomeranč je sladký.
+cs,food,ryba,[ˈrɪba],загас,fish,V pátek jíme rybu.
+cs,food,vepřové,[ˈvɛpr̝ovɛː],гахайн мах,pork,Jíš vepřové?
+cs,food,hovězí,[ˈɦovjɛziː],үхрийн мах,beef,Polévka je z hovězího.
+cs,food,nudle,[ˈnudlɛ],гоймон,noodles,K večeři udělám nudle.
+cs,food,knedlíky,[ˈknɛdliːkɪ],кнедлик (чех талх),dumplings,Knedlíky patří k české kuchyni.
+cs,food,dort,[dort],бялуу,cake,Kdo chce dort?
+cs,food,džus,[dʒus],жүүс,juice,"Sklenici pomerančového džusu, prosím."
+cs,food,jogurt,[ˈjoɡurt],тараг,yoghurt,Ke snídani mám jogurt.
+cs,food,talíř,[ˈtaliːr̝̊],таваг,plate,"Podej mi talíř, prosím."
+cs,food,hrnek,[ˈɦr̩nɛk],аяга,"mug, cup",Hrnek čaje?
+cs,food,nůž,[nuːʃ],хутга,knife,"Pozor, nůž je ostrý."
+cs,food,vidlička,[ˈvɪdlɪtʃka],сэрээ,fork,Potřebuju vidličku.
+cs,food,lžíce,[ˈlʒiːtsɛ],халбага,spoon,Polévku jez lžící.
+cs,food,mám žízeň,[maːm ˈʒiːzɛɲ],цангаж байна,I'm thirsty,Mám žízeň.
+cs,food,sladký,[ˈslatkiː],чихэрлэг,sweet,Ten dort je moc sladký.
+cs,food,horký,[ˈɦorkiː],халуун,hot,"Pozor, polévka je horká."
+cs,food,restaurace,[ˈrɛstau̯ratsɛ],ресторан,restaurant,Půjdeme do restaurace.
+cs,food,jídelní lístek,[ˈjiːdɛlɲiː ˈliːstɛk],цэс,menu,Můžu dostat jídelní lístek?
+cs,food,zaplatím,[ˈzaplaciːm],тооцоогоо хийе,I'll pay (the bill),"Zaplatím, prosím."
+cs,city,ulice,[ˈulɪtsɛ],гудамж,street,Bydlím v této ulici.
+cs,city,autobus,[ˈau̯tobus],автобус,bus,Autobus má zpoždění.
+cs,city,tramvaj,[ˈtramvaj],трамвай,tram,Jeďte tramvají číslo devět.
+cs,city,vlak,[vlak],галт тэрэг,train,Vlak jede v šest.
+cs,city,nádraží,[ˈnaːdraʒiː],галт тэрэгний буудал,station,Kde je nádraží?
+cs,city,zastávka,[ˈzastaːfka],зогсоол,stop,Vystupte na příští zastávce.
+cs,city,jízdenka,[ˈjiːzdɛŋka],тасалбар,ticket,Potřebuji jízdenku do Brna.
+cs,city,auto,[ˈau̯to],машин,car,Naše auto je červené.
+cs,city,vlevo,[ˈvlɛvo],зүүн тийш,left,Tady odbočte vlevo.
+cs,city,vpravo,[ˈfpravo],баруун тийш,right,Obchod je vpravo.
+cs,city,rovně,[ˈrovɲɛ],чигээрээ,straight on,Jděte rovně.
+cs,city,blízko,[ˈbliːsko],ойрхон,near,Park je blízko.
+cs,city,daleko,[ˈdalɛko],хол,far,Je to odsud daleko?
+cs,city,mapa,[ˈmapa],газрын зураг,map,Můžete mi to ukázat na mapě?
+cs,city,banka,[ˈbaŋka],банк,bank,Banka je dnes zavřená.
+cs,city,pošta,[ˈpoʃta],шуудан,post office,Kde je pošta?
+cs,city,park,[park],цэцэрлэгт хүрээлэн,park,Chodíme se procházet do parku.
+cs,city,most,[most],гүүр,bridge,Přejděte most.
+cs,city,adresa,[ˈadrɛsa],хаяг,address,Jaká je vaše adresa?
+cs,city,jít pěšky,[jiːt ˈpjɛʃkɪ],явганаар явах,to walk,Do práce chodím pěšky.
+cs,city,taxi,[ˈtaksɪ],такси,taxi,Vezmeme si taxi.
+cs,city,metro,[ˈmɛtro],метро,underground,Metro je rychlé.
+cs,city,nástupiště,[ˈnaːstupɪʃcɛ],тавцан,platform,Vlak odjíždí z druhého nástupiště.
+cs,city,jízdní řád,[ˈjiːzdɲiː r̝aːt],цагийн хуваарь,timetable,Podívej se do jízdního řádu.
+cs,city,zpáteční,[ˈspaːtɛtʃɲiː],буцах (билет),return (ticket),"Zpáteční do Brna, prosím."
+cs,city,nastoupit,[ˈnastou̯pɪt],суух,to get on,Nastup do autobusu tady.
+cs,city,vystoupit,[ˈvɪstou̯pɪt],буух,to get off,Vystup na příští zastávce.
+cs,city,přestoupit,[ˈpr̝̊ɛstou̯pɪt],сольж суух,to change (trains),V Praze přestoupíš.
+cs,city,letiště,[ˈlɛcɪʃcɛ],нисэх онгоцны буудал,airport,Jak se dostanu na letiště?
+cs,city,letadlo,[ˈlɛtadlo],онгоц,plane,Letadlo má zpoždění.
+cs,city,kolo,[ˈkolo],унадаг дугуй,bike,Do práce jezdím na kole.
+cs,city,roh,[rox],булан,corner,Obchod je na rohu.
+cs,city,křižovatka,[ˈkr̝̊ɪʒovatka],уулзвар,crossroads,Na křižovatce zahni doleva.
+cs,city,semafor,[ˈsɛmafor],гэрлэн дохио,traffic lights,Na semaforu zastav.
+cs,city,chodník,[ˈxodɲiːk],явган хүний зам,pavement,Choď po chodníku.
+cs,city,náměstí,[ˈnaːmɲɛsciː],талбай,square,Sejdeme se na náměstí.
+cs,city,kostel,[ˈkostɛl],сүм,church,Kostel je hodně starý.
+cs,city,muzeum,[ˈmuzɛum],музей,museum,V pondělí je muzeum zavřené.
+cs,city,knihovna,[ˈkɲɪɦovna],номын сан,library,Učím se v knihovně.
+cs,city,škola,[ˈʃkola],сургууль,school,Synova škola je blízko.
+cs,city,policie,[ˈpolɪtsɪjɛ],цагдаа,police,Zavolejte policii!
+cs,city,hotel,[ˈɦotɛl],зочид буудал,hotel,Náš hotel je v centru.
+cs,city,centrum,[ˈtsɛntrum],төв,centre,Jdu správně do centra?
+cs,city,zácpa,[ˈzaːtspa],түгжрэл,traffic jam,"Promiň, stojím v zácpě."
+cs,city,parkoviště,[ˈparkovɪʃcɛ],зогсоол,car park,Je tady parkoviště?
+cs,city,benzínka,[ˈbɛnziːŋka],шатахуун түгээх станц,petrol station,Potřebujeme benzínku.
+cs,city,ztratit se,[ˈstracɪt sɛ],төөрөх,to get lost,"Promiňte, ztratil jsem se."
+cs,city,naproti,[ˈnaprocɪ],эсрэг талд,opposite,Banka je naproti parku.
+cs,city,vedle,[ˈvɛdlɛ],хажууд,next to,Kavárna je vedle nádraží.
+cs,city,jak daleko,[jag ˈdalɛko],хэр хол,how far,Jak daleko je nádraží?
+cs,time,dnes,[dnɛs],өнөөдөр,today,Dnes je pondělí.
+cs,time,zítra,[ˈziːtra],маргааш,tomorrow,Uvidíme se zítra.
+cs,time,včera,[ˈft͡ʃɛra],өчигдөр,yesterday,Včera byla zima.
+cs,time,ráno,[ˈraːno],өглөө,morning,Dobré ráno!
+cs,time,večer,[ˈvɛt͡ʃɛr],орой,evening,Večer čtu.
+cs,time,noc,[nots],шөнө,night,Dobrou noc!
+cs,time,týden,[ˈtiːdɛn],долоо хоног,week,Pracuji pět dní v týdnu.
+cs,time,měsíc,[ˈmɲɛsiːts],сар,month,Příští měsíc mám dovolenou.
+cs,time,rok,[rok],жил,year,Šťastný nový rok!
+cs,time,hodina,[ˈɦoɟɪna],цаг,hour,Film trvá dvě hodiny.
+cs,time,minuta,[ˈmɪnuta],минут,minute,"Počkejte minutu, prosím."
+cs,time,brzy,[ˈbrzɪ],эрт; удахгүй,early; soon,Vstávám brzy.
+cs,time,teď,[tɛc],одоо,now,Teď nemám čas.
+cs,time,později,[ˈpozɟɛjɪ],дараа,later,Zavolej mi později.
+cs,time,vždycky,[ˈvʒdɪtskɪ],үргэлж,always,Vždycky chodí včas.
+cs,time,nikdy,[ˈɲɪɡdɪ],хэзээ ч,never,V noci nikdy nepiju kávu.
+cs,time,často,[ˈt͡ʃasto],байнга,often,Často chodíme do parku.
+cs,time,víkend,[ˈviːkɛnt],амралтын өдөр (бямба-ням),weekend,Co děláš o víkendu?
+cs,time,kolik je hodin?,[ˈkolɪk jɛ ˈɦoɟɪn],хэдэн цаг болж байна?,what time is it?,"Promiňte, kolik je hodin?"
+cs,time,včas,[ft͡ʃas],цагтаа,on time,Vlak přijel včas.
+cs,time,sekunda,[ˈsɛkunda],секунд,second,"Počkej sekundu, prosím."
+cs,time,den,[dɛn],өдөр,day,Hezký den!
+cs,time,odpoledne,[ˈotpolɛdnɛ],үдээс хойш,afternoon,Uvidíme se odpoledne.
+cs,time,půlnoc,[ˈpuːlnots],шөнө дунд,midnight,Obchod zavírá o půlnoci.
+cs,time,poledne,[ˈpolɛdnɛ],үд дунд,noon,Obědváme v poledne.
+cs,time,půl,[puːl],хагас (цаг),half,Je půl sedmé.
+cs,time,čtvrt,[tʃtvr̩t],дөрөвний нэг,quarter,Je čtvrt na tři.
+cs,time,pondělí,[ˈpoɲɟɛliː],даваа гараг,Monday,V pondělí začínám v práci.
+cs,time,pátek,[ˈpaːtɛk],баасан гараг,Friday,Uvidíme se v pátek.
+cs,time,neděle,[ˈnɛɟɛlɛ],ням гараг,Sunday,V neděli odpočíváme.
+cs,time,leden,[ˈlɛdɛn],нэгдүгээр сар,January,V lednu sněží.
+cs,time,léto,[ˈlɛːto],зун,summer,V létě cestujeme.
+cs,time,zima,[ˈzɪma],"өвөл, хүйтэн","winter, cold",Zima v Mongolsku je studená.
+cs,time,jaro,[ˈjaro],хавар,spring,Na jaře kvetou květiny.
+cs,time,podzim,[ˈpodzɪm],намар,autumn,Na podzim padá listí.
+cs,time,datum,[ˈdatum],огноо,date,Jaké je dnes datum?
+cs,time,kalendář,[ˈkalɛndaːr̝̊],хуанли,calendar,Napiš si to do kalendáře.
+cs,time,hodiny,[ˈɦoɟɪnɪ],цаг (ханын),clock,Hodiny jdou o pět minut napřed.
+cs,time,hodinky,[ˈɦoɟɪŋkɪ],бугуйн цаг,watch,Hodinky se mi zastavily.
+cs,time,čekat,[ˈtʃɛkat],хүлээх,to wait,"Počkejte tady, prosím."
+cs,time,minulý týden,[ˈmɪnuliː ˈtiːdɛn],өнгөрсөн долоо хоног,last week,Viděl jsem ji minulý týden.
+cs,time,příští rok,[ˈpr̝̊iːʃciː rok],ирэх жил,next year,Příští rok se chci učit česky.
+cs,time,před,[pr̝̊ɛt],өмнө,"ago, before",Přijel jsem před dvěma lety.
+cs,time,obvykle,[ˈobvɪklɛ],ихэвчлэн,usually,Obvykle vstávám v šest.
+cs,time,někdy,[ˈɲɛgdɪ],заримдаа,sometimes,Někdy chodím do práce pěšky.
+cs,time,každý den,[ˈkaʒdiː dɛn],өдөр бүр,every day,Čtu každý den.
+cs,time,pořád,[ˈpor̝aːt],"одоо ч, байнга","still, all the time",Jsi pořád v práci?
+cs,time,už,[uʃ],аль хэдийн,already,Už jsem jedl.
+cs,time,hned,[ɦnɛt],"яг одоо, тэр дороо",right away,Hned jsem tam.
+cs,time,zatím,[ˈzaciːm],одоохондоо,for now,Zatím ahoj!
+cs,people,člověk,[ˈtʃlovjɛk],хүн,person,Je to moc milý člověk.
+cs,people,lidé,[ˈlɪdɛː],хүмүүс,people,Je tu hodně lidí.
+cs,people,kamarád,[ˈkamaraːt],найз,friend,Je to můj starý kamarád.
+cs,people,muž,[muʃ],эрэгтэй,man,Kdo je ten muž?
+cs,people,žena,[ˈʒɛna],эмэгтэй,woman,Ta žena na recepci vám pomůže.
+cs,people,chlapec,[ˈxlapɛts],хүү,boy,Chlapec hraje fotbal.
+cs,people,dívka,[ˈɟiːfka],охин,girl,Dívka má dlouhé vlasy.
+cs,people,šťastný,[ˈʃcastniː],аз жаргалтай,happy,"Jsem šťastný, že tě vidím."
+cs,people,smutný,[ˈsmutniː],гунигтай,sad,Proč jsi smutný?
+cs,people,naštvaný,[ˈnaʃtvaniː],уурласан,angry,Nebuď na mě naštvaný.
+cs,people,bát se,[ˈbaːt sɛ],айх,to be afraid,Bojím se psů.
+cs,people,mít strach,[miːt strax],"санаа зовох, айх",to be worried,Má strach ze zkoušky.
+cs,people,klidný,[ˈklɪdniː],тайван,calm,Zůstaň klidný.
+cs,people,nadšený,[ˈnatʃɛniː],догдолсон,excited,Děti jsou nadšené.
+cs,people,nudit se,[ˈnuɟɪt sɛ],уйдах,to be bored,Doma se nudím.
+cs,people,překvapený,[ˈpr̝̊ɛkvapɛniː],гайхсан,surprised,Ta zpráva mě překvapila.
+cs,people,osamělý,[ˈosamjɛliː],ганцаардсан,lonely,V novém městě se cítí osamělý.
+cs,people,nervózní,[ˈnɛrvoːzɲiː],сандарсан,nervous,Před pohovorem jsem nervózní.
+cs,people,přátelský,[ˈpr̝̊aːtɛlskiː],нөхөрсөг,friendly,Naši sousedé jsou přátelští.
+cs,people,vtipný,[ˈftɪpniː],инээдтэй,funny,Tvůj bratr je moc vtipný.
+cs,people,zdvořilý,[ˈzdvor̝ɪliː],эелдэг,polite,Buď zdvořilý.
+cs,people,stydlivý,[ˈstɪdlɪviː],ичимхий,shy,Je trochu stydlivá.
+cs,people,chytrý,[ˈxɪtriː],ухаалаг,clever,To je chytrý nápad!
+cs,people,líný,[ˈliːniː],залхуу,lazy,Dnes jsem líný.
+cs,people,vysoký,[ˈvɪsokiː],өндөр,"tall, high",Můj bratr je hodně vysoký.
+cs,people,mladý,[ˈmladiː],залуу,young,Je moc mladý na řízení.
+cs,people,starý,[ˈstariː],"хөгшин, хуучин",old,"Děda je starý, ale silný."
+cs,people,krásný,[ˈkraːsniː],үзэсгэлэнтэй,beautiful,To je krásné miminko!
+cs,people,úsměv,[ˈuːsmjɛf],инээмсэглэл,smile,Má krásný úsměv.
+cs,people,smát se,[ˈsmaːt sɛ],инээх,to laugh,Celý večer jsme se smáli.
+cs,people,plakat,[ˈplakat],уйлах,to cry,Miminko pláče.
+cs,people,děkovat,[ˈɟɛkovat],талархах,to thank,Chci ti poděkovat.
+cs,people,promiň,[ˈpromɪɲ],уучлаарай,sorry,"Promiň, neslyšel jsem tě."
+cs,people,prosím,[ˈprosiːm],гуйя,please,"Kávu, prosím."
+cs,people,ahoj,[ˈaɦoj],"сайн уу, баяртай","hi, bye","Ahoj, jak se máš?"
+cs,people,na shledanou,[ˈna sxlɛdanou̯],баяртай,goodbye,"Na shledanou, uvidíme se zítra."
+cs,people,potkat,[ˈpotkat],уулзах,to meet,Potkali jsme se včera v parku.
+cs,people,mluvit,[ˈmluvɪt],ярих,to speak,Můžeme mluvit později?
+cs,people,poslouchat,[ˈposlou̯xat],сонсох,to listen,"Poslouchej mě, prosím."
+cs,people,rozumět,[ˈrozumɲɛt],ойлгох,to understand,Nerozumím.
+cs,people,vědět,[ˈvjɛɟɛt],мэдэх,to know,"Nevím, jak se jmenuje."
+cs,people,myslet,[ˈmɪslɛt],бодох,to think,"Myslím, že máš pravdu."
+cs,people,cítit se,[ˈtsiːcɪt sɛ],мэдрэх,to feel,Jak se dnes cítíš?
+cs,people,mít rád,[miːt raːt],дуртай байх,to like,Mám rád tvůj nový účes.
+cs,people,nenávidět,[ˈnɛnaːvɪɟɛt],үзэн ядах,to hate,Nenávidím čekání.
+cs,people,doufat,[ˈdou̯fat],найдах,to hope,"Doufám, že se máš dobře."
+cs,people,věřit,[ˈvjɛr̝ɪt],итгэх,"to believe, trust",Věřím ti.
+cs,people,cizí,[ˈtsɪziː],"танихгүй, гадны","strange, foreign",Neotvírej dveře cizím lidem.
+cs,people,paní,[ˈpaɲiː],хатагтай,"Mrs, lady",Paní Nováková je doma.
+cs,people,pán,[paːn],ноён,"Mr, gentleman",Ten pán je náš soused.
+cs,nature,počasí,[ˈpotʃasiː],цаг агаар,weather,Jaké je dnes počasí?
+cs,nature,slunce,[ˈsluntsɛ],нар,sun,Svítí slunce.
+cs,nature,déšť,[dɛːʃc],бороо,rain,"Vezmi si deštník, bude pršet."
+cs,nature,sníh,[sɲiːx],цас,snow,Děti si hrají ve sněhu.
+cs,nature,vítr,[ˈviːtr̩],салхи,wind,Dnes fouká silný vítr.
+cs,nature,mrak,[mrak],үүл,cloud,Na nebi je velký mrak.
+cs,nature,nebe,[ˈnɛbɛ],тэнгэр,sky,Nebe je tak modré.
+cs,nature,bouřka,[ˈbou̯r̝̊ka],аянга бороо,storm,V noci byla bouřka.
+cs,nature,led,[lɛt],мөс,ice,"Pozor, na silnici je led."
+cs,nature,studený,[ˈstudɛniː],хүйтэн,cold,Voda je studená.
+cs,nature,teplý,[ˈtɛpliː],дулаан,warm,Na slunci je teplo.
+cs,nature,slunečno,[ˈslunɛtʃno],нартай,sunny,Dnes je slunečno.
+cs,nature,pršet,[ˈpr̩ʃɛt],бороо орох,to rain,Celý den prší.
+cs,nature,deštník,[ˈdɛʃcɲiːk],шүхэр,umbrella,Nezapomeň deštník.
+cs,nature,stupeň,[ˈstupɛɲ],градус,degree,Je mínus dvacet stupňů.
+cs,nature,předpověď,[ˈpr̝̊ɛtpovjɛc],цаг агаарын мэдээ,forecast,Předpověď hlásí déšť.
+cs,nature,strom,[strom],мод,tree,Na zahradě je velký strom.
+cs,nature,květina,[ˈkvjɛcɪna],цэцэг,flower,Ty květiny jsou pro tebe.
+cs,nature,tráva,[ˈtraːva],өвс,grass,Tráva je zelená.
+cs,nature,list,[lɪst],навч,leaf,Listy jsou žluté.
+cs,nature,les,[lɛs],ой,forest,Šli jsme na procházku do lesa.
+cs,nature,hora,[ˈɦora],уул,mountain,Vylezli jsme na horu.
+cs,nature,kopec,[ˈkopɛts],толгод,hill,Dům stojí na kopci.
+cs,nature,řeka,[ˈr̝ɛka],гол,river,Řeka je velmi široká.
+cs,nature,jezero,[ˈjɛzɛro],нуур,lake,Chövsgöl je velké jezero.
+cs,nature,moře,[ˈmor̝ɛ],далай,sea,Nikdy jsem neviděl moře.
+cs,nature,step,[stɛp],тал хээр,steppe,Koně běží po stepi.
+cs,nature,poušť,[pou̯ʃc],цөл,desert,Gobi je poušť.
+cs,nature,písek,[ˈpiːsɛk],элс,sand,Písek je horký.
+cs,nature,kámen,[ˈkaːmɛn],чулуу,stone,Hodil kámen do řeky.
+cs,nature,zvíře,[ˈzviːr̝ɛ],амьтан,animal,Jaké je tvoje oblíbené zvíře?
+cs,nature,kůň,[kuːɲ],морь,horse,Jezdí na koni.
+cs,nature,kočka,[ˈkotʃka],муур,cat,Kočka spí.
+cs,nature,pták,[ptaːk],шувуу,bird,Zpívá pták.
+cs,nature,ovce,[ˈoftsɛ],хонь,sheep,Na kopci je hodně ovcí.
+cs,nature,kráva,[ˈkraːva],үнээ,cow,Kráva dává mléko.
+cs,nature,měsíc na nebi,[ˈmɲɛsiːts na ˈnɛbɪ],сар (тэнгэрийн),the moon,Dnes v noci svítí měsíc.
+cs,nature,hvězda,[ˈɦvjɛzda],од,star,Podívej na hvězdy!
+cs,nature,vzduch,[vzdux],агаар,air,V horách je čerstvý vzduch.
+cs,nature,oheň,[ˈoɦɛɲ],гал,fire,Seděli jsme u ohně.
+cs,nature,země,[ˈzɛmɲɛ],"дэлхий, газар","earth, land",Musíme chránit Zemi.
+cs,nature,pole,[ˈpolɛ],талбай (тариалангийн),field,Pole je plné květin.
+cs,nature,roční období,[ˈrotʃɲiː ˈobdobiː],улирал,season,Které roční období máš nejradši?
+cs,nature,mokrý,[ˈmokriː],нойтон,wet,Mám mokré boty.
+cs,nature,suchý,[ˈsuxiː],хуурай,dry,Vzduch je hodně suchý.
+cs,nature,mlha,[ˈml̩ɦa],манан,fog,Ráno je mlha.
+cs,nature,příroda,[ˈpr̝̊iːroda],байгаль,nature,Rád jsem v přírodě.
+cs,nature,venku,[ˈvɛŋku],гадаа,outside,Venku je hezky.
+cs,nature,piknik,[ˈpɪknɪk],зугаалга,picnic,Uděláme si piknik u řeky.
+cs,nature,stan,[stan],майхан,tent,Postavili jsme stan u jezera.

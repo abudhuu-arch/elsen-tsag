@@ -51,3 +51,10 @@ const csv = rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).re
 mkdirSync(join(root, "docs/i18n"), { recursive: true });
 writeFileSync(join(root, "docs/i18n/strings.csv"), csv);
 console.log(`docs/i18n/strings.csv: ${rows.length - 1} texts`);
+
+// The word-of-the-hour list (words.js) in its own table, for a native speaker to check: docs/i18n/words.csv
+const WORDS = new Function(readFileSync(join(root, "words.js"), "utf8") + ";return WORDS")();
+const wrows = [["lang", "topic", "word", "pronunciation", "Монгол", "meaning (cs for English words, en for Czech)", "example"]];
+for (const l of ["en", "cs"]) for (const [t, list] of Object.entries(WORDS[l])) list.forEach(e => wrows.push([l, t, ...e]));
+writeFileSync(join(root, "docs/i18n/words.csv"), wrows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n") + "\n");
+console.log(`docs/i18n/words.csv: ${wrows.length - 1} words`);
