@@ -608,7 +608,7 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   assert.equal(await page.textContent('#tot'), '2');
   await row(1).locator('.rbtn').click();
   assert.match(await row(1).getAttribute('class'), /\brest\b/);
-  assert.match(await row(1).locator('.st').textContent(), /🔥 17 өдөр дараалан · ☾ Амралтын өдөр/);
+  assert.match(await row(1).locator('.st').textContent(), /🔥 17 өдөр дараалан · ☾ Амрах өдөр/);
   assert.equal(await page.textContent('#tot'), '1');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_rest)), { '2026-11-18': ['j'] });
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_rest')));          // in backups
@@ -644,7 +644,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   // stats: the day shows ⚡, the habit tells full from small
   await page.click('nav.tabs [data-v="v-stat"]');
   assert.match(await page.locator('#dayInfo .di.mini').textContent(), /⚡Ном унших · 2 мин/);
-  assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 бүтэн, 1 нь 2 мин/);
+  assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 нь бүтэн, 1 нь 2 мин/);
   await page.click('nav.tabs [data-v="v-day"]');
   // "↑ Бүтэн" turns it into a full day; untick clears the mark too
   await row(0).locator('.mbtn').click();
@@ -681,7 +681,7 @@ test('when, where, after what: every new habit asks once; the plan shows on the 
   await plan.locator('input').nth(1).fill('Гэртээ');
   await plan.locator('input[type=time]').fill('18:30');
   const name = await row(1).locator('.t').textContent();
-  assert.equal(await plan.locator('.pv').textContent(), `Ажлаас ирсний дараа, Гэртээ, 18:30-д → ${name}`);
+  assert.equal(await plan.locator('.pv').textContent(), `Ажлаас ирсний дараа, Гэртээ, 18:30 цагт → ${name}`);
   assert.doesNotMatch(await row(1).getAttribute('class'), /\bdone\b/);         // typing in the plan never ticks it
   await plan.locator('.btn.primary').click();
   assert.equal(await row(1).locator('.plan').count(), 0);
@@ -795,7 +795,7 @@ test('stats follow habits: per-habit streaks, weekly goals, rest days, days with
   const rows = page.locator('#perTask .pt');
   // run: 7 of 8 run days (today not yet) → 7/8; streak 7, path day 17, distance 4 of 5 km
   assert.match(await rows.nth(0).textContent(), /7\/8 · 88%/);
-  assert.equal(await rows.nth(0).locator('.hb').textContent(), '🔥 7 одоо · хамгийн урт 7 · зам 17/66 · Да·Лх·Ба · 📈 4/5 км');
+  assert.equal(await rows.nth(0).locator('.hb').textContent(), '🔥 Одоо 7 · хамгийн урт 7 · зам 17/66 · Да·Лх·Ба · 📈 4/5 км');
   // swim: weeks 2–8 Nov (2 of 2), 9–15 (1 of 2), 16–18 (0 of 2) → 3/6
   assert.match(await rows.nth(1).textContent(), /3\/6 удаа · 50%/);
   assert.match(await rows.nth(1).locator('.hb').textContent(), /^хамгийн урт 2 · зам 17\/66 · 7 хоногт 2 удаа$/);
@@ -863,7 +863,7 @@ test('30-day challenge: start, today\'s task, tick, days go by, finish', async t
   // day 4 is a rest day; day 2 and 3 were missed
   await page.clock.setFixedTime(new Date(2026, 10, 21, 12, 0)); await page.evaluate(() => tick());
   assert.equal(await page.textContent('#chDay'), '4 дэх өдөр / 30');
-  assert.equal(await page.textContent('#chCard .ct .t'), 'Амралтын өдөр: 5 минут сунгалт хий');
+  assert.equal(await page.textContent('#chCard .ct .t'), 'Амрах өдөр: 5 минут сунгалт хий');
   assert.equal(await page.locator('#chCard .dots i.miss').count(), 2);
   // only one challenge at a time
   await page.click('#openChal');
@@ -871,7 +871,7 @@ test('30-day challenge: start, today\'s task, tick, days go by, finish', async t
   await page.goBack();
   // after 30 days: finished card, then it's archived
   await page.clock.setFixedTime(new Date(2026, 11, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await page.textContent('#chCard'), /Сорилт дууслаа!.*30 өдрөөс 1-д/s);
+  assert.match(await page.textContent('#chCard'), /Сорилт дууслаа!.*30 өдрөөс 1 өдөр нь/s);
   await page.click('#chCard .btn');
   assert.ok(await page.isHidden('#chalSec'));
   const c = await page.evaluate(() => JSON.parse(localStorage.elsen_chal));

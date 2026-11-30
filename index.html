@@ -558,7 +558,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </div>
 
   <section>
-    <div class="sh"><h2>Заавал хийх</h2><div class="count"><b id="cnt">0</b> / <span id="tot">0</span></div></div>
+    <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="count"><b id="cnt">0</b> / <span id="tot">0</span></div></div>
     <div class="prog"><div id="prog" style="width:0"></div></div>
     <div class="alldone" id="alldone">Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.</div>
     <div id="tasks"></div>
@@ -705,7 +705,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 <nav class="tabs" aria-label="Цэс"><div class="in">
   <button class="on" data-v="v-day"><span>⏳</span>Өдөр</button>
   <button data-v="v-sw"><span>⏱</span>Секундомер</button>
-  <button data-v="v-food"><span>🥣</span>Хоол & Фитнес</button>
+  <button data-v="v-food"><span>🥣</span>Хоол ба фитнес</button>
   <button data-v="v-stat"><span>📊</span>Статистик</button>
 </div></nav>
 
@@ -725,12 +725,12 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div id="shiftSec" hidden>
       <div id="shiftList"></div>
       <button class="btn" id="addShift">+ Ээлж нэмэх</button>
-      <div class="row" style="margin-top:12px"><label for="shiftEvery">Хэдэн хоногоор солигдох</label><div class="pair"><input type="number" id="shiftEvery" min="1" max="60" inputmode="numeric" style="width:70px">хоног</div></div>
+      <div class="row" style="margin-top:12px"><label for="shiftEvery">Хэдэн хоног тутам солигдох</label><div class="pair"><input type="number" id="shiftEvery" min="1" max="60" inputmode="numeric" style="width:70px">хоног</div></div>
       <div class="row"><label for="shiftCur">Одоо явж буй ээлж</label><select id="shiftCur"></select></div>
       <div class="row"><label for="shiftFrom">Энэ ээлж эхэлсэн өдөр</label><input type="date" id="shiftFrom"></div>
       <div class="note" id="shiftNote"></div>
     </div>
-    <div class="sub">Заавал хийх зүйлс</div>
+    <div class="sub">Дадлууд</div>
     <div id="editList"></div>
     <button class="btn" id="addTask">+ Нэмэх</button>
     <div class="sub">Сануулга</div>
@@ -739,7 +739,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>🔊 Дуу ба чичиргээ</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
-    <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай үед өнгөрсөн сануулгыг дараа нээхэд улаанаар тэмдэглэнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
+    <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="sub">Өгөгдөл</div>
     <div class="note" id="backupNote"></div>
@@ -774,7 +774,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 <div class="sheet" id="lib">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="libTitle">
     <h3 id="libTitle" tabindex="-1">Дадлын сан</h3>
-    <div class="tabseg" id="libTabs" role="tablist"><button data-t="habits" role="tab">📚 Бэлэн дадал</button><button data-t="chal" role="tab">🏁 30 хоногийн сорилт</button></div>
+    <div class="tabseg" id="libTabs" role="tablist"><button data-t="habits" role="tab">📚 Дадлын сан</button><button data-t="chal" role="tab">🏁 30 хоногийн сорилт</button></div>
     <div id="libBody"></div>
     <button class="btn" id="libClose">Хаах</button>
   </div>
@@ -835,7 +835,7 @@ const LI=()=>Math.max(0,LANGS.indexOf(cfg.lang));
 const tx=a=>Array.isArray(a)?(a[LI()]||a[0]):String(a??"");
 const PLURAL=["mn","en","cs"].map(l=>{try{return new Intl.PluralRules(l)}catch(e){return {select:n=>n===1?"one":"other"}}});
 function T(s,v){
-  // "ctx:text" picks a meaning where one Mongolian word has two ("sw:Шинэчлэх" = reset); unknown ctx → plain text
+  // "ctx:text" picks a meaning where one Mongolian word has two ("sw:Тэглэх" = reset); unknown ctx → plain text
   const c=/^[a-z]+:/.exec(s); let r=c?s.slice(c[0].length):s; const li=LI();
   if(li){const e=I18.ui[s]||(c&&I18.ui[r]); if(e&&e[li-1]) r=e[li-1]}
   if(r.includes("|")){const f=r.split("|"), n=v&&typeof v.n==="number"?Math.abs(v.n):5;   // no number: the plural
@@ -996,7 +996,7 @@ function renderShiftInfo(){
   const el=$("shiftInfo"), k=dayKey(new Date()), sh=shiftOn(k);
   el.hidden=!sh; if(!sh) return;
   const nd=dayDate(sh.nextKey);
-  el.innerHTML=`<span>🔁 <b></b> · ${T("{d}/{n} дэх өдөр",{d:sh.day,n:sh.every})}</span><span>${T("Дараа нь")}: <b></b> · ${fmtMD(nd)}, ${WD[nd.getDay()]}</span>`;
+  el.innerHTML=`<span>🔁 <b></b> · ${T("{d}/{n} өдөр",{d:sh.day,n:sh.every})}</span><span>${T("Дараа нь")}: <b></b> · ${fmtMD(nd)}, ${WD[nd.getDay()]}</span>`;
   const bs=el.querySelectorAll("b"); bs[0].textContent=sh.shift.name; bs[1].textContent=sh.next.name;
   if(sh.next===sh.shift) el.lastChild.hidden=true;
 }
@@ -1219,11 +1219,11 @@ function setMini(id,k,on){
   else if(mini[k]){delete mini[k][id]; if(!Object.keys(mini[k]).length) delete mini[k]}
   store.set("elsen_mini",mini);
 }
-const miniText=t=>t.mini||T("2 минутын хувилбар");
+const miniText=t=>t.mini||T("Хамгийн бага хувилбар (2 мин)");
 /* ---------- "when, where, after what": asked once for every new habit (implementation intentions) ---------- */
-const WHERE_IDEAS=["Гэртээ","Ажил дээрээ","Гадаа","Фитнесс заалд","Унтлагын өрөөнд"].map(x=>T(x));
+const WHERE_IDEAS=["Гэртээ","Ажил дээрээ","Гадаа","Фитнес заалд","Унтлагын өрөөнд"].map(x=>T(x));
 function planText(t,v){
-  const p=[v.after?T("{x} дараа",{x:v.after}):"",v.where||"",isHM(v.rem)?T("{t}-д",{t:fmtHM(v.rem)}):""].filter(Boolean);
+  const p=[v.after?T("{x} дараа",{x:v.after}):"",v.where||"",isHM(v.rem)?T("{t} цагт",{t:fmtHM(v.rem)}):""].filter(Boolean);
   return p.length?p.join(", ")+" → "+t.name:"";
 }
 function planForm(t){
@@ -1276,7 +1276,7 @@ function renderTasks(){
       if(picked||(!done[t.id]&&isDue(t,k)&&used<REST_MONTH&&streakOf(t,k)>0)){      // only when there is a streak to keep
         const rb=document.createElement("button"); rb.className="rbtn"+(picked?" on":"");
         rb.textContent=picked?T("Буцаах"):`☾ ${T("Амрах")} ${REST_MONTH-used}/${REST_MONTH}`;
-        rb.setAttribute("aria-label",picked?T("Амралтыг цуцлах: {name}",{name:t.name}):T("Өнөөдөр амрах: {name}. Энэ сард {n} удаа үлдсэн, дараалал тасрахгүй",{name:t.name,n:REST_MONTH-used}));
+        rb.setAttribute("aria-label",picked?T("Амрах өдрийг цуцлах: {name}",{name:t.name}):T("Өнөөдөр амрах: {name}. Энэ сард {n} удаа үлдсэн, дараалал тасрахгүй",{name:t.name,n:REST_MONTH-used}));
         rb.onclick=e=>{e.stopPropagation(); setRest(t,k,!picked); buzz(12); renderTasks(); renderWeek()};
         if(st) stEl.append(" · "); stEl.appendChild(rb);
       } }
@@ -1303,7 +1303,7 @@ function renderTasks(){
     if(mb) el.appendChild(mb);
     if(t.min>0&&!done[t.id]){
       const r=document.createElement("button"); r.className="treset"; r.textContent="↺"; r.hidden=true;
-      r.setAttribute("aria-label",T("Таймерыг эхнээс нь: {name}",{name:t.name}));
+      r.setAttribute("aria-label",T("Таймерыг дахин эхлүүлэх: {name}",{name:t.name}));
       r.onclick=e=>{e.stopPropagation(); const s=(tm[k]||{})[t.id]; if(s&&!s.run){s.base=s.acc; saveTm(); updateTaskTimers()}};
       const b=document.createElement("button"); b.className="tbtn";
       b.onclick=e=>{e.stopPropagation(); timerToggle(t)};
@@ -1462,7 +1462,7 @@ function renderWater(){
     b.setAttribute("aria-label",T("{n} аяга",{n:i+1})+(i<n?T(" (уусан)"):"")); b.setAttribute("aria-pressed",i<n)});
   $("wMinus").disabled=!n;
 }
-$("wPlus").onclick=()=>{const n=(water[dayKey(new Date())]||0)+1; buzz(n===cfg.waterGoal?[30,40,60]:12); setWater(n); if(n===cfg.waterGoal) toast(T("💧 Өнөөдрийн ус бүрэн уугдлаа"))};
+$("wPlus").onclick=()=>{const n=(water[dayKey(new Date())]||0)+1; buzz(n===cfg.waterGoal?[30,40,60]:12); setWater(n); if(n===cfg.waterGoal) toast(T("💧 Өнөөдрийн усаа бүрэн уулаа"))};
 $("wMinus").onclick=()=>setWater((water[dayKey(new Date())]||0)-1);
 
 // A day is scored against the tasks it had (snapshot); days before snapshots existed use today's list.
@@ -1571,7 +1571,7 @@ function habitLine(t,k){
   if(t.after) p.push("🔗 "+T("{x} дараа",{x:t.after}));
   if(t.where) p.push("📍 "+t.where);
   if(s>0) p.push("🔥 "+(doneOn(t,k)?T(wk?"{n} {ord} удаа":"{n} {ord} өдөр",{n:s,ord:ordSuf(s)}):T(wk?"{n} удаа дараалан":"{n} өдөр дараалан",{n:s})));
-  if(!doneOn(t,k)&&restPicked(t,k)) p.push(T("☾ Амралтын өдөр"));
+  if(!doneOn(t,k)&&restPicked(t,k)) p.push(T("☾ Амрах өдөр"));
   if(isMini(t.id,k)) p.push("⚡ "+miniText(t));
   if(t.dose){const v=doseNow(t,k); p.push(v===t.dose.to?`🎯 ${fmtQ(v)} ${t.dose.unit}`:`📈 ${fmtQ(v)} → ${fmtQ(t.dose.to)} ${t.dose.unit}`)}
   if(wk) p.push(T("7 хоногт {a}/{b}",{a:weekDone(t,k),b:t.freq.n}));
@@ -1719,7 +1719,7 @@ function renderWeek(){
     const ok=dayKept(k);
     if(tot&&c===tot) s++; else if(i===0) continue; else if(!tot&&k>=firstUseKey()) continue; else if(ok) continue; else break;
   }
-  $("streak").innerHTML = s ? T("Тасралтгүй <b>{n}</b> өдөр бүгдийг биелүүлсэн",{n:s}) : T("Өнөөдрөөс эхлээд дараалал үүсгээрэй");
+  $("streak").innerHTML = s ? T("<b>{n}</b> өдөр дараалан бүгдийг биелүүлсэн",{n:s}) : T("Өнөөдрөөс дараалал эхлүүлээрэй");
 }
 
 /* ---------- tick ---------- */
@@ -1736,7 +1736,7 @@ function tick(){
   setClock(n);
   const remSec=Math.max(0,Math.round((end-n)/1000));
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
-  $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
+  $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
@@ -1751,7 +1751,7 @@ function tick(){
     $("nowProg").parentNode.hidden=false;
   } else { $("nowSub").textContent=""; $("nowProg").parentNode.hidden=true; }
   $("nextBlock").textContent=nx?NAMES[nx.b]:"—";
-  if(nx){const t=(Math.floor(m)+nx.at)%1440;$("nextSub").textContent=T("{t}-д",{t:fmtHM(`${pad(Math.floor(t/60))}:${pad(t%60)}`)})}
+  if(nx){const t=(Math.floor(m)+nx.at)%1440;$("nextSub").textContent=T("{t} цагт",{t:fmtHM(`${pad(Math.floor(t/60))}:${pad(t%60)}`)})}
 
   if(n.getMinutes()!==lastMin){lastMin=n.getMinutes(); if(typeof renderReview==="function"){renderReview(); renderWeekDay()}}
   $("date").textContent=fmtLong(n);
@@ -1846,13 +1846,13 @@ function doseSaved(t){
 function doseEditor(t){
   const w=document.createElement("div"); w.className="fq dose";
   const d=t.dose||{}, nm=(t.name||T("зүйл"));
-  w.innerHTML=`<span>📈 ${T("Жижгээс")}</span>`;
+  w.innerHTML=`<span>📈 ${T("Жижгээс эхлэх")}</span>`;
   const num=(v,lab,ph)=>{const i=document.createElement("input"); i.type="text"; i.inputMode="decimal"; i.className="dn"; i.value=v??""; i.placeholder=ph; i.setAttribute("aria-label",lab+": "+nm); return i};
   const a=num(d.from,T("Эхлэх хэмжээ"),"5"), b=num(d.to,T("Зорилгын хэмжээ"),"30"), st=num(d.step,T("7 хоног тутам нэмэх"),"5");
   const u=document.createElement("input"); u.type="text"; u.className="du"; u.maxLength=12; u.value=d.unit||""; u.placeholder=T("мин"); u.setAttribute("aria-label",T("Хэмжих нэгж: {name}",{name:nm}));
   // minutes set the timer: its own field is then read-only
   const lockTimer=()=>{const mi=w.parentNode&&w.parentNode.querySelector("input[type=number]"); if(!mi) return;
-    const on=!!(t.dose&&isMinUnit(t.dose.unit)); mi.disabled=on; mi.title=on?T("«Жижгээс»-ийн хэмжээгээр тохирно"):""};
+    const on=!!(t.dose&&isMinUnit(t.dose.unit)); mi.disabled=on; mi.title=on?T("«Жижгээс эхлэх»-ийн хэмжээгээр тохирно"):""};
   const sync=()=>{const p=x=>parseFloat(String(x.value).replace(",","."));
     t.dose=a.value.trim()&&b.value.trim()?{from:p(a),to:p(b),step:st.value.trim()?p(st):0,unit:u.value.trim()||T("мин")}:null; lockTimer()};
   setTimeout(lockTimer,0);
@@ -2036,7 +2036,7 @@ function swRender(){
   const go=$("swGo"), lap=$("swLap");
   go.textContent=T(sw.run?"Зогсоох":(sw.acc?"Цааш":"Эхлэх"));
   go.className="round "+(sw.run?"stop":"go");
-  lap.textContent=T((!sw.run&&sw.acc)?"sw:Шинэчлэх":"Тойрог");
+  lap.textContent=T((!sw.run&&sw.acc)?"sw:Тэглэх":"Тойрог");
   lap.disabled=!sw.run&&!sw.acc;
   if(typeof swRenderFor==="function") swRenderFor();
   swRenderLaps(); swDraw();
@@ -2178,7 +2178,7 @@ function swRenderFor(){
     c.onclick=()=>{if(sw.run)return; sw.task=t.id; swSave(); swRender()};
     f.appendChild(c);
   });
-  $("swLabel").textContent=T(sw.task?"Хугацаа энэ зүйлд бүртгэгдэнэ":"Секундомер · аль зүйлд зарцуулахаа сонгож болно");
+  $("swLabel").textContent=T(sw.task?"Хугацаа энэ дадалд бүртгэгдэнэ":"Секундомер · аль зүйлд зарцуулахаа сонгож болно");
 }
 function swCredit(ms){
   const t=sw.task&&cfg.tasks.find(x=>x.id===sw.task); if(!t||ms<=0) return;
@@ -2227,10 +2227,10 @@ function renderStats(){
   }
   const rm=Math.round(mins);
   $("tiles").innerHTML=
-    tile(T("Бүрэн өдөр"),full,"/ "+T("{n} өдөр",{n:counted.length}))+
+    tile(T("Бүгдийг хийсэн өдөр"),full,"/ "+T("{n} өдөр",{n:counted.length}))+
     tile(T("Дундаж биелэлт"),avg,"%",delta)+
     tile(T("Зарцуулсан цаг"),rm>=60?Math.floor(rm/60):rm,rm>=60?T("ц {m}м",{m:rm%60}):T("мин"))+
-    tile(T("Урт дараалал"),best,T("өдөр",{n:best}));
+    tile(T("Хамгийн урт дараалал"),best,T("өдөр",{n:best}));
 
   // which weekday goes best / worst (needs at least two weeks of data)
   const wk=[0,1,2,3,4,5,6].map(()=>({s:0,n:0}));
@@ -2305,8 +2305,8 @@ function renderStats(){
     const pct=Math.round(did/have*100);
     const r=document.createElement("div"); r.className="pt";
     const live=!t.archived, cur=live?streakOf(t,today):0, best=bestStreakOf(t), pd=pathDay(t,today);
-    const facts=[cur?"🔥 "+T("{n} одоо",{n:cur}):"",best?T("хамгийн урт {n}",{n:best}):"",live?(pd>=PATH?T("66 хоног ✓"):T("зам {a}/{b}",{a:pd,b:PATH})):"",
-      (t.freq||{}).t!=="daily"&&t.freq?freqText(t.freq):"",rests?"☾ "+T("{n} амарсан",{n:rests}):"",smalls?"⚡ "+T("{a} бүтэн, {b} нь 2 мин",{a:did-Math.min(did,smalls),b:smalls}):"",
+    const facts=[cur?"🔥 "+T("Одоо {n}",{n:cur}):"",best?T("хамгийн урт {n}",{n:best}):"",live?(pd>=PATH?T("66 хоног ✓"):T("зам {a}/{b}",{a:pd,b:PATH})):"",
+      (t.freq||{}).t!=="daily"&&t.freq?freqText(t.freq):"",rests?"☾ "+T("{n} амарсан",{n:rests}):"",smalls?"⚡ "+T("{a} нь бүтэн, {b} нь 2 мин",{a:did-Math.min(did,smalls),b:smalls}):"",
       t.dose&&live?`📈 ${fmtQ(doseNow(t,today))}/${fmtQ(t.dose.to)} ${t.dose.unit}`:""].filter(Boolean).join(" · ");
     r.innerHTML=`<div class="r1"><span class="nm"></span><span class="n"><b>${did}</b>/${have}${wkly?" "+T("удаа"):""} · ${pct}%</span></div><div class="bar2"><i style="width:${pct}%"></i></div>`+
       (facts?`<div class="r2 hb"></div>`:"")+
@@ -2450,7 +2450,7 @@ $("pIn").onkeydown=e=>{if(e.key==="Enter")addPantry()};
 
 const PLAN_DAYS=[1,2,3,4,5,6,0].map(i=>WD_FULL[i]);
 const MEAL_LABELS={
-  "Өглөөний ээлж":["Өглөө · 06:15","Өдөр · 12:00","Орой · 19:00","Зууш"],
+  "Өглөөний ээлж":["Өглөө · 06:15","Үд · 12:00","Орой · 19:00","Зууш"],
   "Оройн ээлж":["Өглөө · 09:00","Ажлын өмнө · 13:30","Ажил дээр · 19:30","Зууш"],
   "Шөнийн ээлж":["Сэрээд · 14:00","Ажлын өмнө · 20:00","Шөнө · 02:00","Зууш"],
   "Ээлж солигддог":["1-р хоол","2-р хоол","3-р хоол","Зууш"]
@@ -2501,10 +2501,10 @@ function fallbackPlan(o){
   const pick=(arr,i)=>T(arr.length?arr[i%arr.length].n:"Өөрийн дуртай эрүүл хоол");
   const extra=T(o.goal==="Булчин нэмэх"?" + нэмэлт уураг (өндөг/тараг)":light?" (жижиг порц)":"");
   const W={
-    "Жин хасах":[["Хурдан алхах 40 мин","Суниах 10 мин"],["HIIT 20 мин","Суниах 3×20"],["Гүйх 30 мин"],["Амралт: хөнгөн алхалт 20 мин"],["Гүйх 30 мин","Планк 3×40 сек"],["Дугуй эсвэл уул авирах 45 мин"],["Амралт, сунгалт 15 мин"]],
-    "Булчин нэмэх":[["Түлхэх: суниах 4×15","Дипс 3×10"],["Татах: суниалт/тэнхлэг 4×8","Ёроол 3×12"],["Хөл: суулт 4×20","Довтлох 3×12"],["Амралт, сунгалт"],["Бүх бие: бөрпи 3×10","Суниах 3×20"],["Хөл, гэдэс: суулт 4×25","Планк 3×60 сек"],["Амралт"]],
-    "Эрч хүч нэмэх":[["Өглөөний гүйлт 20 мин"],["Йог/сунгалт 20 мин"],["Гүйх 30 мин"],["Алхах 30 мин"],["HIIT 15 мин"],["Байгальд алхах 60 мин"],["Амралт, амьсгалын дасгал 10 мин"]],
-    "Эрүүл хооллолт":[["Гүйх 30 мин"],["Суниах 3×20","Суулт 3×20"],["Алхах 40 мин"],["Сунгалт 20 мин"],["Гүйх 30 мин"],["Идэвхтэй амралт: дугуй, сагсан бөмбөг"],["Амралт"]]
+    "Жин хасах":[["Хурдан алхах 40 мин","Түлхэлт 10 мин"],["HIIT 20 мин","Түлхэлт 3×20"],["Гүйх 30 мин"],["Амралт: хөнгөн алхалт 20 мин"],["Гүйх 30 мин","Планк 3×40 сек"],["Дугуй унах эсвэл ууланд алхах 45 мин"],["Амралт, сунгалт 15 мин"]],
+    "Булчин нэмэх":[["Түлхэх: түлхэлт 4×15","Дипс 3×10"],["Татах: суниалт/бөхийж татах 4×8","Өгзөгний гүүр 3×12"],["Хөл: суулт 4×20","Урагш алхам суулт 3×12"],["Амралт, сунгалт"],["Бүх бие: бөрпи 3×10","Түлхэлт 3×20"],["Хөл, гэдэс: суулт 4×25","Планк 3×60 сек"],["Амралт"]],
+    "Эрч хүч нэмэх":[["Өглөөний гүйлт 20 мин"],["Иог/сунгалт 20 мин"],["Гүйх 30 мин"],["Алхах 30 мин"],["HIIT 15 мин"],["Байгальд алхах 60 мин"],["Амралт, амьсгалын дасгал 10 мин"]],
+    "Эрүүл хооллолт":[["Гүйх 30 мин"],["Түлхэлт 3×20","Суулт 3×20"],["Алхах 40 мин"],["Сунгалт 20 мин"],["Гүйх 30 мин"],["Идэвхтэй амралт: дугуй, сагсан бөмбөг"],["Амралт"]]
   };
   const wk=(W[o.goal]||W["Эрүүл хооллолт"]).map(d=>d.map(x=>T(x)));
   const days=PLAN_DAYS.map((d,i)=>({day:d,breakfast:pick(b,i),lunch:pick(m,i*2)+extra,dinner:pick(m,i*2+1),snack:pick(s,i),workout:wk[i]}));
@@ -2512,17 +2512,17 @@ function fallbackPlan(o){
     const k=item.toLowerCase(), hit=[];
     days.forEach(d=>MEAL_KEYS.forEach(mk=>{if(hit.length<3){const t=d[mk].toLowerCase();
       if(k.split(/\s+/).some(w=>w.length>2&&t.includes(w.slice(0,Math.max(3,w.length-2))))&&!hit.includes(d.day))hit.push(d.day)}}));
-    return {item,how:hit.length?T("{days} гаригт ашиглана",{days:[...new Set(hit)].join(", ")}):T("Энэ 7 хоногт ороогүй. Зууш эсвэл нэмэлт болгон ашиглаарай")};
+    return {item,how:hit.length?T("{days} гарагт ашиглана",{days:[...new Set(hit)].join(", ")}):T("Энэ 7 хоногт ороогүй. Зууш эсвэл нэмэлт болгон ашиглаарай")};
   });
   const tips={
-    "Жин хасах":["Оройн хоолоо унтахаас 3 цагийн өмнө идээрэй","Таваг дээрх ногоог хоолны тэн хагаст хүргээрэй","Чихэртэй ундааг усаар солиорой"],
+    "Жин хасах":["Оройн хоолоо унтахаас 3 цагийн өмнө идээрэй","Тавгийнхаа талыг ногоогоор дүүргээрэй","Чихэртэй ундааг усаар солиорой"],
     "Булчин нэмэх":["Хоол бүрт уураг (мах, өндөг, тараг) байлгаарай","Дасгалын дараа 1 цагийн дотор хооллоорой","7–8 цаг унтаарай. Булчин унтах үед өсдөг"],
-    "Эрч хүч нэмэх":["Өглөөний цайгаа алгасахгүй","Өдөрт 2 литр ус уугаарай","Чихэр биш, бүхэл үр тариа сонгоорой"],
+    "Эрч хүч нэмэх":["Өглөөний цайгаа бүү алгасаарай","Өдөрт 2 литр ус уугаарай","Чихэр биш, бүхэл үр тариа сонгоорой"],
     "Эрүүл хооллолт":["Өдөрт 5 янзын өнгөтэй ногоо, жимс идэхийг хичээгээрэй","Давс, тосыг багасгаарай","Хоолоо тогтмол цагт идээрэй"]
   }[o.goal]||[];
   const t=tips.map(x=>T(x));
   if(o.night||o.shift==="Шөнийн ээлж") t.push(T("Шөнийн ээлжинд хүнд хоолноос зайлсхийж, хөнгөн зууш авч яваарай"));
-  if(+o.ppl>1) t.push(T("{n} хүнд: орцыг {n} дахин нэмээрэй",{n:o.ppl}));
+  if(+o.ppl>1) t.push(T("{n} хүнд: орцыг {n} дахин их авна уу",{n:o.ppl}));
   if(o.note) t.push(T("Нэмэлт хүсэлтийг офлайн горимд бүрэн тооцох боломжгүй. Тохирохгүй хоолыг өөрөө сольж болно"));
   return {days,uses,tips:t};
 }
@@ -2678,7 +2678,7 @@ function renderInstall(){
   $("appSec").hidden=false;
   $("installBtn").hidden=!installEvt;
   $("installNote").textContent=inAppBrowser
-    ?T(isIOS?"Та Facebook/Messenger/Instagram доторх хөтчөөр нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Safari-д нээх»-ийг сонгоод тэндээс суулгана уу.":"Та Facebook/Messenger/Instagram доторх хөтчөөр нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Chrome-д нээх» / «Браузерт нээх»-ийг сонгоод тэндээс суулгана уу.")
+    ?T(isIOS?"Facebook/Messenger/Instagram доторх браузераар нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Safari-д нээх»-ийг сонгоод тэндээс суулгана уу.":"Facebook/Messenger/Instagram доторх браузераар нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Chrome-д нээх» / «Браузерт нээх»-ийг сонгоод тэндээс суулгана уу.")
     :installEvt?T("Суулгавал апп шиг нээгдэж, интернэтгүй үед ч ажиллана.")
     :isIOS?T("iPhone дээр суулгах: Safari-н доод талын «Хуваалцах» (⬆) → «Нүүр дэлгэцэнд нэмэх» → «Нэмэх». Суулгаагүй үед Safari 7 хоног нээгээгүй сайтын өгөгдлийг устгаж болзошгүй тул заавал суулгаарай.")
     :isAndroid?T("Android дээр суулгах: Chrome-н баруун дээд «⋮» цэс → «Нүүр дэлгэцэнд нэмэх» эсвэл «Апп суулгах».")
@@ -2919,7 +2919,7 @@ function renderChal(){
   card.innerHTML="";
   if(i>=30){
     $("chDay").textContent=`${n}/30`;
-    card.innerHTML=`<div class="fin">🎉 ${T("Сорилт дууслаа!")}<br>${T("30 өдрөөс <b>{n}</b>-д нь биелүүлсэн.",{n})}</div><button class="btn primary">${T("Дуусгах")}</button>`;
+    card.innerHTML=`<div class="fin">🎉 ${T("Сорилт дууслаа!")}<br>${T("30 өдрөөс <b>{n}</b> өдөр нь биелүүлсэн.",{n})}</div><button class="btn primary">${T("Дуусгах")}</button>`;
     card.querySelector("button").onclick=endChal; return;
   }
   $("chDay").textContent=T("{n} {ord} өдөр",{n:i+1,ord:ordSuf(i+1)})+" / 30";
@@ -3036,7 +3036,7 @@ function renderOnb(){
   if(st==="hi"){
     h("div","⏳").className="onbglass";
     h("h2",T("Тавтай морил"),"onbTitle");
-    h("p",T("Элсэн цаг өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна."));
+    h("p",T("Өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход Элсэн цаг тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна."));
     const l=document.createElement("div"); l.className="langs"; l.setAttribute("role","radiogroup"); l.setAttribute("aria-label","Хэл · Language · Jazyk");
     LANGS.forEach(code=>{const b=document.createElement("button"); b.className="btn"+(cfg.lang===code?" on":""); b.textContent=I18.langs[code]||code;
       b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(cfg.lang===code)); b.lang=code;
@@ -3054,7 +3054,7 @@ function renderOnb(){
     body.appendChild(g);
     $("onbNext").disabled=!onb.cats.length;
   } else if(st==="picks"){
-    h("h2",T("1–3 дадал сонго"),"onbTitle");
+    h("h2",T("1–3 дадал сонгоорой"),"onbTitle");
     h("p",T("Цөөнөөр эхлэх нь амжилтын түлхүүр. Бүгд жижиг хэмжээнээс эхэлж, 7 хоног тутам өснө."));
     const list=document.createElement("div"); list.className="onbpick";
     const items=I18.library.filter(x=>!onb.cats.length||onb.cats.includes(x.cat));
@@ -3074,7 +3074,7 @@ function renderOnb(){
     $("onbNext").disabled=!onb.picks.length;
   } else {
     h("h2",T("Таны өдөр"),"onbTitle");
-    h("p",T("Хэзээ унтаж, хэзээ ажилладгаа оруулбал өдрийн элсэн цаг таны хэмнэлээр урсана."));
+    h("p",T("Хэзээ унтаж, хэзээ ажилладгаа оруулбал өдрийн элсэн цаг чиний хэмнэлээр урсана."));
     const v=onb.day||{sleepS:cfg.sleepS,sleepE:cfg.sleepE,workS:cfg.workS,workE:cfg.workE};
     const row=(lab,a,b)=>{const r=document.createElement("div"); r.className="row";
       r.innerHTML=`<label>${lab}</label><div class="pair"><input type="time" id="onb_${a}" value="${v[a]}" aria-label="${lab}">–<input type="time" id="onb_${b}" value="${v[b]}" aria-label="${lab}"></div>`;
