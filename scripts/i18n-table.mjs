@@ -31,6 +31,9 @@ for (const [k, [en, cs]] of Object.entries(I18N.ui)) rows.push([`ui-${++n}`, "ui
 I18N.lessons.forEach(([kind, mn, en, cs], i) => rows.push([`lesson-${i + 1}`, `lesson (${{ p: "proverb", s: "saying", t: "tip" }[kind] || kind})`, mn, en, cs, "Day tab · lesson of the day"]));
 Object.entries(I18N.pillars || {}).forEach(([id, p]) => { rows.push([`pillar-${id}`, "lesson pillar", ...p.name, "Day tab · 1-minute lesson"]); rows.push([`pillar-${id}-about`, "lesson pillar", ...p.about, "Day tab · 1-minute lesson"]); });
 (I18N.minute || []).forEach(m => ["src", "q", "b", "t"].forEach(f => rows.push([`minute-${m.id}-${f}`, `1-minute lesson (${m.p})`, ...m[f], "Day tab · 1-minute lesson; My library"])));
+Object.entries(I18N.praise || {}).forEach(([g, list]) => Array.isArray(list) ? list.forEach((l, i) => rows.push([`praise-${g}-${i + 1}`, `praise (${g})`, ...l, "after a tick (toast)"]))
+  : Object.entries(list).forEach(([n, l]) => rows.push([`praise-mile-${n}`, "praise (milestone)", ...l, "milestone celebration"])));
+(I18N.units || []).forEach((u, i) => rows.push([`unit-${i + 1}`, "unit", ...u, "habit amounts (U())"]));
 I18N.cats.forEach(c => rows.push([`cat-${c.id}`, "library category", ...c.name, "Habit library"]));
 I18N.library.forEach(h => {
   rows.push([`habit-${h.id}`, "library habit", ...h.name, "Habit library"]);

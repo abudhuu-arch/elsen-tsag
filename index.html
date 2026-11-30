@@ -473,15 +473,20 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .bdg span i{position:absolute;bottom:-6px;font-style:normal;font-size:var(--t-cap);color:var(--dim);background:var(--card);padding:0 3px;border-radius:4px}
 .bdg span.off{filter:grayscale(1);opacity:.28}
 .bdg span.on{border-color:var(--sand);box-shadow:0 0 0 2px rgba(227,178,107,.15)}
-.bpop{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;
-  background:linear-gradient(180deg,#2f2418,#1d1712);border:1px solid var(--sand2);border-radius:18px;padding:12px 18px 12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
-.bpop .bi{font-size:34px;line-height:1}
-.bpop .bt{display:flex;flex-direction:column;font-size:var(--t-small);color:var(--mute)}
-.bpop .bt b{color:var(--sand3);font-size:var(--t-body)}
-.bpop.go{animation:bpop 3.6s ease both}
+.bpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,8,6,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bpop[hidden]{display:none}
+.bpop .bc{width:100%;max-width:360px;text-align:center;background:linear-gradient(180deg,#2f2418,#1d1712);border:1px solid var(--sand2);border-radius:22px;padding:28px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.bpop .bi{font-size:72px;line-height:1;margin-bottom:12px}
+.bpop .bt{display:flex;flex-direction:column;gap:4px;font-size:var(--t-small);color:var(--mute)}
+.bpop .bt b{color:var(--sand3);font-size:var(--t-title);font-weight:600}
+.bpop .bp{color:var(--ink);font-size:var(--t-body);line-height:1.45;margin:14px 0 18px}
+.bpop .pair2{margin:0}
+.bpop.go .bc{animation:bpop .7s cubic-bezier(.2,1.4,.4,1) both}
 .bpop.go .bi{animation:bspin .9s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes bpop{0%{opacity:0;transform:translate(-50%,-30px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.04)}18%{transform:translate(-50%,0) scale(1)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-12px)}}
+@keyframes bpop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}
 @keyframes bspin{0%{transform:scale(.2) rotate(-90deg)}100%{transform:none}}
+.glass.glow{animation:glow 2.4s ease}
+@keyframes glow{0%,100%{filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}35%{filter:drop-shadow(0 0 26px rgba(243,217,166,.85)) brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){.bpop.go,.bpop.go .bi{animation:none}}.libbtns .btn{font-size:var(--t-small);padding:11px 8px}
 .tabseg{display:flex;gap:6px;margin-bottom:12px}
 .tabseg button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:9px 6px;font:inherit;font-size:var(--t-small);cursor:pointer}
@@ -785,7 +790,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>☀️🌙 Өглөө, оройн сануулга <small class="hint">Сэрэх цагт ба унтахаас 1 цагийн өмнө</small></span><input type="checkbox" id="ritualOn" checked><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🔊 Дуу ба чичиргээ</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🔊 Дуу</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
+    <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
+    <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
@@ -828,7 +835,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </div>
 </div>
 
-<div class="bpop" id="bpop" role="status" aria-live="polite" hidden><div class="bi" id="bpopI"></div><div class="bt"><b id="bpopT"></b><span id="bpopS"></span></div></div>
+<div class="bpop" id="bpop" role="dialog" aria-modal="true" aria-labelledby="bpopT" hidden><div class="bc"><div class="bi" id="bpopI"></div><div class="bt"><b id="bpopT"></b><span id="bpopS"></span></div><p class="bp" id="bpopP"></p><div class="pair2"><button class="btn" id="bpopShare">📤 Хуваалцах</button><button class="btn primary" id="bpopOk">Баярлалаа</button></div></div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden></button><button id="toastX" class="tx" aria-label="Хаах" hidden>×</button></div>
 
@@ -966,6 +973,7 @@ cfg.tasks=cfg.tasks.filter(t=>isObj(t)&&t.id!=null&&typeof t.name==="string").ma
 // Habits removed in Settings are kept here (with their history), so stats and old days still know them.
 cfg.archive=Array.isArray(cfg.archive)?cfg.archive.filter(t=>isObj(t)&&t.id!=null&&typeof t.name==="string").map(t=>({...t,id:String(t.id)})):[];
 cfg.archive=cfg.archive.filter(a=>!cfg.tasks.some(t=>t.id===a.id));
+if(cfg.vibrate===undefined&&cfg.sound===false) cfg.vibrate=false;   // the old switch was for sound and vibration together
 // Habits added from the library before the template id was kept: find it by the name (only adds t.lib, nothing else changes).
 [...cfg.tasks,...cfg.archive].forEach(t=>{if(!t.lib){const it=(I18.library||[]).find(it=>it.name.some(n=>sameTxt(n,t.name))); if(it) t.lib=it.id}});
 const taskById=id=>cfg.tasks.find(t=>t.id===id)||cfg.archive.find(t=>t.id===id)||null;
@@ -1317,7 +1325,9 @@ function planForm(t){
   return f;
 }
 // Tick a habit for today: the full version, or the smallest one (small=true).
+let lastTickAt=0;   // the full-screen celebration only follows a tap (a badge found at start, e.g. after widget ticks, is earned quietly)
 function markDone(t,k,small){
+  lastTickAt=Date.now();
   const d=todayDone(); d[t.id]=hhmm(new Date());
   if(restPicked(t,k)) setRest(t,k,false);
   const s=(tm[k]||{})[t.id]; if(s&&s.run){s.acc+=Date.now()-s.run;s.run=null;saveTm();updateWakeLock()}
@@ -1353,7 +1363,7 @@ function renderTasks(){
       mb.textContent=small?"↑ "+T("Бүтэн"):"⚡ "+T("2 мин");
       mb.title=miniText(t);
       mb.setAttribute("aria-label",small?T("Бүтэн хийсэн гэж засах: {name}",{name:HN(t)}):T("Хамгийн бага хувилбарыг хийлээ: {name} ({x}). Дараалал тасрахгүй",{name:HN(t),x:miniText(t)}));
-      mb.onclick=e=>{e.stopPropagation(); if(small) setMini(t.id,k,false); else markDone(t,k,true); buzz(12); renderTasks(); renderWeek()};
+      mb.onclick=e=>{e.stopPropagation(); if(small) setMini(t.id,k,false); else markDone(t,k,true); buzz(12); renderTasks(); renderWeek(); if(!small) praiseAfterTick(t,k,true)};
     }
     stEl.hidden=!stEl.childNodes.length;
     if(small) el.setAttribute("aria-label",HN(t)+": "+T("хамгийн бага хувилбараар хийсэн"));
@@ -1377,11 +1387,13 @@ function renderTasks(){
     }
     if(pf) el.appendChild(pf);                         // last: it takes the card's full width under the row
     el.onclick=()=>{
+      let ticked=false;
       if(wl){ $("wPlus").click(); return }                 // water task: a tap is one more cup; it ticks itself at the goal
       const d=todayDone();
       if(d[t.id]){ delete d[t.id]; store.set("elsen_hist",hist); if(isObj(mini[k])&&mini[k][t.id]) setMini(t.id,k,false) }
-      else { buzz(15); markDone(t,k,false) }
+      else { buzz(15); markDone(t,k,false); ticked=true }
       renderTasks(); renderWeek();
+      if(ticked) praiseAfterTick(t,k,false);
       const again=$("tasks").querySelector(`[data-id="${t.id}"]`); if(again&&document.activeElement===document.body) again.focus({preventScroll:true});
     };
     box.appendChild(el);
@@ -1892,7 +1904,7 @@ let actx=null;
 function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended")actx.resume()}catch(e){}}
 let hapEl=null;
 function buzz(p){
-  if(cfg.sound===false) return;
+  if(cfg.vibrate===false) return;
   try{
     if(navigator.vibrate){navigator.vibrate(p); return}
     // iPhone has no vibrate(); toggling a hidden <input switch> gives a light system haptic (iOS 18+).
@@ -2001,7 +2013,7 @@ function tick(){
 let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
-  $("soundOn").checked=cfg.sound!==false;
+  $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
   $("sandOn").checked=cfg.sandSound;
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
@@ -2161,7 +2173,7 @@ $("save").onclick=()=>{
   // a removed habit goes to the archive with its history; it is never erased
   cfg.tasks.filter(t=>!kept.some(x=>x.id===t.id)).forEach(t=>cfg.archive.push({...t,archived:dayKey(new Date())}));
   cfg.tasks=kept; applyDose();
-  cfg.sound=$("soundOn").checked;
+  cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
@@ -2301,7 +2313,7 @@ async function notify(title,body,tag){
     return NativeApp.notify(title,body,tag) }
   // badge: Android draws it as a one-colour silhouette in the status bar, so it must be white-on-transparent
   const opt={body,tag,renotify:!!tag,icon:"icons/icon-192.png",badge:"icons/badge-96.png",lang:"mn",
-    silent:cfg.sound===false, ...(cfg.sound===false?{}:{vibrate:[200,100,200]})};
+    silent:cfg.sound===false, ...(cfg.vibrate===false?{}:{vibrate:[200,100,200]})};
   try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(reg){await reg.showNotification(title,opt); return true}}catch(e){}
   try{new Notification(title,opt); return true}catch(e){return false}
 }
@@ -2963,7 +2975,7 @@ $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{
 renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
-const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words"];
+const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words","elsen_praise"];
 function backupData(){
   const data={};
   DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});
@@ -3273,15 +3285,73 @@ function checkBadges(){
     if(s>=n&&!(badges[t.id]||{})[n]){(badges[t.id]=badges[t.id]||{})[n]=k; fresh.push({t,n,ic})}})});
   if(!fresh.length) return;
   store.set("elsen_badges",badges);
+  if(Date.now()-lastTickAt>5000) return;
   fresh.forEach(f=>bpopQ.push(f)); showBadgePop();
 }
 function showBadgePop(){
   if(bpopOn||!bpopQ.length) return;
   const {t,n,ic}=bpopQ.shift(), el=$("bpop"); bpopOn=true;
-  $("bpopI").textContent=ic; $("bpopT").textContent=badgeName(n); $("bpopS").textContent=HN(t);
-  el.hidden=false; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
-  if(typeof unlockAudio==="function"){unlockAudio(); chime()} buzz([40,60,40,60,120]);
-  setTimeout(()=>{el.hidden=true; el.classList.remove("go"); bpopOn=false; showBadgePop()},REDUCED?2500:3700);
+  const line=tx((I18.praise&&I18.praise.mile||{})[n])||"";
+  $("bpopI").textContent=ic; $("bpopT").textContent=badgeName(n); $("bpopS").textContent=HN(t); $("bpopP").textContent=line;
+  el.hidden=false; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); document.body.classList.add("noscroll");
+  if(typeof unlockAudio==="function"){unlockAudio(); chime()} buzz([40,60,40,60,120]); glowGlass();
+  $("bpopShare").onclick=async()=>{
+    const text=`${ic} ${badgeName(n)}: ${HN(t)}. ${line} · ${T("Элсэн цаг")}`;
+    try{ if(navigator.share){await navigator.share({text}); return} }catch(e){ if(e&&e.name==="AbortError") return }
+    try{ await navigator.clipboard.writeText(text); toast(T("Хуулагдлаа ✓"),null,null,2000) }catch(e){}
+  };
+  $("bpopOk").onclick=closeBadgePop; el.onclick=e=>{if(e.target===el) closeBadgePop()};
+  setTimeout(()=>{ if(!el.hidden) $("bpopOk").focus({preventScroll:true}) },50);
+}
+function closeBadgePop(){
+  const el=$("bpop"); if(el.hidden) return;
+  el.hidden=true; el.classList.remove("go"); document.body.classList.remove("noscroll"); bpopOn=false; showBadgePop();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("bpop").hidden) closeBadgePop()});
+/* ---------- praise (BUD-85): one short, warm line after each tick ----------
+   Lines come from i18n.js (praise). A line is not shown again for 7 days (repeats feel fake):
+   elsen_praise = {lineId: dayKey last shown}. Never guilt: after a break it says "a fresh start". */
+let praiseSeen=store.get("elsen_praise",{}); if(!isObj(praiseSeen)) praiseSeen={};
+const noEmoji=s=>cfg.emoji===false?s.replace(/^[^\p{L}\p{N}]+/u,""):s;
+function habitCat(t){
+  const it=t.lib&&LIB_BY_ID[t.lib]; if(it) return it.cat;
+  const n=String(t.name||"").toLowerCase();
+  if(/гүй|алх|дасгал|суниа|сунга|йог|сэл|түлхэлт|суулт|run|walk|yoga|swim|běh|chůz|cvi/.test(n)) return "body";
+  if(/ном|унш|read|book|knih|čt/.test(n)) return "mind";
+  if(/үг|хэл|duolingo|word|language|slov|jazyk/.test(n)) return "lang";
+  return "";
+}
+function pickPraise(group,v){
+  const P=(I18.praise||{})[group]; if(!Array.isArray(P)||!P.length) return "";
+  const today=dayKey(new Date()), list=P.map((x,i)=>({id:group+i,x}));
+  const free=list.filter(o=>!praiseSeen[o.id]||addDays(praiseSeen[o.id],7)<=today);
+  const pool=free.length?free:[list.reduce((a,b)=>(praiseSeen[a.id]||"")<=(praiseSeen[b.id]||"")?a:b)];   // all used: the oldest one
+  const o=pool[Math.floor(Math.random()*pool.length)];
+  praiseSeen[o.id]=today;
+  for(const id in praiseSeen) if(!isKey(praiseSeen[id])||addDays(praiseSeen[id],30)<today) delete praiseSeen[id];
+  store.set("elsen_praise",praiseSeen);
+  return noEmoji(T(tx(o.x),v));
+}
+// Done before, but not yesterday: today starts again.
+const cameBack=(t,k)=>Object.keys(hist).some(x=>x<addDays(k,-1)&&isObj(hist[x])&&hist[x][t.id]);
+function praiseAfterTick(t,k,small){
+  if(bpopOn) return;                                    // a milestone is being celebrated: one message per tap
+  const d=hist[k]||{}, ids=cfg.tasks.filter(x=>countsOn(x,k)).map(x=>x.id);
+  const all=ids.length>0&&ids.every(id=>d[id]);
+  let msg;
+  if(all){ msg=pickPraise("all"); glowGlass() }
+  else if(small) msg=pickPraise("mini");
+  else{
+    const daily=!t.freq||t.freq.t==="daily", s=daily?streakOf(t,k):0;
+    if(s>=3&&([3,5,10,14,30,50].includes(s)||Math.random()<.25)) msg=pickPraise("streak",{n:s});
+    else if(daily&&s===1&&cameBack(t,k)) msg=pickPraise("fresh");
+    else{ const c=habitCat(t); msg=pickPraise(c&&(I18.praise||{})[c]&&Math.random()<.5?c:"any") }
+  }
+  if(msg) toast(msg,null,null,all?3500:2200);
+}
+function glowGlass(){
+  const g=document.querySelector(".hero .glass"); if(!g||REDUCED) return;
+  g.classList.remove("glow"); void g.getBoundingClientRect(); g.classList.add("glow"); setTimeout(()=>g.classList.remove("glow"),2600);
 }
 function renderBadges(){
   const list=[...cfg.tasks,...cfg.archive.filter(a=>badges[a.id])], box=$("badges"); box.innerHTML="";

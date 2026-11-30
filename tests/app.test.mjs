@@ -1199,6 +1199,9 @@ test('badges: 7 in a row earns one with a small celebration; old streaks earn qu
   await page.waitForSelector('#bpop:not([hidden])');
   assert.equal(await page.textContent('#bpopT'), '7 хоногийн тэмдэг');
   assert.equal(await page.textContent('#bpopS'), 'Алхах');
+  assert.match(await page.textContent('#bpopP'), /^7 хоног! /);                           // full screen, waits for a tap, can be shared
+  assert.ok(await page.isVisible('#bpopShare'));
+  await page.click('#bpopOk'); assert.ok(await page.isHidden('#bpop'));
   b = await page.evaluate(() => JSON.parse(localStorage.elsen_badges));
   assert.equal(b.w['7'], '2026-11-18');
   // unticking never takes a badge away
@@ -1216,6 +1219,46 @@ test('badges: 7 in a row earns one with a small celebration; old streaks earn qu
   assert.equal(story[0], 'Энэ сард «Ном унших»-д 8ц 30м зарцууллаа.');
   assert.equal(story[1], '«Ном унших»: нийт 170 хуудас.');
   assert.match(story.join(' '), /Шинэ тэмдэг: 3\./);
+});
+
+test('praise: a short warm line after each tick, by habit kind, never the same within 7 days; all done glows; settings for emoji and vibration', async t => {
+  const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2, onboarded: true, tasks: [
+    { id: 'r', name: 'Гүйх', start: '2026-11-01' }, { id: 'b', name: 'Ном унших', start: '2026-11-01' }, { id: 'x', name: 'Бясалгал', start: '2026-11-17' }] };
+  const hist = {};
+  for (let d = 1; d <= 9; d++) hist[`2026-11-0${d}`] = { b: '20:00' };      // reading: a week off (more than the 2 rest days) → a fresh start
+  for (let d = 15; d <= 17; d++) (hist[`2026-11-${d}`] = hist[`2026-11-${d}`] || {}).r = '07:00';  // running: 3 days so far
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_journey='{"done":1}'}`,
+    { time: new Date(2026, 10, 18, 12, 0) });
+  const P = await page.evaluate(() => I18.praise);
+  const total = Object.values(P).filter(Array.isArray).reduce((a, g) => a + g.length, 0);
+  assert.ok(total >= 40, `${total} lines`);
+  for (const g of Object.values(P).filter(Array.isArray)) for (const l of g) { assert.equal(l.length, 3); l.forEach(x => assert.ok(x.trim())); }
+  const all = Object.values(P).filter(Array.isArray).flat().flat().join(' ');
+  assert.doesNotMatch(all, /алгас|алдс|skipped|missed|vynechal|zmeškal/i);                     // never guilt
+  const msg = async () => (await page.waitForSelector('#toast.on')) && page.textContent('#toastMsg');
+  const tick = async i => { await page.locator('#tasks .task').nth(i).locator('.t').click(); };
+  await tick(0);                                                                                   // run: 4 days, body kind or any
+  const m1 = await msg();
+  const fromGroup = (m, gs) => gs.some(g => P[g].some(l => l[0].replace('{n}', '4') === m));
+  assert.ok(fromGroup(m1, ['body', 'any', 'streak']), m1);
+  await tick(1);                                                                                   // reading came back after a break
+  assert.ok(fromGroup(await msg(), ['fresh']));
+  await tick(2);                                                                                   // last one: all done, the glass glows
+  assert.ok(fromGroup(await msg(), ['all']));
+  assert.ok(await page.evaluate(() => document.querySelector('.hero .glass').classList.contains('glow')));
+  // 7 days without repeats: the any-group has 22 lines, so 22 picks are all different, and are remembered (with the day)
+  const picks = await page.evaluate(() => { for (const k in praiseSeen) delete praiseSeen[k]; return Array.from({ length: 22 }, () => pickPraise('any')); });
+  assert.equal(new Set(picks).size, 22);
+  const seen = await page.evaluate(() => JSON.parse(localStorage.elsen_praise));
+  assert.equal(Object.keys(seen).filter(k => k.startsWith('any')).length, 22);
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_praise')));
+  // settings: emoji off removes the emoji; vibration has its own switch (old "sound off" keeps vibration off)
+  await page.click('#openSet'); await page.evaluate(() => { $('emojiOn').checked = false; $('vibrateOn').checked = false; }); await page.click('#save');
+  assert.match(await page.evaluate(() => pickPraise('mini')), /^[A-Za-zА-Яа-яӨөҮү0-9]/);
+  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
+  assert.equal(c.emoji, false); assert.equal(c.vibrate, false); assert.notEqual(c.sound, false);
+  // English and Czech: plural forms in the streak line
+  assert.match(await page.evaluate(() => { cfg.lang = 'cs'; return pickPraise('streak', { n: 3 }); }), /3 dny v řadě/);
 });
 
 test('offline in English: translations, lessons and the library come from the cache', async t => {
