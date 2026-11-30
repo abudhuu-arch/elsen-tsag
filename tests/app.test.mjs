@@ -426,6 +426,39 @@ test('morning minute: from waking for 4 hours, "the one important thing" stays f
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_focus')));
 });
 
+test('first week: one small new thing a day, day 3 warns about days 3–4; the 7-day pledge gives a badge', async t => {
+  const cfg = { dayStart: '00:00', v: 2, onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-16' }] };
+  const hist = { '2026-11-16': { a: '08:00' }, '2026-11-17': { a: '08:00' } };     // first used on the 16th → the 18th is day 3
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
+    { time: new Date(2026, 10, 18, 12, 0) });
+  assert.ok(await page.isVisible('#journey'));
+  assert.equal(await page.textContent('#journey .jk'), 'Эхний 7 хоног · 3/7');
+  assert.match(await page.textContent('#journey'), /урам хугарч магадгүй/);
+  await page.locator('#journey .btn', { hasText: 'Ойлголоо' }).click();
+  assert.ok(await page.isHidden('#journey h3 >> nth=1').catch(() => true));
+  // the pledge is still offered; take it
+  await page.locator('#journey .btn', { hasText: 'Би амлаж байна' }).click();
+  assert.equal(await page.evaluate(() => journey.pledge.start), '2026-11-18');
+  await page.locator('#tasks .task').first().locator('.t').click();                    // today done
+  assert.match(await page.textContent('#journey h3'), /1\/7/);
+  // six more kept days → kept, badge
+  await page.evaluate(() => { for (let i = 1; i <= 6; i++) (hist[addDays('2026-11-18', i)] = { a: '08:00' }); store.set('elsen_hist', hist); });
+  await page.clock.setFixedTime(new Date(2026, 10, 24, 12, 0)); await page.evaluate(() => { tick(); renderTasks(); });
+  assert.match(await page.textContent('#journey h3'), /7 хоногийн амлалт биелсэн/);
+  assert.equal(await page.evaluate(() => journey.pledge.done), '2026-11-24');
+  await page.click('nav.tabs [data-v="v-stat"]');
+  assert.match(await page.textContent('#badges'), /7 хоногийн амлалт/);
+  // a missed day breaks it; it can start again
+  // (two missed days a month are covered by rest days, as for streaks; the third breaks it)
+  await page.evaluate(() => { journey.pledge = { start: '2026-11-20' }; ['2026-11-21', '2026-11-22', '2026-11-23'].forEach(k => delete hist[k]); store.set('elsen_hist', hist); renderJourney(); });
+  assert.ok((await page.evaluate(() => pledgeState())).broken);
+  assert.ok(await page.isHidden('#journey'));                                     // after the first week a broken pledge isn't pushed
+  // an old user sees no first-week card
+  const { page: old } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=JSON.stringify({'2026-01-05':{a:'08:00'}})}`, { time: new Date(2026, 10, 18, 12, 0) });
+  assert.ok(await old.isHidden('#journey'));
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_journey')));
+});
+
 test('sleep log: times give the duration, 7-day average, stats', async t => {
   const prev = { [keyAgo(1)]: { s: '22:00', w: '06:00' }, [keyAgo(2)]: { s: '00:30', w: '07:30' }, [keyAgo(9)]: { s: '20:00', w: '10:00' } };
   const { page } = await open(t, `()=>{localStorage.elsen_sleep=${JSON.stringify(JSON.stringify(prev))}}`);

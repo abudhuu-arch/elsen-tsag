@@ -413,6 +413,11 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .morning label{display:block;font-size:15px;color:var(--ink);margin-bottom:8px}.morning .amrow{display:flex;gap:8px;align-items:stretch}.morning .amrow input{flex:1;min-width:0;width:auto}.morning .amrow .btn{flex:none;width:auto;padding:10px 16px}
 .morning .amf{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);cursor:pointer}.morning .amf .box{width:22px;height:22px}
 .morning .amf[aria-checked=true] .box{background:var(--ok);border-color:var(--ok)}.morning .amf[aria-checked=true] #amText{text-decoration:line-through;color:var(--mute)}
+.journey{margin:6px 0}.journey .jk{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.journey h3{margin:6px 0 4px;font-size:17px;color:var(--ink)}.journey p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mute)}
+.journey .jrow{display:flex;gap:8px;flex-wrap:wrap}.journey .jrow .btn{flex:1;padding:9px;font-size:13px}
+.journey .pledge{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.journey .pd{display:flex;gap:6px;margin:8px 0}.journey .pd i{flex:1;height:8px;border-radius:4px;background:var(--line)}.journey .pd i.on{background:var(--sand)}
 .minbtn{margin-top:8px;background:none;border:1px solid var(--line);color:var(--sand3);border-radius:10px;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
 .minute{text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .minute .mp{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
@@ -514,6 +519,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
     <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
   </div>
+  <div class="card journey" id="journey" hidden></div>
   <div class="hero">
     <div class="hg" id="hg" aria-hidden="true">
     <svg class="ring" viewBox="0 0 300 300">
@@ -1359,6 +1365,7 @@ function renderTasks(){
   if(typeof renderWater==="function") renderWater();
   if(typeof renderReview==="function") renderReview();
   if(typeof renderMorning==="function") renderMorning();
+  if(typeof renderJourney==="function") renderJourney();
   if(typeof renderSleep==="function") renderSleep();
   if(typeof renderWeekDay==="function") renderWeekDay();
   if(window.chalReady){renderLesson(); renderChal(); if(window.badgesReady) checkBadges()}            // set once the challenge data below has loaded
@@ -1446,6 +1453,79 @@ $("amIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); $("amSave").clic
 $("amFocus").onclick=()=>{const f=focus[dayKey(new Date())]; if(!f) return; f.d=!f.d; store.set("elsen_focus",focus); if(f.d) buzz(15); renderMorning()};
 $("amFocus").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("amFocus").click()}};
 $("amLesson").onclick=()=>{minuteOpen=true; renderMinute(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
+
+/* ---------- first 7 days: something small and new each day; the 7-day pledge (BUD-74) ---------- */
+let journey=store.get("elsen_journey",{});
+if(!isObj(journey)) journey={};
+if(!isObj(journey.seen)) journey.seen={};
+if(journey.pledge&&!(isObj(journey.pledge)&&isKey(journey.pledge.start))) delete journey.pledge;
+const saveJourney=()=>store.set("elsen_journey",journey);
+const journeyDay=()=>daysBetween(firstUseKey(),dayKey(new Date()))+1;
+// A day counts for the pledge when every habit due was done (rest days and the 2-minute version count as done).
+const pledgeKept=k=>{const {c,tot}=scoreFor(k); return tot>0&&c===tot||dayKept(k)};
+function pledgeState(){
+  const p=journey.pledge; if(!p) return null;
+  if(p.done) return {n:7,done:p.done};
+  const today=dayKey(new Date()); let n=0;
+  for(let k=p.start;k<=today;k=addDays(k,1)){
+    if(pledgeKept(k)) n++;
+    else if(k<today) return {n,broken:k};                     // a past day was missed
+  }
+  return {n};
+}
+const JOURNEY=[
+  ["🌱","1-р өдөр: эхний дадлаа хий","Жижгээс эхэл. Өнөөдөр нэг ч гэсэн дадлаа ✓ тэмдэглэ.","tasks","Дадлууд руу"],
+  ["🧩","2-р өдөр: нүүр дэлгэцэндээ ойртуул","native","widget",""],
+  ["📊","3-р өдөр: статистикаа үз","Хийсэн бүхэн тоологдож байна. Маргааш, нөгөөдөр урам хугарч магадгүй. Энэ бол хэвийн зүйл, бараг хүн бүрт тохиолддог.","v-stat","Статистик"],
+  ["💛","4-р өдөр: хамгийн хэцүү үе","3–4 дэх өдөр урам буурах нь хэвийн. Завгүй бол «⚡ 2 мин» хувилбараар хий. Дараалал тасрахгүй.","tasks","Дадлууд руу"],
+  ["⏱","5-р өдөр: 1 минутын сургамж","Өдөр бүр нэг богино сургамж, нэг жижиг даалгавар. Уншсан нь «Миний сан»-д хадгалагдана.","lesson","Унших"],
+  ["☾","6-р өдөр: амрах өдөр ба сануулга","Сард 2 амрах өдөр дарааллыг хамгаална. Сануулга тавибал дадлаа мартахгүй.","settings","Тохиргоо"],
+  ["🏁","7-р өдөр: эхний 7 хоногийн тайлан","Энэ 7 хоногт юу сайн болсныг харж, ирэх 7 хоногоо төлөвлө.","v-stat","Тайлан"]];
+function renderJourney(){
+  const box=$("journey"), d=journeyDay(), ps=pledgeState(), inWeek=d>=1&&d<=7&&cfg.tasks.length>0;
+  const showDay=inWeek&&!journey.seen[d], showPledge=inWeek&&!journey.pledge||ps&&!ps.broken&&!journey.pledgeSeen||ps&&ps.broken&&inWeek;
+  box.hidden=!showDay&&!showPledge; if(box.hidden){box.innerHTML=""; return}
+  box.innerHTML="";
+  const h=(tag,txt,cls)=>{const e=document.createElement(tag); if(cls) e.className=cls; e.textContent=txt; box.appendChild(e); return e};
+  if(showDay){
+    const [ic,title,text,act,btn]=JOURNEY[d-1];
+    h("div",T("Эхний 7 хоног · {d}/7",{d}),"jk");
+    h("h3",`${ic} ${T(title)}`);
+    if(act==="widget") h("p",window.NATIVE?T("Виджет нэмбэл аппыг нээлгүйгээр элсэн цаг, дадлаа харж, ✓ дарна: нүүр дэлгэцийг удаан дараад «+» → «Элсэн цаг»."):
+      T("Аппыг нүүр дэлгэцэндээ суулгавал нэг товшилтоор нээгдэж, интернэтгүй ч ажиллана. Тохиргооны доод хэсэгт заавар бий."));
+    else h("p",T(text));
+    const row=document.createElement("div"); row.className="jrow";
+    const go={tasks:()=>$("tasks").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"}),"v-stat":()=>goView("v-stat"),
+      lesson:()=>{minuteOpen=true; renderMinute(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})},settings:()=>$("openSet").click(),
+      widget:()=>{if(!window.NATIVE) $("openSet").click()}}[act];
+    const lab=act==="widget"?(window.NATIVE?"":T("Тохиргоо")):T(btn);
+    if(lab){const b=document.createElement("button"); b.className="btn"; b.textContent=lab; b.onclick=go; row.appendChild(b)}
+    const ok=document.createElement("button"); ok.className="btn"; ok.textContent=T("Ойлголоо"); ok.onclick=()=>{journey.seen[d]=dayKey(new Date()); saveJourney(); renderJourney()};
+    row.appendChild(ok); box.appendChild(row);
+  }
+  if(showPledge){
+    const w=document.createElement("div"); w.className=showDay?"pledge":""; box.appendChild(w);
+    const add=(tag,txt,cls)=>{const e=document.createElement(tag); if(cls) e.className=cls; e.textContent=txt; w.appendChild(e); return e};
+    if(!ps){
+      add("h3","🤝 "+T("7 хоногийн амлалт"));
+      add("p",T("7 хоног тасралтгүй бүх дадлаа хийнэ гэж амла. Биелүүлбэл тусгай тэмдэг авна. Амрах өдөр, «⚡ 2 мин» хувилбар ч тооцогдоно."));
+      const b=add("button",T("Би амлаж байна"),"btn primary"); b.onclick=()=>{journey.pledge={start:dayKey(new Date())}; saveJourney(); buzz(15); renderJourney()};
+    } else if(ps.broken){
+      add("h3","🤝 "+T("Амлалт тасарлаа"));
+      add("p",T("Зүгээр ээ, дахин эхлэхэд хэзээ ч оройтдоггүй. Долоо унаад найм бос."));
+      const b=add("button",T("Дахин эхлэх"),"btn primary"); b.onclick=()=>{journey.pledge={start:dayKey(new Date())}; saveJourney(); renderJourney()};
+    } else if(ps.done){
+      add("h3","🏅 "+T("7 хоногийн амлалт биелсэн!"));
+      add("p",T("Чи 7 хоног тасралтгүй хийлээ. Тэмдэг нь Статистикийн тэмдгийн хуудсанд бий."));
+      const b=add("button",T("Ойлголоо"),"btn"); b.onclick=()=>{journey.pledgeSeen=1; saveJourney(); renderJourney()};
+    } else {
+      add("h3","🤝 "+T("7 хоногийн амлалт: {n}/7",{n:ps.n}));
+      const dots=add("div","","pd"); dots.setAttribute("role","img"); dots.setAttribute("aria-label",T("7 хоногийн амлалт: {n}/7",{n:ps.n}));
+      for(let i=0;i<7;i++){const e=document.createElement("i"); if(i<ps.n) e.className="on"; dots.appendChild(e)}
+      if(ps.n>=7){journey.pledge.done=dayKey(new Date()); saveJourney(); celebrate(); toast("🏅 "+T("7 хоногийн амлалт биелсэн!")); renderJourney(); renderBadges()}
+    }
+  }
+}
 
 /* ---------- sleep: when you fell asleep and woke up; saved on the day you woke ---------- */
 let sleepLog=store.get("elsen_sleep",{});
@@ -2777,7 +2857,7 @@ $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{
 renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
-const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus"];
+const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey"];
 function backupData(){
   const data={};
   DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});
@@ -3115,7 +3195,12 @@ function renderBadges(){
       b.title=b.getAttribute("aria-label"); g.appendChild(b)});
     box.appendChild(r);
   });
-  $("badgeCnt").textContent=`${got} / ${list.length*BADGES.length}`;
+  const pl=typeof journey!=="undefined"&&journey.pledge&&journey.pledge.done;
+  if(pl){$("badgeSec").hidden=false; const r=document.createElement("div"); r.className="bh";
+    r.innerHTML=`<div class="nm"><span></span><small></small></div><div class="bdg"><span class="on" role="img">🤝</span></div>`;
+    r.querySelector(".nm span").textContent=T("7 хоногийн амлалт"); r.querySelector(".nm small").textContent=T("авсан {d}",{d:pl});
+    r.querySelector(".bdg span").setAttribute("aria-label",T("7 хоногийн амлалт")+": "+T("авсан {d}",{d:pl})); box.prepend(r)}
+  $("badgeCnt").textContent=`${got+(pl?1:0)} / ${list.length*BADGES.length+(pl?1:0)}`;
 }
 
 window.badgesReady=true;
