@@ -86,7 +86,7 @@ test('corrupted or hand-edited data does not break the app', async t => {
   const { page } = await open(t, `()=>{const b=${JSON.stringify(bad)};for(const k in b)localStorage.setItem(k,JSON.stringify(b[k]))}`);
   const c = await page.evaluate(() => cfg);
   assert.equal(c.dayStart, '00:00'); assert.equal(c.sleepS, '23:00');
-  assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }]);
+  assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '', lib: 'br' }]);   // the library's Run: its template id is added
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
   for (const v of ['v-sw', 'v-food', 'v-stat']) await page.click(`nav.tabs button[data-v="${v}"]`);
 });
@@ -541,7 +541,7 @@ test('weekly report: Sunday card on the Day tab, best day, weak task, totals; al
   const txt = await page.textContent('#wkDay');
   assert.match(txt, /93%/);                                   // 39 of 42
   assert.match(txt, /5 өдөр бүгдийг биелүүлсэн/);
-  assert.match(txt, /Сул дадал: Ном унших 30 минут 5\/7 өдөр/);
+  assert.match(txt, /Анхаарах дадал: Ном унших 30 минут 5\/7 өдөр/);
   assert.match(txt, /Алхах 30 минут: 10\.5 км/);
   assert.match(txt, /Ус дунджаар 7 аяга/);
   assert.equal(await page.locator('#wkDay .wbars i.full').count(), 5);
@@ -650,10 +650,10 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
     { time: new Date(2026, 10, 18, 12, 0) });
   // the habit's line without its rest button
   const line = i => page.locator('#tasks .task').nth(i).locator('.st').evaluate(e => [...e.childNodes].filter(n => n.nodeName !== 'BUTTON').map(n => n.textContent).join('').replace(/ · $/, ''));
-  assert.equal(await line(0), '🔥 17 өдөр дараалан');                 // today not done yet: doesn't break it
-  assert.match(await line(1), /^🔥 4 өдөр дараалан · Да·Лх·Ба$/);      // Tue/Thu/Sat/Sun are not run days
+  assert.equal(await line(0), '🔥 17 өдөр тасралтгүй');                 // today not done yet: doesn't break it
+  assert.match(await line(1), /^🔥 4 өдөр тасралтгүй · Да·Лх·Ба$/);      // Tue/Thu/Sat/Sun are not run days
   assert.equal(await line(2), '🔥 5 удаа дараалан · 7 хоногт 1/2');    // weeks of 2+ in a row, this week still open
-  assert.equal(await line(3), '🔥 1 өдөр дараалан');                   // Monday (a due day) missed: only Tuesday counts
+  assert.equal(await line(3), '🔥 1 өдөр тасралтгүй');                   // Monday (a due day) missed: only Tuesday counts
   // 66-day path: started 1 Oct → 18 Nov is day 49
   const pw = page.locator('#tasks .task').nth(0).locator('.pw');
   assert.equal(await pw.locator('span').textContent(), '49/66');
@@ -707,7 +707,7 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
-  assert.match(await row(0).locator('.st').textContent(), /^🔥 15 өдөр дараалан$/);    // 2 missed days covered: no button left
+  assert.match(await row(0).locator('.st').textContent(), /^🔥 15 өдөр тасралтгүй$/);    // 2 missed days covered: no button left
   assert.equal(await row(0).locator('.rbtn').count(), 0);
   assert.match(await page.textContent('#streak'), /\b15\b/);                       // whole-day streak survives too (rest days don't add)
   // journal has both rests left: rest today → out of today's count, streak kept, can be undone
@@ -715,13 +715,13 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   assert.equal(await page.textContent('#tot'), '2');
   await row(1).locator('.rbtn').click();
   assert.match(await row(1).getAttribute('class'), /\brest\b/);
-  assert.match(await row(1).locator('.st').textContent(), /🔥 17 өдөр дараалан · ☾ Амрах өдөр/);
+  assert.match(await row(1).locator('.st').textContent(), /🔥 17 өдөр тасралтгүй · ☾ Амрах өдөр/);
   assert.equal(await page.textContent('#tot'), '1');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_rest)), { '2026-11-18': ['j'] });
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_rest')));          // in backups
   // next day: the rest day didn't break the streak; one rest left this month
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await row(1).locator('.st').textContent(), /^🔥 17 өдөр дараалан · ☾ Амрах 1\/2$/);
+  assert.match(await row(1).locator('.st').textContent(), /^🔥 17 өдөр тасралтгүй · ☾ Амрах 1\/2$/);
   // a third missed day in the month breaks it: miss the 19th and 20th, look on the 21st
   await page.clock.setFixedTime(new Date(2026, 10, 21, 12, 0)); await page.evaluate(() => tick());
   assert.doesNotMatch(await row(1).locator('.st').textContent(), /🔥/);
@@ -764,7 +764,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   // next day without the smallest version marked: a mini day still counts for the streak
   await row(1).locator('.mbtn').click();
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await row(1).locator('.st').textContent(), /^🔥 18 өдөр дараалан · ☾ Амрах 2\/2$/);
+  assert.match(await row(1).locator('.st').textContent(), /^🔥 18 өдөр тасралтгүй · ☾ Амрах 2\/2$/);
   // set in Settings, kept in backups
   await page.click('#openSet');
   const mi = page.locator('.editbox').nth(1).locator('.fq.mini input');
@@ -939,15 +939,15 @@ test('stats follow habits: per-habit streaks, weekly goals, rest days, days with
   const rows = page.locator('#perTask .pt');
   // run: 7 of 8 run days (today not yet) → 7/8; streak 7, path day 17, distance 4 of 5 km
   assert.match(await rows.nth(0).textContent(), /7\/8 · 88%/);
-  assert.equal(await rows.nth(0).locator('.hb').textContent(), '🔥 Одоо 7 · хамгийн урт 7 · зам 17/66 · Да·Лх·Ба · 📈 4/5 км');
+  assert.equal(await rows.nth(0).locator('.hb').textContent(), '🔥 7 өдөр тасралтгүй · Хамгийн урт 7 · 66 хоногийн 17-р өдөр · Да·Лх·Ба · 📈 4/5 км');
   // swim: weeks 2–8 Nov (2 of 2), 9–15 (1 of 2), 16–18 (0 of 2) → 3/6
   assert.match(await rows.nth(1).textContent(), /3\/6 удаа · 50%/);
-  assert.match(await rows.nth(1).locator('.hb').textContent(), /^хамгийн урт 2 · зам 17\/66 · 7 хоногт 2 удаа$/);
+  assert.match(await rows.nth(1).locator('.hb').textContent(), /^Хамгийн урт 2 · 66 хоногийн 17-р өдөр · 7 хоногт 2 удаа$/);
   // average counts only days with something due: Sundays/Tuesdays here have nothing fixed
   const avg = await page.evaluate(() => monthSummary(2026, 10, firstUseKey(), dayKey(new Date())).avg);
   assert.ok(avg > 50, `average ${avg}% should ignore empty days`);
   // weekly report: the weak habit is the swim, against its goal of 2
-  assert.match(await page.textContent('#wkStat'), /Сул дадал: Сэлэх 0\/2 удаа/);
+  assert.match(await page.textContent('#wkStat'), /Анхаарах дадал: Сэлэх 0\/2 удаа/);
 });
 
 test('lesson of the day: one of 365, changes with the date, offline from i18n.js', async t => {
@@ -1145,6 +1145,39 @@ test('translations: Czech and English everywhere (Settings, library, first start
     await page.click('#openLib'); await noMn('#lib', 'library');
     await page.click('#libTabs [data-t="chal"]'); await noMn('#lib', 'challenges'); await page.click('#libClose');
     assert.match(await page.evaluate(() => [1, 2, 5, 0].map(n => T('{n} өдөр', { n })).join('|')), day);
+  }
+});
+
+test('every screen in English and Czech: library habits and units follow the language; only the users own text stays Mongolian', async t => {
+  for (const [lang, words] of [['cs', /\/20 slov/], ['en', /\/20 words/]]) {
+    // old data: habits added from the library in Mongolian (no template id yet), one renamed by hand, one of the users own
+    const cfg = { lang, dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2, onboarded: true, tasks: [
+      { id: 'a', name: 'Шинэ үг цээжлэх', start: '2026-11-10', dose: { from: 5, to: 20, step: 5, unit: 'үг', since: '2026-11-10' } },
+      { id: 'b', name: 'Хадмалтай кино үзэх', start: '2026-11-10', lib: 'lv', freq: { t: 'week', n: 2 } },
+      { id: 'c', name: 'Ном унших', start: '2026-11-01', unit: 'хуудас', dose: { from: 5, to: 30, step: 5, unit: 'мин', since: '2026-11-01' } },
+      { id: 'd', name: 'Миний өглөөний цай', start: '2026-11-10' }] };
+    const hist = {}, qty = {};
+    for (let d = 10; d <= 17; d++) { const k = `2026-11-${d}`; hist[k] = { a: '08:00', c: '21:00' }; qty[k] = { c: 12 }; }
+    const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_qty=${JSON.stringify(JSON.stringify(qty))}}`,
+      { time: new Date(2026, 10, 18, 12, 0) });
+    const noMn = async (sel, why) => { const txt = (await page.evaluate(s => document.querySelector(s).innerText, sel)).replace(/Монгол|Миний өглөөний цай/g, '');
+      assert.doesNotMatch(txt, /[А-Яа-яЁёӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яЁёӨөҮү][^\n]*/) || [''])[0]}`); };
+    await page.waitForSelector('#tasks .task');
+    const names = await page.locator('#tasks .task .t').allTextContents();
+    assert.equal(names[0], lang === 'cs' ? 'Učit se nová slovíčka' : 'Learn new words');
+    assert.equal(names[3], 'Миний өглөөний цай');
+    for (const v of ['v-day', 'v-sw', 'v-stat', 'v-food']) { await page.click(`nav.tabs button[data-v="${v}"]`); await noMn(`#${v}`, v); }
+    assert.match(await page.textContent('#v-stat'), words);
+    await page.click('#openSet'); await noMn('#sheet', 'Settings');
+    assert.equal(await page.locator('#editList input.nm').first().inputValue(), names[0]);
+    await page.click('#save');
+    // the stored names are untouched (only the template id is added); a renamed habit shows its own name
+    const st = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks);
+    assert.deepEqual(st.map(x => x.name), ['Шинэ үг цээжлэх', 'Хадмалтай кино үзэх', 'Ном унших', 'Миний өглөөний цай']);
+    assert.deepEqual(st.map(x => x.lib || ''), ['lw', 'lv', 'mr', '']);
+    assert.equal(await page.evaluate(() => HN({ name: 'Мой', lib: 'lw' })), 'Мой');
+    assert.equal(await page.evaluate(() => [1, 2, 5].map(n => U('үг', n)).join(' ')), lang === 'cs' ? 'slovo slova slov' : 'word words words');
+    assert.equal(await page.evaluate(() => U('бортс')), 'бортс');
   }
 });
 
