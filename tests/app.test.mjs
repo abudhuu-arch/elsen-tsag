@@ -736,6 +736,43 @@ test('international: "as on the phone" follows the region (en-US: 12 h, weeks fr
   }
 });
 
+test('1-minute lesson: 60 in 5 pillars and 3 languages; own areas come more often; read ones go to My library', async t => {
+  const src = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8');
+  const I = new Function(src + ';return I18N')();
+  assert.equal(I.minute.length, 60);
+  for (const p of ['body', 'mind', 'soul', 'rel', 'work']) assert.equal(I.minute.filter(m => m.p === p).length, 12, p);
+  for (const m of I.minute) {
+    for (const f of ['src', 'q', 'b', 't']) assert.ok(m[f].length === 3 && m[f].every(x => x.trim()), `${m.id}.${f}`);
+    assert.match(m.t[0], /^Өнөөдөр /, m.id); assert.match(m.t[1], /^Today, /, m.id); assert.match(m.t[2], /^Dnes[ ,]/, m.id);
+  }
+  // a reading habit from the library → the "mind" pillar comes every other day
+  const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'r', name: 'Ном унших', lib: 'mb', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))}}`, { time: new Date(2026, 10, 18, 12, 0) });
+  const lib = await page.evaluate(() => I18.library.find(x => x.id === 'mb'));
+  const want = { lang: 'mind', mind: 'mind', body: 'body', calm: 'soul', family: 'rel', money: 'work' }[lib.cat];
+  const days = await page.evaluate(() => Array.from({ length: 10 }, (_, i) => pillarFor(addDays('2026-11-18', i))));
+  assert.ok(days.filter(p => p === want).length >= 5, days.join());
+  // open, read, it stays today's lesson and is in My library
+  assert.ok(await page.isHidden('#minute'));
+  await page.click('#minBtn');
+  const q = await page.textContent('#minute .mq');
+  assert.match(await page.textContent('#minute .mt'), /^Өнөөдөр /);
+  await page.click('#minRead');
+  assert.equal(await page.textContent('#minRead'), '✓ Миний санд хадгалсан');
+  const read = await page.evaluate(() => JSON.parse(localStorage.elsen_minute).read);
+  assert.deepEqual(Object.values(read), ['2026-11-18']);
+  await page.evaluate(() => renderMinute());
+  assert.equal(await page.textContent('#minute .mq'), q);
+  await page.click('#minMine');
+  assert.equal(await page.locator('#libBody .mine .li').count(), 1);
+  assert.match(await page.textContent('#libBody .mine .li .q'), new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await page.click('#libClose');
+  // next day: a new, unread lesson
+  await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => { tick(); renderMinute(); });
+  assert.notEqual(await page.textContent('#minute .mq'), q);
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_minute')));
+});
+
 test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changing the plan restarts its weeks', async t => {
   const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2,
     tasks: [{ id: 'm', name: 'Бясалгал', dose: { from: 5, to: 30, step: 5, unit: 'мин', since: '2026-11-01' } },

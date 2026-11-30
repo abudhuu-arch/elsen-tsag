@@ -1,500 +1,520 @@
 id,area,mn,en,cs,where
-ui-1,ui,Элсэн цаг,Sand Clock,Přesýpací hodiny,6; 17; 486
-ui-2,ui,Одоо,Now,Teď,546 nowBlock
-ui-3,ui,Дараа нь,Next,Potom,547 nextBlock; 999 renderShiftInfo
-ui-4,ui,Унтах,Sleep,Spánek,554 shiftInfo; 722 sleepS; 1951 renderShiftEdit
-ui-5,ui,Ажил,Work,Práce,555 shiftInfo; 723 workS; 1950 renderShiftEdit
-ui-6,ui,Чөлөөт,Free,Volno,556 shiftInfo
-ui-7,ui,Сануулга,Reminder,Připomínka,557 lgRem; 736 addTask; 2131 remEditor
-ui-8,ui,Өнөөдрийн дадал,Today's habits,Dnešní návyky,561 cnt
-ui-9,ui,Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.,All done. Today's sand didn't run in vain.,Hotovo. Dnešní písek se nesypal nadarmo.,563 alldone
-ui-10,ui,⏰ Сануулга зөвхөн апп нээлттэй үед ирнэ,⏰ Reminders only arrive while the app is open,⏰ Připomínky přicházejí jen při otevřené aplikaci,565 remHint
-ui-11,ui,📚 Дадлын сан,📚 Habit library,📚 Knihovna návyků,566 libBtns; 777 libTabs
-ui-12,ui,🏁 30 хоногийн сорилт,🏁 30-day challenge,🏁 30denní výzva,566 libBtns; 777 libTabs
-ui-13,ui,7 хоногийн тайлан,Weekly report,Týdenní přehled,575 wkDaySec; 648 mSum; 2385 renderWeekDay
-ui-14,ui,Ням гараг,Sunday,Neděle,575 wkDaySec
-ui-15,ui,Өдрийн тойм,Day review,Ohlédnutí za dnem,580 revWhen
-ui-16,ui,Өнөөдөр ямар өдөр байв?,How was today?,Jaký byl dnešek?,582 revWhen
-ui-17,ui,Нойр,Sleep,Spánek,589 slAvg
-ui-18,ui,😴 Унтсан,😴 Fell asleep,😴 Usnul(a),592 slS
-ui-19,ui,☀️ Боссон,☀️ Woke up,☀️ Vstal(a),593 slW
-ui-20,ui,☀️ Одоо бослоо,☀️ I'm up now,☀️ Právě jsem vstal(a),596 slNow
-ui-21,ui,Ус,Water,Voda,601 wCnt
-ui-22,ui,аяга,glasses,sklenic,601 wCnt; 719 waterGoalIn; 2360 renderWeekReport
-ui-23,ui,💧 +1 аяга,💧 +1 glass,💧 +1 sklenice,604 wMinus
-ui-24,ui,Сүүлийн 7 хоног,Last 7 days,Posledních 7 dní,609 wMinus
-ui-25,ui,Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.,The sand never stops. But you choose what to spend it on.,"Písek se nezastaví. Ty ale volíš, na co ho využiješ.",614 streak
-ui-26,ui,Секундомер,Stopwatch,Stopky,627 swLabel; 707 plan
-ui-27,ui,Тойрог,Lap,Kolo,630 swLap
-ui-28,ui,Эхлэх,Start,Start,631 swGo
-ui-29,ui,Өдөр бүрийн биелэлт,Daily completion,Denní plnění,653 wkStat
-ui-30,ui,Да,Mo,Po,655 calHead
-ui-31,ui,Мя,Tu,Út,655 calHead
-ui-32,ui,Лх,We,St,655 calHead
-ui-33,ui,Пү,Th,Čt,655 calHead
-ui-34,ui,Ба,Fr,Pá,655 calHead
-ui-35,ui,Бя,Sa,So,655 calHead
-ui-36,ui,Ня,Su,Ne,655 calHead
-ui-37,ui,Бусад үзүүлэлт,More stats,Další údaje,662 moreSec
-ui-38,ui,Дадал тус бүр,Each habit,Jednotlivé návyky,666 moreTiles
-ui-39,ui,Гэрт байгаа хүнс,Food at home,Jídlo doma,678 pCnt
-ui-40,ui,Түргэн нэмэх:,Quick add:,Rychle přidat:,682 pantry
-ui-41,ui,7 хоногийн хөтөлбөр,7-day plan,Týdenní plán,688 quick
-ui-42,ui,Зорилго,Goal,Cíl,690 quick
-ui-43,ui,Эрүүл хооллолт,Healthy eating,Zdravé stravování,691 goal
-ui-44,ui,Жин хасах,Lose weight,Zhubnout,691 goal
-ui-45,ui,Булчин нэмэх,Build muscle,Nabrat svaly,691 goal
-ui-46,ui,Эрч хүч нэмэх,More energy,Víc energie,691 goal
-ui-47,ui,Хэдэн хүнд,Number of people,Pro kolik osob,692 ppl
-ui-48,ui,Ажлын ээлж,Work shift,Pracovní směna,694 shiftRow
-ui-49,ui,Өглөөний ээлж,Morning shift,Ranní směna,694 shiftRow; 887 SHIFT_DEFAULT
-ui-50,ui,Оройн ээлж,Evening shift,Odpolední směna,694 shiftRow; 888 SHIFT_DEFAULT
-ui-51,ui,Шөнийн ээлж,Night shift,Noční směna,694 shiftRow; 889 SHIFT_DEFAULT
-ui-52,ui,Ээлж солигддог,Rotating shifts,Střídavé směny,694 shiftRow
-ui-53,ui,Хөтөлбөр гаргах,Make a plan,Vytvořit plán,696 gen
-ui-54,ui,Өдөр,Day,Den,706 plan
-ui-55,ui,Хоол ба фитнес,Food & Fitness,Jídlo a pohyb,708 plan
-ui-56,ui,Статистик,Stats,Statistiky,709 plan
-ui-57,ui,Тохиргоо,Settings,Nastavení,489 openSet; 714 sheetTitle
-ui-58,ui,🌐 Хэл,🌐 Language,🌐 Jazyk,715 langSel
-ui-59,ui,Өдөр эхлэх цаг,Day starts at,Den začíná v,718 dayStart
-ui-60,ui,💧 Өдөрт уух ус,💧 Water per day,💧 Voda za den,719 waterGoalIn
-ui-61,ui,0 бол нуух,0 hides it,0 = skrýt,719 waterGoalIn
-ui-62,ui,🔁 Ээлжээр ажилладаг,🔁 I work shifts,🔁 Pracuji na směny,720 shiftOn
-ui-63,ui,"Унтах, ажлын цаг ээлжээр автоматаар солигдоно",Sleep and work hours switch automatically with the shift,Časy spánku a práce se mění podle směny,720 shiftOn
-ui-64,ui,+ Ээлж нэмэх,+ Add shift,+ Přidat směnu,727 addShift
-ui-65,ui,Хэдэн хоног тутам солигдох,Switch every,Střídat po,728 shiftEvery
-ui-66,ui,хоног,days,dnech,728 shiftEvery
-ui-67,ui,Одоо явж буй ээлж,Current shift,Aktuální směna,729 shiftCur
-ui-68,ui,Энэ ээлж эхэлсэн өдөр,This shift started on,Tato směna začala,730 shiftFrom
-ui-69,ui,Дадлууд,Habits,Návyky,733 shiftNote
-ui-70,ui,+ Нэмэх,+ Add,+ Přidat,735 addTask
-ui-71,ui,🔔 Сануулга зөвшөөрөх,🔔 Allow reminders,🔔 Povolit připomínky,738 notifBtn
-ui-72,ui,Туршиж үзэх,Try it,Vyzkoušet,739 notifTest
-ui-73,ui,🔊 Дуу ба чичиргээ,🔊 Sound and vibration,🔊 Zvuk a vibrace,740 soundOn
-ui-74,ui,🏜 Элс урсах намуухан дуу,🏜 Soft sound of falling sand,🏜 Tichý zvuk sypajícího se písku,741 sandOn
-ui-75,ui,Өдөр таб нээлттэй үед,While the Day tab is open,Když je otevřená karta Den,741 sandOn
-ui-76,ui,ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.,ℹ️ Reminders only work while the app is open. Reminders missed while it was closed are shown in red when you next open it. The screen stays on while a timer runs.,ℹ️ Připomínky fungují jen při otevřené aplikaci. Zmeškané se příště označí červeně. Při běžícím časovači obrazovka nezhasne.,742 remNoteWeb
-ui-77,ui,ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.,ℹ️ Reminders arrive even while the app is closed. The screen stays on while a timer runs.,ℹ️ Připomínky přijdou i při zavřené aplikaci. Při běžícím časovači obrazovka nezhasne.,743 remNoteNat
-ui-78,ui,🔒 Нууцлалын бодлого,🔒 Privacy policy,🔒 Ochrana soukromí,759 privLink
-ui-79,ui,💬 Тусламж,💬 Help,💬 Nápověda,759 privLink
-ui-80,ui,Өгөгдөл,Data,Data,744 remNoteNat
-ui-81,ui,💾 Нөөц хуулбар хадгалах,💾 Save a backup,💾 Uložit zálohu,746 exportBtn
-ui-82,ui,📂 Нөөцөөс сэргээх,📂 Restore from backup,📂 Obnovit ze zálohy,747 importBtn
-ui-83,ui,📋 Хуулах,📋 Copy,📋 Kopírovat,748 copyBtn
-ui-84,ui,📥 Буулгаж сэргээх,📥 Paste to restore,📥 Vložit a obnovit,748 copyBtn
-ui-85,ui,Сэргээх,Restore,Obnovit,751 pasteGo; 2765 offerRestore
-ui-86,ui,Апп,App,Aplikace,755 appSec
-ui-87,ui,📲 Нүүр дэлгэцэнд суулгах,📲 Add to home screen,📲 Přidat na plochu,757 installBtn
-ui-88,ui,Хадгалах,Save,Uložit,760 save; 1245 planForm
-ui-89,ui,Хаах,Close,Zavřít,761 close; 779 libClose; 785 toast
-ui-90,ui,Буцах,Back,Zpět,769 onbBack
-ui-91,ui,Үргэлжлүүлэх,Continue,Pokračovat,769 onbBack
-ui-92,ui,Алгасах,Skip,Přeskočit,770 onbSkip
-ui-93,ui,Дадлын сан,Habit library,Knihovna návyků,776 libTitle
-ui-94,ui,Одоогийн цаг,Current time,Aktuální čas,541 clock
-ui-95,ui,Өдрийн үнэлгээ,Day rating,Hodnocení dne,583 rates; 2361 renderWeekReport; 2406 renderMore
-ui-96,ui,"Нэг мөр тэмдэглэл: юу сайн болов, юуг сайжруулах вэ","One line: what went well, what to improve","Jeden řádek: co se povedlo, co zlepšit",584 revNote
-ui-97,ui,Нэг аяга хасах,Remove one glass,Odebrat sklenici,604 wMinus
-ui-98,ui,Өмнөх сар,Previous month,Předchozí měsíc,640 mPrev
-ui-99,ui,Дараагийн сар,Next month,Další měsíc,642 mNext
-ui-100,ui,Өмнөх 7 хоног,Previous week,Předchozí týden,649 wkPrev
-ui-101,ui,Дараагийн 7 хоног,Next week,Další týden,649 wkPrev
-ui-102,ui,Жишээ нь: үхрийн мах 1 кг,e.g. 1 kg beef,např. hovězí 1 kg,680 pIn
-ui-103,ui,"Нэмэлт: идэхгүй хоол, дуртай хоол г.м.","Extra: foods you avoid, favourites, etc.","Navíc: co nejíš, co máš rád(a) apod.",695 note
-ui-104,ui,Цэс,Menu,Menu,705 plan
+ui-1,ui,Элсэн цаг,Sand Clock,Přesýpací hodiny,6; 17; 497
+ui-2,ui,Одоо,Now,Teď,558 nowBlock
+ui-3,ui,Дараа нь,Next,Potom,559 nextBlock; 1011 renderShiftInfo
+ui-4,ui,Унтах,Sleep,Spánek,566 shiftInfo; 734 sleepS; 1964 renderShiftEdit
+ui-5,ui,Ажил,Work,Práce,567 shiftInfo; 735 workS; 1963 renderShiftEdit
+ui-6,ui,Чөлөөт,Free,Volno,568 shiftInfo
+ui-7,ui,Сануулга,Reminder,Připomínka,569 lgRem; 748 addTask; 2170 remEditor
+ui-8,ui,Өнөөдрийн дадал,Today's habits,Dnešní návyky,573 cnt; 2122 widgetSync
+ui-9,ui,Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.,All done. Today's sand didn't run in vain.,Hotovo. Dnešní písek se nesypal nadarmo.,575 alldone
+ui-10,ui,⏰ Сануулга зөвхөн апп нээлттэй үед ирнэ,⏰ Reminders only arrive while the app is open,⏰ Připomínky přicházejí jen při otevřené aplikaci,577 remHint
+ui-11,ui,📚 Дадлын сан,📚 Habit library,📚 Knihovna návyků,578 libBtns; 789 libTabs
+ui-12,ui,🏁 30 хоногийн сорилт,🏁 30-day challenge,🏁 30denní výzva,578 libBtns; 789 libTabs
+ui-13,ui,7 хоногийн тайлан,Weekly report,Týdenní přehled,587 wkDaySec; 660 mSum; 2424 renderWeekDay
+ui-14,ui,Ням гараг,Sunday,Neděle,587 wkDaySec
+ui-15,ui,Өдрийн тойм,Day review,Ohlédnutí za dnem,592 revWhen
+ui-16,ui,Өнөөдөр ямар өдөр байв?,How was today?,Jaký byl dnešek?,594 revWhen
+ui-17,ui,Нойр,Sleep,Spánek,601 slAvg
+ui-18,ui,😴 Унтсан,😴 Fell asleep,😴 Usnul(a),604 slS
+ui-19,ui,☀️ Боссон,☀️ Woke up,☀️ Vstal(a),605 slW
+ui-20,ui,☀️ Одоо бослоо,☀️ I'm up now,☀️ Právě jsem vstal(a),608 slNow
+ui-21,ui,Ус,Water,Voda,613 wCnt
+ui-22,ui,аяга,glasses,sklenic,613 wCnt; 731 waterGoalIn; 2399 renderWeekReport
+ui-23,ui,💧 +1 аяга,💧 +1 glass,💧 +1 sklenice,616 wMinus
+ui-24,ui,Сүүлийн 7 хоног,Last 7 days,Posledních 7 dní,621 wMinus
+ui-25,ui,Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.,The sand never stops. But you choose what to spend it on.,"Písek se nezastaví. Ty ale volíš, na co ho využiješ.",626 streak
+ui-26,ui,Секундомер,Stopwatch,Stopky,639 swLabel; 719 plan
+ui-27,ui,Тойрог,Lap,Kolo,642 swLap
+ui-28,ui,Эхлэх,Start,Start,643 swGo
+ui-29,ui,Өдөр бүрийн биелэлт,Daily completion,Denní plnění,665 wkStat
+ui-30,ui,Да,Mo,Po,667 calHead
+ui-31,ui,Мя,Tu,Út,667 calHead
+ui-32,ui,Лх,We,St,667 calHead
+ui-33,ui,Пү,Th,Čt,667 calHead
+ui-34,ui,Ба,Fr,Pá,667 calHead
+ui-35,ui,Бя,Sa,So,667 calHead
+ui-36,ui,Ня,Su,Ne,667 calHead
+ui-37,ui,Бусад үзүүлэлт,More stats,Další údaje,674 moreSec
+ui-38,ui,Дадал тус бүр,Each habit,Jednotlivé návyky,678 moreTiles
+ui-39,ui,Гэрт байгаа хүнс,Food at home,Jídlo doma,690 pCnt
+ui-40,ui,Түргэн нэмэх:,Quick add:,Rychle přidat:,694 pantry
+ui-41,ui,7 хоногийн хөтөлбөр,7-day plan,Týdenní plán,700 quick
+ui-42,ui,Зорилго,Goal,Cíl,702 quick
+ui-43,ui,Эрүүл хооллолт,Healthy eating,Zdravé stravování,703 goal
+ui-44,ui,Жин хасах,Lose weight,Zhubnout,703 goal
+ui-45,ui,Булчин нэмэх,Build muscle,Nabrat svaly,703 goal
+ui-46,ui,Эрч хүч нэмэх,More energy,Víc energie,703 goal
+ui-47,ui,Хэдэн хүнд,Number of people,Pro kolik osob,704 ppl
+ui-48,ui,Ажлын ээлж,Work shift,Pracovní směna,706 shiftRow
+ui-49,ui,Өглөөний ээлж,Morning shift,Ranní směna,706 shiftRow; 899 SHIFT_DEFAULT
+ui-50,ui,Оройн ээлж,Evening shift,Odpolední směna,706 shiftRow; 900 SHIFT_DEFAULT
+ui-51,ui,Шөнийн ээлж,Night shift,Noční směna,706 shiftRow; 901 SHIFT_DEFAULT
+ui-52,ui,Ээлж солигддог,Rotating shifts,Střídavé směny,706 shiftRow
+ui-53,ui,Хөтөлбөр гаргах,Make a plan,Vytvořit plán,708 gen
+ui-54,ui,Өдөр,Day,Den,718 plan
+ui-55,ui,Хоол ба фитнес,Food & Fitness,Jídlo a pohyb,720 plan
+ui-56,ui,Статистик,Stats,Statistiky,721 plan
+ui-57,ui,Тохиргоо,Settings,Nastavení,500 openSet; 726 sheetTitle
+ui-58,ui,🌐 Хэл,🌐 Language,🌐 Jazyk,727 langSel
+ui-59,ui,Өдөр эхлэх цаг,Day starts at,Den začíná v,730 dayStart
+ui-60,ui,💧 Өдөрт уух ус,💧 Water per day,💧 Voda za den,731 waterGoalIn
+ui-61,ui,0 бол нуух,0 hides it,0 = skrýt,731 waterGoalIn
+ui-62,ui,🔁 Ээлжээр ажилладаг,🔁 I work shifts,🔁 Pracuji na směny,732 shiftOn
+ui-63,ui,"Унтах, ажлын цаг ээлжээр автоматаар солигдоно",Sleep and work hours switch automatically with the shift,Časy spánku a práce se mění podle směny,732 shiftOn
+ui-64,ui,+ Ээлж нэмэх,+ Add shift,+ Přidat směnu,739 addShift
+ui-65,ui,Хэдэн хоног тутам солигдох,Switch every,Střídat po,740 shiftEvery
+ui-66,ui,хоног,days,dnech,740 shiftEvery
+ui-67,ui,Одоо явж буй ээлж,Current shift,Aktuální směna,741 shiftCur
+ui-68,ui,Энэ ээлж эхэлсэн өдөр,This shift started on,Tato směna začala,742 shiftFrom
+ui-69,ui,Дадлууд,Habits,Návyky,745 shiftNote
+ui-70,ui,+ Нэмэх,+ Add,+ Přidat,747 addTask
+ui-71,ui,🔔 Сануулга зөвшөөрөх,🔔 Allow reminders,🔔 Povolit připomínky,750 notifBtn
+ui-72,ui,Туршиж үзэх,Try it,Vyzkoušet,751 notifTest
+ui-73,ui,🔊 Дуу ба чичиргээ,🔊 Sound and vibration,🔊 Zvuk a vibrace,752 soundOn
+ui-74,ui,🏜 Элс урсах намуухан дуу,🏜 Soft sound of falling sand,🏜 Tichý zvuk sypajícího se písku,753 sandOn
+ui-75,ui,Өдөр таб нээлттэй үед,While the Day tab is open,Když je otevřená karta Den,753 sandOn
+ui-76,ui,ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.,ℹ️ Reminders only work while the app is open. Reminders missed while it was closed are shown in red when you next open it. The screen stays on while a timer runs.,ℹ️ Připomínky fungují jen při otevřené aplikaci. Zmeškané se příště označí červeně. Při běžícím časovači obrazovka nezhasne.,754 remNoteWeb
+ui-77,ui,ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.,ℹ️ Reminders arrive even while the app is closed. The screen stays on while a timer runs.,ℹ️ Připomínky přijdou i při zavřené aplikaci. Při běžícím časovači obrazovka nezhasne.,755 remNoteNat
+ui-78,ui,🔒 Нууцлалын бодлого,🔒 Privacy policy,🔒 Ochrana soukromí,771 privLink
+ui-79,ui,💬 Тусламж,💬 Help,💬 Nápověda,771 privLink
+ui-80,ui,Өгөгдөл,Data,Data,756 remNoteNat
+ui-81,ui,💾 Нөөц хуулбар хадгалах,💾 Save a backup,💾 Uložit zálohu,758 exportBtn
+ui-82,ui,📂 Нөөцөөс сэргээх,📂 Restore from backup,📂 Obnovit ze zálohy,759 importBtn
+ui-83,ui,📋 Хуулах,📋 Copy,📋 Kopírovat,760 copyBtn
+ui-84,ui,📥 Буулгаж сэргээх,📥 Paste to restore,📥 Vložit a obnovit,760 copyBtn
+ui-85,ui,Сэргээх,Restore,Obnovit,763 pasteGo; 2804 offerRestore
+ui-86,ui,Апп,App,Aplikace,767 appSec
+ui-87,ui,📲 Нүүр дэлгэцэнд суулгах,📲 Add to home screen,📲 Přidat na plochu,769 installBtn
+ui-88,ui,Хадгалах,Save,Uložit,772 save; 1257 planForm
+ui-89,ui,Хаах,Close,Zavřít,773 close; 791 libClose; 797 toast
+ui-90,ui,Буцах,Back,Zpět,781 onbBack
+ui-91,ui,Үргэлжлүүлэх,Continue,Pokračovat,781 onbBack
+ui-92,ui,Алгасах,Skip,Přeskočit,782 onbSkip
+ui-93,ui,Дадлын сан,Habit library,Knihovna návyků,788 libTitle
+ui-94,ui,Одоогийн цаг,Current time,Aktuální čas,553 clock
+ui-95,ui,Өдрийн үнэлгээ,Day rating,Hodnocení dne,595 rates; 2400 renderWeekReport; 2445 renderMore
+ui-96,ui,"Нэг мөр тэмдэглэл: юу сайн болов, юуг сайжруулах вэ","One line: what went well, what to improve","Jeden řádek: co se povedlo, co zlepšit",596 revNote
+ui-97,ui,Нэг аяга хасах,Remove one glass,Odebrat sklenici,616 wMinus
+ui-98,ui,Өмнөх сар,Previous month,Předchozí měsíc,652 mPrev
+ui-99,ui,Дараагийн сар,Next month,Další měsíc,654 mNext
+ui-100,ui,Өмнөх 7 хоног,Previous week,Předchozí týden,661 wkPrev
+ui-101,ui,Дараагийн 7 хоног,Next week,Další týden,661 wkPrev
+ui-102,ui,Жишээ нь: үхрийн мах 1 кг,e.g. 1 kg beef,např. hovězí 1 kg,692 pIn
+ui-103,ui,"Нэмэлт: идэхгүй хоол, дуртай хоол г.м.","Extra: foods you avoid, favourites, etc.","Navíc: co nejíš, co máš rád(a) apod.",707 note
+ui-104,ui,Цэс,Menu,Menu,717 plan
 ui-105,ui,"Хуулсан нөөцөө энд буулгана уу ({""app"":""elsen-tsag""… гэж эхэлсэн урт текст)",Paste your copied backup here (a long text starting with {“app”:“elsen-tsag”…),"Sem vlož zkopírovanou zálohu (dlouhý text začínající {""app"":""elsen-tsag""…)",—
-ui-106,ui,{h}ц {m}м,{h}h {m}m,{h} h {m} min,932 fmtDur
-ui-107,ui,{m}м,{m}m,{m} min,932 fmtDur; 1647 updateTaskTimers
-ui-108,ui,{d}/{n} өдөр,day {d} of {n},{d}. den z {n},999 renderShiftInfo
-ui-109,ui,Унтах цаг,Sleep,Spánek,1003 NAMES
-ui-110,ui,Ажлын цаг,Work,Práce,1003 NAMES
-ui-111,ui,Чөлөөт цаг,Free time,Volný čas,1003 NAMES
-ui-112,ui,Цаг {t},Time {t},Čas {t},1073 setClock
-ui-113,ui,Одоогоор дадал алга. Доорх «Дадлын сан»-аас эхний дадлаа сонгоорой.,No habits yet. Pick your first one from the “Habit library” below.,Zatím žádné návyky. Vyber si první v „Knihovně návyků“ níže.,1265 renderTasks
-ui-114,ui,Буцаах,Undo,Zpět,1278 renderTasks; 2776 offerRestore
-ui-115,ui,Амрах,Rest,Odpočinek,1278 renderTasks
-ui-116,ui,Амрах өдрийг цуцлах: {name},Cancel rest: {name},Zrušit odpočinek: {name},1279 renderTasks
-ui-117,ui,"Өнөөдөр амрах: {name}. Энэ сард {n} удаа үлдсэн, дараалал тасрахгүй",Rest today: {name}. {n} left this month; your streak stays.,"Dnes odpočinek: {name}. Tento měsíc zbývá {n}, řada se nepřeruší.",1279 renderTasks
-ui-118,ui,66 хоногийн зам дууссан,66-day path complete,66denní cesta dokončena,1298 renderTasks
-ui-119,ui,66 хоногийн замын {n} {ord} өдөр,Day {n} of the 66-day path,{n}. den 66denní cesty,1298 renderTasks
-ui-120,ui,{name}: {n}/{g} аяга. Дарж нэг аяга нэмнэ,{name}: {n}/{g} glasses. Tap to add one,{name}: {n}/{g} sklenic. Klepnutím přidáš jednu,1301 renderTasks
-ui-121,ui,Таймерыг дахин эхлүүлэх: {name},Restart the timer: {name},Spustit časovač znovu: {name},1306 renderTasks
-ui-122,ui,Засах,Edit,Upravit,1350 qtyButton
-ui-123,ui,{unit} бүртгэх,Log {unit},Zapsat {unit},1350 qtyButton
-ui-124,ui,Эхлээд үнэлгээгээ сонгоно уу,Pick a rating first,Nejdřív vyber hodnocení,1386 RATES
-ui-125,ui,Тойм хадгалагдлаа ✓,Review saved ✓,Ohlédnutí uloženo ✓,1387 RATES
-ui-126,ui,✓ Хадгалсан,✓ Saved,✓ Uloženo,1396 renderReview
-ui-127,ui,7 хоногт дунджаар {d},7-day average {d},Průměr za 7 dní {d},1423 renderSleep
-ui-128,ui,"Унтсан цагийг хуваариас бөглөлөө, зөв эсэхийг шалгана уу",Filled in from your schedule; please check it,"Doplněno z rozvrhu, zkontroluj to prosím",1430 renderSleep
-ui-129,ui,{n} аяга,{n} glass|{n} glasses,{n} sklenice|{n} sklenice|{n} sklenic,1462 renderWater
-ui-130,ui, (уусан), (drunk), (vypito),1462 renderWater
-ui-131,ui,💧 Өнөөдрийн усаа бүрэн уулаа,💧 Water goal reached for today,💧 Dnešní cíl vody splněn,1465 renderWater
-ui-132,ui,Өдөр бүр,Every day,Každý den,1555 freqText; 1900 freqEditor; 3068 renderOnb
-ui-133,ui,7 хоногт {n} удаа,{n}× a week,{n}× týdně,1555 freqText
-ui-134,ui,{x} дараа,after {x},po {x},1226 planText; 1571 habitLine; 2101 remBody
-ui-135,ui,{n} {ord} удаа,{n} in a row,{n}× v řadě,1573 habitLine
-ui-136,ui,{n} {ord} өдөр,day {n},{n}. den,1573 habitLine; 2925 renderChal
-ui-137,ui,{n} удаа дараалан,{n}× in a row,{n}× v řadě,1573 habitLine
-ui-138,ui,{n} өдөр дараалан,{n}-day streak,{n} den v řadě|{n} dny v řadě|{n} dní v řadě,1573 habitLine
-ui-139,ui,☾ Амрах өдөр,☾ Rest day,☾ Den odpočinku,1574 habitLine
-ui-140,ui,2 мин,2 min,2 min,1287 renderTasks; 2279 renderStats
-ui-141,ui,Бүтэн хийсэн гэж засах: {name},Mark as done in full: {name},Označit jako splněné celé: {name},1289 renderTasks
-ui-142,ui,Хамгийн бага хувилбарыг хийлээ: {name} ({x}). Дараалал тасрахгүй,Did the smallest version: {name} ({x}). The streak goes on,Splněna nejmenší verze: {name} ({x}). Řada pokračuje,1289 renderTasks
-ui-143,ui,хамгийн бага хувилбараар хийсэн,done in its smallest version,splněno v nejmenší verzi,1293 renderTasks
-ui-144,ui,Хамгийн бага хувилбар (2 мин),Smallest version (2 min),Nejmenší verze (2 min),1222 miniText
-ui-145,ui,Хамгийн бага,Smallest,Nejmenší,1889 miniEditor
-ui-146,ui,🕐 Цагийн хэлбэр,🕐 Time format,🕐 Formát času,716 clockSel
-ui-147,ui,Утасны тохиргоогоор,As on the phone,Podle telefonu,716 clockSel
-ui-148,ui,24 цаг,24-hour,24hodinový,716 clockSel
-ui-149,ui,12 цаг (AM/PM),12-hour (AM/PM),12hodinový (AM/PM),716 clockSel
-ui-150,ui,📅 7 хоног эхлэх өдөр,📅 First day of the week,📅 První den týdne,717 weekSel
-ui-151,ui,Бүс нутгаар,By region,Podle regionu,717 weekSel
-ui-152,ui,Даваа,Monday,Pondělí,717 weekSel
-ui-153,ui,Ням,Sunday,Neděle,717 weekSel
-ui-154,ui,Бүтэн,Full,Celé,1287 renderTasks
-ui-155,ui,Гэртээ,At home,Doma,1224 WHERE_IDEAS; 1238 planForm; 1880 whereEditor
-ui-156,ui,Ажил дээрээ,At work,V práci,1224 WHERE_IDEAS
-ui-157,ui,Гадаа,Outdoors,Venku,1224 WHERE_IDEAS
-ui-158,ui,Фитнес заалд,At the gym,V posilovně,1224 WHERE_IDEAS
-ui-159,ui,Унтлагын өрөөнд,In the bedroom,V ložnici,1224 WHERE_IDEAS
-ui-160,ui,"Хэзээ, хаана хийх вэ: {name}",When and where will you do it: {name},Kdy a kde to uděláš: {name},1230 planForm
-ui-161,ui,"Хэзээ, хаана хийх вэ?",When and where will you do it?,Kdy a kde to uděláš?,1232 planForm
-ui-162,ui,"Тодорхой төлөвлөгөөтэй дадал илүү тогтдог. Жишээ: «Ажлаас ирээд, гэртээ 18:30-д → 30 мин гүйнэ».","A habit with a clear plan sticks better. For example: “After work, at home, at 18:30 → run for 30 min”.","Návyk s jasným plánem lépe drží. Například: „Po práci, doma, v 18:30 → 30 min běhu“.",1232 planForm
-ui-163,ui,Юуны дараа,After,Po čem,1237 planForm
-ui-164,ui,Ажлаас ирсний,work,práci,1237 planForm
-ui-165,ui,Хаана,Where,Kde,1238 planForm
-ui-166,ui,Хэдэн цагт,At what time,V kolik,1239 planForm
-ui-167,ui,Дараа,Later,Později,1244 planForm
-ui-168,ui,Төлөвлөгөө хадгалагдлаа ✓,Plan saved ✓,Plán uložen ✓,1249 planForm
-ui-169,ui,Хаана хийх: {name},Where to do it: {name},Kde to dělat: {name},1881 whereEditor
-ui-170,ui,2 мин: ганц хуудас унших,2 min: read one page,2 min: přečíst jednu stránku,1890 miniEditor
-ui-171,ui,Хамгийн бага хувилбар (завгүй өдөр): {name},Smallest version (for busy days): {name},Nejmenší verze (na rušné dny): {name},1891 miniEditor
-ui-172,ui,"{a} нь бүтэн, {b} нь 2 мин","{a} full, {b} at 2 min","{a}× celé, {b}× nejmenší verze",2309 renderStats
-ui-173,ui,7 хоногт {a}/{b},{a}/{b} this week,{a}/{b} tento týden,1577 habitLine
-ui-174,ui,Өнөөдөр биш,Not today,Dnes ne,1578 habitLine
-ui-175,ui,{name} · {n} минут дууслаа ✓,{name} · {n} min done ✓,{name} · {n} min hotovo ✓,1605 timerDone; 2112 nativePlan
-ui-176,ui,Хугацаа дууслаа,Time's up,Čas vypršel,1607 timerDone; 2112 nativePlan
-ui-177,ui,Таймер зогсоох: {name},Pause timer: {name},Pozastavit časovač: {name},1648 updateTaskTimers
-ui-178,ui,Таймер эхлүүлэх: {name},Start timer: {name},Spustit časovač: {name},1648 updateTaskTimers
-ui-179,ui,Дэлгэрэнгүй,Details,Podrobnosti,1709 renderWeek
-ui-180,ui,<b>{n}</b> өдөр дараалан бүгдийг биелүүлсэн,<b>{n}</b> day in a row with everything done|<b>{n}</b> days in a row with everything done,Vše splněno <b>{n}</b> den v řadě|Vše splněno <b>{n}</b> dny v řadě|Vše splněno <b>{n}</b> dní v řadě,1722 renderWeek
-ui-181,ui,Өнөөдрөөс дараалал эхлүүлээрэй,Start a streak today,Začni řadu ještě dnes,1722 renderWeek
-ui-182,ui,Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан,Day ends in <b>{t}</b> · {p}% gone,Do konce dne <b>{t}</b> · uplynulo {p} %,1739 tick
-ui-183,ui,{d} үлдсэн,{d} left,zbývá {d},1749 tick
-ui-184,ui,{t} цагт,at {t},v {t},1226 planText; 1754 tick
-ui-185,ui,Жишээ нь: Ном унших,e.g. Read a book,např. Číst knihu,1805 renderEdit
-ui-186,ui,Устгах,Delete,Smazat,1806 renderEdit
-ui-187,ui,Таймер,Timer,Časovač,1809 renderEdit
-ui-188,ui,мин,min,min,877 normDose; 1812 renderEdit; 1852 doseEditor
-ui-189,ui,Тоо,Amount,Množství,1814 renderEdit
-ui-190,ui,"км, хуудас…","km, pages…","km, stránky…",1815 renderEdit
-ui-191,ui,Бүртгэх нэгж: {name},Unit to log: {name},Jednotka: {name},1816 renderEdit
-ui-192,ui,зүйл,item,položka,1816 renderEdit; 1819 renderEdit; 1830 renderEdit
-ui-193,ui,Устай холбох,Link to water,Propojit s vodou,1818 renderEdit
-ui-194,ui,Ус тоологчтой холбох: {name},Link to the water counter: {name},Propojit s počítadlem vody: {name},1819 renderEdit
-ui-195,ui,Дээш,Up,Nahoru,1829 renderEdit
-ui-196,ui,Доош,Down,Dolů,1829 renderEdit
-ui-197,ui,Жижгээс эхлэх,Start small,Začni zlehka,1849 doseEditor
-ui-198,ui,Эхлэх хэмжээ,Starting amount,Počáteční množství,1851 doseEditor
-ui-199,ui,Зорилгын хэмжээ,Goal amount,Cílové množství,1851 doseEditor
-ui-200,ui,7 хоног тутам нэмэх,Add every 7 days,Přidat každých 7 dní,1851 doseEditor
-ui-201,ui,Хэмжих нэгж: {name},Unit: {name},Jednotka: {name},1852 doseEditor
-ui-202,ui,«Жижгээс эхлэх»-ийн хэмжээгээр тохирно,Set by the “Start small” amount,Řídí se množstvím „Začni zlehka“,1855 doseEditor
-ui-203,ui,· 7 хоног тутам +,· every 7 days +,· každých 7 dní +,1861 doseEditor
-ui-204,ui,Өглөөний цайны,breakfast,snídani,1866 AFTER_IDEAS; 1870 afterEditor
-ui-205,ui,Юуны дараа хийх: {name},After what: {name},Po čem: {name},1871 afterEditor
-ui-206,ui,дараа,after,po,1873 afterEditor
-ui-207,ui,Давтамж,How often,Jak často,1900 freqEditor
-ui-208,ui,7 хоногт N удаа,N times a week,N× týdně,1900 freqEditor
-ui-209,ui,Гарагаар,On set days,Vybrané dny,1900 freqEditor
-ui-210,ui,7 хоногт хэдэн удаа,Times a week,Kolikrát týdně,1904 freqEditor
-ui-211,ui,удаа,times,krát,1906 freqEditor; 2311 renderStats
-ui-212,ui,Хадгаллаа ✓,Saved ✓,Uloženo ✓,1937 freqEditor
-ui-213,ui,Ээлжийн нэр,Shift name,Název směny,1949 renderShiftEdit
-ui-214,ui,Ээлж устгах,Delete shift,Smazat směnu,1949 renderShiftEdit
-ui-215,ui,Ажил эхлэх,Work starts,Začátek práce,1950 renderShiftEdit
-ui-216,ui,Ажил дуусах,Work ends,Konec práce,1950 renderShiftEdit
-ui-217,ui,Босох,Wake up,Vstávání,1951 renderShiftEdit
-ui-218,ui,{n}-р ээлж,Shift {n},Směna {n},1961 renderShiftCur
-ui-219,ui,Дараалал: {order} → … Жагсаалтын дарааллаар {n} хоног тутам солигдоно.,Order: {order} → … Shifts change every {n} days in list order.,Pořadí: {order} → … Směny se střídají každých {n} dní podle seznamu.,1964 renderShiftCur
-ui-220,ui,Хоёр ба түүнээс дээш ээлж нэмнэ үү.,Add two or more shifts.,Přidej dvě nebo více směn.,1964 renderShiftCur
-ui-221,ui,Тойрог {n},Lap {n},Kolo {n},2031 swRenderLaps
-ui-222,ui,Зогсоох,Stop,Zastavit,2037 swRender; 2933 renderChal; 2934 renderChal
-ui-223,ui,Цааш,Resume,Pokračovat,2037 swRender
-ui-224,ui,Шинэчлэх,Update,Aktualizovat,2790 swReg
-ui-225,ui,iPhone дээр мэдэгдэл авахын тулд эхлээд аппыг нүүр дэлгэцэнд суулгана уу (доорх заавар).,"To get notifications on iPhone, first add the app to your home screen (see below).",Pro upozornění na iPhonu nejdřív přidej aplikaci na plochu (viz níže).,2086 renderNotif
-ui-226,ui,Энэ браузер мэдэгдэл дэмжихгүй. Сануулга апп дотор гарна.,This browser doesn't support notifications. Reminders appear inside the app.,Tento prohlížeč upozornění nepodporuje. Připomínky se zobrazí v aplikaci.,2086 renderNotif
-ui-227,ui,✓ Мэдэгдэл зөвшөөрөгдсөн.,✓ Notifications allowed.,✓ Upozornění povolena.,2087 renderNotif
-ui-228,ui,✓ Мэдэгдэл зөвшөөрөгдсөн. Сануулга апп хаалттай үед ч ирнэ.,✓ Notifications allowed. Reminders arrive even when the app is closed.,"✓ Upozornění povolena. Připomínky přijdou, i když je aplikace zavřená.",2087 renderNotif
-ui-229,ui,5 секундын дараа мэдэгдэл ирнэ. Аппаа хаагаад үзээрэй.,A test notification will arrive in 5 seconds. Close the app to see it.,Upozornění přijde za 5 sekund. Zavři aplikaci a uvidíš ho.,2094 renderNotif
-ui-230,ui,Нөөц хуулбар хадгалж чадсангүй,Couldn't save the backup,Zálohu se nepodařilo uložit,2713 exportBackup
-ui-231,ui,"⚕️ Энэ хөтөлбөр бол ерөнхий зөвлөмж, эмнэлгийн зөвлөгөө биш. Эрүүл мэндийн асуудал, харшил, жирэмслэлт эсвэл тусгай хооллолттой бол эмч, мэргэжилтэнтэй зөвлөлдөөрэй.","⚕️ This plan is general guidance, not medical advice. If you have a health condition or allergies, are pregnant or follow a special diet, talk to a doctor or dietitian.","⚕️ Tento plán je obecné doporučení, ne lékařská rada. Máš-li zdravotní potíže nebo alergie, jsi těhotná nebo držíš zvláštní dietu, poraď se s lékařem či nutričním terapeutem.",698 genStatus
-ui-232,ui,Мэдэгдэл хаагдсан байна. Утас/браузерын тохиргооноос «Элсэн цаг»-д зөвшөөрөл өгнө үү. Тэр болтол сануулга апп дотор гарна.,"Notifications are blocked. Allow them for this app in your phone or browser settings. Until then, reminders appear inside the app.",Upozornění jsou zablokovaná. Povol je v nastavení telefonu nebo prohlížeče. Do té doby se připomínky zobrazí v aplikaci.,2088 renderNotif
-ui-233,ui,"Таймер дуусах, сануулгын цаг болоход мэдэгдэл авахын тулд зөвшөөрнө үү.",Allow notifications so you know when a timer ends or a reminder is due.,"Povol upozornění, ať víš, kdy skončí časovač nebo přijde připomínka.",2089 renderNotif
-ui-234,ui,Сануулга ингэж харагдана ⏳,This is how a reminder looks ⏳,Takhle vypadá připomínka ⏳,2094 renderNotif; 2095 renderNotif
-ui-235,ui,Мэдэгдэл илгээж чадсангүй,Couldn't send the notification,Upozornění se nepodařilo odeslat,2094 renderNotif; 2095 renderNotif
-ui-236,ui,Сануулгын цаг: {name},Reminder time: {name},Čas připomínky: {name},2133 remEditor
-ui-237,ui,Сануулга арилгах,Clear reminder,Smazat připomínku,2135 remEditor
-ui-238,ui,{n} минутын таймераа эхлүүлэх цаг боллоо,Time to start your {n}-minute timer,Čas spustit {n}minutový časovač,2100 remBody
-ui-239,ui,Хийх цаг боллоо,Time to do it,Je čas to udělat,2100 remBody
-ui-240,ui,цаг боллоо,it's time,je čas,2162 checkReminders; 2163 checkReminders
-ui-241,ui,Эхлүүлэх,Start,Spustit,2162 checkReminders; 2872 renderLib
-ui-242,ui,{n} зүйлийн сануулгын цаг өнгөрсөн байна,{n} reminder was missed|{n} reminders were missed,{n} zmeškaná připomínka|{n} zmeškané připomínky|{n} zmeškaných připomínek,2164 checkReminders
-ui-243,ui,Ерөнхий,General,Obecně,2175 swRenderFor
-ui-244,ui,Хугацаа энэ дадалд бүртгэгдэнэ,Time is logged to this habit,Čas se zapíše k tomuto návyku,2181 swRenderFor
-ui-245,ui,Секундомер · аль зүйлд зарцуулахаа сонгож болно,Stopwatch · you can choose what the time is for,"Stopky · můžeš vybrat, k čemu se čas zapíše",2181 swRenderFor
-ui-246,ui,{name} биеллээ ✓,{name} done ✓,{name} splněno ✓,2186 swCredit
-ui-247,ui,өмнөх сараас,vs last month,oproti minulému měsíci,2226 renderStats
-ui-248,ui,Өмнөх сартай ижил,Same as last month,Stejně jako minulý měsíc,2226 renderStats
-ui-249,ui,Бүгдийг хийсэн өдөр,All-done days,Dny se vším splněným,2230 renderStats
-ui-250,ui,{n} өдөр,{n} day|{n} days,{n} den|{n} dny|{n} dní,2230 renderStats; 2314 renderStats; 2406 renderMore
-ui-251,ui,Дундаж биелэлт,Average completion,Průměrné plnění,2231 renderStats
-ui-252,ui,Зарцуулсан цаг,Time spent,Strávený čas,2232 renderStats
-ui-253,ui,ц {m}м,h {m}m, h {m} min,2232 renderStats; 2404 renderMore
-ui-254,ui,Хамгийн урт дараалал,Longest streak,Nejdelší řada,2233 renderStats
-ui-255,ui,өдөр,day|days,den|dny|dní,2233 renderStats; 2337 renderWeekReport
-ui-256,ui,Хамгийн сайн,Best,Nejlépe,2244 renderStats
-ui-257,ui,Анхаарах,Needs attention,Pozor na,2245 renderStats
-ui-258,ui,мэдээлэл байхгүй,no data,žádná data,2257 renderStats
-ui-259,ui,{c}/{t} биелсэн,{c}/{t} done,splněno {c}/{t},2260 renderStats
-ui-260,ui,(устгасан зүйл),(deleted item),(smazaná položka),2272 renderStats
-ui-261,ui,Өдөр дээр дарж дэлгэрэнгүйг харна уу,Tap a day to see details,Klepnutím na den zobrazíš podrobnosti,2284 renderStats
-ui-262,ui,Энэ сард бүртгэл алга,Nothing logged this month,Tento měsíc žádné záznamy,2291 renderStats
-ui-263,ui,Одоо {n},current {n},teď {n},2308 renderStats
-ui-264,ui,хамгийн урт {n},longest {n},nejdelší {n},2308 renderStats
-ui-265,ui,66 хоног ✓,66 days ✓,66 dní ✓,2308 renderStats
-ui-266,ui,зам {a}/{b},path {a}/{b},cesta {a}/{b},2308 renderStats
-ui-267,ui,{n} амарсан,{n} rest day|{n} rest days,{n} den odpočinku|{n} dny odpočinku|{n} dní odpočinku,2309 renderStats
-ui-268,ui,Нийт {d} зарцуулсан,Total {d} spent,Celkem stráveno {d},2313 renderStats
-ui-269,ui,Нийт,Total,Celkem,2314 renderStats
-ui-270,ui,архив,archived,archiv,2315 renderStats; 2977 renderBadges
-ui-271,ui,Энэ 7 хоногт бүртгэл алга,Nothing logged this week,Tento týden žádné záznamy,2334 renderWeekReport
-ui-272,ui,өмнөх 7 хоногоос,vs previous week,oproti minulému týdnu,2336 renderWeekReport
-ui-273,ui,өмнөхтэй ижил,same as before,stejně jako minule,2336 renderWeekReport
-ui-274,ui,биелэлт,completion,plnění,2338 renderWeekReport
-ui-275,ui,<b>{n}</b> өдөр бүгдийг биелүүлсэн,<b>{n}</b> day with everything done|<b>{n}</b> days with everything done,Vše splněno: <b>{n}</b> den|Vše splněno: <b>{n}</b> dny|Vše splněno: <b>{n}</b> dní,2345 renderWeekReport
-ui-276,ui,Хамгийн сайн өдөр,Best day,Nejlepší den,2346 renderWeekReport
-ui-277,ui,Сул дадал,Weakest habit,Nejslabší návyk,2354 renderWeekReport
-ui-278,ui,Бүх дадлыг өдөр бүр биелүүлсэн,Every habit done every day,Všechny návyky splněny každý den,2355 renderWeekReport
-ui-279,ui,Нойр дунджаар,Average sleep,Průměrný spánek,2359 renderWeekReport
-ui-280,ui,{n} шөнө,{n} night|{n} nights,{n} noc|{n} noci|{n} nocí,2359 renderWeekReport; 2404 renderMore
-ui-281,ui,Ус дунджаар,Average water,Průměrně vody,2360 renderWeekReport
-ui-282,ui,Энэ 7 хоногийн биелэлт {p}%. {n} өдөр бүгдийг биелүүлсэн.,This week's completion: {p}%. {n} day with everything done.|This week's completion: {p}%. {n} days with everything done.,Plnění tento týden: {p} %. Vše splněno: {n} den.|Plnění tento týden: {p} %. Vše splněno: {n} dny.|Plnění tento týden: {p} %. Vše splněno: {n} dní.,2385 renderWeekDay
-ui-283,ui,{n} аяга ус,{n} glass of water|{n} glasses of water,{n} sklenice vody|{n} sklenice vody|{n} sklenic vody,2393 dayExtras
-ui-284,ui,Ус · өдрийн дундаж,Water · daily average,Voda · denní průměr,2401 renderMore
-ui-285,ui,Нойр · дундаж,Sleep · average,Spánek · průměr,2404 renderMore
-ui-286,ui,Хасах,Remove,Odebrat,2425 renderPantry
-ui-287,ui,Өөрийн дуртай эрүүл хоол,A healthy meal you like,"Zdravé jídlo, které máš rád(a)",2501 fallbackPlan
-ui-288,ui,+ нэмэлт уураг (өндөг/тараг), + extra protein (eggs/yoghurt), + bílkoviny navíc (vejce/jogurt),—
-ui-289,ui,(жижиг порц), (small portion), (malá porce),—
-ui-290,ui,{days} гарагт ашиглана,Use on {days},Použij: {days},2515 fallbackPlan
-ui-291,ui,Энэ 7 хоногт ороогүй. Зууш эсвэл нэмэлт болгон ашиглаарай,Not in this week's plan. Use it as a snack or an extra.,Tento týden v plánu není. Použij ho na svačinu nebo navíc.,2515 fallbackPlan
-ui-292,ui,"Шөнийн ээлжинд хүнд хоолноос зайлсхийж, хөнгөн зууш авч яваарай","On night shifts, avoid heavy meals and take a light snack with you",Na noční směně se vyhni těžkému jídlu a vezmi si lehkou svačinu,2524 fallbackPlan
-ui-293,ui,{n} хүнд: орцыг {n} дахин их авна уу,For {n} people: multiply the ingredients by {n},Počet osob {n}: vynásob suroviny {n}×,2525 fallbackPlan
-ui-294,ui,Нэмэлт хүсэлтийг офлайн горимд бүрэн тооцох боломжгүй. Тохирохгүй хоолыг өөрөө сольж болно,Extra requests can't be fully taken into account offline. Swap any dish that doesn't suit you.,Přání navíc nelze offline plně zohlednit. Nevhodné jídlo si vyměň.,2526 fallbackPlan
-ui-295,ui,Хөтөлбөр бэлдэж байна…,Preparing the plan…,Připravuji plán…,2572 planPrompt
-ui-296,ui,Claude хөтөлбөр гаргаж байна…,Claude is writing the plan…,Claude vytváří plán…,2577 planPrompt
-ui-297,ui,Сэрээд,After waking,Po probuzení,2589 mealTimes
-ui-298,ui,Ажлын өмнө,Before work,Před prací,2590 mealTimes
-ui-299,ui,Ажил дээр,At work,V práci,2590 mealTimes; 2591 mealTimes
-ui-300,ui,Орой,Evening,Večer,2591 mealTimes
-ui-301,ui,Зууш,Snack,Svačina,2453 MEAL_LABELS; 2592 mealTimes
-ui-302,ui,Ээлжийн хуваариас,From your shift schedule,Podle rozpisu směn,2606 renderFoodShift
-ui-303,ui,Хоолны цаг өдөр бүрийн ээлжээр тооцогдоно.,Meal times follow each day's shift.,Časy jídel se řídí směnou daného dne.,2606 renderFoodShift
-ui-304,ui,ажил,work,práce,2613 foodShiftInfo; 2627 renderPlan
-ui-305,ui,унтах,sleep,spánek,2613 foodShiftInfo
-ui-306,ui,Claude гаргасан,Made by Claude,Vytvořil Claude,2619 renderPlan
-ui-307,ui,Апп дотор бэлдсэн (офлайн),Made in the app (offline),Vytvořeno v aplikaci (offline),2619 renderPlan
-ui-308,ui,Дасгал,Exercise,Cvičení,2631 renderPlan
-ui-309,ui,Гэрийн хүнсийг ашиглах,Using the food at home,Využití jídla doma,2637 renderPlan
-ui-310,ui,Зөвлөмж,Tips,Tipy,2642 renderPlan
-ui-311,ui,Facebook/Messenger/Instagram доторх браузераар нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Safari-д нээх»-ийг сонгоод тэндээс суулгана уу.,"You opened this inside Facebook/Messenger/Instagram, where installing isn't possible. Choose “Open in Safari” from the “⋯” menu and install from there.","Otevřel(a) jsi to uvnitř Facebooku/Messengeru/Instagramu, kde instalace nejde. V nabídce „⋯“ zvol „Otevřít v Safari“ a nainstaluj odtud.",2681 renderInstall
-ui-312,ui,Facebook/Messenger/Instagram доторх браузераар нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Chrome-д нээх» / «Браузерт нээх»-ийг сонгоод тэндээс суулгана уу.,"You opened this inside Facebook/Messenger/Instagram, where installing isn't possible. Choose “Open in Chrome” / “Open in browser” from the “⋯” menu and install from there.","Otevřel(a) jsi to uvnitř Facebooku/Messengeru/Instagramu, kde instalace nejde. V nabídce „⋯“ zvol „Otevřít v Chrome“ / „Otevřít v prohlížeči“ a nainstaluj odtud.",2681 renderInstall
-ui-313,ui,"Суулгавал апп шиг нээгдэж, интернэтгүй үед ч ажиллана.","Once installed, it opens like an app and works offline.",Po instalaci se otevírá jako aplikace a funguje i bez internetu.,2682 renderInstall
-ui-314,ui,iPhone дээр суулгах: Safari-н доод талын «Хуваалцах» (⬆) → «Нүүр дэлгэцэнд нэмэх» → «Нэмэх». Суулгаагүй үед Safari 7 хоног нээгээгүй сайтын өгөгдлийг устгаж болзошгүй тул заавал суулгаарай.,"Install on iPhone: in Safari tap “Share” (⬆) → “Add to Home Screen” → “Add”. Without installing, Safari may delete data of sites you haven't opened for 7 days, so please install.","Instalace na iPhonu: v Safari klepni na „Sdílet“ (⬆) → „Přidat na plochu“ → „Přidat“. Bez instalace může Safari smazat data webů neotevřených 7 dní, proto aplikaci nainstaluj.",2683 renderInstall
-ui-315,ui,Android дээр суулгах: Chrome-н баруун дээд «⋮» цэс → «Нүүр дэлгэцэнд нэмэх» эсвэл «Апп суулгах».,Install on Android: Chrome menu “⋮” (top right) → “Add to Home screen” or “Install app”.,Instalace na Androidu: nabídka Chrome „⋮“ vpravo nahoře → „Přidat na plochu“ nebo „Instalovat aplikaci“.,2684 renderInstall
-ui-316,ui,Браузерын цэснээс «Апп суулгах» эсвэл «Нүүр дэлгэцэнд нэмэх»-ийг сонгоно уу.,Choose “Install app” or “Add to Home Screen” in your browser menu.,V nabídce prohlížeče zvol „Instalovat aplikaci“ nebo „Přidat na plochu“.,2685 renderInstall
-ui-317,ui,Элсэн цаг суулгагдлаа ⏳,Sand Clock installed ⏳,Přesýpací hodiny nainstalovány ⏳,2688 renderInstall
-ui-318,ui,"Өгөгдөл зөвхөн энэ төхөөрөмжид хадгалагддаг. Утас солих, апп устгахаас өмнө нөөц хуулбар хадгалаарай.",Your data is stored only on this device. Save a backup before you change phones or delete the app.,Data jsou uložena jen v tomto zařízení. Před výměnou telefonu nebo smazáním aplikace si ulož zálohu.,2703 renderBackup
-ui-319,ui,Сүүлд хадгалсан: {d}.,Last saved: {d}.,Naposledy uloženo: {d}.,2704 renderBackup
-ui-320,ui,{n} өдрийн түүх нөөцлөгдөөгүй байна.,{n} day of history isn't backed up yet.|{n} days of history aren't backed up yet.,{n} den historie zatím není zálohován.|{n} dny historie zatím nejsou zálohovány.|{n} dní historie zatím není zálohováno.,2704 renderBackup
-ui-321,ui,Элсэн цаг · нөөц,Sand Clock · backup,Přesýpací hodiny · záloha,2712 exportBackup; 2718 exportBackup
-ui-322,ui,Нөөц хуулбар хадгаллаа ✓,Backup saved ✓,Záloha uložena ✓,2730 exportBackup
-ui-323,ui,Энэ файл Элсэн цагийн нөөц биш байна,This file isn't a Sand Clock backup,Tento soubor není záloha Přesýpacích hodin,2739 applyBackup
-ui-324,ui,Доорх текстийг бүхэлд нь сонгоод хуулна уу,Select all the text below and copy it,Označ celý text níže a zkopíruj ho,2749 applyBackup
-ui-325,ui,"Нөөц хуулагдлаа ✓ ({n} КБ). Тэмдэглэл, мессеж, имэйлд буулгаж хадгална уу","Backup copied ✓ ({n} KB). Paste it into a note, message or e-mail to keep it","Záloha zkopírována ✓ ({n} kB). Vlož ji do poznámky, zprávy nebo e-mailu",2753 applyBackup
-ui-326,ui,Энэ текст Элсэн цагийн нөөц биш байна. Бүтэн хуулсан эсэхээ шалгана уу,This text isn't a Sand Clock backup. Check that you copied all of it,"Tento text není záloha Přesýpacích hodin. Zkontroluj, že jsi zkopíroval(a) celý",2760 applyBackup
-ui-327,ui,{n} өдрийн түүхтэй нөөц ({d}). Одоогийн өгөгдлийг солих уу?,Backup with {n} day of history ({d}). Replace the current data?|Backup with {n} days of history ({d}). Replace the current data?,Záloha s {n} dnem historie ({d}). Nahradit současná data?|Záloha s {n} dny historie ({d}). Nahradit současná data?|Záloha s {n} dny historie ({d}). Nahradit současná data?,2765 offerRestore
-ui-328,ui,Нөөцөөс сэргээлээ ✓,Restored from backup ✓,Obnoveno ze zálohy ✓,2776 offerRestore
-ui-329,ui,Шинэ хувилбар бэлэн боллоо,A new version is ready,Nová verze je připravena,2790 swReg
-ui-330,ui,Өдрийн сургамж,Lesson of the day,Lekce dne,2823 renderLesson
-ui-331,ui,7 хоног тутам,every 7 days,každých 7 dní,2825 doseText
-ui-332,ui,✓ Нэмсэн,✓ Added,✓ Přidáno,2865 renderLib
-ui-333,ui,нэмсэн,added,přidáno,2866 renderLib
-ui-334,ui,Нэмэх,Add,Přidat,2866 renderLib
-ui-335,ui,Явж байна,Running,Probíhá,2871 renderLib
-ui-336,ui,явж байна,running,probíhá,2872 renderLib
-ui-337,ui,Нэг удаад нэг сорилт. Шинийг эхлүүлэхийн тулд одоогийнхоо сорилтыг дуусгаарай.,One challenge at a time. Finish the current one to start a new one.,"Jedna výzva najednou. Novou začneš, až dokončíš tu současnou.",2874 renderLib
-ui-338,ui,«{name}» нэмэгдлээ ✓,“{name}” added ✓,„{name}“ přidáno ✓,2890 addFromLib
-ui-339,ui,Сорилт дууслаа!,Challenge complete!,Výzva dokončena!,2922 renderChal
-ui-340,ui,30 өдрөөс <b>{n}</b> өдөр нь биелүүлсэн.,Done on <b>{n}</b> of 30 days.,Splněno <b>{n}</b> z 30 dní.,2922 renderChal
-ui-341,ui,Дуусгах,Finish,Dokončit,2922 renderChal
-ui-342,ui,30 өдрөөс {n} биелсэн,{n} of 30 days done,splněno {n} z 30 dní,2931 renderChal
-ui-343,ui,{n} биелсэн,{n} done,splněno {n},2933 renderChal
-ui-344,ui,Сорилтыг зогсоох уу? Тэмдэглэл хадгалагдана.,Stop the challenge? Your log is kept.,Zastavit výzvu? Záznamy zůstanou.,2934 renderChal
-ui-345,ui,Тавтай морил,Welcome,Vítej,3038 renderOnb
-ui-346,ui,"Өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход Элсэн цаг тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна.",Sand Clock helps you learn something new every day and turn it into a habit. Start small and move forward day by day.,Přesýpací hodiny ti pomohou naučit se každý den něco nového a udělat z toho návyk. Začni zlehka a postupuj den po dni.,3039 renderOnb
-ui-347,ui,Юунд суралцмаар байна?,What would you like to learn?,Co se chceš naučit?,3047 renderOnb
-ui-348,ui,Нэг эсвэл хэдэн чиглэл сонгоорой.,Pick one or more areas.,Vyber jednu nebo více oblastí.,3048 renderOnb
-ui-349,ui,1–3 дадал сонгоорой,Pick 1–3 habits,Vyber 1–3 návyky,3057 renderOnb
-ui-350,ui,"Цөөнөөр эхлэх нь амжилтын түлхүүр. Бүгд жижиг хэмжээнээс эхэлж, 7 хоног тутам өснө.",Starting with just a few is the key to success. Each one starts small and grows every 7 days.,Začít s málem je klíč k úspěchu. Každý návyk začíná zlehka a roste každých 7 dní.,3058 renderOnb
-ui-351,ui,{n}/3 сонгосон,{n}/3 selected,vybráno {n}/3,3072 renderOnb
-ui-352,ui,Таны өдөр,Your day,Tvůj den,3076 renderOnb
-ui-353,ui,"Хэзээ унтаж, хэзээ ажилладгаа оруулбал өдрийн элсэн цаг чиний хэмнэлээр урсана.","Tell us when you sleep and work, and the day's hourglass will flow to your rhythm.","Zadej, kdy spíš a pracuješ, a přesýpací hodiny poběží podle tvého rytmu.",3077 renderOnb
-ui-354,ui,Ээлжээр ажилладаг бол дараа нь Тохиргоо → «Ээлжээр ажилладаг»-аас оруулна.,"If you work shifts, add them later in Settings → “I work shifts”.","Pokud pracuješ na směny, přidej je později v Nastavení → „Pracuji na směny“.",3083 renderOnb
-ui-355,ui,Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳,Good luck! Let's start today ⏳,Hodně štěstí! Začněme ještě dnes ⏳,3097 endOnb
-ui-356,ui,Үхрийн мах,Beef,Hovězí maso,2413 QUICK
-ui-357,ui,Хонины мах,Lamb,Skopové maso,2413 QUICK
-ui-358,ui,Тахианы мах,Chicken,Kuřecí maso,2413 QUICK
-ui-359,ui,Загас,Fish,Ryba,2413 QUICK
-ui-360,ui,Өндөг,Eggs,Vejce,2413 QUICK
-ui-361,ui,Сүү,Milk,Mléko,2413 QUICK
-ui-362,ui,Тараг,Yoghurt,Jogurt,2413 QUICK
-ui-363,ui,Ааруул,Aaruul (dried curd),Aaruul (sušený tvaroh),2413 QUICK
-ui-364,ui,Будаа,Rice,Rýže,2413 QUICK
-ui-365,ui,Гурил,Flour,Mouka,2413 QUICK
-ui-366,ui,Гоймон,Noodles,Nudle,2413 QUICK
-ui-367,ui,Овъёос,Oats,Ovesné vločky,2413 QUICK
-ui-368,ui,Төмс,Potatoes,Brambory,2413 QUICK
-ui-369,ui,Лууван,Carrots,Mrkev,2413 QUICK
-ui-370,ui,Байцаа,Cabbage,Zelí,2413 QUICK
-ui-371,ui,Сонгино,Onions,Cibule,2413 QUICK
-ui-372,ui,Буурцаг,Beans,Fazole,2413 QUICK
-ui-373,ui,Алим,Apples,Jablka,2413 QUICK
-ui-374,ui,Банана,Bananas,Banány,2413 QUICK
-ui-375,ui,Талх,Bread,Chléb,2413 QUICK
-ui-376,ui,Сэрсний,waking up,probuzení,1866 AFTER_IDEAS
-ui-377,ui,Шүдээ угаасны,brushing my teeth,čištění zubů,1866 AFTER_IDEAS
-ui-378,ui,Ажлын,work,práci,1866 AFTER_IDEAS
-ui-379,ui,Үдийн хоолны,lunch,obědě,1866 AFTER_IDEAS
-ui-380,ui,Оройн хоолны,dinner,večeři,1866 AFTER_IDEAS
-ui-381,ui,"Унтахын өмнө, шүдээ угаасны",brushing my teeth before bed,večerním čištění zubů,1866 AFTER_IDEAS
-ui-382,ui,Муу,Bad,Špatný,1376 RATES
-ui-383,ui,Тааруу,So-so,Nic moc,1376 RATES
-ui-384,ui,Дунд,OK,Ujde,1376 RATES
-ui-385,ui,Сайн,Good,Dobrý,1376 RATES
-ui-386,ui,Гайхалтай,Great,Skvělý,1376 RATES
-ui-387,ui,Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,2818 LESSON_KIND
-ui-388,ui,Сургаал үг,Saying,Rčení,2818 LESSON_KIND
-ui-389,ui,Зөвлөгөө,Tip,Tip,2818 LESSON_KIND
-ui-390,ui,Өглөө,Morning,Ráno,—
-ui-391,ui,Шөнө,Night,Noc,—
-ui-392,ui,1-р хоол,Meal 1,1. jídlo,2456 MEAL_LABELS
-ui-393,ui,2-р хоол,Meal 2,2. jídlo,2456 MEAL_LABELS
-ui-394,ui,3-р хоол,Meal 3,3. jídlo,2456 MEAL_LABELS
-ui-395,ui,"Овъёосны будаа сүүтэй, алим, самартай","Oatmeal with milk, apple and nuts","Ovesná kaše s mlékem, jablkem a ořechy",2471 fallbackPlan
-ui-396,ui,овъёос,oat,oves,2471 fallbackPlan
-ui-397,ui,сүү,milk,mlék,2471 fallbackPlan
-ui-398,ui,"Чанасан өндөг 2, бүхэл үрийн талх, ногоон салат","2 boiled eggs, wholegrain bread, green salad","2 vařená vejce, celozrnný chléb, zelený salát",2472 fallbackPlan
-ui-399,ui,өндөг,egg,vejc,2472 fallbackPlan
-ui-400,ui,талх,bread,chléb,2472 fallbackPlan
-ui-401,ui,"Лууван, сонгинотой өндөгний омлет",Omelette with carrot and onion,Omeleta s mrkví a cibulí,2473 fallbackPlan
-ui-402,ui,лууван,carrot,mrkev,2473 fallbackPlan
-ui-403,ui,"Тараг, банана, овъёос","Yoghurt, banana, oats","Jogurt, banán, ovesné vločky",2474 fallbackPlan
-ui-404,ui,тараг,yoghurt,jogurt,2474 fallbackPlan
-ui-405,ui,банана,banana,banán,2474 fallbackPlan
-ui-406,ui,"Сүүтэй цай, ааруул, талх","Milk tea, aaruul, bread","Čaj s mlékem, aaruul, chléb",2475 fallbackPlan
-ui-407,ui,ааруул,aaruul,aaruul,2475 fallbackPlan
-ui-408,ui,Будаатай сүүн шөл,Milk soup with rice,Mléčná rýžová polévka,2476 fallbackPlan
-ui-409,ui,будаа,rice,rýž,2476 fallbackPlan
-ui-410,ui,"Өндөгтэй шарсан талх, улаан лооль",Eggy bread with tomato,Smažený chléb s vejcem a rajčetem,2477 fallbackPlan
-ui-411,ui,Үхрийн махтай ногоотой шөл,Beef and vegetable soup,Hovězí polévka se zeleninou,2480 fallbackPlan
-ui-412,ui,үхрийн,beef,hověz,2480 fallbackPlan
-ui-413,ui,төмс,potato,brambor,2480 fallbackPlan
-ui-414,ui,"Тахианы мах, будаа, жигнэсэн ногоо","Chicken, rice and steamed vegetables","Kuře, rýže a dušená zelenina",2481 fallbackPlan
-ui-415,ui,тахиа,chicken,kuř,2481 fallbackPlan
-ui-416,ui,"Гуляш (үхрийн мах, төмс, лууван)","Goulash (beef, potato, carrot)","Guláš (hovězí, brambory, mrkev)",2482 fallbackPlan
-ui-417,ui,"Цуйван (мах, байцаа, лууван)","Tsuivan (noodles with meat, cabbage, carrot)","Cujvan (nudle s masem, zelím a mrkví)",2483 fallbackPlan
-ui-418,ui,гурил,flour,mouk,2483 fallbackPlan
-ui-419,ui,мах,meat,mas,2483 fallbackPlan
-ui-420,ui,байцаа,cabbage,zelí,2483 fallbackPlan
-ui-421,ui,"Шарсан загас, төмсний нухаш, салат","Fried fish, mashed potatoes, salad","Smažená ryba, bramborová kaše, salát",2484 fallbackPlan
-ui-422,ui,загас,fish,ryb,2484 fallbackPlan
-ui-423,ui,Хонины махтай гоймонтой шөл,Lamb noodle soup,Skopová polévka s nudlemi,2485 fallbackPlan
-ui-424,ui,хонин,lamb,skopov,2485 fallbackPlan
-ui-425,ui,гоймон,noodle,nudl,2485 fallbackPlan
-ui-426,ui,Буурцагтай ногооны шөл,Bean and vegetable soup,Fazolová polévka se zeleninou,2486 fallbackPlan
-ui-427,ui,буурцаг,bean,fazol,2486 fallbackPlan
-ui-428,ui,"Байцаатай хуурсан мах, будаа","Stir-fried meat with cabbage, rice","Restované maso se zelím, rýže",2487 fallbackPlan
-ui-429,ui,Тахианы шөл гоймонтой,Chicken noodle soup,Kuřecí nudlová polévka,2488 fallbackPlan
-ui-430,ui,Банштай шөл,Dumpling soup (bansh),Polévka s knedlíčky (banš),2489 fallbackPlan
-ui-431,ui,сонгино,onion,cibul,2489 fallbackPlan
-ui-432,ui,"Ногоотой будаа, чанасан өндөг",Vegetable rice with a boiled egg,Zeleninová rýže s vařeným vejcem,2490 fallbackPlan
-ui-433,ui,"Махтай хуурга, төмс, байцааны салат","Meat stir-fry, potatoes, cabbage salad","Restované maso, brambory, zelný salát",2491 fallbackPlan
-ui-434,ui,"Алим, самар",Apple and nuts,Jablko a ořechy,2494 fallbackPlan
-ui-435,ui,алим,apple,jabl,2494 fallbackPlan
-ui-436,ui,"Ааруул, цай",Aaruul and tea,Aaruul a čaj,2494 fallbackPlan
-ui-437,ui,Чанасан өндөг,Boiled egg,Vařené vejce,2495 fallbackPlan
-ui-438,ui,"Лууван, байцааны салат",Carrot and cabbage salad,Mrkvovo-zelný salát,2495 fallbackPlan
-ui-439,ui,Хурдан алхах 40 мин,Brisk walk 40 min,Svižná chůze 40 min,2504 fallbackPlan
-ui-440,ui,Түлхэлт 10 мин,Push-ups 10 min,Kliky 10 min,2504 fallbackPlan
-ui-441,ui,HIIT 20 мин,HIIT 20 min,HIIT 20 min,2504 fallbackPlan
-ui-442,ui,Түлхэлт 3×20,Push-ups 3×20,Kliky 3×20,2504 fallbackPlan
-ui-443,ui,Гүйх 30 мин,Run 30 min,Běh 30 min,2504 fallbackPlan
-ui-444,ui,Амралт: хөнгөн алхалт 20 мин,Rest: easy walk 20 min,Odpočinek: lehká procházka 20 min,2504 fallbackPlan
-ui-445,ui,Планк 3×40 сек,Plank 3×40 s,Prkno 3×40 s,2504 fallbackPlan
-ui-446,ui,Дугуй унах эсвэл ууланд алхах 45 мин,Cycling or hill walking 45 min,Kolo nebo turistika 45 min,2504 fallbackPlan
-ui-447,ui,"Амралт, сунгалт 15 мин","Rest, stretching 15 min","Odpočinek, protažení 15 min",2504 fallbackPlan
-ui-448,ui,Түлхэх: түлхэлт 4×15,Push: push-ups 4×15,Tlak: kliky 4×15,2505 fallbackPlan
-ui-449,ui,Дипс 3×10,Dips 3×10,Dipy 3×10,2505 fallbackPlan
-ui-450,ui,Татах: суниалт/бөхийж татах 4×8,Pull: pull-ups/rows 4×8,Tah: shyby/přítahy 4×8,2505 fallbackPlan
-ui-451,ui,Өгзөгний гүүр 3×12,Glute bridge 3×12,Hýžďový most 3×12,2505 fallbackPlan
-ui-452,ui,Хөл: суулт 4×20,Legs: squats 4×20,Nohy: dřepy 4×20,2505 fallbackPlan
-ui-453,ui,Урагш алхам суулт 3×12,Lunges 3×12,Výpady 3×12,2505 fallbackPlan
-ui-454,ui,"Амралт, сунгалт","Rest, stretching","Odpočinek, protažení",2505 fallbackPlan
-ui-455,ui,Бүх бие: бөрпи 3×10,Full body: burpees 3×10,Celé tělo: angličáky 3×10,2505 fallbackPlan
-ui-456,ui,"Хөл, гэдэс: суулт 4×25",Legs and core: squats 4×25,Nohy a střed těla: dřepy 4×25,2505 fallbackPlan
-ui-457,ui,Планк 3×60 сек,Plank 3×60 s,Prkno 3×60 s,2505 fallbackPlan
-ui-458,ui,Амралт,Rest,Odpočinek,2505 fallbackPlan
-ui-459,ui,Өглөөний гүйлт 20 мин,Morning run 20 min,Ranní běh 20 min,2506 fallbackPlan
-ui-460,ui,Иог/сунгалт 20 мин,Yoga/stretching 20 min,Jóga/protažení 20 min,2506 fallbackPlan
-ui-461,ui,Алхах 30 мин,Walk 30 min,Chůze 30 min,2506 fallbackPlan
-ui-462,ui,HIIT 15 мин,HIIT 15 min,HIIT 15 min,2506 fallbackPlan
-ui-463,ui,Байгальд алхах 60 мин,Walk in nature 60 min,Procházka v přírodě 60 min,2506 fallbackPlan
-ui-464,ui,"Амралт, амьсгалын дасгал 10 мин","Rest, breathing exercise 10 min","Odpočinek, dechové cvičení 10 min",2506 fallbackPlan
-ui-465,ui,Суулт 3×20,Squats 3×20,Dřepy 3×20,2507 fallbackPlan
-ui-466,ui,Алхах 40 мин,Walk 40 min,Chůze 40 min,2507 fallbackPlan
-ui-467,ui,Сунгалт 20 мин,Stretching 20 min,Protažení 20 min,2507 fallbackPlan
-ui-468,ui,"Идэвхтэй амралт: дугуй, сагсан бөмбөг","Active rest: cycling, basketball","Aktivní odpočinek: kolo, basketbal",2507 fallbackPlan
-ui-469,ui,Оройн хоолоо унтахаас 3 цагийн өмнө идээрэй,Eat dinner 3 hours before bed,Večeř 3 hodiny před spaním,2518 fallbackPlan
-ui-470,ui,Тавгийнхаа талыг ногоогоор дүүргээрэй,Fill half your plate with vegetables,Ať zelenina tvoří polovinu talíře,2518 fallbackPlan
-ui-471,ui,Чихэртэй ундааг усаар солиорой,Swap sugary drinks for water,Vyměň slazené nápoje za vodu,2518 fallbackPlan
-ui-472,ui,"Хоол бүрт уураг (мах, өндөг, тараг) байлгаарай","Have protein (meat, eggs, yoghurt) at every meal","Ke každému jídlu měj bílkoviny (maso, vejce, jogurt)",2519 fallbackPlan
-ui-473,ui,Дасгалын дараа 1 цагийн дотор хооллоорой,Eat within an hour after exercise,Najez se do hodiny po cvičení,2519 fallbackPlan
-ui-474,ui,7–8 цаг унтаарай. Булчин унтах үед өсдөг,Sleep 7–8 hours. Muscles grow while you sleep,Spi 7–8 hodin. Svaly rostou ve spánku,2519 fallbackPlan
-ui-475,ui,Өглөөний цайгаа бүү алгасаарай,Don't skip breakfast,Nevynechávej snídani,2520 fallbackPlan
-ui-476,ui,Өдөрт 2 литр ус уугаарай,Drink 2 litres of water a day,Vypij denně 2 litry vody,2520 fallbackPlan
-ui-477,ui,"Чихэр биш, бүхэл үр тариа сонгоорой","Choose whole grains, not sweets","Vybírej celozrnné potraviny, ne sladkosti",2520 fallbackPlan
-ui-478,ui,"Өдөрт 5 янзын өнгөтэй ногоо, жимс идэхийг хичээгээрэй",Try to eat 5 colours of vegetables and fruit a day,Snaž se jíst denně 5 barev zeleniny a ovoce,2521 fallbackPlan
-ui-479,ui,"Давс, тосыг багасгаарай",Cut down on salt and fat,Omez sůl a tuk,2521 fallbackPlan
-ui-480,ui,Хоолоо тогтмол цагт идээрэй,Eat at regular times,Jez v pravidelnou dobu,2521 fallbackPlan
-ui-481,ui,sw:Тэглэх,Reset,Vynulovat,—
-ui-482,ui,meal:Үд,Midday,Poledne,—
-ui-483,ui,Тэмдэг,Badges,Odznaky,670 badgeCnt
-ui-484,ui,{n} хоногийн тэмдэг,{n}-day badge,Odznak {n} dní,2951 badgeName
-ui-485,ui,Дараагийн тэмдэг: {a}/{b},Next badge: {a}/{b},Další odznak: {a}/{b},2978 renderBadges
-ui-486,ui,Бүх тэмдэг авсан 🎉,All badges earned 🎉,Všechny odznaky získány 🎉,2978 renderBadges
-ui-487,ui,авсан {d},earned {d},získán {d},2983 renderBadges
-ui-488,ui,аваагүй,not yet,zatím ne,2983 renderBadges
-ui-489,ui,Сарын тойм,Month in review,Měsíc v kostce,3016 renderMonthStory
-ui-490,ui,Энэ сард «{name}»-д {d} зарцууллаа.,This month you spent {d} on “{name}”.,Tento měsíc jsi věnoval(a) {d} návyku „{name}“.,2997 monthStory
-ui-491,ui,«{name}»: нийт {v} {unit}.,“{name}”: {v} {unit} in total.,„{name}“: celkem {v} {unit}.,3000 monthStory
-ui-492,ui,"{n} өдөр бүх дадлаа биелүүлж, хамгийн урт дараалал {b} боллоо.",{n} day with every habit done; longest streak: {b}.|{n} days with every habit done; longest streak: {b}.,"{n} den se všemi splněnými návyky, nejdelší řada {b}.|{n} dny se všemi splněnými návyky, nejdelší řada {b}.|{n} dní se všemi splněnými návyky, nejdelší řada {b}.",3002 monthStory
-ui-493,ui,Хамгийн тогтвортой дадал: «{name}» ({p}%).,Steadiest habit: “{name}” ({p}%).,Nejstálejší návyk: „{name}“ ({p} %).,3009 monthStory
-ui-494,ui,Шинэ тэмдэг: {n}.,New badges: {n}.,Nové odznaky: {n}.,3005 monthStory
-ui-495,ui,Дундаж биелэлт өмнөх сараас {d}% өслөө.,Average completion rose {d}% from last month.,Průměrné plnění vzrostlo oproti minulému měsíci o {d} %.,3010 monthStory
-ui-496,ui,Дундаж биелэлт өмнөх сараас {d}% буурлаа.,Average completion fell {d}% from last month.,Průměrné plnění kleslo oproti minulému měsíci o {d} %.,3010 monthStory
+ui-106,ui,{h}ц {m}м,{h}h {m}m,{h} h {m} min,944 fmtDur
+ui-107,ui,{m}м,{m}m,{m} min,944 fmtDur; 1659 updateTaskTimers
+ui-108,ui,{d}/{n} өдөр,day {d} of {n},{d}. den z {n},1011 renderShiftInfo
+ui-109,ui,Унтах цаг,Sleep,Spánek,1015 NAMES
+ui-110,ui,Ажлын цаг,Work,Práce,1015 NAMES
+ui-111,ui,Чөлөөт цаг,Free time,Volný čas,1015 NAMES
+ui-112,ui,Цаг {t},Time {t},Čas {t},1085 setClock
+ui-113,ui,Одоогоор дадал алга. Доорх «Дадлын сан»-аас эхний дадлаа сонгоорой.,No habits yet. Pick your first one from the “Habit library” below.,Zatím žádné návyky. Vyber si první v „Knihovně návyků“ níže.,1277 renderTasks
+ui-114,ui,Буцаах,Undo,Zpět,1290 renderTasks; 2815 offerRestore
+ui-115,ui,Амрах,Rest,Odpočinek,1290 renderTasks
+ui-116,ui,Амрах өдрийг цуцлах: {name},Cancel rest: {name},Zrušit odpočinek: {name},1291 renderTasks
+ui-117,ui,"Өнөөдөр амрах: {name}. Энэ сард {n} удаа үлдсэн, дараалал тасрахгүй",Rest today: {name}. {n} left this month; your streak stays.,"Dnes odpočinek: {name}. Tento měsíc zbývá {n}, řada se nepřeruší.",1291 renderTasks
+ui-118,ui,66 хоногийн зам дууссан,66-day path complete,66denní cesta dokončena,1310 renderTasks
+ui-119,ui,66 хоногийн замын {n} {ord} өдөр,Day {n} of the 66-day path,{n}. den 66denní cesty,1310 renderTasks
+ui-120,ui,{name}: {n}/{g} аяга. Дарж нэг аяга нэмнэ,{name}: {n}/{g} glasses. Tap to add one,{name}: {n}/{g} sklenic. Klepnutím přidáš jednu,1313 renderTasks
+ui-121,ui,Таймерыг дахин эхлүүлэх: {name},Restart the timer: {name},Spustit časovač znovu: {name},1318 renderTasks
+ui-122,ui,Засах,Edit,Upravit,1362 qtyButton
+ui-123,ui,{unit} бүртгэх,Log {unit},Zapsat {unit},1362 qtyButton
+ui-124,ui,Эхлээд үнэлгээгээ сонгоно уу,Pick a rating first,Nejdřív vyber hodnocení,1398 RATES
+ui-125,ui,Тойм хадгалагдлаа ✓,Review saved ✓,Ohlédnutí uloženo ✓,1399 RATES
+ui-126,ui,✓ Хадгалсан,✓ Saved,✓ Uloženo,1408 renderReview
+ui-127,ui,7 хоногт дунджаар {d},7-day average {d},Průměr za 7 dní {d},1435 renderSleep
+ui-128,ui,"Унтсан цагийг хуваариас бөглөлөө, зөв эсэхийг шалгана уу",Filled in from your schedule; please check it,"Doplněno z rozvrhu, zkontroluj to prosím",1442 renderSleep
+ui-129,ui,{n} аяга,{n} glass|{n} glasses,{n} sklenice|{n} sklenice|{n} sklenic,1474 renderWater
+ui-130,ui, (уусан), (drunk), (vypito),1474 renderWater
+ui-131,ui,💧 Өнөөдрийн усаа бүрэн уулаа,💧 Water goal reached for today,💧 Dnešní cíl vody splněn,1477 renderWater
+ui-132,ui,Өдөр бүр,Every day,Každý den,1567 freqText; 1913 freqEditor; 3151 renderOnb
+ui-133,ui,7 хоногт {n} удаа,{n}× a week,{n}× týdně,1567 freqText
+ui-134,ui,{x} дараа,after {x},po {x},1238 planText; 1583 habitLine; 2139 remBody
+ui-135,ui,{n} {ord} удаа,{n} in a row,{n}× v řadě,1585 habitLine
+ui-136,ui,{n} {ord} өдөр,day {n},{n}. den,1585 habitLine; 3008 renderChal
+ui-137,ui,{n} удаа дараалан,{n}× in a row,{n}× v řadě,1585 habitLine
+ui-138,ui,{n} өдөр дараалан,{n}-day streak,{n} den v řadě|{n} dny v řadě|{n} dní v řadě,1585 habitLine
+ui-139,ui,☾ Амрах өдөр,☾ Rest day,☾ Den odpočinku,1586 habitLine
+ui-140,ui,2 мин,2 min,2 min,1299 renderTasks; 2318 renderStats
+ui-141,ui,Бүтэн хийсэн гэж засах: {name},Mark as done in full: {name},Označit jako splněné celé: {name},1301 renderTasks
+ui-142,ui,Хамгийн бага хувилбарыг хийлээ: {name} ({x}). Дараалал тасрахгүй,Did the smallest version: {name} ({x}). The streak goes on,Splněna nejmenší verze: {name} ({x}). Řada pokračuje,1301 renderTasks
+ui-143,ui,хамгийн бага хувилбараар хийсэн,done in its smallest version,splněno v nejmenší verzi,1305 renderTasks
+ui-144,ui,Хамгийн бага хувилбар (2 мин),Smallest version (2 min),Nejmenší verze (2 min),1234 miniText
+ui-145,ui,Хамгийн бага,Smallest,Nejmenší,1902 miniEditor
+ui-146,ui,⏱ 1 минутын сургамж,⏱ 1-minute lesson,⏱ Minutová lekce,505 minBtn
+ui-147,ui,1 минутын сургамж,1-minute lesson,Minutová lekce,2887 renderMinute
+ui-148,ui,✓ Уншлаа,✓ Read it,✓ Přečteno,2894 renderMinute
+ui-149,ui,✓ Миний санд хадгалсан,✓ Saved in My library,✓ Uloženo v Mé knihovně,2894 renderMinute
+ui-150,ui,📖 Миний сан ({n}),📖 My library ({n}),📖 Moje knihovna ({n}),2896 renderMinute
+ui-151,ui,📖 Миний сан,📖 My library,📖 Moje knihovna,789 libTabs
+ui-152,ui,Уншсан сургамж энд хадгалагдана. Өдөр таб дээрх «1 минутын сургамж»-аас эхлээрэй.,Lessons you read are kept here. Start with the “1-minute lesson” on the Day tab.,Přečtené lekce se ukládají sem. Začni „Minutovou lekcí“ na kartě Den.,2945 renderLib
+ui-153,ui,Нүүр дэлгэцэнд виджет нэм,Add a widget to your Home Screen,Přidej si widget na plochu,3160 renderOnb
+ui-154,ui,"Аппыг нээлгүйгээр элсэн цаг, өнөөдрийн дадлаа харж, ✓ дарж тэмдэглэнэ.","See the hourglass and today's habits without opening the app, and tick them with ✓.",Uvidíš přesýpací hodiny a dnešní návyky bez otevření aplikace a odškrtneš je přes ✓.,3161 renderOnb
+ui-155,ui,Нүүр дэлгэцийн хоосон хэсгийг удаан дар,Touch and hold an empty spot on the Home Screen,Podrž prst na prázdném místě plochy,3163 renderOnb
+ui-156,ui,Зүүн дээд буланд «+» (Edit → Add Widget) дар,Tap “+” (Edit → Add Widget) in the top corner,Klepni na „+“ (Upravit → Přidat widget) v horním rohu,3163 renderOnb
+ui-157,ui,"«Элсэн цаг»-ийг хайж, хэмжээгээ сонгоод «Add Widget» дар","Find “Sand Clock”, pick a size and tap “Add Widget”","Najdi „Přesýpací hodiny“, vyber velikost a klepni na „Přidat widget“",3163 renderOnb
+ui-158,ui,Түгжээтэй дэлгэцэнд: түгжээтэй дэлгэцийг удаан дарж «Customize» → дарааллын виджет,"On the Lock Screen: touch and hold it, tap “Customize” and add the streak widget","Na zamčené obrazovce: podrž ji, klepni na „Přizpůsobit“ a přidej widget s řadou",3164 renderOnb
+ui-159,ui,Өдрийн элсэн цаг ба өнөөдрийн дадал,The day's hourglass and today's habits,Přesýpací hodiny dne a dnešní návyky,2122 widgetSync
+ui-160,ui,Өнөөдөр хийх дадал алга,No habits due today,Dnes žádné návyky,2122 widgetSync
+ui-161,ui,Аппыг нээж дадлаа нэмээрэй,Open the app to add your habits,Otevři aplikaci a přidej si návyky,2123 widgetSync
+ui-162,ui,Бүгдийг хийлээ ✓,All done ✓,Vše splněno ✓,2123 widgetSync
+ui-163,ui,өдөр дараалан,days in a row,dní v řadě,2123 widgetSync
+ui-164,ui,Дараалал,Streak,Řada,2123 widgetSync
+ui-165,ui,Бүх дадлаа хийсэн өдрүүд дараалан,Days in a row with every habit done,Dny v řadě se všemi splněnými návyky,2124 widgetSync
+ui-166,ui,🕐 Цагийн хэлбэр,🕐 Time format,🕐 Formát času,728 clockSel
+ui-167,ui,Утасны тохиргоогоор,As on the phone,Podle telefonu,728 clockSel
+ui-168,ui,24 цаг,24-hour,24hodinový,728 clockSel
+ui-169,ui,12 цаг (AM/PM),12-hour (AM/PM),12hodinový (AM/PM),728 clockSel
+ui-170,ui,📅 7 хоног эхлэх өдөр,📅 First day of the week,📅 První den týdne,729 weekSel
+ui-171,ui,Бүс нутгаар,By region,Podle regionu,729 weekSel
+ui-172,ui,Даваа,Monday,Pondělí,729 weekSel
+ui-173,ui,Ням,Sunday,Neděle,729 weekSel
+ui-174,ui,Бүтэн,Full,Celé,1299 renderTasks
+ui-175,ui,Гэртээ,At home,Doma,1236 WHERE_IDEAS; 1250 planForm; 1893 whereEditor
+ui-176,ui,Ажил дээрээ,At work,V práci,1236 WHERE_IDEAS
+ui-177,ui,Гадаа,Outdoors,Venku,1236 WHERE_IDEAS
+ui-178,ui,Фитнес заалд,At the gym,V posilovně,1236 WHERE_IDEAS
+ui-179,ui,Унтлагын өрөөнд,In the bedroom,V ložnici,1236 WHERE_IDEAS
+ui-180,ui,"Хэзээ, хаана хийх вэ: {name}",When and where will you do it: {name},Kdy a kde to uděláš: {name},1242 planForm
+ui-181,ui,"Хэзээ, хаана хийх вэ?",When and where will you do it?,Kdy a kde to uděláš?,1244 planForm
+ui-182,ui,"Тодорхой төлөвлөгөөтэй дадал илүү тогтдог. Жишээ: «Ажлаас ирээд, гэртээ 18:30-д → 30 мин гүйнэ».","A habit with a clear plan sticks better. For example: “After work, at home, at 18:30 → run for 30 min”.","Návyk s jasným plánem lépe drží. Například: „Po práci, doma, v 18:30 → 30 min běhu“.",1244 planForm
+ui-183,ui,Юуны дараа,After,Po čem,1249 planForm
+ui-184,ui,Ажлаас ирсний,work,práci,1249 planForm
+ui-185,ui,Хаана,Where,Kde,1250 planForm
+ui-186,ui,Хэдэн цагт,At what time,V kolik,1251 planForm
+ui-187,ui,Дараа,Later,Později,1256 planForm
+ui-188,ui,Төлөвлөгөө хадгалагдлаа ✓,Plan saved ✓,Plán uložen ✓,1261 planForm
+ui-189,ui,Хаана хийх: {name},Where to do it: {name},Kde to dělat: {name},1894 whereEditor
+ui-190,ui,2 мин: ганц хуудас унших,2 min: read one page,2 min: přečíst jednu stránku,1903 miniEditor
+ui-191,ui,Хамгийн бага хувилбар (завгүй өдөр): {name},Smallest version (for busy days): {name},Nejmenší verze (na rušné dny): {name},1904 miniEditor
+ui-192,ui,"{a} нь бүтэн, {b} нь 2 мин","{a} full, {b} at 2 min","{a}× celé, {b}× nejmenší verze",2348 renderStats
+ui-193,ui,7 хоногт {a}/{b},{a}/{b} this week,{a}/{b} tento týden,1589 habitLine
+ui-194,ui,Өнөөдөр биш,Not today,Dnes ne,1590 habitLine
+ui-195,ui,{name} · {n} минут дууслаа ✓,{name} · {n} min done ✓,{name} · {n} min hotovo ✓,1617 timerDone; 2150 nativePlan
+ui-196,ui,Хугацаа дууслаа,Time's up,Čas vypršel,1619 timerDone; 2150 nativePlan
+ui-197,ui,Таймер зогсоох: {name},Pause timer: {name},Pozastavit časovač: {name},1660 updateTaskTimers
+ui-198,ui,Таймер эхлүүлэх: {name},Start timer: {name},Spustit časovač: {name},1660 updateTaskTimers
+ui-199,ui,Дэлгэрэнгүй,Details,Podrobnosti,1721 renderWeek
+ui-200,ui,<b>{n}</b> өдөр дараалан бүгдийг биелүүлсэн,<b>{n}</b> day in a row with everything done|<b>{n}</b> days in a row with everything done,Vše splněno <b>{n}</b> den v řadě|Vše splněno <b>{n}</b> dny v řadě|Vše splněno <b>{n}</b> dní v řadě,1734 renderWeek
+ui-201,ui,Өнөөдрөөс дараалал эхлүүлээрэй,Start a streak today,Začni řadu ještě dnes,1734 renderWeek
+ui-202,ui,Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан,Day ends in <b>{t}</b> · {p}% gone,Do konce dne <b>{t}</b> · uplynulo {p} %,1752 tick
+ui-203,ui,{d} үлдсэн,{d} left,zbývá {d},1762 tick
+ui-204,ui,{t} цагт,at {t},v {t},1238 planText; 1767 tick
+ui-205,ui,Жишээ нь: Ном унших,e.g. Read a book,např. Číst knihu,1818 renderEdit
+ui-206,ui,Устгах,Delete,Smazat,1819 renderEdit
+ui-207,ui,Таймер,Timer,Časovač,1822 renderEdit
+ui-208,ui,мин,min,min,889 normDose; 1825 renderEdit; 1865 doseEditor
+ui-209,ui,Тоо,Amount,Množství,1827 renderEdit
+ui-210,ui,"км, хуудас…","km, pages…","km, stránky…",1828 renderEdit
+ui-211,ui,Бүртгэх нэгж: {name},Unit to log: {name},Jednotka: {name},1829 renderEdit
+ui-212,ui,зүйл,item,položka,1829 renderEdit; 1832 renderEdit; 1843 renderEdit
+ui-213,ui,Устай холбох,Link to water,Propojit s vodou,1831 renderEdit
+ui-214,ui,Ус тоологчтой холбох: {name},Link to the water counter: {name},Propojit s počítadlem vody: {name},1832 renderEdit
+ui-215,ui,Дээш,Up,Nahoru,1842 renderEdit
+ui-216,ui,Доош,Down,Dolů,1842 renderEdit
+ui-217,ui,Жижгээс эхлэх,Start small,Začni zlehka,1862 doseEditor
+ui-218,ui,Эхлэх хэмжээ,Starting amount,Počáteční množství,1864 doseEditor
+ui-219,ui,Зорилгын хэмжээ,Goal amount,Cílové množství,1864 doseEditor
+ui-220,ui,7 хоног тутам нэмэх,Add every 7 days,Přidat každých 7 dní,1864 doseEditor
+ui-221,ui,Хэмжих нэгж: {name},Unit: {name},Jednotka: {name},1865 doseEditor
+ui-222,ui,«Жижгээс эхлэх»-ийн хэмжээгээр тохирно,Set by the “Start small” amount,Řídí se množstvím „Začni zlehka“,1868 doseEditor
+ui-223,ui,· 7 хоног тутам +,· every 7 days +,· každých 7 dní +,1874 doseEditor
+ui-224,ui,Өглөөний цайны,breakfast,snídani,1879 AFTER_IDEAS; 1883 afterEditor
+ui-225,ui,Юуны дараа хийх: {name},After what: {name},Po čem: {name},1884 afterEditor
+ui-226,ui,дараа,after,po,1886 afterEditor
+ui-227,ui,Давтамж,How often,Jak často,1913 freqEditor
+ui-228,ui,7 хоногт N удаа,N times a week,N× týdně,1913 freqEditor
+ui-229,ui,Гарагаар,On set days,Vybrané dny,1913 freqEditor
+ui-230,ui,7 хоногт хэдэн удаа,Times a week,Kolikrát týdně,1917 freqEditor
+ui-231,ui,удаа,times,krát,1919 freqEditor; 2350 renderStats
+ui-232,ui,Хадгаллаа ✓,Saved ✓,Uloženo ✓,1950 freqEditor
+ui-233,ui,Ээлжийн нэр,Shift name,Název směny,1962 renderShiftEdit
+ui-234,ui,Ээлж устгах,Delete shift,Smazat směnu,1962 renderShiftEdit
+ui-235,ui,Ажил эхлэх,Work starts,Začátek práce,1963 renderShiftEdit
+ui-236,ui,Ажил дуусах,Work ends,Konec práce,1963 renderShiftEdit
+ui-237,ui,Босох,Wake up,Vstávání,1964 renderShiftEdit
+ui-238,ui,{n}-р ээлж,Shift {n},Směna {n},1974 renderShiftCur
+ui-239,ui,Дараалал: {order} → … Жагсаалтын дарааллаар {n} хоног тутам солигдоно.,Order: {order} → … Shifts change every {n} days in list order.,Pořadí: {order} → … Směny se střídají každých {n} dní podle seznamu.,1977 renderShiftCur
+ui-240,ui,Хоёр ба түүнээс дээш ээлж нэмнэ үү.,Add two or more shifts.,Přidej dvě nebo více směn.,1977 renderShiftCur
+ui-241,ui,Тойрог {n},Lap {n},Kolo {n},2044 swRenderLaps
+ui-242,ui,Зогсоох,Stop,Zastavit,2050 swRender; 3016 renderChal; 3017 renderChal
+ui-243,ui,Цааш,Resume,Pokračovat,2050 swRender
+ui-244,ui,Шинэчлэх,Update,Aktualizovat,2829 swReg
+ui-245,ui,iPhone дээр мэдэгдэл авахын тулд эхлээд аппыг нүүр дэлгэцэнд суулгана уу (доорх заавар).,"To get notifications on iPhone, first add the app to your home screen (see below).",Pro upozornění na iPhonu nejdřív přidej aplikaci na plochu (viz níže).,2099 renderNotif
+ui-246,ui,Энэ браузер мэдэгдэл дэмжихгүй. Сануулга апп дотор гарна.,This browser doesn't support notifications. Reminders appear inside the app.,Tento prohlížeč upozornění nepodporuje. Připomínky se zobrazí v aplikaci.,2099 renderNotif
+ui-247,ui,✓ Мэдэгдэл зөвшөөрөгдсөн.,✓ Notifications allowed.,✓ Upozornění povolena.,2100 renderNotif
+ui-248,ui,✓ Мэдэгдэл зөвшөөрөгдсөн. Сануулга апп хаалттай үед ч ирнэ.,✓ Notifications allowed. Reminders arrive even when the app is closed.,"✓ Upozornění povolena. Připomínky přijdou, i když je aplikace zavřená.",2100 renderNotif
+ui-249,ui,5 секундын дараа мэдэгдэл ирнэ. Аппаа хаагаад үзээрэй.,A test notification will arrive in 5 seconds. Close the app to see it.,Upozornění přijde za 5 sekund. Zavři aplikaci a uvidíš ho.,2107 renderNotif
+ui-250,ui,Нөөц хуулбар хадгалж чадсангүй,Couldn't save the backup,Zálohu se nepodařilo uložit,2752 exportBackup
+ui-251,ui,"⚕️ Энэ хөтөлбөр бол ерөнхий зөвлөмж, эмнэлгийн зөвлөгөө биш. Эрүүл мэндийн асуудал, харшил, жирэмслэлт эсвэл тусгай хооллолттой бол эмч, мэргэжилтэнтэй зөвлөлдөөрэй.","⚕️ This plan is general guidance, not medical advice. If you have a health condition or allergies, are pregnant or follow a special diet, talk to a doctor or dietitian.","⚕️ Tento plán je obecné doporučení, ne lékařská rada. Máš-li zdravotní potíže nebo alergie, jsi těhotná nebo držíš zvláštní dietu, poraď se s lékařem či nutričním terapeutem.",710 genStatus
+ui-252,ui,Мэдэгдэл хаагдсан байна. Утас/браузерын тохиргооноос «Элсэн цаг»-д зөвшөөрөл өгнө үү. Тэр болтол сануулга апп дотор гарна.,"Notifications are blocked. Allow them for this app in your phone or browser settings. Until then, reminders appear inside the app.",Upozornění jsou zablokovaná. Povol je v nastavení telefonu nebo prohlížeče. Do té doby se připomínky zobrazí v aplikaci.,2101 renderNotif
+ui-253,ui,"Таймер дуусах, сануулгын цаг болоход мэдэгдэл авахын тулд зөвшөөрнө үү.",Allow notifications so you know when a timer ends or a reminder is due.,"Povol upozornění, ať víš, kdy skončí časovač nebo přijde připomínka.",2102 renderNotif
+ui-254,ui,Сануулга ингэж харагдана ⏳,This is how a reminder looks ⏳,Takhle vypadá připomínka ⏳,2107 renderNotif; 2108 renderNotif
+ui-255,ui,Мэдэгдэл илгээж чадсангүй,Couldn't send the notification,Upozornění se nepodařilo odeslat,2107 renderNotif; 2108 renderNotif
+ui-256,ui,Сануулгын цаг: {name},Reminder time: {name},Čas připomínky: {name},2172 remEditor
+ui-257,ui,Сануулга арилгах,Clear reminder,Smazat připomínku,2174 remEditor
+ui-258,ui,{n} минутын таймераа эхлүүлэх цаг боллоо,Time to start your {n}-minute timer,Čas spustit {n}minutový časovač,2138 remBody
+ui-259,ui,Хийх цаг боллоо,Time to do it,Je čas to udělat,2138 remBody
+ui-260,ui,цаг боллоо,it's time,je čas,2201 checkReminders; 2202 checkReminders
+ui-261,ui,Эхлүүлэх,Start,Spustit,2201 checkReminders; 2955 renderLib
+ui-262,ui,{n} зүйлийн сануулгын цаг өнгөрсөн байна,{n} reminder was missed|{n} reminders were missed,{n} zmeškaná připomínka|{n} zmeškané připomínky|{n} zmeškaných připomínek,2203 checkReminders
+ui-263,ui,Ерөнхий,General,Obecně,2214 swRenderFor
+ui-264,ui,Хугацаа энэ дадалд бүртгэгдэнэ,Time is logged to this habit,Čas se zapíše k tomuto návyku,2220 swRenderFor
+ui-265,ui,Секундомер · аль зүйлд зарцуулахаа сонгож болно,Stopwatch · you can choose what the time is for,"Stopky · můžeš vybrat, k čemu se čas zapíše",2220 swRenderFor
+ui-266,ui,{name} биеллээ ✓,{name} done ✓,{name} splněno ✓,2225 swCredit
+ui-267,ui,өмнөх сараас,vs last month,oproti minulému měsíci,2265 renderStats
+ui-268,ui,Өмнөх сартай ижил,Same as last month,Stejně jako minulý měsíc,2265 renderStats
+ui-269,ui,Бүгдийг хийсэн өдөр,All-done days,Dny se vším splněným,2269 renderStats
+ui-270,ui,{n} өдөр,{n} day|{n} days,{n} den|{n} dny|{n} dní,2269 renderStats; 2353 renderStats; 2445 renderMore
+ui-271,ui,Дундаж биелэлт,Average completion,Průměrné plnění,2270 renderStats
+ui-272,ui,Зарцуулсан цаг,Time spent,Strávený čas,2271 renderStats
+ui-273,ui,ц {m}м,h {m}m, h {m} min,2271 renderStats; 2443 renderMore
+ui-274,ui,Хамгийн урт дараалал,Longest streak,Nejdelší řada,2272 renderStats
+ui-275,ui,өдөр,day|days,den|dny|dní,2272 renderStats; 2376 renderWeekReport
+ui-276,ui,Хамгийн сайн,Best,Nejlépe,2283 renderStats
+ui-277,ui,Анхаарах,Needs attention,Pozor na,2284 renderStats
+ui-278,ui,мэдээлэл байхгүй,no data,žádná data,2296 renderStats
+ui-279,ui,{c}/{t} биелсэн,{c}/{t} done,splněno {c}/{t},2299 renderStats
+ui-280,ui,(устгасан зүйл),(deleted item),(smazaná položka),2311 renderStats
+ui-281,ui,Өдөр дээр дарж дэлгэрэнгүйг харна уу,Tap a day to see details,Klepnutím na den zobrazíš podrobnosti,2323 renderStats
+ui-282,ui,Энэ сард бүртгэл алга,Nothing logged this month,Tento měsíc žádné záznamy,2330 renderStats
+ui-283,ui,Одоо {n},current {n},teď {n},2347 renderStats
+ui-284,ui,хамгийн урт {n},longest {n},nejdelší {n},2347 renderStats
+ui-285,ui,66 хоног ✓,66 days ✓,66 dní ✓,2347 renderStats
+ui-286,ui,зам {a}/{b},path {a}/{b},cesta {a}/{b},2347 renderStats
+ui-287,ui,{n} амарсан,{n} rest day|{n} rest days,{n} den odpočinku|{n} dny odpočinku|{n} dní odpočinku,2348 renderStats
+ui-288,ui,Нийт {d} зарцуулсан,Total {d} spent,Celkem stráveno {d},2352 renderStats
+ui-289,ui,Нийт,Total,Celkem,2353 renderStats
+ui-290,ui,архив,archived,archiv,2354 renderStats; 3060 renderBadges
+ui-291,ui,Энэ 7 хоногт бүртгэл алга,Nothing logged this week,Tento týden žádné záznamy,2373 renderWeekReport
+ui-292,ui,өмнөх 7 хоногоос,vs previous week,oproti minulému týdnu,2375 renderWeekReport
+ui-293,ui,өмнөхтэй ижил,same as before,stejně jako minule,2375 renderWeekReport
+ui-294,ui,биелэлт,completion,plnění,2377 renderWeekReport
+ui-295,ui,<b>{n}</b> өдөр бүгдийг биелүүлсэн,<b>{n}</b> day with everything done|<b>{n}</b> days with everything done,Vše splněno: <b>{n}</b> den|Vše splněno: <b>{n}</b> dny|Vše splněno: <b>{n}</b> dní,2384 renderWeekReport
+ui-296,ui,Хамгийн сайн өдөр,Best day,Nejlepší den,2385 renderWeekReport
+ui-297,ui,Сул дадал,Weakest habit,Nejslabší návyk,2393 renderWeekReport
+ui-298,ui,Бүх дадлыг өдөр бүр биелүүлсэн,Every habit done every day,Všechny návyky splněny každý den,2394 renderWeekReport
+ui-299,ui,Нойр дунджаар,Average sleep,Průměrný spánek,2398 renderWeekReport
+ui-300,ui,{n} шөнө,{n} night|{n} nights,{n} noc|{n} noci|{n} nocí,2398 renderWeekReport; 2443 renderMore
+ui-301,ui,Ус дунджаар,Average water,Průměrně vody,2399 renderWeekReport
+ui-302,ui,Энэ 7 хоногийн биелэлт {p}%. {n} өдөр бүгдийг биелүүлсэн.,This week's completion: {p}%. {n} day with everything done.|This week's completion: {p}%. {n} days with everything done.,Plnění tento týden: {p} %. Vše splněno: {n} den.|Plnění tento týden: {p} %. Vše splněno: {n} dny.|Plnění tento týden: {p} %. Vše splněno: {n} dní.,2424 renderWeekDay
+ui-303,ui,{n} аяга ус,{n} glass of water|{n} glasses of water,{n} sklenice vody|{n} sklenice vody|{n} sklenic vody,2432 dayExtras
+ui-304,ui,Ус · өдрийн дундаж,Water · daily average,Voda · denní průměr,2440 renderMore
+ui-305,ui,Нойр · дундаж,Sleep · average,Spánek · průměr,2443 renderMore
+ui-306,ui,Хасах,Remove,Odebrat,2464 renderPantry
+ui-307,ui,Өөрийн дуртай эрүүл хоол,A healthy meal you like,"Zdravé jídlo, které máš rád(a)",2540 fallbackPlan
+ui-308,ui,+ нэмэлт уураг (өндөг/тараг), + extra protein (eggs/yoghurt), + bílkoviny navíc (vejce/jogurt),—
+ui-309,ui,(жижиг порц), (small portion), (malá porce),—
+ui-310,ui,{days} гарагт ашиглана,Use on {days},Použij: {days},2554 fallbackPlan
+ui-311,ui,Энэ 7 хоногт ороогүй. Зууш эсвэл нэмэлт болгон ашиглаарай,Not in this week's plan. Use it as a snack or an extra.,Tento týden v plánu není. Použij ho na svačinu nebo navíc.,2554 fallbackPlan
+ui-312,ui,"Шөнийн ээлжинд хүнд хоолноос зайлсхийж, хөнгөн зууш авч яваарай","On night shifts, avoid heavy meals and take a light snack with you",Na noční směně se vyhni těžkému jídlu a vezmi si lehkou svačinu,2563 fallbackPlan
+ui-313,ui,{n} хүнд: орцыг {n} дахин их авна уу,For {n} people: multiply the ingredients by {n},Počet osob {n}: vynásob suroviny {n}×,2564 fallbackPlan
+ui-314,ui,Нэмэлт хүсэлтийг офлайн горимд бүрэн тооцох боломжгүй. Тохирохгүй хоолыг өөрөө сольж болно,Extra requests can't be fully taken into account offline. Swap any dish that doesn't suit you.,Přání navíc nelze offline plně zohlednit. Nevhodné jídlo si vyměň.,2565 fallbackPlan
+ui-315,ui,Хөтөлбөр бэлдэж байна…,Preparing the plan…,Připravuji plán…,2611 planPrompt
+ui-316,ui,Claude хөтөлбөр гаргаж байна…,Claude is writing the plan…,Claude vytváří plán…,2616 planPrompt
+ui-317,ui,Сэрээд,After waking,Po probuzení,2628 mealTimes
+ui-318,ui,Ажлын өмнө,Before work,Před prací,2629 mealTimes
+ui-319,ui,Ажил дээр,At work,V práci,2629 mealTimes; 2630 mealTimes
+ui-320,ui,Орой,Evening,Večer,2630 mealTimes
+ui-321,ui,Зууш,Snack,Svačina,2492 MEAL_LABELS; 2631 mealTimes
+ui-322,ui,Ээлжийн хуваариас,From your shift schedule,Podle rozpisu směn,2645 renderFoodShift
+ui-323,ui,Хоолны цаг өдөр бүрийн ээлжээр тооцогдоно.,Meal times follow each day's shift.,Časy jídel se řídí směnou daného dne.,2645 renderFoodShift
+ui-324,ui,ажил,work,práce,2652 foodShiftInfo; 2666 renderPlan
+ui-325,ui,унтах,sleep,spánek,2652 foodShiftInfo
+ui-326,ui,Claude гаргасан,Made by Claude,Vytvořil Claude,2658 renderPlan
+ui-327,ui,Апп дотор бэлдсэн (офлайн),Made in the app (offline),Vytvořeno v aplikaci (offline),2658 renderPlan
+ui-328,ui,Дасгал,Exercise,Cvičení,2670 renderPlan
+ui-329,ui,Гэрийн хүнсийг ашиглах,Using the food at home,Využití jídla doma,2676 renderPlan
+ui-330,ui,Зөвлөмж,Tips,Tipy,2681 renderPlan
+ui-331,ui,Facebook/Messenger/Instagram доторх браузераар нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Safari-д нээх»-ийг сонгоод тэндээс суулгана уу.,"You opened this inside Facebook/Messenger/Instagram, where installing isn't possible. Choose “Open in Safari” from the “⋯” menu and install from there.","Otevřel(a) jsi to uvnitř Facebooku/Messengeru/Instagramu, kde instalace nejde. V nabídce „⋯“ zvol „Otevřít v Safari“ a nainstaluj odtud.",2720 renderInstall
+ui-332,ui,Facebook/Messenger/Instagram доторх браузераар нээсэн байна. Эндээс суулгах боломжгүй: «⋯» цэснээс «Chrome-д нээх» / «Браузерт нээх»-ийг сонгоод тэндээс суулгана уу.,"You opened this inside Facebook/Messenger/Instagram, where installing isn't possible. Choose “Open in Chrome” / “Open in browser” from the “⋯” menu and install from there.","Otevřel(a) jsi to uvnitř Facebooku/Messengeru/Instagramu, kde instalace nejde. V nabídce „⋯“ zvol „Otevřít v Chrome“ / „Otevřít v prohlížeči“ a nainstaluj odtud.",2720 renderInstall
+ui-333,ui,"Суулгавал апп шиг нээгдэж, интернэтгүй үед ч ажиллана.","Once installed, it opens like an app and works offline.",Po instalaci se otevírá jako aplikace a funguje i bez internetu.,2721 renderInstall
+ui-334,ui,iPhone дээр суулгах: Safari-н доод талын «Хуваалцах» (⬆) → «Нүүр дэлгэцэнд нэмэх» → «Нэмэх». Суулгаагүй үед Safari 7 хоног нээгээгүй сайтын өгөгдлийг устгаж болзошгүй тул заавал суулгаарай.,"Install on iPhone: in Safari tap “Share” (⬆) → “Add to Home Screen” → “Add”. Without installing, Safari may delete data of sites you haven't opened for 7 days, so please install.","Instalace na iPhonu: v Safari klepni na „Sdílet“ (⬆) → „Přidat na plochu“ → „Přidat“. Bez instalace může Safari smazat data webů neotevřených 7 dní, proto aplikaci nainstaluj.",2722 renderInstall
+ui-335,ui,Android дээр суулгах: Chrome-н баруун дээд «⋮» цэс → «Нүүр дэлгэцэнд нэмэх» эсвэл «Апп суулгах».,Install on Android: Chrome menu “⋮” (top right) → “Add to Home screen” or “Install app”.,Instalace na Androidu: nabídka Chrome „⋮“ vpravo nahoře → „Přidat na plochu“ nebo „Instalovat aplikaci“.,2723 renderInstall
+ui-336,ui,Браузерын цэснээс «Апп суулгах» эсвэл «Нүүр дэлгэцэнд нэмэх»-ийг сонгоно уу.,Choose “Install app” or “Add to Home Screen” in your browser menu.,V nabídce prohlížeče zvol „Instalovat aplikaci“ nebo „Přidat na plochu“.,2724 renderInstall
+ui-337,ui,Элсэн цаг суулгагдлаа ⏳,Sand Clock installed ⏳,Přesýpací hodiny nainstalovány ⏳,2727 renderInstall
+ui-338,ui,"Өгөгдөл зөвхөн энэ төхөөрөмжид хадгалагддаг. Утас солих, апп устгахаас өмнө нөөц хуулбар хадгалаарай.",Your data is stored only on this device. Save a backup before you change phones or delete the app.,Data jsou uložena jen v tomto zařízení. Před výměnou telefonu nebo smazáním aplikace si ulož zálohu.,2742 renderBackup
+ui-339,ui,Сүүлд хадгалсан: {d}.,Last saved: {d}.,Naposledy uloženo: {d}.,2743 renderBackup
+ui-340,ui,{n} өдрийн түүх нөөцлөгдөөгүй байна.,{n} day of history isn't backed up yet.|{n} days of history aren't backed up yet.,{n} den historie zatím není zálohován.|{n} dny historie zatím nejsou zálohovány.|{n} dní historie zatím není zálohováno.,2743 renderBackup
+ui-341,ui,Элсэн цаг · нөөц,Sand Clock · backup,Přesýpací hodiny · záloha,2751 exportBackup; 2757 exportBackup
+ui-342,ui,Нөөц хуулбар хадгаллаа ✓,Backup saved ✓,Záloha uložena ✓,2769 exportBackup
+ui-343,ui,Энэ файл Элсэн цагийн нөөц биш байна,This file isn't a Sand Clock backup,Tento soubor není záloha Přesýpacích hodin,2778 applyBackup
+ui-344,ui,Доорх текстийг бүхэлд нь сонгоод хуулна уу,Select all the text below and copy it,Označ celý text níže a zkopíruj ho,2788 applyBackup
+ui-345,ui,"Нөөц хуулагдлаа ✓ ({n} КБ). Тэмдэглэл, мессеж, имэйлд буулгаж хадгална уу","Backup copied ✓ ({n} KB). Paste it into a note, message or e-mail to keep it","Záloha zkopírována ✓ ({n} kB). Vlož ji do poznámky, zprávy nebo e-mailu",2792 applyBackup
+ui-346,ui,Энэ текст Элсэн цагийн нөөц биш байна. Бүтэн хуулсан эсэхээ шалгана уу,This text isn't a Sand Clock backup. Check that you copied all of it,"Tento text není záloha Přesýpacích hodin. Zkontroluj, že jsi zkopíroval(a) celý",2799 applyBackup
+ui-347,ui,{n} өдрийн түүхтэй нөөц ({d}). Одоогийн өгөгдлийг солих уу?,Backup with {n} day of history ({d}). Replace the current data?|Backup with {n} days of history ({d}). Replace the current data?,Záloha s {n} dnem historie ({d}). Nahradit současná data?|Záloha s {n} dny historie ({d}). Nahradit současná data?|Záloha s {n} dny historie ({d}). Nahradit současná data?,2804 offerRestore
+ui-348,ui,Нөөцөөс сэргээлээ ✓,Restored from backup ✓,Obnoveno ze zálohy ✓,2815 offerRestore
+ui-349,ui,Шинэ хувилбар бэлэн боллоо,A new version is ready,Nová verze je připravena,2829 swReg
+ui-350,ui,Өдрийн сургамж,Lesson of the day,Lekce dne,2862 renderLesson
+ui-351,ui,7 хоног тутам,every 7 days,každých 7 dní,2899 doseText
+ui-352,ui,✓ Нэмсэн,✓ Added,✓ Přidáno,2939 renderLib
+ui-353,ui,нэмсэн,added,přidáno,2940 renderLib
+ui-354,ui,Нэмэх,Add,Přidat,2940 renderLib
+ui-355,ui,Явж байна,Running,Probíhá,2954 renderLib
+ui-356,ui,явж байна,running,probíhá,2955 renderLib
+ui-357,ui,Нэг удаад нэг сорилт. Шинийг эхлүүлэхийн тулд одоогийнхоо сорилтыг дуусгаарай.,One challenge at a time. Finish the current one to start a new one.,"Jedna výzva najednou. Novou začneš, až dokončíš tu současnou.",2957 renderLib
+ui-358,ui,«{name}» нэмэгдлээ ✓,“{name}” added ✓,„{name}“ přidáno ✓,2973 addFromLib
+ui-359,ui,Сорилт дууслаа!,Challenge complete!,Výzva dokončena!,3005 renderChal
+ui-360,ui,30 өдрөөс <b>{n}</b> өдөр нь биелүүлсэн.,Done on <b>{n}</b> of 30 days.,Splněno <b>{n}</b> z 30 dní.,3005 renderChal
+ui-361,ui,Дуусгах,Finish,Dokončit,3005 renderChal
+ui-362,ui,30 өдрөөс {n} биелсэн,{n} of 30 days done,splněno {n} z 30 dní,3014 renderChal
+ui-363,ui,{n} биелсэн,{n} done,splněno {n},3016 renderChal
+ui-364,ui,Сорилтыг зогсоох уу? Тэмдэглэл хадгалагдана.,Stop the challenge? Your log is kept.,Zastavit výzvu? Záznamy zůstanou.,3017 renderChal
+ui-365,ui,Тавтай морил,Welcome,Vítej,3121 renderOnb
+ui-366,ui,"Өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход Элсэн цаг тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна.",Sand Clock helps you learn something new every day and turn it into a habit. Start small and move forward day by day.,Přesýpací hodiny ti pomohou naučit se každý den něco nového a udělat z toho návyk. Začni zlehka a postupuj den po dni.,3122 renderOnb
+ui-367,ui,Юунд суралцмаар байна?,What would you like to learn?,Co se chceš naučit?,3130 renderOnb
+ui-368,ui,Нэг эсвэл хэдэн чиглэл сонгоорой.,Pick one or more areas.,Vyber jednu nebo více oblastí.,3131 renderOnb
+ui-369,ui,1–3 дадал сонгоорой,Pick 1–3 habits,Vyber 1–3 návyky,3140 renderOnb
+ui-370,ui,"Цөөнөөр эхлэх нь амжилтын түлхүүр. Бүгд жижиг хэмжээнээс эхэлж, 7 хоног тутам өснө.",Starting with just a few is the key to success. Each one starts small and grows every 7 days.,Začít s málem je klíč k úspěchu. Každý návyk začíná zlehka a roste každých 7 dní.,3141 renderOnb
+ui-371,ui,{n}/3 сонгосон,{n}/3 selected,vybráno {n}/3,3155 renderOnb
+ui-372,ui,Таны өдөр,Your day,Tvůj den,3167 renderOnb
+ui-373,ui,"Хэзээ унтаж, хэзээ ажилладгаа оруулбал өдрийн элсэн цаг чиний хэмнэлээр урсана.","Tell us when you sleep and work, and the day's hourglass will flow to your rhythm.","Zadej, kdy spíš a pracuješ, a přesýpací hodiny poběží podle tvého rytmu.",3168 renderOnb
+ui-374,ui,Ээлжээр ажилладаг бол дараа нь Тохиргоо → «Ээлжээр ажилладаг»-аас оруулна.,"If you work shifts, add them later in Settings → “I work shifts”.","Pokud pracuješ na směny, přidej je později v Nastavení → „Pracuji na směny“.",3174 renderOnb
+ui-375,ui,Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳,Good luck! Let's start today ⏳,Hodně štěstí! Začněme ještě dnes ⏳,3188 endOnb
+ui-376,ui,Үхрийн мах,Beef,Hovězí maso,2452 QUICK
+ui-377,ui,Хонины мах,Lamb,Skopové maso,2452 QUICK
+ui-378,ui,Тахианы мах,Chicken,Kuřecí maso,2452 QUICK
+ui-379,ui,Загас,Fish,Ryba,2452 QUICK
+ui-380,ui,Өндөг,Eggs,Vejce,2452 QUICK
+ui-381,ui,Сүү,Milk,Mléko,2452 QUICK
+ui-382,ui,Тараг,Yoghurt,Jogurt,2452 QUICK
+ui-383,ui,Ааруул,Aaruul (dried curd),Aaruul (sušený tvaroh),2452 QUICK
+ui-384,ui,Будаа,Rice,Rýže,2452 QUICK
+ui-385,ui,Гурил,Flour,Mouka,2452 QUICK
+ui-386,ui,Гоймон,Noodles,Nudle,2452 QUICK
+ui-387,ui,Овъёос,Oats,Ovesné vločky,2452 QUICK
+ui-388,ui,Төмс,Potatoes,Brambory,2452 QUICK
+ui-389,ui,Лууван,Carrots,Mrkev,2452 QUICK
+ui-390,ui,Байцаа,Cabbage,Zelí,2452 QUICK
+ui-391,ui,Сонгино,Onions,Cibule,2452 QUICK
+ui-392,ui,Буурцаг,Beans,Fazole,2452 QUICK
+ui-393,ui,Алим,Apples,Jablka,2452 QUICK
+ui-394,ui,Банана,Bananas,Banány,2452 QUICK
+ui-395,ui,Талх,Bread,Chléb,2452 QUICK
+ui-396,ui,Сэрсний,waking up,probuzení,1879 AFTER_IDEAS
+ui-397,ui,Шүдээ угаасны,brushing my teeth,čištění zubů,1879 AFTER_IDEAS
+ui-398,ui,Ажлын,work,práci,1879 AFTER_IDEAS
+ui-399,ui,Үдийн хоолны,lunch,obědě,1879 AFTER_IDEAS
+ui-400,ui,Оройн хоолны,dinner,večeři,1879 AFTER_IDEAS
+ui-401,ui,"Унтахын өмнө, шүдээ угаасны",brushing my teeth before bed,večerním čištění zubů,1879 AFTER_IDEAS
+ui-402,ui,Муу,Bad,Špatný,1388 RATES
+ui-403,ui,Тааруу,So-so,Nic moc,1388 RATES
+ui-404,ui,Дунд,OK,Ujde,1388 RATES
+ui-405,ui,Сайн,Good,Dobrý,1388 RATES
+ui-406,ui,Гайхалтай,Great,Skvělý,1388 RATES
+ui-407,ui,Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,2857 LESSON_KIND
+ui-408,ui,Сургаал үг,Saying,Rčení,2857 LESSON_KIND
+ui-409,ui,Зөвлөгөө,Tip,Tip,2857 LESSON_KIND
+ui-410,ui,Өглөө,Morning,Ráno,—
+ui-411,ui,Шөнө,Night,Noc,—
+ui-412,ui,1-р хоол,Meal 1,1. jídlo,2495 MEAL_LABELS
+ui-413,ui,2-р хоол,Meal 2,2. jídlo,2495 MEAL_LABELS
+ui-414,ui,3-р хоол,Meal 3,3. jídlo,2495 MEAL_LABELS
+ui-415,ui,"Овъёосны будаа сүүтэй, алим, самартай","Oatmeal with milk, apple and nuts","Ovesná kaše s mlékem, jablkem a ořechy",2510 fallbackPlan
+ui-416,ui,овъёос,oat,oves,2510 fallbackPlan
+ui-417,ui,сүү,milk,mlék,2510 fallbackPlan
+ui-418,ui,"Чанасан өндөг 2, бүхэл үрийн талх, ногоон салат","2 boiled eggs, wholegrain bread, green salad","2 vařená vejce, celozrnný chléb, zelený salát",2511 fallbackPlan
+ui-419,ui,өндөг,egg,vejc,2511 fallbackPlan
+ui-420,ui,талх,bread,chléb,2511 fallbackPlan
+ui-421,ui,"Лууван, сонгинотой өндөгний омлет",Omelette with carrot and onion,Omeleta s mrkví a cibulí,2512 fallbackPlan
+ui-422,ui,лууван,carrot,mrkev,2512 fallbackPlan
+ui-423,ui,"Тараг, банана, овъёос","Yoghurt, banana, oats","Jogurt, banán, ovesné vločky",2513 fallbackPlan
+ui-424,ui,тараг,yoghurt,jogurt,2513 fallbackPlan
+ui-425,ui,банана,banana,banán,2513 fallbackPlan
+ui-426,ui,"Сүүтэй цай, ааруул, талх","Milk tea, aaruul, bread","Čaj s mlékem, aaruul, chléb",2514 fallbackPlan
+ui-427,ui,ааруул,aaruul,aaruul,2514 fallbackPlan
+ui-428,ui,Будаатай сүүн шөл,Milk soup with rice,Mléčná rýžová polévka,2515 fallbackPlan
+ui-429,ui,будаа,rice,rýž,2515 fallbackPlan
+ui-430,ui,"Өндөгтэй шарсан талх, улаан лооль",Eggy bread with tomato,Smažený chléb s vejcem a rajčetem,2516 fallbackPlan
+ui-431,ui,Үхрийн махтай ногоотой шөл,Beef and vegetable soup,Hovězí polévka se zeleninou,2519 fallbackPlan
+ui-432,ui,үхрийн,beef,hověz,2519 fallbackPlan
+ui-433,ui,төмс,potato,brambor,2519 fallbackPlan
+ui-434,ui,"Тахианы мах, будаа, жигнэсэн ногоо","Chicken, rice and steamed vegetables","Kuře, rýže a dušená zelenina",2520 fallbackPlan
+ui-435,ui,тахиа,chicken,kuř,2520 fallbackPlan
+ui-436,ui,"Гуляш (үхрийн мах, төмс, лууван)","Goulash (beef, potato, carrot)","Guláš (hovězí, brambory, mrkev)",2521 fallbackPlan
+ui-437,ui,"Цуйван (мах, байцаа, лууван)","Tsuivan (noodles with meat, cabbage, carrot)","Cujvan (nudle s masem, zelím a mrkví)",2522 fallbackPlan
+ui-438,ui,гурил,flour,mouk,2522 fallbackPlan
+ui-439,ui,мах,meat,mas,2522 fallbackPlan
+ui-440,ui,байцаа,cabbage,zelí,2522 fallbackPlan
+ui-441,ui,"Шарсан загас, төмсний нухаш, салат","Fried fish, mashed potatoes, salad","Smažená ryba, bramborová kaše, salát",2523 fallbackPlan
+ui-442,ui,загас,fish,ryb,2523 fallbackPlan
+ui-443,ui,Хонины махтай гоймонтой шөл,Lamb noodle soup,Skopová polévka s nudlemi,2524 fallbackPlan
+ui-444,ui,хонин,lamb,skopov,2524 fallbackPlan
+ui-445,ui,гоймон,noodle,nudl,2524 fallbackPlan
+ui-446,ui,Буурцагтай ногооны шөл,Bean and vegetable soup,Fazolová polévka se zeleninou,2525 fallbackPlan
+ui-447,ui,буурцаг,bean,fazol,2525 fallbackPlan
+ui-448,ui,"Байцаатай хуурсан мах, будаа","Stir-fried meat with cabbage, rice","Restované maso se zelím, rýže",2526 fallbackPlan
+ui-449,ui,Тахианы шөл гоймонтой,Chicken noodle soup,Kuřecí nudlová polévka,2527 fallbackPlan
+ui-450,ui,Банштай шөл,Dumpling soup (bansh),Polévka s knedlíčky (banš),2528 fallbackPlan
+ui-451,ui,сонгино,onion,cibul,2528 fallbackPlan
+ui-452,ui,"Ногоотой будаа, чанасан өндөг",Vegetable rice with a boiled egg,Zeleninová rýže s vařeným vejcem,2529 fallbackPlan
+ui-453,ui,"Махтай хуурга, төмс, байцааны салат","Meat stir-fry, potatoes, cabbage salad","Restované maso, brambory, zelný salát",2530 fallbackPlan
+ui-454,ui,"Алим, самар",Apple and nuts,Jablko a ořechy,2533 fallbackPlan
+ui-455,ui,алим,apple,jabl,2533 fallbackPlan
+ui-456,ui,"Ааруул, цай",Aaruul and tea,Aaruul a čaj,2533 fallbackPlan
+ui-457,ui,Чанасан өндөг,Boiled egg,Vařené vejce,2534 fallbackPlan
+ui-458,ui,"Лууван, байцааны салат",Carrot and cabbage salad,Mrkvovo-zelný salát,2534 fallbackPlan
+ui-459,ui,Хурдан алхах 40 мин,Brisk walk 40 min,Svižná chůze 40 min,2543 fallbackPlan
+ui-460,ui,Түлхэлт 10 мин,Push-ups 10 min,Kliky 10 min,2543 fallbackPlan
+ui-461,ui,HIIT 20 мин,HIIT 20 min,HIIT 20 min,2543 fallbackPlan
+ui-462,ui,Түлхэлт 3×20,Push-ups 3×20,Kliky 3×20,2543 fallbackPlan
+ui-463,ui,Гүйх 30 мин,Run 30 min,Běh 30 min,2543 fallbackPlan
+ui-464,ui,Амралт: хөнгөн алхалт 20 мин,Rest: easy walk 20 min,Odpočinek: lehká procházka 20 min,2543 fallbackPlan
+ui-465,ui,Планк 3×40 сек,Plank 3×40 s,Prkno 3×40 s,2543 fallbackPlan
+ui-466,ui,Дугуй унах эсвэл ууланд алхах 45 мин,Cycling or hill walking 45 min,Kolo nebo turistika 45 min,2543 fallbackPlan
+ui-467,ui,"Амралт, сунгалт 15 мин","Rest, stretching 15 min","Odpočinek, protažení 15 min",2543 fallbackPlan
+ui-468,ui,Түлхэх: түлхэлт 4×15,Push: push-ups 4×15,Tlak: kliky 4×15,2544 fallbackPlan
+ui-469,ui,Дипс 3×10,Dips 3×10,Dipy 3×10,2544 fallbackPlan
+ui-470,ui,Татах: суниалт/бөхийж татах 4×8,Pull: pull-ups/rows 4×8,Tah: shyby/přítahy 4×8,2544 fallbackPlan
+ui-471,ui,Өгзөгний гүүр 3×12,Glute bridge 3×12,Hýžďový most 3×12,2544 fallbackPlan
+ui-472,ui,Хөл: суулт 4×20,Legs: squats 4×20,Nohy: dřepy 4×20,2544 fallbackPlan
+ui-473,ui,Урагш алхам суулт 3×12,Lunges 3×12,Výpady 3×12,2544 fallbackPlan
+ui-474,ui,"Амралт, сунгалт","Rest, stretching","Odpočinek, protažení",2544 fallbackPlan
+ui-475,ui,Бүх бие: бөрпи 3×10,Full body: burpees 3×10,Celé tělo: angličáky 3×10,2544 fallbackPlan
+ui-476,ui,"Хөл, гэдэс: суулт 4×25",Legs and core: squats 4×25,Nohy a střed těla: dřepy 4×25,2544 fallbackPlan
+ui-477,ui,Планк 3×60 сек,Plank 3×60 s,Prkno 3×60 s,2544 fallbackPlan
+ui-478,ui,Амралт,Rest,Odpočinek,2544 fallbackPlan
+ui-479,ui,Өглөөний гүйлт 20 мин,Morning run 20 min,Ranní běh 20 min,2545 fallbackPlan
+ui-480,ui,Иог/сунгалт 20 мин,Yoga/stretching 20 min,Jóga/protažení 20 min,2545 fallbackPlan
+ui-481,ui,Алхах 30 мин,Walk 30 min,Chůze 30 min,2545 fallbackPlan
+ui-482,ui,HIIT 15 мин,HIIT 15 min,HIIT 15 min,2545 fallbackPlan
+ui-483,ui,Байгальд алхах 60 мин,Walk in nature 60 min,Procházka v přírodě 60 min,2545 fallbackPlan
+ui-484,ui,"Амралт, амьсгалын дасгал 10 мин","Rest, breathing exercise 10 min","Odpočinek, dechové cvičení 10 min",2545 fallbackPlan
+ui-485,ui,Суулт 3×20,Squats 3×20,Dřepy 3×20,2546 fallbackPlan
+ui-486,ui,Алхах 40 мин,Walk 40 min,Chůze 40 min,2546 fallbackPlan
+ui-487,ui,Сунгалт 20 мин,Stretching 20 min,Protažení 20 min,2546 fallbackPlan
+ui-488,ui,"Идэвхтэй амралт: дугуй, сагсан бөмбөг","Active rest: cycling, basketball","Aktivní odpočinek: kolo, basketbal",2546 fallbackPlan
+ui-489,ui,Оройн хоолоо унтахаас 3 цагийн өмнө идээрэй,Eat dinner 3 hours before bed,Večeř 3 hodiny před spaním,2557 fallbackPlan
+ui-490,ui,Тавгийнхаа талыг ногоогоор дүүргээрэй,Fill half your plate with vegetables,Ať zelenina tvoří polovinu talíře,2557 fallbackPlan
+ui-491,ui,Чихэртэй ундааг усаар солиорой,Swap sugary drinks for water,Vyměň slazené nápoje za vodu,2557 fallbackPlan
+ui-492,ui,"Хоол бүрт уураг (мах, өндөг, тараг) байлгаарай","Have protein (meat, eggs, yoghurt) at every meal","Ke každému jídlu měj bílkoviny (maso, vejce, jogurt)",2558 fallbackPlan
+ui-493,ui,Дасгалын дараа 1 цагийн дотор хооллоорой,Eat within an hour after exercise,Najez se do hodiny po cvičení,2558 fallbackPlan
+ui-494,ui,7–8 цаг унтаарай. Булчин унтах үед өсдөг,Sleep 7–8 hours. Muscles grow while you sleep,Spi 7–8 hodin. Svaly rostou ve spánku,2558 fallbackPlan
+ui-495,ui,Өглөөний цайгаа бүү алгасаарай,Don't skip breakfast,Nevynechávej snídani,2559 fallbackPlan
+ui-496,ui,Өдөрт 2 литр ус уугаарай,Drink 2 litres of water a day,Vypij denně 2 litry vody,2559 fallbackPlan
+ui-497,ui,"Чихэр биш, бүхэл үр тариа сонгоорой","Choose whole grains, not sweets","Vybírej celozrnné potraviny, ne sladkosti",2559 fallbackPlan
+ui-498,ui,"Өдөрт 5 янзын өнгөтэй ногоо, жимс идэхийг хичээгээрэй",Try to eat 5 colours of vegetables and fruit a day,Snaž se jíst denně 5 barev zeleniny a ovoce,2560 fallbackPlan
+ui-499,ui,"Давс, тосыг багасгаарай",Cut down on salt and fat,Omez sůl a tuk,2560 fallbackPlan
+ui-500,ui,Хоолоо тогтмол цагт идээрэй,Eat at regular times,Jez v pravidelnou dobu,2560 fallbackPlan
+ui-501,ui,sw:Тэглэх,Reset,Vynulovat,—
+ui-502,ui,meal:Үд,Midday,Poledne,—
+ui-503,ui,Тэмдэг,Badges,Odznaky,682 badgeCnt
+ui-504,ui,{n} хоногийн тэмдэг,{n}-day badge,Odznak {n} dní,3034 badgeName
+ui-505,ui,Дараагийн тэмдэг: {a}/{b},Next badge: {a}/{b},Další odznak: {a}/{b},3061 renderBadges
+ui-506,ui,Бүх тэмдэг авсан 🎉,All badges earned 🎉,Všechny odznaky získány 🎉,3061 renderBadges
+ui-507,ui,авсан {d},earned {d},získán {d},3066 renderBadges
+ui-508,ui,аваагүй,not yet,zatím ne,3066 renderBadges
+ui-509,ui,Сарын тойм,Month in review,Měsíc v kostce,3099 renderMonthStory
+ui-510,ui,Энэ сард «{name}»-д {d} зарцууллаа.,This month you spent {d} on “{name}”.,Tento měsíc jsi věnoval(a) {d} návyku „{name}“.,3080 monthStory
+ui-511,ui,«{name}»: нийт {v} {unit}.,“{name}”: {v} {unit} in total.,„{name}“: celkem {v} {unit}.,3083 monthStory
+ui-512,ui,"{n} өдөр бүх дадлаа биелүүлж, хамгийн урт дараалал {b} боллоо.",{n} day with every habit done; longest streak: {b}.|{n} days with every habit done; longest streak: {b}.,"{n} den se všemi splněnými návyky, nejdelší řada {b}.|{n} dny se všemi splněnými návyky, nejdelší řada {b}.|{n} dní se všemi splněnými návyky, nejdelší řada {b}.",3085 monthStory
+ui-513,ui,Хамгийн тогтвортой дадал: «{name}» ({p}%).,Steadiest habit: “{name}” ({p}%).,Nejstálejší návyk: „{name}“ ({p} %).,3092 monthStory
+ui-514,ui,Шинэ тэмдэг: {n}.,New badges: {n}.,Nové odznaky: {n}.,3088 monthStory
+ui-515,ui,Дундаж биелэлт өмнөх сараас {d}% өслөө.,Average completion rose {d}% from last month.,Průměrné plnění vzrostlo oproti minulému měsíci o {d} %.,3093 monthStory
+ui-516,ui,Дундаж биелэлт өмнөх сараас {d}% буурлаа.,Average completion fell {d}% from last month.,Průměrné plnění kleslo oproti minulému měsíci o {d} %.,3093 monthStory
 lesson-1,lesson (proverb),"Дуслыг хураавал далай, дуулсныг хураавал эрдэм.",Gather drops and you get a sea; gather what you hear and you get wisdom.,"Sbírej kapky a vznikne moře, sbírej, co slyšíš, a vznikne moudrost.",Day tab · lesson of the day
 lesson-2,lesson (tip),"Шинэ дадлыг 2 минутад багтах хэмжээнээс эхэл. Эхлээд хэвшүүл, дараа нь томсго.","Start a new habit so small it takes two minutes. Make it stick first, then make it bigger.","Začni s návykem tak malým, že zabere dvě minuty. Nejdřív ať se uchytí, pak ho zvětši.",Day tab · lesson of the day
 lesson-3,lesson (tip),"Өдөрт 10 шинэ үг сур, маргааш нь давт.",Learn 10 new words a day and review them the next day.,Nauč se 10 nových slov denně a druhý den si je zopakuj.,Day tab · lesson of the day
@@ -860,6 +880,256 @@ lesson-362,lesson (tip),Гадаа байгальд 20 минут алхах н�
 lesson-363,lesson (tip),"Хамтдаа гадаа гарч, оддыг ширт.",Go outside together and look at the stars.,Jděte spolu ven a dívejte se na hvězdy.,Day tab · lesson of the day
 lesson-364,lesson (tip),Бага ч гэсэн хөдөлгөөн огт хөдлөхгүй байснаас дээр.,A little movement beats none at all.,Trocha pohybu je lepší než žádný.,Day tab · lesson of the day
 lesson-365,lesson (tip),Гэр бүлийн гишүүн бүр 7 хоногийн сайн мэдээгээ хуваалцаг.,Let everyone share their good news of the week.,Ať každý v rodině řekne svou dobrou zprávu týdne.,Day tab · lesson of the day
+pillar-body,lesson pillar,Бие,Body,Tělo,Day tab · 1-minute lesson
+pillar-body-about,lesson pillar,"нойр, хөдөлгөөн, хоол","sleep, movement, food","spánek, pohyb, jídlo",Day tab · 1-minute lesson
+pillar-mind,lesson pillar,Оюун,Mind,Mysl,Day tab · 1-minute lesson
+pillar-mind-about,lesson pillar,"сурах, унших, анхаарал","learning, reading, focus","učení, čtení, pozornost",Day tab · 1-minute lesson
+pillar-soul,lesson pillar,Сэтгэл,Calm,Klid,Day tab · 1-minute lesson
+pillar-soul-about,lesson pillar,"тайван байдал, талархал","calm, gratitude","klid, vděčnost",Day tab · 1-minute lesson
+pillar-rel,lesson pillar,Харилцаа,Relationships,Vztahy,Day tab · 1-minute lesson
+pillar-rel-about,lesson pillar,"гэр бүл, найз, хүүхэд","family, friends, children","rodina, přátelé, děti",Day tab · 1-minute lesson
+pillar-work,lesson pillar,Ажил ба санхүү,Work and money,Práce a peníze,Day tab · 1-minute lesson
+pillar-work-about,lesson pillar,"цаг, мөнгө, зорилго","time, money, goals","čas, peníze, cíle",Day tab · 1-minute lesson
+minute-b1-src,1-minute lesson (body),"ДЭМБ-ын зөвлөмж, 2020","WHO guidelines, 2020","Doporučení WHO, 2020",Day tab · 1-minute lesson; My library
+minute-b1-q,1-minute lesson (body),Насанд хүрэгчид 7 хоногт дор хаяж 150 минут дунд зэргийн хөдөлгөөн хийх хэрэгтэй.,Adults need at least 150 minutes of moderate activity a week.,Dospělí potřebují aspoň 150 minut středně náročného pohybu týdně.,Day tab · 1-minute lesson; My library
+minute-b1-b,1-minute lesson (body),Энэ нь өдөрт ердөө 22 минут. Хурдан алхалт ч тооцогдоно.,"That is only 22 minutes a day, and brisk walking counts.",To je jen 22 minut denně a počítá se i rychlá chůze.,Day tab · 1-minute lesson; My library
+minute-b1-t,1-minute lesson (body),Өнөөдөр 20 минут хурдан алх.,"Today, walk briskly for 20 minutes.",Dnes jdi 20 minut svižnou chůzí.,Day tab · 1-minute lesson; My library
+minute-b2-src,1-minute lesson (body),Латин хэлц (Ювенал),Latin saying (Juvenal),Latinské rčení (Juvenalis),Day tab · 1-minute lesson; My library
+minute-b2-q,1-minute lesson (body),Эрүүл биед саруул ухаан.,A sound mind in a sound body.,Ve zdravém těle zdravý duch.,Day tab · 1-minute lesson; My library
+minute-b2-b,1-minute lesson (body),"Хөдөлгөөн зөвхөн булчинд биш, анхаарал, сэтгэл санаанд ч тустай.",Moving helps not only your muscles but also your focus and mood.,"Pohyb pomáhá nejen svalům, ale i soustředění a náladě.",Day tab · 1-minute lesson; My library
+minute-b2-t,1-minute lesson (body),Өнөөдөр ажлынхаа завсар 3 удаа босож сунаарай.,"Today, stand up and stretch three times during work.",Dnes se během práce třikrát postav a protáhni.,Day tab · 1-minute lesson; My library
+minute-b3-src,1-minute lesson (body),"Нойрны анагаах ухааны нийгэмлэгүүд, 2015","Sleep medicine societies (AASM, SRS), 2015","Společnosti spánkové medicíny (AASM, SRS), 2015",Day tab · 1-minute lesson; My library
+minute-b3-q,1-minute lesson (body),Насанд хүрэгчид шөнө бүр 7 ба түүнээс дээш цаг унтах хэрэгтэй.,Adults should sleep 7 hours or more each night.,Dospělí by měli každou noc spát 7 a více hodin.,Day tab · 1-minute lesson; My library
+minute-b3-b,1-minute lesson (body),"Дутуу нойр анхаарал, сэтгэл санаа, хоолны дуршилд нөлөөлдөг.","Too little sleep affects attention, mood and appetite.","Málo spánku ovlivňuje pozornost, náladu i chuť k jídlu.",Day tab · 1-minute lesson; My library
+minute-b3-t,1-minute lesson (body),Өнөөдөр унтахаасаа 30 минутын өмнө утсаа тавь.,"Today, put your phone away 30 minutes before bed.",Dnes odlož telefon 30 minut před spaním.,Day tab · 1-minute lesson; My library
+minute-b4-src,1-minute lesson (body),Японы зүйр үг,Japanese saying,Japonské rčení,Day tab · 1-minute lesson; My library
+minute-b4-q,1-minute lesson (body),Хара хачи бу: гэдсээ 80 хувь дүүртэл ид.,Hara hachi bu: eat until you are 80% full.,"Hara hači bu: jez, dokud nejsi sytý na 80 %.",Day tab · 1-minute lesson; My library
+minute-b4-b,1-minute lesson (body),Цадсан мэдрэмж хоолноос хойш хэсэг хугацааны дараа ирдэг.,The feeling of fullness arrives a while after you eat.,Pocit sytosti přichází až chvíli po jídle.,Day tab · 1-minute lesson; My library
+minute-b4-t,1-minute lesson (body),Өнөөдөр нэг удаагийн хоолоо цадахаасаа өмнө зогсоо.,"Today, stop one meal before you feel full.","Dnes u jednoho jídla přestaň dřív, než budeš úplně sytý.",Day tab · 1-minute lesson; My library
+minute-b5-src,1-minute lesson (body),"Судалгаа: Buffey ба бусад, 2022","Research: Buffey et al., 2022","Výzkum: Buffey a kol., 2022",Day tab · 1-minute lesson; My library
+minute-b5-q,1-minute lesson (body),Хоолны дараах богино алхалт цусан дахь сахарын өсөлтийг бууруулдаг.,A short walk after a meal lowers the rise in blood sugar.,Krátká procházka po jídle snižuje vzestup cukru v krvi.,Day tab · 1-minute lesson; My library
+minute-b5-b,1-minute lesson (body),Хэдхэн минутын хөнгөн алхалт ч нөлөөтэй.,Even a few minutes of light walking help.,Pomůže i pár minut lehké chůze.,Day tab · 1-minute lesson; My library
+minute-b5-t,1-minute lesson (body),Өнөөдөр оройн хоолны дараа 10 минут алх.,"Today, walk for 10 minutes after dinner.",Dnes se po večeři 10 minut projdi.,Day tab · 1-minute lesson; My library
+minute-b6-src,1-minute lesson (body),Уэльсийн зүйр үг,Welsh proverb,Velšské přísloví,Day tab · 1-minute lesson; My library
+minute-b6-q,1-minute lesson (body),Өдөрт нэг алим идвэл эмч хэрэггүй.,An apple a day keeps the doctor away.,Jablko denně a doktor nebude potřeba.,Day tab · 1-minute lesson; My library
+minute-b6-b,1-minute lesson (body),Утга нь: өдөр бүрийн жижиг сайн сонголт эрүүл мэндийг хамгаална.,The point: small good choices every day protect your health.,Smysl: malé dobré volby každý den chrání zdraví.,Day tab · 1-minute lesson; My library
+minute-b6-t,1-minute lesson (body),Өнөөдөр чихэрлэг зуушны оронд нэг жимс ид.,"Today, have a piece of fruit instead of a sweet snack.",Dnes si místo sladkosti dej kus ovoce.,Day tab · 1-minute lesson; My library
+minute-b7-src,1-minute lesson (body),"ДЭМБ-ын зөвлөмж, 2020","WHO guidelines, 2020","Doporučení WHO, 2020",Day tab · 1-minute lesson; My library
+minute-b7-q,1-minute lesson (body),7 хоногт дор хаяж 2 удаа булчин чангалах дасгал хий.,Do muscle-strengthening exercise at least twice a week.,Aspoň dvakrát týdně posiluj svaly.,Day tab · 1-minute lesson; My library
+minute-b7-b,1-minute lesson (body),"Булчин яс, үе мөчийг хамгаалж, нас ахих тусам улам чухал болдог.",Muscle protects bones and joints and matters more with age.,Svaly chrání kosti a klouby a s věkem jsou ještě důležitější.,Day tab · 1-minute lesson; My library
+minute-b7-t,1-minute lesson (body),"Өнөөдөр 10 суулт, 10 түлхэлт хий.","Today, do 10 squats and 10 push-ups.",Dnes udělej 10 dřepů a 10 kliků.,Day tab · 1-minute lesson; My library
+minute-b8-src,1-minute lesson (body),Фармакологийн судалгаа,Pharmacology research,Farmakologický výzkum,Day tab · 1-minute lesson; My library
+minute-b8-q,1-minute lesson (body),Кофейны тал нь биеэс гарахад ойролцоогоор 5 цаг шаардагддаг.,It takes about 5 hours for your body to clear half of the caffeine.,Tělo se zbaví poloviny kofeinu zhruba za 5 hodin.,Day tab · 1-minute lesson; My library
+minute-b8-b,1-minute lesson (body),Үдээс хойшхи кофе оройн нойронд нөлөөлж болно.,Afternoon coffee can still affect your sleep at night.,Odpolední káva může ovlivnit i noční spánek.,Day tab · 1-minute lesson; My library
+minute-b8-t,1-minute lesson (body),Өнөөдөр 14:00-аас хойш кофе бүү уу.,"Today, have no coffee after 14:00.",Dnes po 14:00 nepij kávu.,Day tab · 1-minute lesson; My library
+minute-b9-src,1-minute lesson (body),Испани зүйр үг,Spanish proverb,Španělské přísloví,Day tab · 1-minute lesson; My library
+minute-b9-q,1-minute lesson (body),"Өглөөний цайгаа хаан шиг, үдийн хоолоо ноён шиг, оройн хоолоо ядуу хүн шиг ид.","Breakfast like a king, lunch like a prince and dine like a pauper.","Snídej jako král, oběd jez jako princ a večeř jako žebrák.",Day tab · 1-minute lesson; My library
+minute-b9-b,1-minute lesson (body),Орой хөнгөн идэх нь нойронд тустай.,A light dinner is kinder to your sleep.,Lehká večeře prospívá spánku.,Day tab · 1-minute lesson; My library
+minute-b9-t,1-minute lesson (body),"Өнөөдөр оройн хоолоо хөнгөн, эрт ид.","Today, eat a light, early dinner.",Dnes si dej lehkou a brzkou večeři.,Day tab · 1-minute lesson; My library
+minute-b10-src,1-minute lesson (body),ДЭМБ-ын зөвлөмж,WHO recommendation,Doporučení WHO,Day tab · 1-minute lesson; My library
+minute-b10-q,1-minute lesson (body),"Өдөрт дор хаяж 400 грамм жимс, ногоо ид.",Eat at least 400 grams of fruit and vegetables a day.,Sněz denně aspoň 400 gramů ovoce a zeleniny.,Day tab · 1-minute lesson; My library
+minute-b10-b,1-minute lesson (body),Энэ нь ойролцоогоор 5 атга. Өөр өөр өнгө нь өөр өөр тэжээл өгнө.,"That is about five handfuls, and different colours bring different nutrients.",To je asi pět hrstí a různé barvy přinášejí různé živiny.,Day tab · 1-minute lesson; My library
+minute-b10-t,1-minute lesson (body),"Өнөөдөр 3 өөр өнгийн жимс, ногоо ид.","Today, eat fruit and vegetables of three different colours.",Dnes sněz ovoce a zeleninu tří různých barev.,Day tab · 1-minute lesson; My library
+minute-b11-src,1-minute lesson (body),"Судалгаа: White ба бусад, 2019","Research: White et al., 2019","Výzkum: White a kol., 2019",Day tab · 1-minute lesson; My library
+minute-b11-q,1-minute lesson (body),"7 хоногт дор хаяж 120 минут байгальд байх нь эрүүл мэнд, сайн сайхан мэдрэмжтэй холбоотой.",Spending at least 120 minutes a week in nature is linked to better health and wellbeing.,Aspoň 120 minut týdně v přírodě souvisí s lepším zdravím a pohodou.,Day tab · 1-minute lesson; My library
+minute-b11-b,1-minute lesson (body),"Нэг удаа ч, хэд хувааж ч болно.",It can be one long visit or several short ones.,Může to být jedna delší procházka nebo několik kratších.,Day tab · 1-minute lesson; My library
+minute-b11-t,1-minute lesson (body),Өнөөдөр 20 минутыг цэцэрлэгт хүрээлэн эсвэл байгальд өнгөрүүл.,"Today, spend 20 minutes in a park or in nature.",Dnes stráv 20 minut v parku nebo v přírodě.,Day tab · 1-minute lesson; My library
+minute-b12-src,1-minute lesson (body),Японы зүйр үг,Japanese proverb,Japonské přísloví,Day tab · 1-minute lesson; My library
+minute-b12-q,1-minute lesson (body),Эрт боссон хүн гурван зоосны ашигтай.,Rising early gains you three coins.,"Kdo brzy vstává, získá tři mince.",Day tab · 1-minute lesson; My library
+minute-b12-b,1-minute lesson (body),"Тогтмол унтаж, тогтмол босох нь нойрыг хамгийн их сайжруулдаг.",Going to bed and getting up at the same times helps sleep the most.,Spánku nejvíc pomáhá chodit spát a vstávat ve stejnou dobu.,Day tab · 1-minute lesson; My library
+minute-b12-t,1-minute lesson (body),"Өнөөдөр унтах цагаа тогтоож, түүндээ сануулга тавь.","Today, choose a bedtime and set a reminder for it.",Dnes si urči čas spánku a nastav si na něj připomínku.,Day tab · 1-minute lesson; My library
+minute-m1-src,1-minute lesson (mind),"Судалгаа: Lally ба бусад, 2010","Research: Lally et al., 2010","Výzkum: Lally a kol., 2010",Day tab · 1-minute lesson; My library
+minute-m1-q,1-minute lesson (mind),Шинэ дадал автомат болоход дунджаар 66 хоног зарцуулагддаг.,A new habit takes 66 days on average to become automatic.,Nový návyk se stane automatickým v průměru za 66 dní.,Day tab · 1-minute lesson; My library
+minute-m1-b,1-minute lesson (mind),Хүнээс хүнд 18-аас 254 хоног хүртэл ялгаатай. Нэг өдөр алгасах нь үр дүнг бараг өөрчилдөггүй.,"It ranged from 18 to 254 days, and missing a single day barely changed the result.",U různých lidí to trvalo 18 až 254 dní a jeden vynechaný den výsledek téměř nezměnil.,Day tab · 1-minute lesson; My library
+minute-m1-t,1-minute lesson (mind),Өнөөдөр нэг дадлаа өчигдрийнхтэй яг ижил цагт хий.,"Today, do one habit at exactly the same time as yesterday.",Dnes udělej jeden návyk přesně ve stejnou dobu jako včera.,Day tab · 1-minute lesson; My library
+minute-m2-src,1-minute lesson (mind),"Судалгаа: Roediger, Karpicke, 2006","Research: Roediger & Karpicke, 2006","Výzkum: Roediger a Karpicke, 2006",Day tab · 1-minute lesson; My library
+minute-m2-q,1-minute lesson (mind),Дахин уншихаас илүү өөрийгөө шалгах нь удаан санахад тусалдаг.,Testing yourself helps you remember longer than rereading does.,Zkoušet se pomáhá zapamatovat si věci na déle než opakované čtení.,Day tab · 1-minute lesson; My library
+minute-m2-b,1-minute lesson (mind),Санах гэж хичээх тусам ой санамж бэхэждэг.,The effort of recalling is what makes memory stronger.,Paměť posiluje právě úsilí si věc vybavit.,Day tab · 1-minute lesson; My library
+minute-m2-t,1-minute lesson (mind),Өнөөдөр уншсан зүйлээ номоо хаагаад 3 өгүүлбэрээр ярь.,"Today, close the book and retell what you read in three sentences.","Dnes zavři knihu a převyprávěj, co jsi četl, třemi větami.",Day tab · 1-minute lesson; My library
+minute-m3-src,1-minute lesson (mind),"Судалгаа: Эббингаус, 1885","Research: Ebbinghaus, 1885","Výzkum: Ebbinghaus, 1885",Day tab · 1-minute lesson; My library
+minute-m3-q,1-minute lesson (mind),Шинэ мэдлэгийн ихэнх нь эхний хэдэн өдөрт мартагддаг.,Much of what we learn is forgotten within the first few days.,Velkou část nového učiva zapomeneme během prvních dnů.,Day tab · 1-minute lesson; My library
+minute-m3-b,1-minute lesson (mind),Хугацаа завсарлан давтах нь мартахыг удаашруулдаг.,Spaced review slows that forgetting down.,Opakování s odstupem zapomínání zpomaluje.,Day tab · 1-minute lesson; My library
+minute-m3-t,1-minute lesson (mind),Өнөөдөр өчигдөр сурсан зүйлээ 5 минут давт.,"Today, spend 5 minutes reviewing what you learned yesterday.","Dnes si 5 minut zopakuj, co ses naučil včera.",Day tab · 1-minute lesson; My library
+minute-m4-src,1-minute lesson (mind),Хятадын сургаал (Лаоз),Chinese saying (Laozi),Čínské rčení (Lao-c’),Day tab · 1-minute lesson; My library
+minute-m4-q,1-minute lesson (mind),Мянган бээрийн аян нэг алхмаас эхэлдэг.,A journey of a thousand miles begins with a single step.,Cesta dlouhá tisíc mil začíná prvním krokem.,Day tab · 1-minute lesson; My library
+minute-m4-b,1-minute lesson (mind),Том зорилгыг эхлүүлэхэд хамгийн жижиг алхам хангалттай.,The smallest step is enough to start a big goal.,K zahájení velkého cíle stačí ten nejmenší krok.,Day tab · 1-minute lesson; My library
+minute-m4-t,1-minute lesson (mind),Өнөөдөр сурахыг хүссэн зүйлийнхээ эхний жижиг алхмыг хий.,"Today, take the first small step in something you want to learn.","Dnes udělej první malý krok v tom, co se chceš naučit.",Day tab · 1-minute lesson; My library
+minute-m5-src,1-minute lesson (mind),"Судалгаа: Rubinstein, Meyer, Evans, 2001","Research: Rubinstein, Meyer & Evans, 2001","Výzkum: Rubinstein, Meyer a Evans, 2001",Day tab · 1-minute lesson; My library
+minute-m5-q,1-minute lesson (mind),"Ажлаас ажил руу шилжих бүрд цаг, анхаарал алдагддаг.",Every switch between tasks costs time and attention.,Každé přepnutí mezi úkoly stojí čas a pozornost.,Day tab · 1-minute lesson; My library
+minute-m5-b,1-minute lesson (mind),Олон зүйлийг зэрэг хийх нь ихэвчлэн удаан бөгөөд алдаатай болдог.,Doing several things at once is usually slower and leads to more mistakes.,Dělat víc věcí najednou bývá pomalejší a vede k chybám.,Day tab · 1-minute lesson; My library
+minute-m5-t,1-minute lesson (mind),Өнөөдөр утсаа өөр өрөөнд тавиад 25 минут ганц ажил хий.,"Today, leave your phone in another room and do one task for 25 minutes.",Dnes nech telefon v jiné místnosti a 25 minut dělej jen jednu věc.,Day tab · 1-minute lesson; My library
+minute-m6-src,1-minute lesson (mind),Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,Day tab · 1-minute lesson; My library
+minute-m6-q,1-minute lesson (mind),Эрдэм эрдэнээс үнэтэй.,Learning is worth more than jewels.,Vzdělání je cennější než drahokamy.,Day tab · 1-minute lesson; My library
+minute-m6-b,1-minute lesson (mind),Сурсан зүйлийг хэн ч чамаас булааж чадахгүй.,No one can take away what you have learned.,"Co ses naučil, ti nikdo nevezme.",Day tab · 1-minute lesson; My library
+minute-m6-t,1-minute lesson (mind),Өнөөдөр 10 хуудас ном унш.,"Today, read 10 pages of a book.",Dnes si přečti 10 stránek knihy.,Day tab · 1-minute lesson; My library
+minute-m7-src,1-minute lesson (mind),Латин хэлц,Latin saying,Latinské rčení,Day tab · 1-minute lesson; My library
+minute-m7-q,1-minute lesson (mind),Давталт бол сургалтын эх.,Repetition is the mother of learning.,Opakování je matka moudrosti.,Day tab · 1-minute lesson; My library
+minute-m7-b,1-minute lesson (mind),Чангаар давтах нь чимээгүй уншихаас илүү сайн тогтдог.,Repeating out loud sticks better than reading silently.,Opakování nahlas se zapamatuje lépe než tiché čtení.,Day tab · 1-minute lesson; My library
+minute-m7-t,1-minute lesson (mind),Өнөөдөр шинэ 5 үгээ гурван удаа чангаар давт.,"Today, say five new words out loud three times each.","Dnes si nahlas zopakuj pět nových slov, každé třikrát.",Day tab · 1-minute lesson; My library
+minute-m8-src,1-minute lesson (mind),Нойр ба санах ойн судалгаа,Research on sleep and memory,Výzkum spánku a paměti,Day tab · 1-minute lesson; My library
+minute-m8-q,1-minute lesson (mind),Нойр өдрийн турш сурсан зүйлийг ой санамжид бэхжүүлдэг.,Sleep helps lock what you learned during the day into memory.,"Spánek pomáhá uložit do paměti, co ses přes den naučil.",Day tab · 1-minute lesson; My library
+minute-m8-b,1-minute lesson (mind),Унтахын өмнөх богино давталт үүнд тусалдаг.,A short review before bed supports it.,Pomáhá krátké zopakování před spaním.,Day tab · 1-minute lesson; My library
+minute-m8-t,1-minute lesson (mind),Өнөөдөр унтахын өмнө сурсан зүйлээ 5 минут давт.,"Today, review what you learned for 5 minutes before bed.","Dnes si před spaním 5 minut zopakuj, co ses naučil.",Day tab · 1-minute lesson; My library
+minute-m9-src,1-minute lesson (mind),Итали зүйр үг,Italian proverb,Italské přísloví,Day tab · 1-minute lesson; My library
+minute-m9-q,1-minute lesson (mind),"Аажуу явбал эрүүл явна, хол явна.",Who goes slowly goes safely and goes far.,"Kdo jde pomalu, jde bezpečně a dojde daleko.",Day tab · 1-minute lesson; My library
+minute-m9-b,1-minute lesson (mind),Тогтмол байдал хурдаас илүү чухал.,Steadiness matters more than speed.,Vytrvalost je důležitější než rychlost.,Day tab · 1-minute lesson; My library
+minute-m9-t,1-minute lesson (mind),Өнөөдөр нэг дадлаа жижиг хэмжээгээр ч гэсэн заавал хий.,"Today, do one habit, even if only a small amount.","Dnes udělej jeden návyk, i kdyby jen v malém.",Day tab · 1-minute lesson; My library
+minute-m10-src,1-minute lesson (mind),"Судалгаа: Delgado ба бусад, 2018","Research: Delgado et al., 2018","Výzkum: Delgado a kol., 2018",Day tab · 1-minute lesson; My library
+minute-m10-q,1-minute lesson (mind),Урт текстийг дэлгэцнээс илүү цаасан дээрээс уншихад илүү сайн ойлгодог.,Long texts are understood better on paper than on a screen.,Delší texty pochopíme lépe na papíře než na obrazovce.,Day tab · 1-minute lesson; My library
+minute-m10-b,1-minute lesson (mind),Ялангуяа цаг хязгаартай үед энэ ялгаа илүү тод.,The difference is bigger when time is short.,"Rozdíl je větší, když je času málo.",Day tab · 1-minute lesson; My library
+minute-m10-t,1-minute lesson (mind),Өнөөдөр нэг бүлгийг цаасан номноос унш.,"Today, read one chapter from a paper book.",Dnes si přečti jednu kapitolu z papírové knihy.,Day tab · 1-minute lesson; My library
+minute-m11-src,1-minute lesson (mind),Солонгос зүйр үг,Korean proverb,Korejské přísloví,Day tab · 1-minute lesson; My library
+minute-m11-q,1-minute lesson (mind),Сармагчин ч модноос унах үе бий.,Even monkeys fall from trees.,I opice někdy spadne ze stromu.,Day tab · 1-minute lesson; My library
+minute-m11-b,1-minute lesson (mind),Алдаа бол суралцахын нэг хэсэг.,Mistakes are part of learning.,Chyby k učení patří.,Day tab · 1-minute lesson; My library
+minute-m11-t,1-minute lesson (mind),"Өнөөдөр шинэ зүйл оролдоод, алдаанаасаа юу сурснаа бич.","Today, try something new and write down what your mistake taught you.","Dnes zkus něco nového a zapiš si, co tě chyba naučila.",Day tab · 1-minute lesson; My library
+minute-m12-src,1-minute lesson (mind),"Судалгаа: Gollwitzer, Sheeran, 2006","Research: Gollwitzer & Sheeran, 2006","Výzkum: Gollwitzer a Sheeran, 2006",Day tab · 1-minute lesson; My library
+minute-m12-q,1-minute lesson (mind),«Хэрэв … бол … хийнэ» гэсэн төлөвлөгөө зорилгодоо хүрэх магадлалыг нэмэгдүүлдэг.,“If … then …” plans make reaching your goals more likely.,"Plány typu „když …, tak …“ zvyšují šanci dosáhnout cíle.",Day tab · 1-minute lesson; My library
+minute-m12-b,1-minute lesson (mind),94 туршилтын нэгдсэн дүн ийм нөлөө харуулсан.,An analysis of 94 studies found this effect.,Ukázala to analýza 94 studií.,Day tab · 1-minute lesson; My library
+minute-m12-t,1-minute lesson (mind),Өнөөдөр «Хэрэв … бол …» гэсэн нэг төлөвлөгөө бич.,"Today, write one “If …, then …” plan.","Dnes si napiš jeden plán „když …, tak …“.",Day tab · 1-minute lesson; My library
+minute-s1-src,1-minute lesson (soul),"Судалгаа: Emmons, McCullough, 2003","Research: Emmons & McCullough, 2003","Výzkum: Emmons a McCullough, 2003",Day tab · 1-minute lesson; My library
+minute-s1-q,1-minute lesson (soul),Талархах зүйлээ тогтмол бичдэг хүмүүс амьдралдаа илүү сэтгэл хангалуун байдаг.,People who regularly write down what they are grateful for feel more satisfied with life.,"Lidé, kteří si pravidelně zapisují, za co jsou vděční, jsou spokojenější se životem.",Day tab · 1-minute lesson; My library
+minute-s1-b,1-minute lesson (soul),Жижиг зүйлс ч тооцогдоно.,Small things count too.,Počítají se i maličkosti.,Day tab · 1-minute lesson; My library
+minute-s1-t,1-minute lesson (soul),Өнөөдөр талархах 3 зүйлээ бич.,"Today, write down three things you are grateful for.","Dnes si napiš tři věci, za které jsi vděčný.",Day tab · 1-minute lesson; My library
+minute-s2-src,1-minute lesson (soul),Японы зүйр үг,Japanese proverb,Japonské přísloví,Day tab · 1-minute lesson; My library
+minute-s2-q,1-minute lesson (soul),Долоо унаад найм босно.,"Fall seven times, stand up eight.","Sedmkrát padni, poosmé vstaň.",Day tab · 1-minute lesson; My library
+minute-s2-b,1-minute lesson (soul),"Чухал нь унахгүй байх биш, буцаж босох.",What matters is not never falling but getting back up.,"Nejde o to nikdy nespadnout, ale znovu vstát.",Day tab · 1-minute lesson; My library
+minute-s2-t,1-minute lesson (soul),Өнөөдөр тасарсан нэг дадлаа дахин эхлүүл.,"Today, restart one habit you dropped.","Dnes znovu začni s jedním návykem, který jsi přerušil.",Day tab · 1-minute lesson; My library
+minute-s3-src,1-minute lesson (soul),"Судалгаа: Zaccaro ба бусад, 2018","Research: Zaccaro et al., 2018","Výzkum: Zaccaro a kol., 2018",Day tab · 1-minute lesson; My library
+minute-s3-q,1-minute lesson (soul),"Удаан амьсгалах нь зүрхний цохилтыг тайвшруулж, тайван мэдрэмж өгдөг.",Slow breathing calms the heart and brings a sense of calm.,Pomalé dýchání zklidňuje srdce a přináší pocit klidu.,Day tab · 1-minute lesson; My library
+minute-s3-b,1-minute lesson (soul),Минутад 6 орчим амьсгал хамгийн тохиромжтой.,About six breaths a minute works best.,Nejlépe funguje asi šest nádechů za minutu.,Day tab · 1-minute lesson; My library
+minute-s3-t,1-minute lesson (soul),"Өнөөдөр 2 минут удаан амьсгал: 4 тоолж амьсгаа ав, 6 тоолж гарга.","Today, breathe slowly for 2 minutes: in for 4, out for 6.","Dnes 2 minuty pomalu dýchej: nádech na 4, výdech na 6.",Day tab · 1-minute lesson; My library
+minute-s4-src,1-minute lesson (soul),Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,Day tab · 1-minute lesson; My library
+minute-s4-q,1-minute lesson (soul),Яарвал даарна.,Hurry and you will freeze.,"Kdo spěchá, ten prochladne.",Day tab · 1-minute lesson; My library
+minute-s4-b,1-minute lesson (soul),Яаран хийсэн ажил ихэнхдээ дахин хийгддэг.,What is done in a rush often has to be done again.,"Co se udělá ve spěchu, často se musí dělat znovu.",Day tab · 1-minute lesson; My library
+minute-s4-t,1-minute lesson (soul),"Өнөөдөр нэг ажлыг яаралгүй, бүрэн анхааралтай хий.","Today, do one task without hurrying and with full attention.",Dnes udělej jednu věc bez spěchu a s plnou pozorností.,Day tab · 1-minute lesson; My library
+minute-s5-src,1-minute lesson (soul),"Судалгаа: Pennebaker, 1986","Research: Pennebaker, 1986","Výzkum: Pennebaker, 1986",Day tab · 1-minute lesson; My library
+minute-s5-q,1-minute lesson (soul),"Сэтгэлийг зовоосон зүйлийн талаар бичих нь сэтгэл санаа, эрүүл мэндэд тустай.",Writing about what troubles you is good for your mood and health.,"Psaní o tom, co tě trápí, prospívá náladě i zdraví.",Day tab · 1-minute lesson; My library
+minute-s5-b,1-minute lesson (soul),Хэнд ч үзүүлэхгүйгээр өөртөө зориулж бичихэд хангалттай.,"Writing just for yourself, for nobody else to read, is enough.","Stačí psát jen pro sebe, nikdo to nemusí číst.",Day tab · 1-minute lesson; My library
+minute-s5-t,1-minute lesson (soul),Өнөөдөр санааг чинь зовоож буй зүйлийн талаар 10 минут бич.,"Today, write for 10 minutes about something that worries you.","Dnes 10 minut piš o něčem, co tě trápí.",Day tab · 1-minute lesson; My library
+minute-s6-src,1-minute lesson (soul),"Судалгаа: Goyal ба бусад, 2014","Research: Goyal et al., 2014","Výzkum: Goyal a kol., 2014",Day tab · 1-minute lesson; My library
+minute-s6-q,1-minute lesson (soul),Анхааралтай байх (mindfulness) дасгал түгшүүрийг бууруулахад тусалдаг.,Mindfulness practice helps reduce anxiety.,Cvičení všímavosti pomáhá snižovat úzkost.,Day tab · 1-minute lesson; My library
+minute-s6-b,1-minute lesson (soul),Өдөрт хэдхэн минутаас эхэлж болно.,You can start with just a few minutes a day.,Začít můžeš s pár minutami denně.,Day tab · 1-minute lesson; My library
+minute-s6-t,1-minute lesson (soul),Өнөөдөр 5 минут суугаад зөвхөн амьсгалаа ажигла.,"Today, sit for 5 minutes and just notice your breathing.",Dnes 5 minut seď a jen sleduj svůj dech.,Day tab · 1-minute lesson; My library
+minute-s7-src,1-minute lesson (soul),Хятадын сургаал,Chinese parable,Čínské podobenství,Day tab · 1-minute lesson; My library
+minute-s7-q,1-minute lesson (soul),Хилийн өвгөн морио алдсан нь азгүй явдал мөн эсэхийг хэн мэдэх вэ.,The old man at the border lost his horse: who knows if it was bad luck?,"Starý muž na hranici přišel o koně: kdo ví, jestli to byla smůla?",Day tab · 1-minute lesson; My library
+minute-s7-b,1-minute lesson (soul),Муу мэт санагдсан явдал хожим сайн зүйл авчирч болно.,What looks bad today may bring something good later.,"Co se dnes zdá špatné, může později přinést něco dobrého.",Day tab · 1-minute lesson; My library
+minute-s7-t,1-minute lesson (soul),Өнөөдөр бүтээгүй нэг зүйлийн сайн талыг ол.,"Today, find one good side to something that didn't work out.","Dnes najdi jednu dobrou stránku na něčem, co nevyšlo.",Day tab · 1-minute lesson; My library
+minute-s8-src,1-minute lesson (soul),"Судалгаа: Hunt ба бусад, 2018","Research: Hunt et al., 2018","Výzkum: Hunt a kol., 2018",Day tab · 1-minute lesson; My library
+minute-s8-q,1-minute lesson (soul),"Сошиал сүлжээг өдөрт 30 минутаар хязгаарлахад ганцаардал, гуниг багассан.",Limiting social media to 30 minutes a day reduced loneliness and low mood.,Omezení sociálních sítí na 30 minut denně snížilo osamělost a smutek.,Day tab · 1-minute lesson; My library
+minute-s8-b,1-minute lesson (soul),"Бүрэн татгалзах шаардлагагүй, хэмжээг нь барих хангалттай.","You don't have to quit, just keep it in check.","Nemusíš je opustit, stačí je držet v mezích.",Day tab · 1-minute lesson; My library
+minute-s8-t,1-minute lesson (soul),Өнөөдөр сошиал сүлжээг нийт 30 минутаар хязгаарла.,"Today, keep social media to 30 minutes in total.",Dnes omez sociální sítě celkem na 30 minut.,Day tab · 1-minute lesson; My library
+minute-s9-src,1-minute lesson (soul),"Орос, чех зүйр үг",Russian and Czech proverb,Ruské a české přísloví,Day tab · 1-minute lesson; My library
+minute-s9-q,1-minute lesson (soul),Өглөө оройноос ухаантай.,Morning is wiser than evening.,Ráno je moudřejší večera.,Day tab · 1-minute lesson; My library
+minute-s9-b,1-minute lesson (soul),Ядарсан үедээ том шийдвэр гаргахгүй байх нь дээр.,It is better not to make big decisions when you are tired.,"Je lepší nedělat velká rozhodnutí, když jsi unavený.",Day tab · 1-minute lesson; My library
+minute-s9-t,1-minute lesson (soul),Өнөөдөр хэцүү нэг шийдвэрээ маргааш өглөө хүртэл хойшлуул.,"Today, leave one hard decision until tomorrow morning.",Dnes nech jedno těžké rozhodnutí na zítřejší ráno.,Day tab · 1-minute lesson; My library
+minute-s10-src,1-minute lesson (soul),"Судалгаа: Lieberman ба бусад, 2007","Research: Lieberman et al., 2007","Výzkum: Lieberman a kol., 2007",Day tab · 1-minute lesson; My library
+minute-s10-q,1-minute lesson (soul),Мэдрэмжээ үгээр нэрлэх нь түүний хүчийг сулруулдаг.,Putting a feeling into words makes it less intense.,Pojmenovat pocit slovy zmírňuje jeho sílu.,Day tab · 1-minute lesson; My library
+minute-s10-b,1-minute lesson (soul),«Би уурлаж байна» гэж хэлэхэд л тархи тайвширч эхэлдэг.,Just saying “I am angry” helps the brain calm down.,Už jen říct „zlobím se“ pomáhá mozku se uklidnit.,Day tab · 1-minute lesson; My library
+minute-s10-t,1-minute lesson (soul),Өнөөдөр сэтгэл хөдлөх үедээ мэдрэмжээ нэг үгээр нэрлэ.,"Today, when emotions rise, name the feeling in one word.","Dnes, až tě něco rozruší, pojmenuj ten pocit jedním slovem.",Day tab · 1-minute lesson; My library
+minute-s11-src,1-minute lesson (soul),Латин хэлц (Хораци),Latin saying (Horace),Latinské rčení (Horatius),Day tab · 1-minute lesson; My library
+minute-s11-q,1-minute lesson (soul),Өнөөдрийг ашигла.,Seize the day.,Využij dne.,Day tab · 1-minute lesson; My library
+minute-s11-b,1-minute lesson (soul),Өнөөдрийн мөч л бидний мэдэлд байдаг цорын ганц цаг.,The present moment is the only time we really have.,"Přítomná chvíle je jediný čas, který opravdu máme.",Day tab · 1-minute lesson; My library
+minute-s11-t,1-minute lesson (soul),"Өнөөдөр 10 минутыг утасгүй, зөвхөн тухайн мөчид өнгөрүүл.","Today, spend 10 minutes without your phone, just in the moment.","Dnes stráv 10 minut bez telefonu, jen v přítomné chvíli.",Day tab · 1-minute lesson; My library
+minute-s12-src,1-minute lesson (soul),Перс зүйр үг,Persian adage,Perské rčení,Day tab · 1-minute lesson; My library
+minute-s12-q,1-minute lesson (soul),Энэ ч бас өнгөрнө.,This too shall pass.,I to přejde.,Day tab · 1-minute lesson; My library
+minute-s12-b,1-minute lesson (soul),"Хэцүү ч, сайхан ч мөч бүр түр зуурынх.","Every moment, hard or happy, is passing.","Každá chvíle, těžká i šťastná, pomine.",Day tab · 1-minute lesson; My library
+minute-s12-t,1-minute lesson (soul),Өнөөдөр хэцүү мөчид өөртөө «Энэ ч бас өнгөрнө» гэж хэл.,"Today, in a hard moment, tell yourself: “This too shall pass.”",Dnes si v těžké chvíli řekni: „I to přejde.“,Day tab · 1-minute lesson; My library
+minute-r1-src,1-minute lesson (rel),"Судалгаа: Holt-Lunstad ба бусад, 2010","Research: Holt-Lunstad et al., 2010","Výzkum: Holt-Lunstad a kol., 2010",Day tab · 1-minute lesson; My library
+minute-r1-q,1-minute lesson (rel),Хүмүүстэй бат бөх харилцаатай хүмүүс урт наслах магадлал илүү өндөр.,People with strong social ties are more likely to live longer.,Lidé s pevnými vztahy mají větší šanci žít déle.,Day tab · 1-minute lesson; My library
+minute-r1-b,1-minute lesson (rel),148 судалгааны нэгдсэн дүнгээр нөлөө нь тамхинаас татгалзахтай дүйхүйц.,Across 148 studies the effect was comparable to quitting smoking.,Ve 148 studiích byl účinek srovnatelný s přestáním kouřit.,Day tab · 1-minute lesson; My library
+minute-r1-t,1-minute lesson (rel),Өнөөдөр удаан ярилцаагүй нэг найздаа залга.,"Today, call a friend you haven't talked to in a while.","Dnes zavolej kamarádovi, se kterým jsi dlouho nemluvil.",Day tab · 1-minute lesson; My library
+minute-r2-src,1-minute lesson (rel),Африкийн гэж нэрлэгддэг зүйр үг,Often called an African proverb,Přísloví označované jako africké,Day tab · 1-minute lesson; My library
+minute-r2-q,1-minute lesson (rel),"Хурдан явъя гэвэл ганцаараа яв, хол явъя гэвэл хамтдаа яв.","If you want to go fast, go alone; if you want to go far, go together.","Chceš-li jít rychle, jdi sám; chceš-li dojít daleko, jděte spolu.",Day tab · 1-minute lesson; My library
+minute-r2-b,1-minute lesson (rel),Хамт хийх хүнтэй дадал илүү удаан тогтдог.,Habits shared with someone last longer.,Návyky sdílené s někým vydrží déle.,Day tab · 1-minute lesson; My library
+minute-r2-t,1-minute lesson (rel),Өнөөдөр нэг дадлаа хамт хийх хүн ол.,"Today, find someone to do one of your habits with.","Dnes si najdi někoho, s kým budeš dělat jeden návyk.",Day tab · 1-minute lesson; My library
+minute-r3-src,1-minute lesson (rel),"Судалгаа: Hammons, Fiese, 2011","Research: Hammons & Fiese, 2011","Výzkum: Hammons a Fiese, 2011",Day tab · 1-minute lesson; My library
+minute-r3-q,1-minute lesson (rel),Гэр бүлээрээ ойр ойрхон хамт хооллодог хүүхдүүд илүү эрүүл хооллодог.,Children who often eat with their family eat more healthily.,"Děti, které často jedí s rodinou, jedí zdravěji.",Day tab · 1-minute lesson; My library
+minute-r3-b,1-minute lesson (rel),Хамтдаа хооллох нь яриа өрнүүлэх хамгийн энгийн арга.,A shared meal is the simplest way to talk.,Společné jídlo je nejjednodušší příležitost si popovídat.,Day tab · 1-minute lesson; My library
+minute-r3-t,1-minute lesson (rel),Өнөөдөр гэр бүлээрээ утасгүйгээр хамт хооллоорой.,"Today, eat together as a family with phones put away.",Dnes se s rodinou najezte společně a bez telefonů.,Day tab · 1-minute lesson; My library
+minute-r4-src,1-minute lesson (rel),Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,Day tab · 1-minute lesson; My library
+minute-r4-q,1-minute lesson (rel),Эвт шаазгай буга барина.,Magpies that work together can catch a deer.,Svorné straky uloví i jelena.,Day tab · 1-minute lesson; My library
+minute-r4-b,1-minute lesson (rel),Хамтдаа бол ганцаараа хийж чадахгүйг хийнэ.,Together we do what none of us can do alone.,"Společně zvládneme, co by nikdo nezvládl sám.",Day tab · 1-minute lesson; My library
+minute-r4-t,1-minute lesson (rel),Өнөөдөр гэр бүлийнхэнтэйгээ нэг ажлыг хамтдаа хий.,"Today, do one job together with your family.",Dnes udělej jednu práci společně s rodinou.,Day tab · 1-minute lesson; My library
+minute-r5-src,1-minute lesson (rel),"Судалгаа: Lyubomirsky ба бусад, 2005","Research: Lyubomirsky et al., 2005","Výzkum: Lyubomirsky a kol., 2005",Day tab · 1-minute lesson; My library
+minute-r5-q,1-minute lesson (rel),Нэг өдөрт хэдэн сайн үйлс хийсэн хүмүүс илүү аз жаргалтай болсон.,People who did several kind acts in one day became happier.,"Lidé, kteří za jeden den udělali několik laskavostí, byli šťastnější.",Day tab · 1-minute lesson; My library
+minute-r5-b,1-minute lesson (rel),Жижиг тусламж ч хоёр талд хоёуланд нь сайн.,Even small help is good for both sides.,I malá pomoc prospívá oběma stranám.,Day tab · 1-minute lesson; My library
+minute-r5-t,1-minute lesson (rel),Өнөөдөр 3 хүнд жижиг сайн зүйл хий.,"Today, do something small and kind for three people.",Dnes udělej něco malého a laskavého pro tři lidi.,Day tab · 1-minute lesson; My library
+minute-r6-src,1-minute lesson (rel),"Судалгаа: Gottman, 1994","Research: Gottman, 1994","Výzkum: Gottman, 1994",Day tab · 1-minute lesson; My library
+minute-r6-q,1-minute lesson (rel),Бат бөх хосууд нэг сөрөг үг тутамд 5 эерэг үг хэлдэг.,Stable couples have about five positive moments for every negative one.,Stabilní páry mají na každý negativní okamžik asi pět pozitivních.,Day tab · 1-minute lesson; My library
+minute-r6-b,1-minute lesson (rel),"Магтаал, талархал, инээмсэглэл бүгд тооцогдоно.","Praise, thanks and smiles all count.","Počítá se pochvala, poděkování i úsměv.",Day tab · 1-minute lesson; My library
+minute-r6-t,1-minute lesson (rel),"Өнөөдөр ойр дотны хүндээ нэг талархал, нэг магтаал хэл.","Today, give someone close to you one thank-you and one compliment.",Dnes řekni někomu blízkému jedno poděkování a jednu pochvalu.,Day tab · 1-minute lesson; My library
+minute-r7-src,1-minute lesson (rel),Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,Day tab · 1-minute lesson; My library
+minute-r7-q,1-minute lesson (rel),Зуун лан мөнгөнөөс зуун найз дээр.,A hundred friends are better than a hundred coins of silver.,Sto přátel je víc než sto stříbrných.,Day tab · 1-minute lesson; My library
+minute-r7-b,1-minute lesson (rel),"Найрамдлыг мөнгө шиг хуримтлуулж, арчлах хэрэгтэй.","Friendships need saving and looking after, just like money.",Přátelství je třeba střádat a opečovávat stejně jako peníze.,Day tab · 1-minute lesson; My library
+minute-r7-t,1-minute lesson (rel),Өнөөдөр хуучин найздаа захидал бич.,"Today, write a message to an old friend.",Dnes napiš zprávu starému kamarádovi.,Day tab · 1-minute lesson; My library
+minute-r8-src,1-minute lesson (rel),"Судалгаа: Logan ба бусад, 2019","Research: Logan et al., 2019","Výzkum: Logan a kol., 2019",Day tab · 1-minute lesson; My library
+minute-r8-q,1-minute lesson (rel),Өдөр бүр нэг ном уншиж өгдөг хүүхэд 5 нас хүртлээ ойролцоогоор 290 000 үг илүү сонсдог.,"A child read one book a day hears about 290,000 more words by age five.","Dítě, kterému se denně přečte jedna knížka, uslyší do pěti let asi o 290 000 slov víc.",Day tab · 1-minute lesson; My library
+minute-r8-b,1-minute lesson (rel),"Уншиж өгөх нь хэл, ойр дотно харилцааг хоёуланг нь хөгжүүлдэг.",Reading aloud builds both language and closeness.,Předčítání rozvíjí řeč i blízkost.,Day tab · 1-minute lesson; My library
+minute-r8-t,1-minute lesson (rel),Өнөөдөр хүүхэд эсвэл дүүдээ 10 минут ном уншиж өг.,"Today, read to a child for 10 minutes.",Dnes předčítej 10 minut dítěti.,Day tab · 1-minute lesson; My library
+minute-r9-src,1-minute lesson (rel),Японы хэлц,Japanese saying,Japonské rčení,Day tab · 1-minute lesson; My library
+minute-r9-q,1-minute lesson (rel),Ичиго ичиэ: уулзалт бүр ганцхан удаа тохиодог.,Ichi-go ichi-e: every meeting happens only once.,Ičigo ičie: každé setkání se odehraje jen jednou.,Day tab · 1-minute lesson; My library
+minute-r9-b,1-minute lesson (rel),Тиймээс хүнтэй уулзахдаа бүрэн анхаар.,So give the person in front of you your full attention.,Proto věnuj člověku před sebou plnou pozornost.,Day tab · 1-minute lesson; My library
+minute-r9-t,1-minute lesson (rel),Өнөөдөр нэг ярианд утсаа халаасандаа хийгээд бүрэн анхаар.,"Today, keep your phone in your pocket and give one conversation your full attention.",Dnes při jednom rozhovoru nech telefon v kapse a plně se soustřeď.,Day tab · 1-minute lesson; My library
+minute-r10-src,1-minute lesson (rel),"Судалгаа: Algoe ба бусад, 2010","Research: Algoe et al., 2010","Výzkum: Algoe a kol., 2010",Day tab · 1-minute lesson; My library
+minute-r10-q,1-minute lesson (rel),Хайртай хүндээ талархлаа илэрхийлэх нь харилцааг бэхжүүлдэг.,Showing gratitude to your partner strengthens the relationship.,Vyjádřit vděčnost partnerovi posiluje vztah.,Day tab · 1-minute lesson; My library
+minute-r10-b,1-minute lesson (rel),Юунд талархаж байгаагаа тодорхой хэлэх нь илүү нөлөөтэй.,Saying exactly what you are thankful for works best.,"Nejlépe funguje říct přesně, za co jsi vděčný.",Day tab · 1-minute lesson; My library
+minute-r10-t,1-minute lesson (rel),Өнөөдөр нэг хүнд яг юунд нь талархаж байгаагаа хэл.,"Today, tell someone exactly what you are grateful to them for.","Dnes řekni někomu, za co přesně jsi mu vděčný.",Day tab · 1-minute lesson; My library
+minute-r11-src,1-minute lesson (rel),Испани зүйр үг,Spanish proverb,Španělské přísloví,Day tab · 1-minute lesson; My library
+minute-r11-q,1-minute lesson (rel),Хэнтэй нөхөрлөдгөө хэлвэл чамайг хэн болохыг хэлье.,"Tell me who you spend time with, and I will tell you who you are.","Řekni mi, s kým se stýkáš, a já ti řeknu, kdo jsi.",Day tab · 1-minute lesson; My library
+minute-r11-b,1-minute lesson (rel),"Эргэн тойрны хүмүүс дадал, зан төлөвт нөлөөлдөг.",The people around you shape your habits.,Lidé kolem tebe ovlivňují tvé návyky.,Day tab · 1-minute lesson; My library
+minute-r11-t,1-minute lesson (rel),Өнөөдөр чамайг урамшуулдаг нэг хүнтэй цаг өнгөрүүл.,"Today, spend time with someone who inspires you.","Dnes stráv čas s někým, kdo tě inspiruje.",Day tab · 1-minute lesson; My library
+minute-r12-src,1-minute lesson (rel),Англи зүйр үг,English proverb,Anglické přísloví,Day tab · 1-minute lesson; My library
+minute-r12-q,1-minute lesson (rel),Хэцүүд туслах найз жинхэнэ найз.,A friend in need is a friend indeed.,V nouzi poznáš přítele.,Day tab · 1-minute lesson; My library
+minute-r12-b,1-minute lesson (rel),"Тусламж хүсэх ч, тусламж үзүүлэх ч харилцааг гүнзгийрүүлдэг.",Asking for help and giving it both deepen a friendship.,Požádat o pomoc i pomoci druhým prohlubuje přátelství.,Day tab · 1-minute lesson; My library
+minute-r12-t,1-minute lesson (rel),Өнөөдөр тусламж хэрэгтэй нэг хүнд жижиг тус хүргэ.,"Today, give a small hand to someone who needs it.","Dnes trochu pomoz někomu, kdo to potřebuje.",Day tab · 1-minute lesson; My library
+minute-w1-src,1-minute lesson (work),Чех зүйр үг,Czech proverb,České přísloví,Day tab · 1-minute lesson; My library
+minute-w1-q,1-minute lesson (work),Хөдөлмөргүйгээр бялуу байхгүй.,"No work, no cake.",Bez práce nejsou koláče.,Day tab · 1-minute lesson; My library
+minute-w1-b,1-minute lesson (work),Хойшлуулсан ажил хүлээх тусам хүндэрдэг.,A postponed task feels heavier the longer it waits.,Odkládaná práce s každým dnem víc tíží.,Day tab · 1-minute lesson; My library
+minute-w1-t,1-minute lesson (work),Өнөөдөр хойшлуулсан нэг ажлаа 15 минут хий.,"Today, give a postponed task 15 minutes.",Dnes věnuj 15 minut jedné odkládané práci.,Day tab · 1-minute lesson; My library
+minute-w2-src,1-minute lesson (work),"Ажиглалт: C. N. Parkinson, 1955","Observation: C. N. Parkinson, 1955","Postřeh: C. N. Parkinson, 1955",Day tab · 1-minute lesson; My library
+minute-w2-q,1-minute lesson (work),Ажил өөрт нь өгсөн хугацааг бүхэлд нь дүүргэж сунадаг.,Work expands to fill the time available for it.,"Práce se roztáhne tak, aby vyplnila čas, který na ni máme.",Day tab · 1-minute lesson; My library
+minute-w2-b,1-minute lesson (work),"Богино, тодорхой хугацаа анхаарлыг төвлөрүүлдэг.","A short, clear deadline helps you focus.",Krátký a jasný termín pomáhá se soustředit.,Day tab · 1-minute lesson; My library
+minute-w2-t,1-minute lesson (work),"Өнөөдөр нэг ажилд хугацаа тогтоож, таймер тавь.","Today, set a time limit for one task and start a timer.",Dnes si na jeden úkol stanov časový limit a spusť časovač.,Day tab · 1-minute lesson; My library
+minute-w3-src,1-minute lesson (work),Турк зүйр үг,Turkish proverb,Turecké přísloví,Day tab · 1-minute lesson; My library
+minute-w3-q,1-minute lesson (work),Дуслаар дуслаар нуур болно.,"Drop by drop, a lake is formed.",Kapka po kapce vznikne jezero.,Day tab · 1-minute lesson; My library
+minute-w3-b,1-minute lesson (work),Тогтмол бага хэмжээний хадгаламж том дүн болдог.,Small regular savings grow into large sums.,Malé pravidelné úspory narostou ve velkou částku.,Day tab · 1-minute lesson; My library
+minute-w3-t,1-minute lesson (work),Өнөөдөр бага ч гэсэн мөнгө хадгаламж руугаа шилжүүл.,"Today, move a small amount into your savings.",Dnes převeď malou částku na spoření.,Day tab · 1-minute lesson; My library
+minute-w4-src,1-minute lesson (work),Санхүүгийн түгээмэл зөвлөмж,Common financial advice,Běžná finanční rada,Day tab · 1-minute lesson; My library
+minute-w4-q,1-minute lesson (work),Онцгой үеийн нөөц сан 3–6 сарын зардалтай тэнцүү байх нь зүйтэй.,An emergency fund should cover 3 to 6 months of expenses.,Finanční rezerva by měla pokrýt 3 až 6 měsíců výdajů.,Day tab · 1-minute lesson; My library
+minute-w4-b,1-minute lesson (work),Нөөц байхад гэнэтийн зардал зээл болж хувирахгүй.,"With a reserve, a sudden cost doesn't turn into a loan.",S rezervou se nečekaný výdaj nezmění v dluh.,Day tab · 1-minute lesson; My library
+minute-w4-t,1-minute lesson (work),Өнөөдөр сарын үндсэн зардлаа тооцоол.,"Today, work out your basic monthly costs.",Dnes si spočítej své základní měsíční výdaje.,Day tab · 1-minute lesson; My library
+minute-w5-src,1-minute lesson (work),72-ын дүрэм,The rule of 72,Pravidlo 72,Day tab · 1-minute lesson; My library
+minute-w5-q,1-minute lesson (work),72-ыг жилийн хүүд хуваавал мөнгө хэдэн жилд хоёр дахин өсөхийг ойролцоогоор гаргана.,Divide 72 by the yearly interest rate to see roughly how many years it takes money to double.,"Vyděl 72 roční úrokovou sazbou a zhruba zjistíš, za kolik let se peníze zdvojnásobí.",Day tab · 1-minute lesson; My library
+minute-w5-b,1-minute lesson (work),Жилийн 6 хувьтай бол ойролцоогоор 12 жил.,At 6% a year that is about 12 years.,Při 6 % ročně je to asi 12 let.,Day tab · 1-minute lesson; My library
+minute-w5-t,1-minute lesson (work),Өнөөдөр хадгаламжийнхаа хүүг шалга.,"Today, check the interest rate on your savings.",Dnes si zkontroluj úrok na svém spoření.,Day tab · 1-minute lesson; My library
+minute-w6-src,1-minute lesson (work),Франц зүйр үг,French proverb,Francouzské přísloví,Day tab · 1-minute lesson; My library
+minute-w6-q,1-minute lesson (work),Бага багаар шувуу үүрээ засна.,"Little by little, the bird builds its nest.","Pomalu, ale jistě si pták postaví hnízdo.",Day tab · 1-minute lesson; My library
+minute-w6-b,1-minute lesson (work),Том зорилгыг жижиг алхмуудад хуваахад эхлэхэд амар.,Splitting a big goal into small steps makes it easier to start.,Rozdělit velký cíl na malé kroky usnadní začátek.,Day tab · 1-minute lesson; My library
+minute-w6-t,1-minute lesson (work),Өнөөдөр том зорилгоо 3 жижиг алхам болгож бич.,"Today, break a big goal into three small steps.",Dnes rozděl jeden velký cíl na tři malé kroky.,Day tab · 1-minute lesson; My library
+minute-w7-src,1-minute lesson (work),"Судалгаа: Scullin ба бусад, 2018","Research: Scullin et al., 2018","Výzkum: Scullin a kol., 2018",Day tab · 1-minute lesson; My library
+minute-w7-q,1-minute lesson (work),Унтахын өмнө маргаашийн хийх ажлуудаа бичсэн хүмүүс илүү хурдан унтсан.,People who wrote tomorrow's to-do list before bed fell asleep faster.,"Lidé, kteří si před spaním napsali úkoly na zítřek, rychleji usnuli.",Day tab · 1-minute lesson; My library
+minute-w7-b,1-minute lesson (work),"Бичсэн зүйл толгойноос гарч, тархи амардаг.","Once it is on paper, your mind can rest.","Co je na papíře, nemusí se držet v hlavě.",Day tab · 1-minute lesson; My library
+minute-w7-t,1-minute lesson (work),Өнөөдөр унтахын өмнө маргааш хийх 3 ажлаа бич.,"Today, before bed, write down three tasks for tomorrow.",Dnes si před spaním napiš tři úkoly na zítřek.,Day tab · 1-minute lesson; My library
+minute-w8-src,1-minute lesson (work),Монгол зүйр үг,Mongolian proverb,Mongolské přísloví,Day tab · 1-minute lesson; My library
+minute-w8-q,1-minute lesson (work),Ажил хийвэл ам тосдоно.,"Work, and your mouth will taste butter.","Kdo pracuje, ten se dobře nají.",Day tab · 1-minute lesson; My library
+minute-w8-b,1-minute lesson (work),Хамгийн чухал ажлаа өдрийн эхэнд хийх нь хамгийн үр дүнтэй.,Doing the most important task early in the day works best.,Nejlepší je pustit se do nejdůležitějšího úkolu hned zrána.,Day tab · 1-minute lesson; My library
+minute-w8-t,1-minute lesson (work),Өнөөдөр хамгийн чухал нэг ажлаа өглөө эхлүүл.,"Today, start your most important task in the morning.",Dnes začni nejdůležitější úkol hned ráno.,Day tab · 1-minute lesson; My library
+minute-w9-src,1-minute lesson (work),"Судалгаа: Buehler, Griffin, Ross, 1994","Research: Buehler, Griffin & Ross, 1994","Výzkum: Buehler, Griffin a Ross, 1994",Day tab · 1-minute lesson; My library
+minute-w9-q,1-minute lesson (work),Хүмүүс ажил хэр удаан үргэлжлэхийг байнга дутуу тооцдог.,People keep underestimating how long tasks will take.,"Lidé neustále podceňují, jak dlouho jim úkoly zaberou.",Day tab · 1-minute lesson; My library
+minute-w9-b,1-minute lesson (work),Үүнийг «төлөвлөлтийн алдаа» гэдэг.,This is called the planning fallacy.,Říká se tomu klam plánování.,Day tab · 1-minute lesson; My library
+minute-w9-t,1-minute lesson (work),Өнөөдөр нэг ажлын хугацааг тооцоод түүнийгээ 1.5-аар үржүүл.,"Today, estimate how long one task will take and multiply it by 1.5.","Dnes odhadni, jak dlouho ti zabere jeden úkol, a vynásob to 1,5.",Day tab · 1-minute lesson; My library
+minute-w10-src,1-minute lesson (work),Свахили зүйр үг,Swahili proverb,Svahilské přísloví,Day tab · 1-minute lesson; My library
+minute-w10-q,1-minute lesson (work),Бага багаар хэмжүүр дүүрнэ.,Little by little fills the measure.,Pomalu se i miska naplní.,Day tab · 1-minute lesson; My library
+minute-w10-b,1-minute lesson (work),Зардлаа багасгах нь орлогоо нэмэхтэй адил үр дүнтэй.,Cutting costs works as well as earning more.,Snížit výdaje funguje stejně dobře jako vydělat víc.,Day tab · 1-minute lesson; My library
+minute-w10-t,1-minute lesson (work),Өнөөдөр хэрэггүй нэг захиалгаа цуцал эсвэл нэг зардлаа хас.,"Today, cancel one subscription you don't need or cut one expense.",Dnes zruš jedno zbytečné předplatné nebo škrtni jeden výdaj.,Day tab · 1-minute lesson; My library
+minute-w11-src,1-minute lesson (work),"Судалгаа: Albulescu ба бусад, 2022","Research: Albulescu et al., 2022","Výzkum: Albulescu a kol., 2022",Day tab · 1-minute lesson; My library
+minute-w11-q,1-minute lesson (work),"Ажлын хооронд богино завсарлага авах нь ядаргааг бууруулж, эрч хүч нэмдэг.",Short breaks during work reduce fatigue and boost energy.,Krátké přestávky při práci snižují únavu a dodávají energii.,Day tab · 1-minute lesson; My library
+minute-w11-b,1-minute lesson (work),10 минутаас бага завсарлага ч нөлөөтэй.,Even breaks of under 10 minutes help.,Pomáhají i přestávky kratší než 10 minut.,Day tab · 1-minute lesson; My library
+minute-w11-t,1-minute lesson (work),Өнөөдөр 50 минут ажиллаад 5–10 минут амар.,"Today, after 50 minutes of work, rest for 5 to 10 minutes.",Dnes po 50 minutách práce odpočívej 5 až 10 minut.,Day tab · 1-minute lesson; My library
+minute-w12-src,1-minute lesson (work),"Бенжамин Франклин, 1748","Benjamin Franklin, 1748","Benjamin Franklin, 1748",Day tab · 1-minute lesson; My library
+minute-w12-q,1-minute lesson (work),Цаг бол мөнгө.,Time is money.,Čas jsou peníze.,Day tab · 1-minute lesson; My library
+minute-w12-b,1-minute lesson (work),Цаг хаашаа урсаж байгааг мэдэх нь түүнийг удирдахын эхлэл.,Knowing where your time goes is the first step to managing it.,"Vědět, kam čas mizí, je první krok k jeho řízení.",Day tab · 1-minute lesson; My library
+minute-w12-t,1-minute lesson (work),Өнөөдөр цаг их иддэг нэг зүйлээ 15 минутаар багасга.,"Today, cut 15 minutes from one thing that eats your time.","Dnes uber 15 minut z jedné věci, která ti bere čas.",Day tab · 1-minute lesson; My library
 cat-lang,library category,Хэл сурах,Languages,Jazyky,Habit library
 cat-body,library category,Эрүүл бие,Healthy body,Zdravé tělo,Habit library
 cat-mind,library category,Оюун ухаан,Mind,Mysl,Habit library

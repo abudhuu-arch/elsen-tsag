@@ -409,6 +409,15 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .lesson{background:linear-gradient(180deg,rgba(227,178,107,.08),rgba(227,178,107,.02));border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:4px 0 6px;text-align:center}
 .lesson .lk{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
 .lesson .lt{font-size:15px;line-height:1.45;color:var(--ink);margin-top:4px}
+.minbtn{margin-top:8px;background:none;border:1px solid var(--line);color:var(--sand3);border-radius:10px;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+.minute{text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.minute .mp{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.minute .mq{font-family:"Cormorant Garamond",serif;font-size:19px;line-height:1.35;color:var(--sand3);margin:6px 0 2px}
+.minute .ms{font-size:12px;color:var(--dim)}
+.minute .mb{font-size:14px;line-height:1.5;color:var(--ink);margin:8px 0}
+.minute .mt{font-size:14px;line-height:1.45;color:var(--ink);background:rgba(227,178,107,.08);border-radius:10px;padding:8px 10px}
+.minute .mrow{display:flex;gap:8px;margin-top:10px}.minute .mrow .btn{flex:1;padding:9px;font-size:13px}
+.mine .li{display:block}.mine .q{color:var(--ink)}.mine .s{font-size:12px;color:var(--dim);margin-top:2px}
 .lesson[data-kind=p] .lt,.lesson[data-kind=s] .lt{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;color:var(--sand3)}
 .onb{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 60% at 50% 0%,#2a2018 0%,var(--bg) 60%);overflow:auto;overscroll-behavior:contain}
 .onbin{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
@@ -492,7 +501,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </header>
 
   <div class="view on" id="v-day">
-  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div></div>
+  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div>
+    <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div></div>
   <div class="hero">
     <div class="hg" id="hg" aria-hidden="true">
     <svg class="ring" viewBox="0 0 300 300">
@@ -776,7 +786,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 <div class="sheet" id="lib">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="libTitle">
     <h3 id="libTitle" tabindex="-1">Дадлын сан</h3>
-    <div class="tabseg" id="libTabs" role="tablist"><button data-t="habits" role="tab">📚 Дадлын сан</button><button data-t="chal" role="tab">🏁 30 хоногийн сорилт</button></div>
+    <div class="tabseg" id="libTabs" role="tablist"><button data-t="habits" role="tab">📚 Дадлын сан</button><button data-t="chal" role="tab">🏁 30 хоногийн сорилт</button><button data-t="mine" role="tab">📖 Миний сан</button></div>
     <div id="libBody"></div>
     <button class="btn" id="libClose">Хаах</button>
   </div>
@@ -832,7 +842,7 @@ cfg.onboarded=!FIRST_RUN;
    Mongolian text is the key; i18n.js gives [English, Čeština] for it. Missing → the Mongolian stays,
    so index.html alone (no i18n.js) still works in Mongolian. "{n}" parts are filled from `v`;
    "one|many" (English) and "one|few|many" (Czech) forms are chosen by v.n. */
-const I18=typeof I18N!=="undefined"?I18N:{langs:{},ui:{},lessons:[],cats:[],library:[],challenges:[]};
+const I18=typeof I18N!=="undefined"?{pillars:{},minute:[],...I18N}:{langs:{},ui:{},lessons:[],cats:[],library:[],challenges:[],pillars:{},minute:[]};
 const LI=()=>Math.max(0,LANGS.indexOf(cfg.lang));
 const tx=a=>Array.isArray(a)?(a[LI()]||a[0]):String(a??"");
 const PLURAL=["mn","en","cs"].map(l=>{try{return new Intl.PluralRules(l)}catch(e){return {select:n=>n===1?"one":"other"}}});
@@ -2719,7 +2729,7 @@ $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{
 renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
-const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini"];
+const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute"];
 function backupData(){
   const data={};
   DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});
@@ -2850,7 +2860,42 @@ function lessonOf(k){const L=I18.lessons; return L.length?L[daysBetween(k.slice(
 function renderLesson(){
   const it=lessonOf(dayKey(new Date())), box=$("lesson"); box.hidden=!it; if(!it) return;
   box.dataset.kind=it[0]; $("lessonK").textContent=T("Өдрийн сургамж")+" · "+T(LESSON_KIND[it[0]]); $("lessonT").textContent=tx(it.slice(1));
+  renderMinute();
 }
+/* ---------- 1-minute lesson (BUD-72): 5 pillars in turn, the person's own areas more often; read ones go to "My library" ---------- */
+const PILLARS=["body","mind","soul","rel","work"];
+const CAT_PILLAR={lang:"mind",mind:"mind",body:"body",calm:"soul",family:"rel",money:"work"};
+let minute=store.get("elsen_minute",{});
+if(!isObj(minute)) minute={}; if(!isObj(minute.read)) minute.read={};
+for(const id in minute.read) if(!isKey(minute.read[id])) delete minute.read[id];
+let minuteOpen=false;
+// Pillars of the areas the person's habits come from (library habits know their area)
+function minutePrefs(){const p=new Set(); cfg.tasks.forEach(t=>{const it=t.lib&&I18.library.find(x=>x.id===t.lib); if(it&&CAT_PILLAR[it.cat]) p.add(CAT_PILLAR[it.cat])});
+  return PILLARS.filter(x=>p.has(x))}
+function pillarFor(k){const d=daysBetween("2026-01-01",k), P=minutePrefs();
+  return P.length&&d%2===0?P[Math.floor(d/2)%P.length]:PILLARS[((d%5)+5)%5]}   // every other day one of the person's own areas
+function minuteOf(k){
+  const L=I18.minute; if(!L.length) return null;
+  const todays=L.find(x=>minute.read[x.id]===k); if(todays) return todays;         // read today: it stays today's lesson
+  const p=pillarFor(k), list=L.filter(x=>x.p===p);
+  return list.find(x=>!minute.read[x.id])||L.find(x=>!minute.read[x.id])||list[((daysBetween("2026-01-01",k)%list.length)+list.length)%list.length];
+}
+function renderMinute(){
+  const k=dayKey(new Date()), m=minuteOf(k), btn=$("minBtn"), box=$("minute");
+  btn.hidden=!m; if(!m){box.hidden=true; return}
+  btn.setAttribute("aria-expanded",String(minuteOpen)); box.hidden=!minuteOpen;
+  btn.textContent=(minuteOpen?"▴ ":"⏱ ")+T("1 минутын сургамж");
+  if(!minuteOpen) return;
+  const pl=I18.pillars[m.p]||{}, read=!!minute.read[m.id], n=Object.keys(minute.read).length;
+  box.innerHTML=`<div class="mp"></div><div class="mq"></div><div class="ms"></div><div class="mb"></div><div class="mt"></div><div class="mrow"><button class="btn primary" id="minRead"></button><button class="btn" id="minMine"></button></div>`;
+  box.querySelector(".mp").textContent=`${pl.icon||""} ${tx(pl.name||["","",""])} · ${tx(pl.about||["","",""])}`;
+  box.querySelector(".mq").textContent=tx(m.q); box.querySelector(".ms").textContent="— "+tx(m.src);
+  box.querySelector(".mb").textContent=tx(m.b); box.querySelector(".mt").textContent=tx(m.t);
+  const r=$("minRead"); r.textContent=read?T("✓ Миний санд хадгалсан"):T("✓ Уншлаа"); r.disabled=read;
+  r.onclick=()=>{minute.read[m.id]=k; store.set("elsen_minute",minute); buzz(12); renderMinute()};
+  $("minMine").textContent=T("📖 Миний сан ({n})",{n}); $("minMine").onclick=()=>openLib("mine");
+}
+$("minBtn").onclick=()=>{minuteOpen=!minuteOpen; renderMinute()};
 const doseText=(d,unit)=>!d?"":d[0]===d[1]?`${d[0]} ${unit}`:`${d[0]} → ${d[1]} ${unit} · ${T("7 хоног тутам")} +${d[2]}`;
 let libTab="habits", libCat=null, libY=0;
 function openLib(tab){
@@ -2894,6 +2939,15 @@ function renderLib(){
       box.appendChild(libRow("",tx(it.name),[doseText(it.dose,tx(it.unit)),f].filter(Boolean).join(" · "),T(have?"✓ Нэмсэн":"+ Нэмэх"),have,()=>addFromLib(it),
         have?`${tx(it.name)}: ${T("нэмсэн")}`:`${T("Нэмэх")}: ${tx(it.name)}`));
     });
+  } else if(libTab==="mine"){
+    const read=I18.minute.filter(x=>minute.read[x.id]).sort((a,b)=>minute.read[b.id].localeCompare(minute.read[a.id]));
+    const w=document.createElement("div"); w.className="mine";
+    if(!read.length){const e=document.createElement("div"); e.className="empty"; e.textContent=T("Уншсан сургамж энд хадгалагдана. Өдөр таб дээрх «1 минутын сургамж»-аас эхлээрэй."); w.appendChild(e)}
+    read.forEach(m=>{const pl=I18.pillars[m.p]||{}, r=document.createElement("div"); r.className="li";
+      r.innerHTML=`<div class="q"></div><div class="s"></div><div class="s"></div>`;
+      r.querySelector(".q").textContent=`${pl.icon||""} ${tx(m.q)}`; r.querySelector(".s").textContent=`— ${tx(m.src)} · ${fmtMD(dayDate(minute.read[m.id]))}`;
+      r.querySelectorAll(".s")[1].textContent=tx(m.t); w.appendChild(r)});
+    box.appendChild(w);
   } else {
     I18.challenges.forEach(c=>{
       const on=chal.cur&&chal.cur.id===c.id;
