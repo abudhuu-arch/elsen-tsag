@@ -20,7 +20,9 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
         CAPPluginMethod(name: "say", returnType: CAPPluginReturnPromise)
     ]
 
-    private let engine = AVAudioEngine()
+    /// Made fresh for every listening, after the session is in record mode (BUD-92): one made earlier keeps a
+    /// 0 Hz input format and installTap then aborts the app.
+    private var engine: AVAudioEngine?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var pending: CAPPluginCall?
@@ -139,7 +141,7 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
 
     @objc func stop(_ call: CAPPluginCall) {
         request?.endAudio()
-        if engine.isRunning { engine.stop(); engine.inputNode.removeTap(onBus: 0) }
+        if let e = engine, e.isRunning { e.stop(); e.inputNode.removeTap(onBus: 0) }
         call.resolve()
     }
 
@@ -157,11 +159,17 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
         req.shouldReportPartialResults = true
         if rec.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
         request = req
-        let input = engine.inputNode
+        let eng = AVAudioEngine()
+        engine = eng
+        let input = eng.inputNode
+        let format = input.outputFormat(forBus: 0)
+        Self.logAudio("listen format=\(format.sampleRate)Hz/\(format.channelCount)ch")
+        // no usable microphone (in a call, taken by another app…): give back nothing instead of crashing
+        guard format.sampleRate > 0, format.channelCount > 0 else { finish(); return }
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in req.append(buffer) }
-        engine.prepare()
-        do { try engine.start() } catch { finish(); return }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in req.append(buffer) }
+        eng.prepare()
+        do { try eng.start() } catch { print("ElsenAudio engine start failed: \(error)"); finish(); return }
         task = rec.recognitionTask(with: req) { [weak self] result, error in
             guard let self = self else { return }
             if let r = result {
@@ -199,8 +207,8 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
 
     private func teardown() {
         silence?.cancel(); silence = nil
-        if engine.isRunning { engine.stop() }
-        engine.inputNode.removeTap(onBus: 0)
+        if let e = engine { if e.isRunning { e.stop() }; e.inputNode.removeTap(onBus: 0) }
+        engine = nil
         request?.endAudio(); request = nil
         task?.cancel(); task = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
