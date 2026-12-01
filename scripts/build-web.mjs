@@ -22,7 +22,7 @@ import { existsSync } from "node:fs";
 // (a new plugin, a new method). Phones with an older app then wait for the App Store / Xcode update.
 // 1: WidgetBridge, Speech, LiveUpdate.
 export const MIN_NATIVE = 1;
-export const WEB_FILES = ["index.html", "i18n.js", "words.js", "native.js", "manifest.json", "icons", "fonts"];
+export const WEB_FILES = ["index.html", "i18n.js", "words.js", "native.js", "manifest.json", "icons", "fonts", "lib"];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 

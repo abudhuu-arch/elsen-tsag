@@ -1,9 +1,9 @@
 {
- "version": "23e727dd1427",
+ "version": "19f41c11e1fe",
  "minNative": 1,
  "files": {
-  "index.html": "648b20cf1aeddeb610868db005c3d6d9b262abecc2cfcbe14f12c3049776a0b8",
-  "i18n.js": "418653b6dc600a5436b46aae2ba593fb1c9688507d4d066fdafa885a5ca46b2e",
+  "index.html": "d10cbe293e81fff2e78610910d4f37dabdeea5c57da7ff3d876b32113d2e715b",
+  "i18n.js": "de61a02afdda6b694d25f5cbe314906dd25f79baa04b85deeef96f07c1a8c8c9",
   "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
   "native.js": "0ecb4fbe3416f7f89ce6a151e07fe16c79776b13bb68dea743e30d9b46d95293",
   "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",
@@ -21,6 +21,8 @@
   "fonts/fonts.css": "75dd0feb1190a05977571828e5b0194acf5b2fa5ef1e7d0769902d21b15ea122",
   "fonts/manrope-cyrillic-ext.woff2": "347c589d57130c68f9829c2cd24969eed590328078ff921ca6000a56e5a2cc84",
   "fonts/manrope-cyrillic.woff2": "93bef303b8220d2f59dbe8db119891c9f38d94f48a26d373c28256fb2b50cba7",
-  "fonts/manrope-latin.woff2": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+  "fonts/manrope-latin.woff2": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f",
+  "lib/satellite.LICENSE.md": "1432ff8b94b91db9f242d908e09f2ecb1a0804a03f76ba844cf052c7bb614d9e",
+  "lib/satellite.min.js": "d34a305a6f942c846b30aa95f9aa78b490b74a74f34ab9ccfcfc4fe01e7baa1c"
  }
 }

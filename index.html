@@ -876,6 +876,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🛰 ISS дээгүүр нисэхэд мэдэгдэх <small class="hint" id="issHint"></small></span><input type="checkbox" id="issOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
@@ -1582,6 +1583,79 @@ function renderMoonFact(m){
   e.hidden=!k; if(k) e.textContent=T(MOON_FACTS[k]);
 }
 $("moonBtn").onclick=moonInfo;
+
+/* ---------- the ISS over you (BUD-98): "Look up!" ----------
+   Off unless turned on in Settings. Then, at most once a day, the station's orbit (TLE) comes from CelesTrak:
+   only that file is asked for, the location is never sent. lib/satellite.min.js (SGP4, MIT, loaded only now) works
+   out the next 3 days on the phone, for the sun clock's place. A pass counts when it can be seen: the person's sky
+   is dark or in twilight (sun below -6°), the station is in sunlight and at least 10° up. A notice comes 2 minutes
+   before (iOS: scheduled with the system, so it arrives with the app closed). Without internet the last orbit is
+   used for up to 3 days. */
+const ISS_URL="https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE";
+cfg.iss=cfg.iss===true;
+let iss=store.get("elsen_iss",{}); if(!isObj(iss)) iss={};
+const tleOk=a=>Array.isArray(a)&&a.length===2&&/^1 25544U.{60}\d$/.test(a[0])&&/^2 25544 .{60}\d$/.test(a[1]);   // 69 characters each
+if(!tleOk(iss.tle)) iss={};
+let issPasses=[], issBusy=false, issErr="";
+const ISS_FROM=[["хойдоос","зүүн хойдоос","зүүнээс","зүүн өмнөдөөс","өмнөдөөс","баруун өмнөдөөс","баруунаас","баруун хойдоос"],
+  ["the north","the north-east","the east","the south-east","the south","the south-west","the west","the north-west"],
+  ["severu","severovýchodu","východu","jihovýchodu","jihu","jihozápadu","západu","severozápadu"]];
+const ISS_TO=[["хойд","зүүн хойд","зүүн","зүүн өмнөд","өмнөд","баруун өмнөд","баруун","баруун хойд"],ISS_FROM[1],ISS_FROM[2]];
+const compass=(az,tbl)=>tbl[LI()][Math.round(((az/RAD)%360+360)%360/45)%8];
+function loadSat(){ return window.satellite?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script"); s.src="lib/satellite.min.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s)}) }
+// orbit file: once a day when online; kept and used for 3 days
+async function issFetch(){
+  if(iss.at&&Date.now()-Date.parse(iss.at)<20*3600000) return;
+  try{ const r=await fetch(ISS_URL,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"}); if(!r.ok) throw 0;
+    const l=(await r.text()).split(/\r?\n/).map(x=>x.trimEnd()).filter(x=>/^[12] 25544/.test(x));
+    if(tleOk(l)){ iss={tle:l,at:new Date().toISOString()}; store.set("elsen_iss",iss) } }catch(e){ /* offline: the kept one */ }
+}
+// visible passes in [from, from+days): [{start, end, max (°), az0, az1}]
+function issPredict(from,days,lat,lon){
+  const S=window.satellite, rec=S.twoline2satrec(iss.tle[0],iss.tle[1]), obs={latitude:lat*RAD,longitude:lon*RAD,height:0.2};
+  const out=[]; let cur=null;
+  const look=t=>{ const d=new Date(t), pv=S.propagate(rec,d); if(!pv||!pv.position) return null;
+    const g=S.gstime(d), la=S.ecfToLookAngles(obs,S.eciToEcf(pv.position,g)); return {la,pos:pv.position,d,g} };
+  for(let t=+from;t<+from+days*86400000;t+=30000){
+    const L=look(t); const up=L&&L.la.elevation>=10*RAD;
+    let seen=false;
+    if(up){ const sp=S.sunPos(S.jday(L.d)), r=sp.rsun, AU=149597870.7;
+      const sunLa=S.ecfToLookAngles(obs,S.eciToEcf({x:r.x*AU,y:r.y*AU,z:r.z*AU},L.g));
+      seen=sunLa.elevation<-6*RAD&&S.shadowFraction(r,L.pos)<0.5 }
+    if(seen){ if(!cur) cur={start:new Date(t),max:0,az0:L.la.azimuth}; cur.end=new Date(t); cur.az1=L.la.azimuth; cur.max=Math.max(cur.max,L.la.elevation/RAD) }
+    else if(cur){ out.push(cur); cur=null }
+  }
+  if(cur) out.push(cur);
+  return out.filter(p=>p.end-p.start>=30000).map(p=>({...p,max:Math.round(p.max)}));
+}
+async function issUpdate(){
+  if(!cfg.iss||issBusy) return; issBusy=true; issErr="";
+  try{
+    await issFetch();
+    const p=sunPlace()||{rough:true};
+    if(p.rough){ issPasses=[]; issErr="place" }
+    else if(!iss.tle||Date.now()-Date.parse(iss.at)>3*86400000){ issPasses=[]; issErr="old" }
+    else { await loadSat(); issPasses=issPredict(new Date(),3,p.lat,p.lon) }
+  }catch(e){ issPasses=[]; issErr="old" }
+  issBusy=false; renderIss(); nativePlan();
+}
+const issText=p=>T("2 минутын дараа ISS {a} {b} тийш нисэнэ. Тэнгэр рүү хар!",{a:compass(p.az0,ISS_FROM),b:compass(p.az1,ISS_TO)});
+function renderIss(){
+  const h=$("issHint"); if(!h) return;
+  if(!cfg.iss){ h.textContent=T("Анхнаасаа унтраалттай. Асаавал станцын тойрог замыг өдөрт нэг удаа CelesTrak-аас татна, байршил илгээгдэхгүй."); return }
+  const next=issPasses.find(p=>p.end>Date.now()), fd=d=>`${fmtMD(d)} ${fmtHM(pad(d.getHours())+":"+pad(d.getMinutes()))}`;
+  h.textContent=issErr==="place"?T("Нарны цагт хот эсвэл байршлаа сонгоно уу."):issErr==="old"?T("Тойрог замын өгөгдөл хуучирсан: интернэтэд холбогдоход шинэчлэгдэнэ."):
+    next?T("Дараагийн нислэг: {d}, хамгийн өндөр {e}°",{d:fd(next.start),e:next.max}):T("Ойрын 3 хоногт харагдах нислэг алга.");
+}
+// the app is open: say it 2 minutes before (the iOS app has it scheduled already)
+let issSaid="";
+function issCheck(){
+  if(!cfg.iss||!issPasses.length) return;
+  const now=Date.now(), p=issPasses.find(x=>+x.start-now<=120000&&+x.start-now>-60000);
+  if(!p||issSaid===String(+p.start)) return; issSaid=String(+p.start);
+  if(!window.NATIVE) notify("🛰 ISS",issText(p),"iss");
+  toast("🛰 "+issText(p),null,null,15000); chime();
+}
 
 function drawBar(){
   renderShiftInfo();
@@ -2427,7 +2501,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon()}} }   // morning / evening minute appear on time
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon(); issCheck(); if(cfg.iss&&!(mm%360)) issUpdate()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -2458,7 +2532,7 @@ let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow();
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow(); $("issOn").checked=cfg.iss; renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
@@ -2661,6 +2735,7 @@ $("save").onclick=()=>{
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
+  {const on=$("issOn").checked, was=cfg.iss; cfg.iss=on; if(on&&!was) setTimeout(issUpdate,0); if(!on) issPasses=[]}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
@@ -2896,6 +2971,7 @@ function nativePlan(){
       const am=atWall(day,s.sleepE), pm=atWall(day,(s.sleepS-60+1440)%1440);
       if(+am>now&&!focus[k]) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:[T("Өнөөдрийн ганц чухал зүйл юу вэ?"),wordLine(am)].filter(Boolean).join("\n")});
       if(+pm>now&&!review[k]) out.push({key:"pm-"+k,at:+pm,title:T("🌙 Оройн 1 минут"),body:T("Өнөөдөр ямар өдөр байв?")}) }
+    if(cfg.iss) issPasses.forEach(p=>{const at=+p.start-120000; if(at>now) out.push({key:"iss-"+(+p.start),at,title:"🛰 ISS",body:issText(p)})});
     out.sort((x,y)=>x.at-y.at);
     NativeApp.plan(out);
   }catch(e){console.warn(e)} },400);
@@ -4437,6 +4513,8 @@ if(FIRST_RUN) showOnb();
 if(store.get("elsen_seen",null)!==lastKey){ if(store.get("elsen_seen",null)) setTimeout(flipGlass,400); store.set("elsen_seen",lastKey) }
 // BUD-89: the moment the first screen is drawn and usable (tests/perf.mjs and the speed budget test read it)
 try{performance.mark("elsen-ready")}catch(e){}
+// ISS: worked out after the first screen is up (it loads its own library), not during the start
+if(cfg.iss) setTimeout(issUpdate,1500);
 </script>
 </body>
 </html>

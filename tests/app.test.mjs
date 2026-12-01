@@ -1980,6 +1980,44 @@ test('the moon (BUD-97): phase and lit share, next full and new moon, rise and s
   assert.match(await page.evaluate(() => document.getElementById('moonFact').textContent), /^🌕 Өнөөдөр тэргэл сар/);
 });
 
+test('ISS (BUD-98): off by default (nothing fetched); on: one orbit file a day, visible passes for the place, a notice 2 minutes before', async t => {
+  const tle = fs.readFileSync(path.join(ROOT, 'tests/iss-2026-12-01.tle'), 'utf8');      // CelesTrak, epoch 1 Dec 2026
+  const asked = [];
+  const nat = nativeApp();
+  const setup = async ctx => { await nat.setup(ctx); await ctx.route('https://celestrak.org/**', r => { asked.push(r.request().url()); r.fulfill({ status: 200, contentType: 'text/plain', body: tle, headers: { 'access-control-allow-origin': '*' } }); }); };
+  const { page } = await open(t, null, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 1, 11)), setup });
+  await page.waitForTimeout(2000);
+  assert.equal(asked.length, 0, 'nothing is fetched while it is off');
+  assert.equal(await page.evaluate(() => !!window.satellite), false, 'the orbit library is not even loaded');
+  await page.click('#openSet'); await page.click('label:has(#issOn)'); await page.click('#save');
+  await until(() => page.evaluate(() => issPasses.length > 0), 'passes worked out', 8000).catch(async e => { throw new Error(e.message + ' ' + await page.evaluate(() => JSON.stringify([issErr, issBusy, cfg.iss, !!window.satellite, iss.at]))); });
+  assert.equal(asked.length, 1); assert.doesNotMatch(asked[0], /50\.|14\.|lat|lon/i, 'no location in the request');
+  const ps = await page.evaluate(() => issPasses.map(p => [p.start.toTimeString().slice(0, 5), p.max]));
+  assert.deepEqual(ps[0], ['17:06', 23]);                                           // dusk pass from the west
+  await page.click('#openSet');
+  assert.match(await page.textContent('#issHint'), /^Дараагийн нислэг: .*17:06, хамгийн өндөр 23°$/);
+  await page.click('#save');
+  // the iOS app has it scheduled for when it is closed
+  await until(() => [...nat.st.pending.values()].some(n => /^🛰 ISS$/.test(n.title)), 'scheduled');
+  const n = [...nat.st.pending.values()].find(n => n.title === '🛰 ISS');
+  assert.equal(n.body, '2 минутын дараа ISS баруунаас өмнөд тийш нисэнэ. Тэнгэр рүү хар!');
+  assert.equal(new Date(n.at).toTimeString().slice(0, 5), '17:04');
+  // a second update the same day uses the kept file
+  await page.evaluate(() => issUpdate()); await page.waitForTimeout(300);
+  assert.equal(asked.length, 1);
+});
+
+test('ISS (BUD-98): offline for more than 3 days or no real place → it says so instead of guessing; English text', async t => {
+  const old = { tle: fs.readFileSync(path.join(ROOT, 'tests/iss-2026-12-01.tle'), 'utf8').split(/\n/).filter(x => /^[12] 25544/.test(x)).map(x => x.trimEnd()), at: '2026-11-20T10:00:00.000Z' };
+  const setup = ctx => ctx.route('https://celestrak.org/**', r => r.fulfill({ status: 200, contentType: 'text/plain', body: '', headers: { 'access-control-allow-origin': '*' } }));   // no usable data (like offline)
+  let { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,lang:'en',tasks:[],iss:true});localStorage.elsen_hist='{}';localStorage.elsen_iss=${JSON.stringify(JSON.stringify(old))}}`, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 1, 11)), setup });
+  await until(() => page.evaluate(() => issErr === 'old'), 'old');
+  await page.click('#openSet');
+  assert.equal(await page.textContent('#issHint'), "The orbit data is out of date: it updates when you're online.");
+  ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],iss:true});localStorage.elsen_hist='{}'}`, { tz: 'Pacific/Fiji', time: new Date(Date.UTC(2026, 11, 1, 11)), setup }));
+  await until(() => page.evaluate(() => issErr === 'place'), 'place');
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

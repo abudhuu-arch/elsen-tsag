@@ -1,5 +1,5 @@
 /* Элсэн цаг — service worker: works offline by caching every file the app needs. */
-const VERSION = "elsen-v15";
+const VERSION = "elsen-v16";
 const SHELL = [
   "./",
   "./index.html",
@@ -21,7 +21,8 @@ const SHELL = [
   "./fonts/cormorant-garamond-latin.woff2",
   "./fonts/manrope-cyrillic-ext.woff2",
   "./fonts/manrope-cyrillic.woff2",
-  "./fonts/manrope-latin.woff2"
+  "./fonts/manrope-latin.woff2",
+  "./lib/satellite.min.js"
 ];
 
 self.addEventListener("install", e => {

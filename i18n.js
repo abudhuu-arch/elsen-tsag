@@ -255,6 +255,14 @@ ui:{
 "📤 Хуваалцах":["📤 Share", "📤 Sdílet"],
 "Баярлалаа":["Thanks", "Díky"],
 "Хуулагдлаа ✓":["Copied ✓", "Zkopírováno ✓"],
+// the ISS (BUD-98)
+"🛰 ISS дээгүүр нисэхэд мэдэгдэх":["🛰 Tell me when the ISS flies over", "🛰 Upozornit, když přelétá ISS"],
+"Анхнаасаа унтраалттай. Асаавал станцын тойрог замыг өдөрт нэг удаа CelesTrak-аас татна, байршил илгээгдэхгүй.":["Off by default. When on, the station's orbit comes from CelesTrak once a day; your location is never sent.", "Ve výchozím stavu vypnuto. Po zapnutí se dráha stanice stáhne jednou denně z CelesTraku; tvoje poloha se nikam neposílá."],
+"Нарны цагт хот эсвэл байршлаа сонгоно уу.":["Pick a city or your location under Sun clock.", "V Slunečních hodinách vyber město nebo svou polohu."],
+"Тойрог замын өгөгдөл хуучирсан: интернэтэд холбогдоход шинэчлэгдэнэ.":["The orbit data is out of date: it updates when you're online.", "Data o dráze jsou zastaralá: aktualizují se, až budeš online."],
+"Дараагийн нислэг: {d}, хамгийн өндөр {e}°":["Next pass: {d}, up to {e}°", "Další přelet: {d}, až {e}°"],
+"Ойрын 3 хоногт харагдах нислэг алга.":["No visible passes in the next 3 days.", "V příštích 3 dnech žádný viditelný přelet."],
+"2 минутын дараа ISS {a} {b} тийш нисэнэ. Тэнгэр рүү хар!":["In 2 minutes the ISS flies from {a} to {b}. Look up!", "Za 2 minuty proletí ISS od {a} k {b}. Podívej se nahoru!"],
 // the moon (BUD-97)
 "Сар":["Moon", "Měsíc"],
 "Шинэ сар":["New moon", "Nov"],
