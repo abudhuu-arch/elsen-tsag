@@ -2492,9 +2492,13 @@ function goView(v){
   else if(cur){ try{history.replaceState({view:v},"")}catch(e){} showView(v) }
   else { histPush({view:v}); showView(v) }
 }
+let viewNow="";
 function showView(v){
   if(!$(v)) v="v-day";
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));
+  // a soft arrival (BUD-90): fade and rise 8 px in 180 ms, transform and opacity only; not at start, not in lite mode
+  if(viewNow&&viewNow!==v&&!REDUCED&&!LITE.on&&$(v).animate) $(v).animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.7,.3,1)"});
+  viewNow=v;
   document.querySelectorAll("nav.tabs button").forEach(b=>{const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("elsen_view",v)}catch(e){}
   window.scrollTo(0,0);
@@ -2503,7 +2507,7 @@ function showView(v){
   if(v==="v-stat" && typeof renderStats==="function") renderStats();
   if(typeof micSync==="function") micSync();
 }
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>goView(b.dataset.v));
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{ if(!b.classList.contains("on")) buzz(6); goView(b.dataset.v) });
 
 /* ---------- stopwatch ---------- */
 let sw=Object.assign({acc:0,run:null,laps:[]},store.get("elsen_sw",{}));

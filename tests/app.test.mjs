@@ -1820,6 +1820,10 @@ test('calm mode (BUD-95): follows the shift (sleeping in the morning after a nig
 test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the heavy effects off; normal frames do not', async t => {
   const { page } = await open(t);
   assert.equal(await page.evaluate(() => LITE.on), false);
+  // a new tab arrives softly (transform + opacity), only on a real change
+  await page.click('nav.tabs button[data-v="v-stat"]');
+  assert.deepEqual(await page.evaluate(() => document.getElementById('v-stat').getAnimations().map(a => Object.keys(a.effect.getKeyframes()[0]).filter(k => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)).sort().join())), ['opacity,transform']);
+  await page.click('nav.tabs button[data-v="v-day"]');
   // 3 s of steady 33 ms frames: stays
   assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 1000; fpsWatch(33, ts); for (let i = 0; i < 100; i++) fpsWatch(33, ts += 33); return LITE.on; }), false);
   // 3 s of 80 ms frames: lite, the grains stop, the dashed stream shows
@@ -1827,7 +1831,9 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 9000; fpsWatch(80, ts); for (let i = 0; i < 45; i++) fpsWatch(80, ts += 80); return LITE.why; }), 'fps');
   assert.equal(await page.evaluate(() => gRaf), 0);
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lite')));
-  await page.click('nav.tabs button[data-v="v-sw"]'); await page.click('nav.tabs button[data-v="v-day"]');
+  await page.click('nav.tabs button[data-v="v-sw"]');
+  assert.equal(await page.evaluate(() => document.getElementById('v-sw').getAnimations().length), 0, 'no tab animation in lite mode');
+  await page.click('nav.tabs button[data-v="v-day"]');
   assert.equal(await page.evaluate(() => gRaf), 0, 'stays off');
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const p2 = await ctx.newPage(); await p2.emulateMedia({ reducedMotion: 'reduce' }); await p2.goto(base);
