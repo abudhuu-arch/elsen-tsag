@@ -1922,6 +1922,43 @@ test('goal planner (BUD-88) in English and Czech: no Mongolian text left on the 
   }
 });
 
+test('sun clock (BUD-96): sunrise and sunset from the time zone, the sand changes colour with the sun, marks on the day line, polar days', async t => {
+  const at = (h, m = 0) => new Date(Date.UTC(2026, 11, 1, h - 1, m));    // Prague (UTC+1), 1 December
+  let { page } = await open(t, null, { tz: 'Europe/Prague', time: at(12) });
+  const st = await page.evaluate(() => { const s = sunToday(new Date()); const f = d => d.toTimeString().slice(0, 5); return [f(s.rise), f(s.set)]; });
+  assert.deepEqual(st, ['07:40', '16:04']);                     // published: 07:39 / 16:03
+  assert.match(await page.textContent('#sunLine'), /^🌇 Нар жаргахад 4ц [45]м · 🌅 07:40$/);
+  assert.equal(await page.locator('#bar .sunmk').count(), 2);
+  assert.equal(await page.getAttribute('#hg', 'data-sun'), 'noon');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#f6e7c6');
+  for (const [h, m, ph] of [[7, 0, 'night'], [7, 20, 'dawn'], [9, 0, 'morning'], [15, 0, 'evening'], [22, 0, 'night']]) {
+    ({ page } = await open(t, null, { tz: 'Europe/Prague', time: at(h, m) }));
+    assert.equal(await page.getAttribute('#hg', 'data-sun'), ph, h + ':' + m);
+  }
+  assert.match(await page.textContent('#sunLine'), /^🌅 Маргааш нар 07:41-д мандана$/);
+  // Svalbard in June: no sunset; in December: no sunrise
+  ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'gps',lat:78.2,lon:15.6}});localStorage.elsen_hist='{}'}`, { tz: 'Europe/Oslo', time: new Date(Date.UTC(2026, 5, 21, 20)) }));
+  assert.equal(await page.textContent('#sunLine'), '☀️ Өнөөдөр нар жаргахгүй');
+  assert.equal(await page.locator('#bar .sunmk').count(), 0);
+  ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'gps',lat:78.2,lon:15.6}});localStorage.elsen_hist='{}'}`, { tz: 'Europe/Oslo', time: new Date(Date.UTC(2026, 11, 21, 11)) }));
+  assert.equal(await page.textContent('#sunLine'), '🌑 Өнөөдөр нар мандахгүй');
+  assert.equal(await page.getAttribute('#hg', 'data-sun'), 'night');
+  // Settings: a city, then off (no line, no marks, the usual sand)
+  await page.click('#openSet'); await page.selectOption('#sunSel', { label: 'Улаанбаатар' });
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).sun), { mode: 'city', lat: 47.92, lon: 106.92 });
+  await page.selectOption('#sunSel', 'off'); await page.click('#save');
+  assert.ok(await page.isHidden('#sunLine')); assert.equal(await page.locator('#bar .sunmk').count(), 0);
+});
+
+test('sun clock (BUD-96) in English and Czech: the line and the Settings list have no Mongolian left', async t => {
+  for (const lang of ['en', 'cs']) {
+    const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,tasks:[]});localStorage.elsen_hist='{}'}`, { tz: 'Asia/Ulaanbaatar', time: new Date(Date.UTC(2026, 11, 1, 4)) });
+    await page.click('#openSet');
+    const txt = await page.evaluate(() => document.getElementById('sunLine').textContent + [...document.querySelectorAll('#sunSel option')].map(o => o.textContent).join() + document.querySelector('label[for=sunSel]').textContent);
+    assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, lang + ': ' + txt);
+  }
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

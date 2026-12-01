@@ -30,6 +30,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Элсэн цаг reads your runs, workouts, steps, mindful minutes and sleep from Apple Health to tick those habits by itself. Nothing leaves your phone. / Элсэн цаг Apple Health-ээс гүйлт, дасгал, алхам, бясалгал, нойрыг уншиж тэр дадлыг өөрөө ✓ болгоно. Мэдээлэл утаснаас гарахгүй.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Only if you pick “My location” for the sun clock: sunrise and sunset are worked out for your area (rounded to about 10 km). It stays on this phone. / Нарны цагт «Миний байршил» сонговол л: нар мандах, жаргахыг ойролцоо (10 км) байршлаар тооцно. Утаснаас гарахгүй.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The 🎤 button listens to a short command, like “Run done”. 🎤 товч богино тушаал сонсоно.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

@@ -87,6 +87,10 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .legend i.lgdot{background:var(--ink);opacity:.75;border-radius:50%;width:7px;height:7px}
 .legend [hidden]{display:none}
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
+.sunmk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f6c97a;opacity:.9;border-radius:1px}
+.sunline{font-size:var(--t-small);color:var(--mute);margin-top:4px;text-align:center}
+/* night: a few faint stars around the hourglass (painted once) */
+.hg[data-sun=night]{background:radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 84% 12%,rgba(255,255,255,.55),transparent),radial-gradient(1.4px 1.4px at 90% 64%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 8% 72%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 70% 88%,rgba(255,255,255,.45),transparent),radial-gradient(1.2px 1.2px at 26% 46%,rgba(255,255,255,.4),transparent)}
 .marker{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--sand3);box-shadow:0 0 8px var(--sand);border-radius:2px}
 .ticks{display:flex;justify-content:space-between;font-size:var(--t-cap);color:var(--dim);margin-top:4px}
 .legend{display:flex;gap:14px;font-size:var(--t-cap);color:var(--mute);margin-top:6px}
@@ -611,7 +615,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
         <clipPath id="topC"><path d="M44,32 L156,32 C156,98 108,132 103,160 L97,160 C92,132 44,98 44,32Z"/></clipPath>
         <clipPath id="botC"><path d="M97,160 L103,160 C108,188 156,222 156,288 L44,288 C44,222 92,188 97,160Z"/></clipPath>
         <linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#f3d9a6"/><stop offset="1" stop-color="#c98f45"/>
+          <stop offset="0" style="stop-color:var(--sg1,#f3d9a6)"/><stop offset="1" style="stop-color:var(--sg2,#c98f45)"/>
         </linearGradient>
         <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="rgba(255,240,220,.10)"/><stop offset=".25" stop-color="rgba(255,240,220,.02)"/>
@@ -627,9 +631,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <g clip-path="url(#topC)"><rect id="sTop" x="0" y="160" width="200" height="0" fill="url(#sandG)"/></g>
       <g clip-path="url(#botC)">
         <rect id="sBot" x="0" y="288" width="200" height="0" fill="url(#sandG)"/>
-        <ellipse id="mound" cx="100" cy="288" rx="40" ry="6" fill="#e3b26b"/>
+        <ellipse id="mound" cx="100" cy="288" rx="40" ry="6" style="fill:var(--sgm,#e3b26b)"/>
       </g>
-      <line id="stream" x1="100" y1="160" x2="100" y2="288" stroke="#f3d9a6" stroke-width="1.6" stroke-dasharray="2 4">
+      <line id="stream" x1="100" y1="160" x2="100" y2="288" style="stroke:var(--sg1,#f3d9a6)" stroke-width="1.6" stroke-dasharray="2 4">
         <animate attributeName="stroke-dashoffset" from="0" to="-12" dur=".4s" repeatCount="indefinite"/>
       </line>
       <!-- frame -->
@@ -644,6 +648,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     </div>
     <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
     <div class="left" id="left"></div>
+    <div class="sunline" id="sunLine" hidden></div>
     <div class="word" id="word" hidden>
       <div class="wk" id="wordK"></div>
       <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
@@ -834,6 +839,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <h3 id="sheetTitle" tabindex="-1">Тохиргоо</h3>
     <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
     <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel"><option value="auto">Утасны тохиргоогоор</option><option value="24">24 цаг</option><option value="12">12 цаг (AM/PM)</option></select></div>
+    <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
     <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel"><option value="auto">Бүс нутгаар</option><option value="1">Даваа</option><option value="0">Ням</option></select></div>
     <div class="row"><label>Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
     <div class="row"><label for="wordSel">🗣 Ямар хэл сурах вэ? <small class="hint">Элсэн цагийн доор цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
@@ -1297,7 +1303,7 @@ function grainFrame(ts){
     const gr=cx.createLinearGradient(0,160,0,G.topY); gr.addColorStop(0,"rgba(243,217,166,.35)"); gr.addColorStop(1,"rgba(243,217,166,.05)");
     cx.fillStyle=gr; cx.fillRect(99.4,160,1.2,Math.max(0,G.topY-160));
   }
-  for(const g of grains){cx.fillStyle=g.c<.5?"#f3d9a6":"#e3b26b"; cx.beginPath(); cx.arc(g.x,g.y,g.r,0,6.283); cx.fill()}
+  for(const g of grains){cx.fillStyle=g.c<.5?SUN_GR[3]:SUN_GR[4]; cx.beginPath(); cx.arc(g.x,g.y,g.r,0,6.283); cx.fill()}
   for(const p of piles){cx.globalAlpha=Math.max(0,p.life); cx.fillStyle="#d9a65e"; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill()}
   cx.globalAlpha=1;
   // the mound shifts a little as grains land on it
@@ -1372,6 +1378,114 @@ function sandSoundSync(){
 addEventListener("pointerdown",()=>{if(cfg.sandSound&&!sandSrc){unlockAudio(); setTimeout(sandSoundSync,50)}},{passive:true});
 
 /* ---------- timeline bar ---------- */
+/* ---------- sun clock (BUD-96): the sand follows the sun ----------
+   Sunrise, sunset, solar noon and civil twilight are worked out on the phone from an approximate place
+   (the sunrise equation, NOAA's simplified form: within about a minute; no library, no network).
+   The place: the phone's time zone (no permission needed), a city picked in Settings, or "my location"
+   (asked once, rounded to 0.1° ≈ 10 km, kept only on this phone). Near the poles a day can have no sunset
+   or no sunrise; that is said as it is. The colours change through CSS variables once a minute (BUD-90). */
+const RAD=Math.PI/180;
+// time zone → a typical place in it (lat, lon); others: longitude from the UTC offset, latitude 45°
+const SUN_TZ={"Asia/Ulaanbaatar":[47.92,106.92],"Asia/Hovd":[48.01,91.64],"Asia/Choibalsan":[48.07,114.53],"Europe/Prague":[50.08,14.44],
+  "Europe/Bratislava":[48.15,17.11],"Europe/Vienna":[48.21,16.37],"Europe/Berlin":[52.52,13.4],"Europe/Warsaw":[52.23,21.01],"Europe/London":[51.51,-0.13],
+  "Europe/Paris":[48.86,2.35],"Europe/Moscow":[55.76,37.62],"Asia/Seoul":[37.57,126.98],"Asia/Tokyo":[35.68,139.69],"Asia/Shanghai":[31.23,121.47],
+  "Asia/Hong_Kong":[22.32,114.17],"America/New_York":[40.71,-74.01],"America/Chicago":[41.88,-87.63],"America/Denver":[39.74,-104.99],
+  "America/Los_Angeles":[34.05,-118.24],"Australia/Sydney":[-33.87,151.21],"Asia/Dubai":[25.2,55.27],"Asia/Bangkok":[13.76,100.5],
+  "Europe/Istanbul":[41.01,28.98],"Asia/Almaty":[43.24,76.89],"Europe/Oslo":[59.91,10.75],"Atlantic/Reykjavik":[64.15,-21.94],"Arctic/Longyearbyen":[78.22,15.65]};
+// cities for Settings: [name mn, en, cs], lat, lon
+const SUN_CITIES=[[["Улаанбаатар","Ulaanbaatar","Ulánbátar"],47.92,106.92],[["Дархан","Darkhan","Darchan"],49.47,105.97],[["Эрдэнэт","Erdenet","Erdenet"],49.03,104.08],
+  [["Ховд","Khovd","Chovd"],48.01,91.64],[["Чойбалсан","Choibalsan","Čojbalsan"],48.07,114.53],[["Прага","Prague","Praha"],50.08,14.44],[["Брно","Brno","Brno"],49.2,16.61],
+  [["Острава","Ostrava","Ostrava"],49.82,18.26],[["Пльзень","Plzeň","Plzeň"],49.75,13.38],[["Берлин","Berlin","Berlín"],52.52,13.4],[["Лондон","London","Londýn"],51.51,-0.13],
+  [["Сөүл","Seoul","Soul"],37.57,126.98],[["Токио","Tokyo","Tokio"],35.68,139.69],[["Бээжин","Beijing","Peking"],39.9,116.41],[["Нью-Йорк","New York","New York"],40.71,-74.01]];
+if(!isObj(cfg.sun)) cfg.sun={mode:"tz"};
+if(!/^(off|tz|city|gps)$/.test(cfg.sun.mode)) cfg.sun={mode:"tz"};
+function sunPlace(){
+  const s=cfg.sun;
+  if(s.mode==="off") return null;
+  if((s.mode==="city"||s.mode==="gps")&&isFinite(s.lat)&&isFinite(s.lon)&&Math.abs(s.lat)<=90&&Math.abs(s.lon)<=180) return {lat:+s.lat,lon:+s.lon};
+  let tz=""; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+  if(SUN_TZ[tz]) return {lat:SUN_TZ[tz][0],lon:SUN_TZ[tz][1]};
+  return {lat:45,lon:Math.max(-180,Math.min(180,-new Date().getTimezoneOffset()/4)),rough:true};
+}
+// The sun on the calendar day of d (local): {rise, set, noon, dawn, dusk} as Dates; {up:true} all day, {down:true} all day
+function sunTimes(d,lat,lon){
+  const noonLocal=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
+  const J=noonLocal/86400000+2440587.5, n=Math.round(J-2451545.0-0.0009-(-lon)/360), Js=2451545.0+0.0009+(-lon)/360+n;
+  const M=(357.5291+0.98560028*(Js-2451545))%360, C=1.9148*Math.sin(M*RAD)+0.02*Math.sin(2*M*RAD)+0.0003*Math.sin(3*M*RAD);
+  const L=(M+102.9372+C+180)%360, Jt=Js+0.0053*Math.sin(M*RAD)-0.0069*Math.sin(2*L*RAD);
+  const dec=Math.asin(Math.sin(L*RAD)*Math.sin(23.4397*RAD));
+  const toDate=j=>new Date((j-2440587.5)*86400000);
+  const half=h=>{const c=(Math.sin(h*RAD)-Math.sin(lat*RAD)*Math.sin(dec))/(Math.cos(lat*RAD)*Math.cos(dec)); return c<-1?-1:c>1?1:c};
+  const w0=half(-0.833), w6=half(-6), r={noon:toDate(Jt)};
+  if(w0===-1) return {...r,up:true};
+  if(w0===1) return {...r,down:true};
+  const a0=Math.acos(w0)/(2*Math.PI), a6=Math.acos(w6)/(2*Math.PI);
+  return {...r,rise:toDate(Jt-a0),set:toDate(Jt+a0),dawn:w6===1?null:toDate(Jt-a6),dusk:w6===1?null:toDate(Jt+a6)};
+}
+// colour of the sand: [top of the gradient, bottom, mound, grains light, grains dark]
+const SUN_PAL={dawn:["#f6cdbf","#c9857a","#e6a597","#f8d9cf","#e3a596"],morning:["#f7d68e","#d39a3c","#e9b65c","#f9e1a8","#e6b25a"],
+  noon:["#f6e7c6","#d6b27c","#e9d3a4","#fbf0d8","#e5c99a"],day:["#f3d9a6","#c98f45","#e3b26b","#f3d9a6","#e3b26b"],
+  evening:["#f5b97c","#c76a31","#e48f50","#f8cc9b","#e58f50"],night:["#e4e2da","#8f8f8a","#c6c4bc","#f2f1ec","#bdbcb5"]};
+function sunPhase(n,s){
+  if(!s) return "day";
+  if(s.up) return Math.abs(n-s.noon)<2*3600000?"noon":"day";
+  if(s.down) return "night";
+  const t=+n, H=3600000;
+  if(t<+(s.dawn||s.rise)||t>=+(s.dusk||s.set)) return "night";
+  if(t<+s.rise+30*60000) return "dawn";
+  if(t>=+s.set-90*60000) return "evening";
+  if(Math.abs(t-s.noon)<2*H) return "noon";
+  return t<s.noon?"morning":"day";
+}
+let sunMemo={k:"",s:null}, SUN_GR=SUN_PAL.day;
+function sunToday(n){
+  const p=sunPlace(); if(!p) return null;
+  const k=keyOfDate(n)+p.lat+","+p.lon;
+  if(sunMemo.k!==k) sunMemo={k,s:{...sunTimes(n,p.lat,p.lon),rough:!!p.rough}};
+  return sunMemo.s;
+}
+function renderSun(){
+  const n=new Date(), s=sunToday(n), line=$("sunLine"), hg=$("hg");
+  document.querySelectorAll("#bar .sunmk").forEach(e=>e.remove());
+  const ph=sunPhase(n,s), pal=s?SUN_PAL[ph]:SUN_PAL.day; SUN_GR=pal;
+  if(hg){ ["--sg1","--sg2","--sgm"].forEach((v,i)=>hg.style.setProperty(v,pal[i])); hg.dataset.sun=s?ph:"" }
+  line.hidden=!s; if(!s) return;
+  const hm=d=>fmtHM(`${pad(d.getHours())}:${pad(d.getMinutes())}`), left=d=>fmtDur(Math.max(1,Math.round((d-n)/60000)));
+  let t;
+  if(s.up) t="☀️ "+T("Өнөөдөр нар жаргахгүй");
+  else if(s.down) t="🌑 "+T("Өнөөдөр нар мандахгүй");
+  else if(n<s.rise) t="🌅 "+T("Нар мандахад {d}",{d:left(s.rise)})+` · 🌇 ${hm(s.set)}`;
+  else if(n<s.set) t="🌇 "+T("Нар жаргахад {d}",{d:left(s.set)})+` · 🌅 ${hm(s.rise)}`;
+  else { const tm=new Date(n); tm.setDate(tm.getDate()+1); const p=sunPlace(), s2=sunTimes(tm,p.lat,p.lon);
+    t=s2.rise?"🌅 "+T("Маргааш нар {t}-д мандана",{t:hm(s2.rise)}):"🌙 "+T("Нар жаргасан") }
+  line.textContent=t+(s.rough?" · "+T("ойролцоо"):"");
+  // sunrise and sunset on the day line
+  const ds=toMin(cfg.dayStart), bar=$("bar");
+  if(s.rise&&s.set) [[s.rise,"🌅"],[s.set,"🌇"]].forEach(([d,ic])=>{const m=d.getHours()*60+d.getMinutes(), e=document.createElement("div");
+    e.className="sunmk"; e.style.left=`calc(${((m-ds)%1440+1440)%1440/1440*100}% - 1px)`; e.title=`${ic} ${hm(d)}`; bar.appendChild(e)});
+}
+// Settings: where the sun is worked out
+function sunSelFill(){
+  const sel=$("sunSel"); if(sel.options.length) return;
+  const add=(v,l)=>{const o=document.createElement("option"); o.value=v; o.textContent=l; sel.appendChild(o)};
+  add("off",T("Унтраах")); add("tz",T("Цагийн бүсээр (ойролцоо)")); add("gps",T("📍 Миний байршил"));
+  SUN_CITIES.forEach((c,i)=>add("c"+i,tx(c[0])));
+}
+function sunSelShow(){ sunSelFill(); const s=cfg.sun;
+  $("sunSel").value=s.mode==="city"?"c"+SUN_CITIES.findIndex(c=>c[1]===s.lat&&c[2]===s.lon):s.mode; if(!$("sunSel").value) $("sunSel").value="tz" }
+// "my location": asked only when picked; rounded to 0.1° (about 10 km), kept in elsen_cfg on this phone
+function sunLocate(){
+  if(!navigator.geolocation){toast(T("Байршлыг тодорхойлж чадсангүй")); return}
+  navigator.geolocation.getCurrentPosition(p=>{
+    cfg.sun={mode:"gps",lat:Math.round(p.coords.latitude*10)/10,lon:Math.round(p.coords.longitude*10)/10};
+    store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar(); toast(T("Байршил хадгалагдлаа ✓"))
+  },()=>{toast(T("Байршлыг тодорхойлж чадсангүй")); sunSelShow()},{maximumAge:86400000,timeout:15000,enableHighAccuracy:false});
+}
+$("sunSel").onchange=e=>{const v=e.target.value;
+  if(v==="gps"){sunLocate(); return}
+  cfg.sun=v[0]==="c"?{mode:"city",lat:SUN_CITIES[+v.slice(1)][1],lon:SUN_CITIES[+v.slice(1)][2]}:{mode:v};
+  store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar()};
+
 function drawBar(){
   renderShiftInfo();
   const bar=$("bar"); bar.innerHTML="";
@@ -1391,6 +1505,7 @@ function drawBar(){
   cfg.tasks.forEach(t=>{if(!t.rem)return; const r=document.createElement("div"); r.className="rmk";
     r.style.left=`calc(${((toMin(t.rem)-ds)%1440+1440)%1440/1440*100}% - 3px)`; r.title=`⏰ ${fmtHM(t.rem)} · ${HN(t)}`; bar.appendChild(r)});
   const mk=document.createElement("div");mk.className="marker";mk.id="marker";bar.appendChild(mk);
+  renderSun();
   const t=$("ticks");t.innerHTML="";
   for(let i=0;i<=4;i++){const m=(ds+i*360)%1440;const sp=document.createElement("span");sp.textContent=fmtHM(`${pad(Math.floor(m/60))}:${pad(m%60)}`).replace(":00 "," ");t.appendChild(sp)}
 }
@@ -2215,7 +2330,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer()}} }   // morning / evening minute appear on time
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -2246,7 +2361,7 @@ let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt;
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
