@@ -409,6 +409,7 @@ ui:{
 "Хувилбар {v}":["Version {v}", "Verze {v}"],
 "Шинэ хувилбар интернэтээр өөрөө татагдана.":["New versions download by themselves over the internet.", "Nové verze se stahují samy přes internet."],
 "Шалгаж байна…":["Checking…", "Kontroluji…"],
+"Апп шинэчлэгдлээ ✓ Хувилбар {v}":["App updated ✓ Version {v}", "Aplikace aktualizována ✓ Verze {v}"],
 "Хамгийн сүүлийн хувилбар байна ✓":["You have the latest version ✓", "Máš nejnovější verzi ✓"],
 "Шинэ хувилбарт апп-аа App Store-оос шинэчлэх хэрэгтэй.":["The new version needs an app update from the App Store.", "Nová verze potřebuje aktualizaci aplikace z App Storu."],
 "Интернэтэд холбогдож чадсангүй. Дараа дахин оролдоно.":["Couldn't connect to the internet. Will try again later.", "Nepodařilo se připojit k internetu. Zkusím to později."],

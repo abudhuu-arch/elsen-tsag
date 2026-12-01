@@ -3,3 +3,4 @@ node_modules/
 logs/
 # built copy of the web app for the native shell (npm run build)
 www/
+ios/App/AppPersonal.xcodeproj/

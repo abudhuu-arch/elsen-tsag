@@ -1533,6 +1533,7 @@ test('iOS over-the-air update (BUD-87): the page says it drew, finds a new versi
   const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] };
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { setup: nat.setup });
   await until(() => nat.st.ota.ok === 1, 'ok() once the page has drawn');
+  assert.equal(await page.evaluate(() => localStorage.elsen_ota_seen), 'abc1234');
   await until(() => nat.st.ota.checks === 1, 'looks for a new version after start', 8000);
   await until(async () => (await page.textContent('#toastMsg')) === 'Шинэ хувилбар бэлэн боллоо', 'offered');
   await page.click('#toastBtn');
@@ -1549,6 +1550,11 @@ test('iOS over-the-air update (BUD-87): the page says it drew, finds a new versi
   // coming back to the screen does not check again within 30 min
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   assert.equal(nat.st.ota.checks, 3);
+  // the first start of a new version says so, once
+  await page.evaluate(() => { localStorage.elsen_ota_seen = 'old0000'; });
+  await page.reload();
+  await until(async () => (await page.textContent('#toastMsg')) === 'Апп шинэчлэгдлээ ✓ Хувилбар abc1234', 'updated note');
+  assert.equal(await page.evaluate(() => localStorage.elsen_ota_seen), 'abc1234');
   // the data is untouched by all of it
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.elsen_cfg)).tasks.map(x => x.id), ['a']);
 });
