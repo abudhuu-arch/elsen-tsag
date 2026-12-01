@@ -855,6 +855,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="sub">Өгөгдөл</div>
@@ -1028,6 +1029,7 @@ function normDose(d){
 ["dayStart","sleepS","sleepE","workS","workE"].forEach(k=>{if(!isHM(cfg[k]))cfg[k]=DEFAULT[k]});
 if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
+cfg.tilt=cfg.tilt===true;                    // tilting sand (BUD-90): off unless turned on
 if(!["","en","cs"].includes(cfg.wordLang)) cfg.wordLang="";                // word of the hour: language being learned
 cfg.rituals=cfg.rituals!==false;             // morning and evening minute reminders: on unless turned off
 if(!["auto","24","12"].includes(cfg.clock)) cfg.clock="auto";            // 24 h / 12 h AM-PM / as the phone does
@@ -1197,7 +1199,7 @@ const G={topY:288,hBot:0,rem:1};
    over 50 ms means the phone is struggling or in Low Power Mode). Once on, it stays on until the app is opened again. */
 const LITE={on:false,why:"",slow:0,seen:0,t0:0};
 function liteOn(why){ if(LITE.on) return; LITE.on=true; LITE.why=why; document.documentElement.classList.add("lite");
-  try{ if(gRaf) stopGrains() }catch(e){ /* before the grains exist */ } if(typeof tiltStop==="function") tiltStop() }
+  try{ if(gRaf) stopGrains(); tiltStop() }catch(e){ /* before the grains exist */ } }
 (()=>{ try{
   if(matchMedia("(prefers-reduced-transparency: reduce)").matches) return liteOn("transparency");
   if(REDUCED) return liteOn("motion");
@@ -1273,8 +1275,9 @@ function grainFrame(ts){
   // spawn: a thin, steady trickle from the neck
   if(flowing){gAcc+=dt*55; while(gAcc>=1){gAcc--; grains.push({x:100+(Math.random()-.5)*1.6,y:162,vx:(Math.random()-.5)*4,vy:20+Math.random()*15,r:.7+Math.random()*.7,c:Math.random()})}}
   const floor=G.topY-Math.min(6,1+G.hBot*.08)+1;
+  const ax=tiltX*300;                            // tilting the phone: sideways pull (glass units / s²)
   grains=grains.filter(g=>{
-    g.vy+=520*dt; g.x+=g.vx*dt; g.y+=g.vy*dt;
+    g.vy+=520*dt; g.vx+=ax*dt; g.x+=g.vx*dt; g.y+=g.vy*dt;
     if(g.y>=floor-Math.abs(g.x-100)*0.12){         // lands on the mound: a few roll down its sides
       if(Math.random()<.35) piles.push({x:g.x,y:floor-Math.abs(g.x-100)*0.12,vx:(Math.random()<.5?-1:1)*(8+Math.random()*14),life:1,r:g.r});
       return false}
@@ -1291,16 +1294,25 @@ function grainFrame(ts){
   cx.globalAlpha=1;
   // the mound shifts a little as grains land on it
   if(flowing&&G.hBot>0){const t=ts/1000, m=$("mound");
-    m.setAttribute("cx",100+Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4);
+    m.setAttribute("cx",100+Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4+tiltX*6);
     m.setAttribute("ry",Math.min(7,1+G.hBot*.08)+Math.sin(t*2.9)*.35)}
 }
 const grainsWanted=()=>!REDUCED&&!LITE.on&&document.visibilityState==="visible"&&$("v-day").classList.contains("on");
+/* Tilting sand (BUD-90): with the setting on, the phone's left-right tilt pulls the falling grains and leans the mound.
+   Only a number is kept from the sensor; it is read while the grains run (Day tab on screen) and never leaves the phone. */
+let tiltX=0, tiltLive=false;
+const onTilt=e=>{ if(typeof e.gamma!=="number") return; tiltX=Math.max(-1,Math.min(1,e.gamma/45)) };   // null: no sensor reading (yet)
+function tiltStart(){ if(tiltLive||!cfg.tilt||LITE.on||typeof DeviceOrientationEvent==="undefined") return; tiltLive=true; addEventListener("deviceorientation",onTilt,{passive:true}) }
+function tiltStop(){ if(!tiltLive) return; tiltLive=false; removeEventListener("deviceorientation",onTilt); tiltX=0 }
+function tiltAsk(){ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==="function")   // iPhone: must be asked from a tap
+  D.requestPermission().then(r=>{ if(r!=="granted"){cfg.tilt=false; store.set("elsen_cfg",cfg); tiltStop(); toast(T("Хөдөлгөөн мэдрэгчийн зөвшөөрөл алга"))} else if(grainsOn) tiltStart() },()=>{}) }catch(e){} }
 function startGrains(){
   if(gRaf||!grainsWanted()) return;
+  tiltStart();
   grainsOn=true; gLast=0; LITE.t0=0; drawGlass(dayFrac); gRaf=requestAnimationFrame(grainFrame);
 }
 function stopGrains(){
-  if(gRaf) cancelAnimationFrame(gRaf); gRaf=0; grainsOn=false; grains=[]; piles=[];
+  if(gRaf) cancelAnimationFrame(gRaf); gRaf=0; grainsOn=false; grains=[]; piles=[]; tiltStop();
   if(cx){cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height)}
   drawGlass(dayFrac);
 }
@@ -2226,7 +2238,7 @@ let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound;
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt;
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
@@ -2428,6 +2440,7 @@ $("save").onclick=()=>{
   cfg.tasks=kept; applyDose();
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
+  {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());

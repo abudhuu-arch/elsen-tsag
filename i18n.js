@@ -255,6 +255,10 @@ ui:{
 "📤 Хуваалцах":["📤 Share", "📤 Sdílet"],
 "Баярлалаа":["Thanks", "Díky"],
 "Хуулагдлаа ✓":["Copied ✓", "Zkopírováno ✓"],
+// tilting sand (BUD-90)
+"📱 Утсаа хазайлгахад элс хөдөлнө":["📱 Tilt the phone to move the sand", "📱 Nakloň telefon a písek se pohne"],
+"Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед":["Motion sensor, only while the Day tab is open", "Pohybový senzor, jen když je otevřená karta Den"],
+"Хөдөлгөөн мэдрэгчийн зөвшөөрөл алга":["No motion sensor permission", "Chybí přístup k pohybovému senzoru"],
 // calm mode before sleep (BUD-95)
 "🌙 Унтахын өмнөх 10 минут":["🌙 10 minutes before sleep", "🌙 10 minut před spaním"],
 "Өдрөө тайван дуусгая: 1 сайн зүйл, маргаашийн ганц чухал зүйл, 1 минут амьсгал.":["End the day calmly: one good thing, tomorrow's one important thing, a minute of breathing.", "Ukonči den v klidu: jedna dobrá věc, jedna důležitá věc na zítřek, minuta dýchání."],

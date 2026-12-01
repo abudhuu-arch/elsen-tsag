@@ -1840,6 +1840,34 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   assert.equal(await p2.evaluate(() => LITE.why), 'motion'); await ctx.close();
 });
 
+test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the grains sideways; stops with the Day tab', async t => {
+  // the iPhone asks for the motion sensor when the setting is switched on: granted here, refused below
+  const perm = { answer: 'granted', asked: 0 };
+  const { page } = await open(t, null, { setup: async ctx => {
+    await ctx.exposeFunction('__motion', () => (perm.asked++, perm.answer));
+    await ctx.addInitScript(() => { DeviceOrientationEvent.requestPermission = () => window.__motion(); });
+  } });
+  assert.equal(await page.evaluate(() => cfg.tilt), false);
+  const tilt = g => page.evaluate(g => dispatchEvent(Object.assign(new Event('deviceorientation'), { gamma: g, beta: 0, alpha: 0 })), g);
+  await tilt(45); assert.equal(await page.evaluate(() => tiltX), 0, 'nothing is read while it is off');
+  await page.click('#openSet'); await page.click('label:has(#tiltOn)'); assert.ok(await page.isChecked('#tiltOn')); await page.click('#save');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tilt), true);
+  await page.click('nav.tabs button[data-v="v-sw"]'); await page.click('nav.tabs button[data-v="v-day"]');
+  await tilt(45); assert.equal(await page.evaluate(() => tiltX), 1);
+  await page.waitForFunction(() => grains.length > 5);
+  await page.waitForTimeout(400);
+  assert.ok(await page.evaluate(() => grains.reduce((a, g) => a + g.vx, 0) / grains.length > 3), 'grains drift to the low side');
+  await page.click('nav.tabs button[data-v="v-stat"]');
+  assert.equal(await page.evaluate(() => tiltLive), false, 'the sensor is let go with the Day tab');
+  assert.equal(perm.asked, 1);
+  // refused: the setting goes back off and says why
+  await page.click('nav.tabs button[data-v="v-day"]');
+  await page.click('#openSet'); await page.click('label:has(#tiltOn)'); await page.click('#save');
+  perm.answer = 'denied';
+  await page.click('#openSet'); await page.click('label:has(#tiltOn)'); await page.click('#save');
+  await page.waitForFunction(() => cfg.tilt === false && JSON.parse(localStorage.elsen_cfg).tilt === false);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
