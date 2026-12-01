@@ -30,5 +30,11 @@ sed -i '' 's/container:App\.xcodeproj/container:AppPersonal.xcodeproj/g' $P/xcsh
 
 xcodebuild -project $P -scheme App -configuration Debug -destination "id=$DEV" -derivedDataPath "$OUT" \
   DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates -allowProvisioningDeviceRegistration build \
-  > "$OUT.log" 2>&1 || { grep -E "error:" "$OUT.log" | sort -u | head -10; echo "build failed, log: $OUT.log"; exit 1; }
+  > "$OUT.log" 2>&1 || true
+# never install a stale App.app left from an earlier build
+if ! grep -q "BUILD SUCCEEDED" "$OUT.log"; then
+  grep -E "error:|errSec|failed" "$OUT.log" | sort -u | head -10
+  grep -q errSecInternalComponent "$OUT.log" && echo "codesign could not use the signing key: on the Mac, answer the keychain dialog with Always Allow"
+  echo "build failed, log: $OUT.log"; exit 1
+fi
 xcrun devicectl device install app --device "$DEV" "$OUT/Build/Products/Debug-iphoneos/App.app"

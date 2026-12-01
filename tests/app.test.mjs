@@ -1353,10 +1353,10 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{
  Share:{share:o=>call('share',o)},
  SplashScreen:{hide:o=>call('splash',o)},
  WidgetBridge:{update:({json})=>call('wupdate',json),takePending:()=>call('wtake').then(items=>({items}))},
- Speech:{available:({locale})=>call('savail',locale),start:({locale})=>call('slisten',locale),stop:()=>call('sstop')},
+ Speech:{available:({locale})=>call('savail',locale),start:({locale})=>call('slisten',locale),stop:()=>call('sstop'),say:({text,lang})=>call('ssay',text,lang)},
  LiveUpdate:{info:()=>call('uinfo'),check:()=>call('ucheck'),apply:()=>call('uapply'),ok:()=>call('uok')}}}})()`;
 function nativeApp(perm = 'granted') {
-  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '', ota: { status: 'none', checks: 0, ok: 0, applied: 0 } };
+  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '', said: [], ota: { status: 'none', checks: 0, ok: 0, applied: 0 } };
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
@@ -1377,6 +1377,7 @@ function nativeApp(perm = 'granted') {
         case 'savail': return { available: a !== 'mn-MN', onDevice: true };
         case 'slisten': st.heard.push(a); if (a === 'mn-MN') throw Object.assign(new Error('UNSUPPORTED'), { code: 'UNSUPPORTED' }); return { text: st.say };
         case 'sstop': return;
+        case 'ssay': st.said.push([a, b]); return { done: true };
         case 'uinfo': return { running: 'abc1234def56', bundled: 'abc1234def56' };
         case 'ucheck': st.ota.checks++; return { status: st.ota.status, version: '0123456789ab' };
         case 'uapply': st.ota.applied++; return { applied: true };
@@ -1567,23 +1568,19 @@ test('update.json lists every web file with its sha256 (run npm run build before
   assert.equal(live.minNative, 1);
 });
 
-test('sound and the silent switch: 🔊 and the spoken answer play in silent mode, then back to ambient; 🎤 sits in the header, covering nothing', async t => {
-  const nat = nativeApp();
+test('sound and the silent switch: the iOS app speaks through the phone (BUD-92); the web sets playback only while speaking; 🎤 sits in the header', async t => {
+  const stub = `Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});
+      Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){(window.__said=window.__said||[]).push(u)}}})`;
   const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] };
-  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { setup: async ctx => {
-    await nat.setup(ctx);
-    await ctx.addInitScript(`Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});
-      Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){(window.__said=window.__said||[]).push(u)}}})`);
-  } });
-  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'ambient', 'chime and sand respect the switch');
+  const seed = `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`;
+  // iOS app: the native voice says it (it sets the sound up itself), the web speechSynthesis stays silent
+  const nat = nativeApp();
+  const { page } = await open(t, seed, { setup: async ctx => { await nat.setup(ctx); await ctx.addInitScript(stub); } });
   await page.evaluate(() => sayWord('hello'));
-  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'playback', 'asked-for speech plays in silent mode');
-  await page.evaluate(() => speak('Two of three'));                       // a newer one starts: the first ending changes nothing
-  await page.evaluate(() => window.__said[0].onend());
-  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'playback');
-  await page.evaluate(() => window.__said[1].onend());
-  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'ambient');
-  assert.deepEqual(await page.evaluate(() => window.__said.map(u => [u.text, u.lang])), [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
+  await page.evaluate(() => speak('Two of three'));
+  await until(() => nat.st.said.length === 2, 'spoken natively');
+  assert.deepEqual(nat.st.said, [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
+  assert.equal(await page.evaluate(() => (window.__said || []).length), 0);
   // 🎤 is in the header next to ⚙, not floating over the cards and the timeline
   assert.ok(await page.isVisible('header #micBtn'));
   assert.notEqual(await page.evaluate(() => getComputedStyle(micBtn).position), 'fixed');
@@ -1591,6 +1588,18 @@ test('sound and the silent switch: 🔊 and the spoken answer play in silent mod
   assert.ok(await page.isHidden('#micBtn'), 'only on the Day tab');
   // the tab bar is solid: nothing shows through it
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('nav.tabs')).backgroundColor), 'rgb(15, 13, 11)');
+
+  // web: "playback" only while speaking, then back to "ambient" (chime and sand respect the switch)
+  const { page: w } = await open(t, seed, { setup: ctx => ctx.addInitScript(stub) });
+  assert.equal(await w.evaluate(() => navigator.audioSession.type), 'ambient');
+  await w.evaluate(() => sayWord('hello'));
+  assert.equal(await w.evaluate(() => navigator.audioSession.type), 'playback');
+  await w.evaluate(() => speak('Two of three'));                       // a newer one starts: the first ending changes nothing
+  await w.evaluate(() => window.__said[0].onend());
+  assert.equal(await w.evaluate(() => navigator.audioSession.type), 'playback');
+  await w.evaluate(() => window.__said[1].onend());
+  assert.equal(await w.evaluate(() => navigator.audioSession.type), 'ambient');
+  assert.deepEqual(await w.evaluate(() => window.__said.map(u => [u.text, u.lang])), [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
 });
 
 test('iOS first start ends with how to add the widget; the web version has no such step', async t => {

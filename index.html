@@ -1540,6 +1540,10 @@ function audioMode(m){
 audioMode("ambient");
 let talkN=0;
 function talk(text,lang){
+  if(window.NATIVE&&window.NativeApp&&NativeApp.say){ const n=++talkN; NativeApp.say(text,lang).catch(()=>{ if(n===talkN) webTalk(text,lang) }); return }
+  webTalk(text,lang);
+}
+function webTalk(text,lang){
   try{
     const n=++talkN, u=new SpeechSynthesisUtterance(text); u.lang=lang;
     u.onend=u.onerror=()=>{ if(n===talkN) audioMode("ambient") };   // a newer one is still speaking: leave it

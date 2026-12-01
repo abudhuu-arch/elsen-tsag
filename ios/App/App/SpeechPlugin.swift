@@ -9,14 +9,15 @@ import AVFoundation
 ///  - start({locale})     → {text}: listens until a pause (or stop(), or 10 s) and gives the words heard.
 ///  - stop()              → ends listening; the pending start() then resolves with what was heard so far.
 @objc(SpeechPlugin)
-public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin {
+public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDelegate {
     public let identifier = "SpeechPlugin"
     public let jsName = "Speech"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "audio", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "audio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "say", returnType: CAPPluginReturnPromise)
     ]
 
     private let engine = AVAudioEngine()
@@ -33,15 +34,75 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Sound and the silent switch: "playback" while saying what the person asked to hear (🔊, the 🎤 answer),
     /// so it plays in silent mode too; "ambient" otherwise, so the praise chime and the sand sound respect the
     /// switch and mix with the person's own music.
-    override public func load() { Self.setAudio("ambient") }
+    override public func load() {
+        Self.setAudio("ambient"); synth.delegate = self
+        #if DEBUG
+        // Diagnostics from the terminal: ELSEN_SAY_TEST="text" speaks it 2 s after start and logs the sound state.
+        if let t = ProcessInfo.processInfo.environment["ELSEN_SAY_TEST"], !t.isEmpty {
+            Self.logAudio("start")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                Self.setAudio("playback")
+                let u = AVSpeechUtterance(string: t); u.voice = AVSpeechSynthesisVoice(language: "en-GB")
+                Self.logAudio("say-test voice=\(u.voice?.identifier ?? "none")")
+                self.synth.speak(u)
+            }
+        }
+        #endif
+    }
+
+    /// Speaking (BUD-92): the web view's speechSynthesis started before the app could switch to "playback",
+    /// so in silent mode it was muted. Here the session is set first, then the words are spoken, then it goes back.
+    ///  say({text, lang}) → resolves when spoken (or cut off by a newer say()).
+    private let synth = AVSpeechSynthesizer()
+    private var sayCall: CAPPluginCall?
+
+    @objc func say(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? "", lang = call.getString("lang") ?? "en-GB"
+        DispatchQueue.main.async {
+            if let old = self.sayCall { self.sayCall = nil; old.resolve(["done": false]) }
+            if self.synth.isSpeaking { self.synth.stopSpeaking(at: .immediate) }
+            guard !text.isEmpty, self.pending == nil else { call.resolve(["done": false]); return }
+            Self.setAudio("playback")
+            let u = AVSpeechUtterance(string: text)
+            u.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: "en-GB")
+            Self.logAudio("say \(lang) voice=\(u.voice?.identifier ?? "none")")
+            self.sayCall = call
+            self.synth.speak(u)
+        }
+    }
+
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { spoken(true) }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { spoken(false) }
+    private func spoken(_ done: Bool) {
+        DispatchQueue.main.async {
+            guard !self.synth.isSpeaking else { return }        // a newer one is speaking
+            Self.logAudio("said done=\(done)")
+            if self.pending == nil {
+                Self.setAudio("ambient")
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+            if let c = self.sayCall { self.sayCall = nil; c.resolve(["done": done]) }
+        }
+    }
+
+    /// One line in the device log: what iOS will do with the sound (category, where it goes, the media volume).
+    static func logAudio(_ what: String) {
+        let s = AVAudioSession.sharedInstance()
+        let route = s.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
+        print("ElsenAudio \(what) category=\(s.category.rawValue) mode=\(s.mode.rawValue) route=\(route) volume=\(s.outputVolume) otherAudio=\(s.isOtherAudioPlaying)")
+    }
 
     static func setAudio(_ mode: String) {
         let s = AVAudioSession.sharedInstance()
-        if mode == "playback" {
-            try? s.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-            try? s.setActive(true)
-        } else {
-            try? s.setCategory(.ambient, mode: .default, options: [])
+        do {
+            if mode == "playback" {
+                try s.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+                try s.setActive(true)
+            } else {
+                try s.setCategory(.ambient, mode: .default, options: [])
+            }
+        } catch {
+            print("ElsenAudio setAudio(\(mode)) failed: \(error)")
         }
     }
 

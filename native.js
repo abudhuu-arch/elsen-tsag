@@ -172,6 +172,10 @@
     ok: safe(() => LU.ok(), {})                           // this version drew fine: keep it
   } : null;
 
+  // Speaks through the phone's own voice (AVSpeechSynthesizer), the sound set up first so it is heard in silent mode
+  // too (BUD-92). Rejects on an app built before this method: the page then uses the web speechSynthesis.
+  NativeApp.say = (text, lang) => (SP && SP.say ? SP.say({ text, lang })
+    : typeof C.nativePromise === "function" ? C.nativePromise("Speech", "say", { text, lang }) : Promise.reject(new Error("no say")));
   // "playback" | "ambient" (see audioMode in index.html). An app built before this method just ignores it.
   NativeApp.audio = mode => (typeof C.nativePromise === "function" ? C.nativePromise("Speech", "audio", { mode }) : Promise.resolve()).catch(() => {});
 
