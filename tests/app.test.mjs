@@ -1767,6 +1767,56 @@ test('share card (BUD-94) in English and Czech: no Mongolian text left', async t
   }
 });
 
+test('calm mode before sleep (BUD-95): offered 30 min before bed, feeds the evening review and tomorrow morning, 1 minute of breathing', async t => {
+  const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', v: 2, tasks: [{ id: 'a', name: 'Ном унших' }] };
+  // 22:00: not yet; 22:31: offered
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}';localStorage.elsen_focus=${JSON.stringify(JSON.stringify({ '2026-11-19': { t: 'Өмнө бичсэн', d: false } }))}}`,
+    { time: new Date(2026, 10, 18, 22, 31) });
+  assert.ok(await page.isVisible('#calmOffer'));
+  await page.click('#calmStart');
+  assert.ok(await page.isVisible('#calm'));
+  assert.equal(await page.textContent('#calmStep'), '1/3 алхам');
+  assert.ok(await page.isDisabled('#calmNext'), 'a rating first');
+  await page.click('#calmBody .rates button:nth-child(4)');
+  await page.fill('#calmGood', 'Найзтайгаа алхсан');
+  await page.click('#calmNext');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_review)['2026-11-18']), { r: 4, n: 'Найзтайгаа алхсан' });
+  // tomorrow's one thing: what was already there is shown to edit, not replaced unseen
+  assert.equal(await page.inputValue('#calmNextIn'), 'Өмнө бичсэн');
+  await page.fill('#calmNextIn', 'Тайлангаа дуусгах');
+  await page.click('#calmNext');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_focus)['2026-11-19']), { t: 'Тайлангаа дуусгах', d: false });
+  // breathing: counts down from 60, in and out
+  assert.equal(await page.textContent('#calmT'), '1 минут амьсгал');
+  await page.waitForFunction(() => /Амьсгал ав/.test(document.getElementById('calmSay').textContent));
+  assert.ok(await page.evaluate(() => document.getAnimations().some(a => a.playState === 'running')), 'the light breathes (transform)');
+  await page.click('#calmNext');
+  assert.equal(await page.textContent('#calmT'), 'Сайхан амраарай');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_calm)['2026-11-18']), 'done');
+  await page.click('#calmNext');
+  assert.ok(await page.isHidden('#calm')); assert.ok(await page.isHidden('#calmOffer'), 'once a day');
+  assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_calm')));
+  // the evening review shows the same rating
+  assert.equal(await page.getAttribute('#rates button:nth-child(4)', 'aria-checked'), 'true');
+});
+
+test('calm mode (BUD-95): follows the shift (sleeping in the morning after a night shift), "Not today" hides it, English has no Mongolian left', async t => {
+  const shifts = { on: true, every: 1, from: '2026-11-18', cur: 0, list: [{ name: 'Шөнө', sleepS: '08:00', sleepE: '16:00', workS: '22:00', workE: '06:00' }] };
+  const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', v: 2, lang: 'en', tasks: [{ id: 'a', name: 'Read' }], shifts };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { time: new Date(2026, 10, 18, 7, 40) });
+  const night = await page.evaluate(() => sch(dayKey(new Date())).sleepS);
+  if (night === 480) {                          // the shift is read as planned: offered at 07:40, before sleeping at 08:00
+    assert.ok(await page.isVisible('#calmOffer'));
+    await page.click('#calmStart');
+    const txt = await page.evaluate(() => document.getElementById('calm').innerText);
+    assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, txt);
+    await page.click('#calmX');
+    await page.click('#calmLater');
+    assert.ok(await page.isHidden('#calmOffer'));
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_calm)['2026-11-18']), 'later');
+  } else assert.fail('shift schedule not applied: sleepS ' + night);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

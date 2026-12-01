@@ -473,6 +473,24 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .bdg span.on{border-color:var(--sand);box-shadow:0 0 0 2px rgba(227,178,107,.15)}
 .bpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,8,6,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .bpop[hidden]{display:none}
+/* calm mode before sleep (BUD-95): darker, warmer, slower */
+.calmoffer{margin:6px 0}.calmoffer .mh2{font-size:var(--t-small);color:var(--dim);margin-bottom:6px}.calmoffer p{margin:0 0 12px;color:var(--ink);font-size:var(--t-body);line-height:1.45}
+.calm{position:fixed;inset:0;z-index:62;background:#0a0705;color:#e9d6bb;display:flex;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.calm[hidden]{display:none}
+.calm .cin{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+.calm .ctop{display:flex;justify-content:space-between;align-items:center;color:#8a7357;font-size:var(--t-small)}
+.calm h2{margin:8px 0 0;font-family:"Cormorant Garamond",serif;font-variant-numeric:lining-nums;font-weight:600;font-size:30px;line-height:1.2;color:#f0c98f}
+.calm p{margin:0;color:#b39b7c;font-size:var(--t-body);line-height:1.5}
+.calm label.small{display:block;margin:4px 0 -8px;color:#b39b7c;font-size:var(--t-small)}
+.calm input[type=text]{width:100%;box-sizing:border-box}
+.calm input[type=text]{background:#16100b;border-color:#3a2a1c;color:#f0dcc0}
+.calm .btn{background:#16100b;border-color:#3a2a1c;color:#e9d6bb}.calm .btn.primary{background:#9a6a33;border-color:#9a6a33;color:#120c07}
+.calm .rates button{background:#16100b;border-color:#3a2a1c;color:#b39b7c}
+.calm .breath{position:relative;width:220px;height:220px;margin:16px auto 4px}
+.calm .breath i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(240,201,143,.55),rgba(154,106,51,.12) 62%,transparent 70%);transform:scale(.55);will-change:transform}
+.calm .breath b{font-variant-numeric:lining-nums tabular-nums;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-size:46px;font-weight:600;color:#f0c98f}
+.calm .bsay{text-align:center;font-size:var(--t-sub);color:#e9d6bb;min-height:1.5em}
+.calm .bdone{text-align:center;font-size:60px;margin-top:20px}
 /* share card (BUD-94) */
 .scard{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,6,.9)}
 .scard[hidden]{display:none}
@@ -556,6 +574,11 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
     <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
     <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
+  </div>
+  <div class="card calmoffer" id="calmOffer" hidden>
+    <div class="mh2">🌙 Унтахын өмнөх 10 минут</div>
+    <p>Өдрөө тайван дуусгая: 1 сайн зүйл, маргаашийн ганц чухал зүйл, 1 минут амьсгал.</p>
+    <div class="pair2"><button class="btn" id="calmLater">Өнөөдөр биш</button><button class="btn primary" id="calmStart">Эхлэх</button></div>
   </div>
   <div class="card journey" id="journey" hidden></div>
   <div class="hero">
@@ -873,6 +896,12 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 </div>
 
 <div class="bpop" id="bpop" role="dialog" aria-modal="true" aria-labelledby="bpopT" hidden><div class="bc"><div class="bi" id="bpopI"></div><div class="bt"><b id="bpopT"></b><span id="bpopS"></span></div><p class="bp" id="bpopP"></p><div class="pair2"><button class="btn" id="bpopShare">📤 Хуваалцах</button><button class="btn primary" id="bpopOk">Баярлалаа</button></div></div></div>
+<div class="calm" id="calm" role="dialog" aria-modal="true" aria-labelledby="calmT" hidden><div class="cin">
+  <div class="ctop"><span id="calmStep"></span><button class="iconbtn" id="calmX" aria-label="Хаах">×</button></div>
+  <h2 id="calmT" tabindex="-1"></h2>
+  <div id="calmBody"></div>
+  <div class="pair2" id="calmNav"><button class="btn" id="calmBack">Буцах</button><button class="btn primary" id="calmNext">Дараах</button></div>
+</div></div>
 <div class="scard" id="scard" role="dialog" aria-modal="true" aria-labelledby="scardT" hidden><div class="sp">
   <div class="sh"><h2 id="scardT">Хуваалцах карт</h2><button class="iconbtn" id="scardX" aria-label="Хаах">×</button></div>
   <img id="scardImg" alt="">
@@ -1633,6 +1662,96 @@ $("amFocus").onclick=()=>{const f=focus[dayKey(new Date())]; if(!f) return; f.d=
 $("amFocus").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("amFocus").click()}};
 $("amLesson").onclick=()=>{minuteOpen=true; renderMinute(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
 
+/* ---------- calm mode before sleep (BUD-95) ----------
+   From 30 minutes before bedtime (today's schedule: shifts included) the Day tab offers 10 calm minutes:
+   1. the day's rating and one good thing (this is the evening review: elsen_review, the same data),
+   2. tomorrow's one important thing (the morning minute's elsen_focus for the day you wake up in),
+   3. one minute of breathing with the hourglass (4 s in, 6 s out).
+   elsen_calm = {dayKey: "done" | "later"}. The offer shows until bedtime + 2 h, once a day. */
+let calm=store.get("elsen_calm",{}); if(!isObj(calm)) calm={};
+for(const k in calm) if(!isKey(k)||!/^(done|later)$/.test(calm[k])) delete calm[k];
+function calmNow(n){const s=sch(dayKey(n)), m=n.getHours()*60+n.getMinutes(); return inRange(m,(s.sleepS-30+1440)%1440,(s.sleepS+120)%1440)}
+// the day the person wakes up in after this sleep: the next time it is wake-up o'clock
+function wakeKey(n){const s=sch(dayKey(n)), w=new Date(n); w.setHours(Math.floor(s.sleepE/60),s.sleepE%60,0,0); if(w<=n) w.setDate(w.getDate()+1); return dayKey(w)}
+function renderCalmOffer(){ const n=new Date(), k=dayKey(n); $("calmOffer").hidden=!!calm[k]||!calmNow(n)||!$("calm").hidden }
+let cm=null;   // {step, k, wk, rate, good, next}
+const CALM_STEPS=3;
+function openCalm(){
+  const n=new Date(), k=dayKey(n), wk=wakeKey(n), v=review[k], f=focus[wk];
+  // what is already saved for tonight and for tomorrow morning is shown to edit, never replaced unseen
+  cm={step:0,k,wk,rate:v?v.r:0,good:v?v.n:"",next:f?f.t:""};
+  $("calm").hidden=false; $("calmOffer").hidden=true; document.body.classList.add("noscroll"); stopGrains();
+  renderCalm();
+}
+function closeCalm(){ stopBreath(); $("calm").hidden=true; cm=null; document.body.classList.remove("noscroll"); startGrains(); renderCalmOffer(); renderReview(); renderMorning() }
+function calmSave(){
+  if(!cm) return;
+  if(cm.step===0&&cm.rate){ const g=$("calmGood"); if(g) cm.good=g.value.trim().slice(0,140);
+    const v=review[cm.k]; if(!v||v.r!==cm.rate||v.n!==cm.good){ review[cm.k]={r:cm.rate,n:cm.good}; store.set("elsen_review",review) } }
+  if(cm.step===1){ const i=$("calmNextIn"), t=i?i.value.trim().slice(0,80):cm.next; cm.next=t;
+    const f=focus[cm.wk]; if(t&&(!f||f.t!==t)){ focus[cm.wk]={t,d:false}; store.set("elsen_focus",focus) } }
+}
+function renderCalm(){
+  const b=$("calmBody"); b.innerHTML=""; stopBreath();
+  $("calmStep").textContent=cm.step<CALM_STEPS?T("{i}/{n} алхам",{i:cm.step+1,n:CALM_STEPS}):"";
+  $("calmBack").hidden=cm.step===0||cm.step>=CALM_STEPS;
+  $("calmNext").textContent=T(cm.step>=CALM_STEPS-1?"Дуусгах":"Дараах"); $("calmNext").disabled=false;
+  const p=t=>{const e=document.createElement("p"); e.textContent=t; b.appendChild(e); return e};
+  const field=(id,max,val,ph,label)=>{const i=document.createElement("input"); i.type="text"; i.id=id; i.maxLength=max; i.value=val; i.autocomplete="off";
+    i.enterKeyHint="next"; i.placeholder=ph; if(label) i.setAttribute("aria-label",label);
+    i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); $("calmNext").click()}}; b.appendChild(i); return i};
+  if(cm.step===0){
+    $("calmT").textContent=T("Өнөөдөр ямар өдөр байв?");
+    const r=document.createElement("div"); r.className="rates"; r.setAttribute("role","radiogroup"); r.setAttribute("aria-label",T("Өдрийн үнэлгээ"));
+    RATES.forEach(([e,l],i)=>{const x=document.createElement("button"); x.setAttribute("role","radio"); x.innerHTML=`<span>${e}</span>`; x.append(l);
+      x.setAttribute("aria-label",`${i+1}: ${l}`); x.setAttribute("aria-checked",String(cm.rate===i+1));
+      x.onclick=()=>{const g=$("calmGood"); if(g) cm.good=g.value; cm.rate=i+1; buzz(12); renderCalm()}; r.appendChild(x)});
+    b.appendChild(r);
+    const l=document.createElement("label"); l.htmlFor="calmGood"; l.className="small"; l.textContent=T("Өнөөдрийн 1 сайн зүйл"); b.appendChild(l);
+    field("calmGood",140,cm.good,T("Жишээ нь: найзтайгаа алхсан"));
+    $("calmNext").disabled=!cm.rate;
+  } else if(cm.step===1){
+    $("calmT").textContent=T("Маргаашийн ганц чухал зүйл");
+    p(T("Сэрэхэд тань «Өглөөний 1 минут» дээр хүлээж байна."));
+    field("calmNextIn",80,cm.next,T("Жишээ нь: тайлангаа дуусгах"),T("Маргаашийн ганц чухал зүйл"));
+  } else if(cm.step===2){
+    $("calmT").textContent=T("1 минут амьсгал");
+    p(T("4 тоолж амьсгал ав, 6 тоолж гарга. Гэрэл томрох, жижгэрэхийг дагаарай."));
+    const w=document.createElement("div"); w.className="breath"; w.setAttribute("aria-hidden","true"); w.innerHTML="<i></i><b></b>"; b.appendChild(w);
+    const say=document.createElement("div"); say.className="bsay"; say.id="calmSay"; say.setAttribute("aria-live","polite"); b.appendChild(say);
+    startBreath(w.querySelector("i"),w.querySelector("b"),say);
+  } else {
+    $("calmT").textContent=T("Сайхан амраарай");
+    const d=document.createElement("div"); d.className="bdone"; d.textContent="🌙"; b.appendChild(d);
+    p(T("Өнөөдрийн элс урсаж дууслаа. Маргааш шинэ өдөр."));
+    $("calmNext").textContent=T("Хаах");
+  }
+  setTimeout(()=>{const t=$("calmT"); if(t&&!$("calm").hidden) t.focus({preventScroll:true})},30);
+}
+// Breathing: 4 s in (the light grows), 6 s out (it shrinks), 6 rounds = 1 minute. transform only; reduced motion: the words only.
+let brT=0, brAnim=null;
+function startBreath(dot,num,say){
+  const t0=Date.now(), IN=4000, ROUND=10000, ALL=60000;
+  if(!REDUCED&&dot.animate) brAnim=dot.animate([{transform:"scale(.55)",offset:0},{transform:"scale(1)",offset:.4},{transform:"scale(.55)",offset:1}],{duration:ROUND,iterations:6,easing:"ease-in-out"});
+  let last="";
+  const step=()=>{ const e=Date.now()-t0;
+    if(e>=ALL){ say.textContent=T("Сайн байна ✓"); num.textContent="✓"; brT=0; return }
+    const w=T(e%ROUND<IN?"Амьсгал ав":"Амьсгал гарга"); if(w!==last){last=w; say.textContent=w}
+    num.textContent=String(Math.ceil((ALL-e)/1000)); brT=setTimeout(step,250) };
+  step();
+}
+function stopBreath(){ clearTimeout(brT); brT=0; if(brAnim){brAnim.cancel(); brAnim=null} }
+$("calmStart").onclick=openCalm;
+$("calmLater").onclick=()=>{calm[dayKey(new Date())]="later"; store.set("elsen_calm",calm); renderCalmOffer()};
+$("calmNext").onclick=()=>{ if(!cm) return; calmSave();
+  if(cm.step>=CALM_STEPS){ closeCalm(); return }
+  cm.step++; if(cm.step===CALM_STEPS){ calm[cm.k]="done"; store.set("elsen_calm",calm); buzz(15) }
+  renderCalm() };
+$("calmBack").onclick=()=>{ if(!cm||cm.step===0) return; calmSave(); cm.step--; renderCalm() };
+$("calmX").onclick=()=>{ calmSave(); closeCalm() };
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("calm").hidden){e.stopImmediatePropagation(); calmSave(); closeCalm()}},true);
+renderCalmOffer();
+
 /* ---------- first 7 days: something small and new each day; the 7-day pledge (BUD-74) ---------- */
 let journey=store.get("elsen_journey",{});
 if(!isObj(journey)) journey={};
@@ -2049,7 +2168,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord()}} }   // morning / evening minute appear on time
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -3135,7 +3254,7 @@ $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{
 renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
-const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words","elsen_praise"];
+const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words","elsen_praise","elsen_calm"];
 function backupData(){
   const data={};
   DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});
