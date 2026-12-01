@@ -88,6 +88,12 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .legend [hidden]{display:none}
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
 .sunmk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f6c97a;opacity:.9;border-radius:1px}
+.hero{position:relative}
+.moonbtn{position:absolute;top:2px;right:6px;z-index:2;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;opacity:.75;cursor:pointer;padding:0}
+.hg[data-sun=night]~.moonbtn,.hero:has(.hg[data-sun=night]) .moonbtn{opacity:1;filter:drop-shadow(0 0 6px rgba(236,231,218,.45))}
+.moonfact{margin-top:8px;font-size:var(--t-small);color:var(--mute);line-height:1.45}
+#toastMsg{white-space:pre-line}
+.calm .bdone svg{width:72px;height:72px;filter:drop-shadow(0 0 14px rgba(236,231,218,.35))}
 .sunline{font-size:var(--t-small);color:var(--mute);margin-top:4px;text-align:center}
 /* night: a few faint stars around the hourglass (painted once) */
 .hg[data-sun=night]{background:radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 84% 12%,rgba(255,255,255,.55),transparent),radial-gradient(1.4px 1.4px at 90% 64%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 8% 72%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 70% 88%,rgba(255,255,255,.45),transparent),radial-gradient(1.2px 1.2px at 26% 46%,rgba(255,255,255,.4),transparent)}
@@ -584,7 +590,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </header>
 
   <div class="view on" id="v-day">
-  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div>
+  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div><div class="moonfact" id="moonFact" hidden></div>
     <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div></div>
   <div class="card morning" id="morning" hidden>
     <div class="mh2">☀️ Өглөөний 1 минут</div>
@@ -600,6 +606,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </div>
   <div class="card journey" id="journey" hidden></div>
   <div class="hero">
+    <button class="moonbtn" id="moonBtn" aria-label="Сар"></button>
     <div class="hg" id="hg" aria-hidden="true">
     <svg class="ring" viewBox="0 0 300 300">
       <g id="ringTicks"></g>
@@ -1486,6 +1493,96 @@ $("sunSel").onchange=e=>{const v=e.target.value;
   cfg.sun=v[0]==="c"?{mode:"city",lat:SUN_CITIES[+v.slice(1)][1],lon:SUN_CITIES[+v.slice(1)][2]}:{mode:v};
   store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar()};
 
+/* ---------- the moon (BUD-97) ----------
+   Phase, lit share, the next full and new moon, moonrise and moonset, all on the phone (low-precision lunar and
+   solar positions, the Astronomical Almanac's short series: a few minutes for rise and set, enough for an icon
+   and "full moon in 3 days"). The place is the sun clock's (time zone, city or rounded location). South of the
+   equator the lit side is mirrored. Worked out once a day and on tap; nothing runs every frame. */
+const EPS=23.4397*RAD, J2000=2451545;
+const jdDays=t=>t/86400000+2440587.5-J2000;
+const raOf=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(EPS)-Math.tan(b)*Math.sin(EPS),Math.cos(l));
+const decOf=(l,b)=>Math.asin(Math.sin(b)*Math.cos(EPS)+Math.cos(b)*Math.sin(EPS)*Math.sin(l));
+function sunPos(d){ const M=RAD*(357.5291+0.98560028*d), C=RAD*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)), L=M+C+RAD*102.9372+Math.PI;
+  return {ra:raOf(L,0),dec:decOf(L,0),dist:149598000} }
+function moonPos(d){ const L=RAD*(218.316+13.176396*d), M=RAD*(134.963+13.064993*d), F=RAD*(93.272+13.229350*d);
+  const l=L+RAD*6.289*Math.sin(M), b=RAD*5.128*Math.sin(F); return {ra:raOf(l,b),dec:decOf(l,b),dist:385001-20905*Math.cos(M)} }
+// phase 0 = new, .25 first quarter, .5 full, .75 last quarter; frac = lit share
+function moonPhase(t){
+  const d=jdDays(+t), s=sunPos(d), m=moonPos(d);
+  const phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra));
+  const inc=Math.atan2(s.dist*Math.sin(phi),m.dist-s.dist*Math.cos(phi));
+  const ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
+  return {frac:(1+Math.cos(inc))/2, phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI};
+}
+function moonAlt(t,lat,lon){ const d=jdDays(+t), m=moonPos(d), H=RAD*(280.16+360.9856235*d)+lon*RAD-m.ra, p=lat*RAD;
+  const h=Math.asin(Math.sin(p)*Math.sin(m.dec)+Math.cos(p)*Math.cos(m.dec)*Math.cos(H)), hr=Math.max(0,h);
+  return h+0.0002967/Math.tan(hr+0.00312536/(hr+0.08901179)) }            // + atmospheric refraction
+// rise and set on the local calendar day of d (null when it does not happen that day)
+function moonRiseSet(d,lat,lon){
+  const t0=+new Date(d.getFullYear(),d.getMonth(),d.getDate()), h0=0.133*RAD, step=600000;
+  let rise=null, set=null, prev=moonAlt(t0,lat,lon)-h0;
+  for(let t=t0+step;t<=t0+86400000;t+=step){ const cur=moonAlt(t,lat,lon)-h0;
+    if(prev<0&&cur>=0&&!rise) rise=new Date(t-step*cur/(cur-prev));
+    if(prev>=0&&cur<0&&!set) set=new Date(t-step*cur/(cur-prev));
+    prev=cur }
+  return {rise,set};
+}
+// the next moment the phase reaches `target` (0 new, .5 full), searching up to 31 days ahead
+function nextPhase(t,target){
+  const dist=x=>((x-target)%1+1)%1;       // how far past the target (0..1)
+  let a=+t, pa=dist(moonPhase(a).phase);
+  for(let b=a+3600000*6;b<=+t+31*86400000;b+=3600000*6){ const pb=dist(moonPhase(b).phase);
+    if(pb<pa){ let lo=a, hi=b; for(let i=0;i<20;i++){const mid=(lo+hi)/2; if(dist(moonPhase(mid).phase)<0.5) hi=mid; else lo=mid} return new Date(hi) }
+    a=b; pa=pb }
+  return null;
+}
+const MOON_NAMES=["Шинэ сар","Өсөх хавирган сар","Эхний хагас сар","Өсөх товгор сар","Тэргэл сар","Хорогдох товгор сар","Сүүлийн хагас сар","Хорогдох хавирган сар"];
+const moonName=p=>MOON_NAMES[Math.floor(((p+1/16)%1)*8)];
+// the moon as drawn: a dark disc, the lit part bounded by a half circle and a half ellipse (the terminator)
+function moonSVG(ph,south,size){
+  const r=10, f=ph.phase, w=Math.cos(2*Math.PI*f)*r, waxing=f<0.5, right=waxing!==!!south;
+  const sx=right?1:0;                                   // the lit limb is on the right (north, waxing) or the left
+  const d=`M0,${-r} A${r},${r} 0 0 ${sx} 0,${r} A${Math.abs(w)},${r} 0 0 ${(w>0)===right?1-sx:sx} 0,${-r}Z`;
+  return `<svg viewBox="-12 -12 24 24" width="${size}" height="${size}" aria-hidden="true"><circle r="${r}" fill="#2a2620" stroke="rgba(230,226,214,.35)" stroke-width=".6"/>`+
+    (ph.frac>0.01?`<path d="${d}" fill="#ece7da"/>`:"")+`</svg>`;
+}
+let moonMemo={k:"",v:null};
+function moonToday(n){
+  const p=sunPlace()||(()=>{const s=cfg.sun; cfg.sun={mode:"tz"}; const x=sunPlace(); cfg.sun=s; return x})();
+  const k=keyOfDate(n)+n.getHours()+p.lat+","+p.lon;
+  if(moonMemo.k!==k){ const ph=moonPhase(n);
+    const d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());     // from midnight: a full moon at 2 am is still "today"
+    moonMemo={k,v:{...ph,place:p,name:moonName(ph.phase),full:nextPhase(d0,0.5),nw:nextPhase(d0,0),...moonRiseSet(n,p.lat,p.lon)}} }
+  return moonMemo.v;
+}
+function renderMoon(){
+  const b=$("moonBtn"); if(!b) return;
+  const m=moonToday(new Date());
+  b.innerHTML=moonSVG(m,m.place.lat<0,22);
+  b.setAttribute("aria-label",`${T(m.name)} · ${PCT(Math.round(m.frac*100))}`);
+  renderMoonFact(m);
+}
+// days from today to a date, by calendar day
+const daysTo=d=>daysBetween(keyOfDate(new Date()),keyOfDate(d));
+function moonInfo(){
+  const m=moonToday(new Date()), hm=d=>d?fmtHM(`${pad(d.getHours())}:${pad(d.getMinutes())}`):"—";
+  const when=(d,a,b0,b1)=>{const n=daysTo(d); return n<=0?T(b0):n===1?T(b1):T(a,{n})};
+  const lines=[`${T(m.name)} · ${T("{p} гэрэлтэй",{p:PCT(Math.round(m.frac*100))})}`];
+  if(m.full) lines.push("🌕 "+when(m.full,"Тэргэл сар {n} хоногийн дараа","Өнөөдөр тэргэл сар","Маргааш тэргэл сар"));
+  if(m.nw) lines.push("🌑 "+when(m.nw,"Шинэ сар {n} хоногийн дараа","Өнөөдөр шинэ сар","Маргааш шинэ сар"));
+  lines.push(`↑ ${T("Сар мандах")} ${hm(m.rise)} · ↓ ${T("жаргах")} ${hm(m.set)}`);
+  toast(lines.join("\n"),null,null,7000);
+}
+// on the day of a full or new moon, a short fact goes under the day's lesson
+const MOON_FACTS={full:"🌕 Өнөөдөр тэргэл сар. Тэргэл сарын үеэр хүмүүс дунджаар 20 минут бага унтаж байсан гэсэн судалгаа бий (Cajochen, 2013). Өнөө орой унтахдаа өрөөгөө харанхуй болгоорой.",
+  new:"🌑 Өнөөдөр шинэ сар: шөнийн тэнгэр хамгийн харанхуй, од харахад хамгийн тохиромжтой. Сар 29.5 хоног тутам шинээр эхэлдэг шиг дадал ч хэзээ ч шинээр эхэлж болно."};
+function renderMoonFact(m){
+  const e=$("moonFact"); if(!e) return;
+  const k=m.full&&daysTo(m.full)===0?"full":m.nw&&daysTo(m.nw)===0?"new":"";
+  e.hidden=!k; if(k) e.textContent=T(MOON_FACTS[k]);
+}
+$("moonBtn").onclick=moonInfo;
+
 function drawBar(){
   renderShiftInfo();
   const bar=$("bar"); bar.innerHTML="";
@@ -1884,7 +1981,7 @@ function renderCalm(){
     startBreath(w.querySelector("i"),w.querySelector("b"),say);
   } else {
     $("calmT").textContent=T("Сайхан амраарай");
-    const d=document.createElement("div"); d.className="bdone"; d.textContent="🌙"; b.appendChild(d);
+    const d=document.createElement("div"); d.className="bdone"; const mo=moonToday(new Date()); d.innerHTML=moonSVG(mo,mo.place.lat<0,72); b.appendChild(d);
     p(T("Өнөөдрийн элс урсаж дууслаа. Маргааш шинэ өдөр."));
     $("calmNext").textContent=T("Хаах");
   }
@@ -2330,7 +2427,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun()}} }   // morning / evening minute appear on time
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];

@@ -1959,6 +1959,27 @@ test('sun clock (BUD-96) in English and Czech: the line and the Settings list ha
   }
 });
 
+test('the moon (BUD-97): phase and lit share, next full and new moon, rise and set, mirrored in the south, a fact on full-moon day', async t => {
+  let { page } = await open(t, null, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 1, 12)) });
+  const m = await page.evaluate(() => { const m = moonToday(new Date()); return { name: m.name, frac: Math.round(m.frac * 100), full: m.full.toISOString().slice(0, 10), nw: m.nw.toISOString().slice(0, 10) }; });
+  assert.deepEqual(m, { name: 'Сүүлийн хагас сар', frac: 48, full: '2026-12-24', nw: '2026-12-08' });   // last quarter 1 Dec 06:08 UTC; full 24 Dec 01:28; new 9 Dec 00:52 UTC (8 Dec in our 1-hour margin)
+  assert.match(await page.getAttribute('#moonBtn', 'aria-label'), /^Сүүлийн хагас сар · 48%$/);
+  assert.equal(await page.locator('#moonBtn svg path').count(), 1);
+  await page.click('#moonBtn');
+  const msg = await page.textContent('#toastMsg');
+  assert.match(msg, /🌕 Тэргэл сар 23 хоногийн дараа/); assert.match(msg, /🌑 Шинэ сар 8 хоногийн дараа/); assert.match(msg, /Сар мандах/);
+  assert.ok(await page.isHidden('#moonFact'));
+  // last quarter: lit on the left in the north, on the right in the south
+  const side = () => page.evaluate(() => { const m = moonToday(new Date()); const d = new DOMParser().parseFromString(moonSVG(m, m.place.lat < 0, 22), 'image/svg+xml'); return / 0 0 1 0,10 /.test(d.querySelector('path').getAttribute('d')) ? 'right' : 'left'; });
+  assert.equal(await side(), 'left');
+  ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'city',lat:-33.87,lon:151.21}});localStorage.elsen_hist='{}'}`, { tz: 'Australia/Sydney', time: new Date(Date.UTC(2026, 11, 1, 2)) }));
+  assert.equal(await side(), 'right');
+  // full moon day: a fact under the day's lesson
+  ({ page } = await open(t, null, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 24, 9)) }));
+  assert.equal(await page.evaluate(() => moonToday(new Date()).name), 'Тэргэл сар');
+  assert.match(await page.evaluate(() => document.getElementById('moonFact').textContent), /^🌕 Өнөөдөр тэргэл сар/);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
