@@ -46,6 +46,7 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
                 Self.setAudio("playback")
                 let u = AVSpeechUtterance(string: t); u.voice = AVSpeechSynthesisVoice(language: "en-GB")
                 Self.logAudio("say-test voice=\(u.voice?.identifier ?? "none")")
+                self.current = u
                 self.synth.speak(u)
             }
         }
@@ -57,6 +58,7 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
     ///  say({text, lang}) → resolves when spoken (or cut off by a newer say()).
     private let synth = AVSpeechSynthesizer()
     private var sayCall: CAPPluginCall?
+    private var current: AVSpeechUtterance?   // the newest utterance; an older one ending changes nothing
 
     @objc func say(_ call: CAPPluginCall) {
         let text = call.getString("text") ?? "", lang = call.getString("lang") ?? "en-GB"
@@ -69,15 +71,18 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
             u.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: "en-GB")
             Self.logAudio("say \(lang) voice=\(u.voice?.identifier ?? "none")")
             self.sayCall = call
+            self.current = u
             self.synth.speak(u)
         }
     }
 
-    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { spoken(true) }
-    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { spoken(false) }
-    private func spoken(_ done: Bool) {
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { spoken(u, true) }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { spoken(u, false) }
+    /// isSpeaking is still true when didFinish arrives (BUD-92 log), so the utterance itself is compared.
+    private func spoken(_ u: AVSpeechUtterance, _ done: Bool) {
         DispatchQueue.main.async {
-            guard !self.synth.isSpeaking else { return }        // a newer one is speaking
+            guard u === self.current else { return }        // a newer one is speaking
+            self.current = nil
             Self.logAudio("said done=\(done)")
             if self.pending == nil {
                 Self.setAudio("ambient")
