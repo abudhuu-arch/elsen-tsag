@@ -11,11 +11,24 @@ import CryptoKit
 ///  3. The new page calls ok() once it has drawn. Without it (a broken update) the app goes back to the
 ///     previous files: after 20 s in this session, or after two starts that never got to ok().
 /// The data is never touched: the page keeps its origin (capacitor://localhost), so localStorage stays.
+/// update.json must come with update.sig, an Ed25519 signature made with the project's private key (kept off
+/// git and off GitHub): the sha256 sums show a file is whole, the signature shows who published the list.
 /// A new install of the app (Xcode, App Store) brings its own files and drops the downloaded ones.
 enum LiveUpdate {
     static let site = "https://abudhuu-arch.github.io/elsen-tsag/"
     /// What this build's Swift side offers; update.json "minNative" above it waits for a new app install.
     static let nativeLevel = 1
+    /// Ed25519 public key (raw, base64) that update.sig must verify with; the same as OTA_PUBLIC_KEY in scripts/build-web.mjs.
+    static let publicKey = "t2dMpdXk8XeLA/bysA19IITPFxUlEaR6dFuqCi9Mrns="
+
+    /// true when `sig` (base64 text) is a valid signature of exactly these bytes
+    static func signed(_ data: Data, sig: Data) -> Bool {
+        guard let raw = Data(base64Encoded: publicKey),
+              let key = try? Curve25519.Signing.PublicKey(rawRepresentation: raw),
+              let text = String(data: sig, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let s = Data(base64Encoded: text) else { return false }
+        return key.isValidSignature(s, for: data)
+    }
 
     private static let ud = UserDefaults.standard
     private enum K {
@@ -104,7 +117,12 @@ enum LiveUpdate {
     static func check() async throws -> Outcome {
         let stamp = Int(Date().timeIntervalSince1970)
         let (d, resp) = try await fetch(URL(string: site + "update.json?t=\(stamp)")!)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200,
+        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw err("update.json: HTTP") }
+        // the signature first: nothing from an unsigned or changed list is read or downloaded
+        // (GitHub Pages may briefly serve a new list with the old signature: the next check tries again)
+        let (sig, sresp) = try await fetch(URL(string: site + "update.sig?t=\(stamp)")!)
+        guard (sresp as? HTTPURLResponse)?.statusCode == 200, signed(d, sig: sig) else { throw err("update.json: signature") }
+        guard
               let m = try JSONSerialization.jsonObject(with: d) as? [String: Any],
               let v = m["version"] as? String, v.range(of: "^[0-9a-f]{6,64}$", options: .regularExpression) != nil,
               let files = m["files"] as? [String: String], files["index.html"] != nil

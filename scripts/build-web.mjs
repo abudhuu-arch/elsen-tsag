@@ -6,10 +6,17 @@
 // app's files with their sha256. The iOS app reads it to update itself over the air (BUD-87,
 // ios/App/App/LiveUpdate.swift). A test fails when the root update.json is out of date, so run
 // `npm run build` before committing.
+//
+// update.sig: an Ed25519 signature of update.json's exact bytes (base64). The app accepts an update only
+// when it verifies with OTA_PUBLIC_KEY (also in LiveUpdate.swift), so a changed site or a man in the middle
+// cannot push code into the app. The private key never goes into git: ~/.config/elsen-tsag/ota-ed25519.pem
+// (or OTA_KEY=path). Without it the build cannot sign, the signature test fails and nothing is pushed.
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createHash } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
+import { homedir } from "node:os";
+import { existsSync } from "node:fs";
 
 // Raise when the web code starts to need Swift code the installed app does not have yet
 // (a new plugin, a new method). Phones with an older app then wait for the App Store / Xcode update.
@@ -18,6 +25,12 @@ export const MIN_NATIVE = 1;
 export const WEB_FILES = ["index.html", "i18n.js", "words.js", "native.js", "manifest.json", "icons", "fonts"];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Ed25519 public key (raw 32 bytes, base64). Changing it needs a new app install (the old apps keep the old one).
+export const OTA_PUBLIC_KEY = "t2dMpdXk8XeLA/bysA19IITPFxUlEaR6dFuqCi9Mrns=";
+const publicKey = () => createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(OTA_PUBLIC_KEY, "base64")]), format: "der", type: "spki" });
+/** true when sig (base64) is a valid signature of the bytes */
+export const verifySig = (bytes, sig) => { try { return verify(null, Buffer.from(bytes), publicKey(), Buffer.from(String(sig).trim(), "base64")); } catch { return false; } };
 
 function walk(p, out) {
   if (statSync(p).isDirectory()) for (const f of readdirSync(p).sort()) { if (!f.startsWith(".")) walk(join(p, f), out); }
@@ -42,5 +55,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const m = JSON.stringify(manifest(), null, 1) + "\n";
   writeFileSync(join(root, "update.json"), m);
   writeFileSync(join(out, "update.json"), m);
-  console.log("www/ ready, update.json " + JSON.parse(m).version);
+  const keyPath = process.env.OTA_KEY || join(homedir(), ".config/elsen-tsag/ota-ed25519.pem");
+  const sigPath = join(root, "update.sig");
+  let note = "";
+  if (existsSync(keyPath)) {
+    const sig = sign(null, Buffer.from(m), createPrivateKey(readFileSync(keyPath))).toString("base64");
+    if (!verifySig(m, sig)) throw new Error("the private key does not match OTA_PUBLIC_KEY");
+    writeFileSync(sigPath, sig + "\n"); note = ", signed";
+  } else if (!(existsSync(sigPath) && verifySig(m, readFileSync(sigPath, "utf8")))) {
+    note = ", NOT signed: no key at " + keyPath + " (the app will not take this version)";
+  }
+  console.log("www/ ready, update.json " + JSON.parse(m).version + note);
 }

@@ -1625,6 +1625,17 @@ test('iOS Apple Health (BUD-93): a habit ticks itself when Health has it, from S
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[3].health), { k: 'mindful', n: 5 });
 });
 
+test('update.sig: update.json is signed with the over-the-air key (BUD-87); a changed byte or another key fails', async () => {
+  const { verifySig, OTA_PUBLIC_KEY } = await import('../scripts/build-web.mjs');
+  const json = fs.readFileSync(path.join(ROOT, 'update.json')), sig = fs.readFileSync(path.join(ROOT, 'update.sig'), 'utf8');
+  assert.ok(verifySig(json, sig), 'update.sig does not match update.json: run npm run build with the signing key');
+  const bad = Buffer.from(json); bad[bad.length - 3] ^= 1;
+  assert.equal(verifySig(bad, sig), false);
+  assert.equal(verifySig(json, Buffer.alloc(64).toString('base64')), false);
+  const swift = fs.readFileSync(path.join(ROOT, 'ios/App/App/LiveUpdate.swift'), 'utf8');
+  assert.ok(swift.includes(`"${OTA_PUBLIC_KEY}"`), 'the app has the same public key');
+});
+
 test('update.json lists every web file with its sha256 (run npm run build before committing)', async () => {
   const { manifest } = await import('../scripts/build-web.mjs');
   const live = JSON.parse(fs.readFileSync(path.join(ROOT, 'update.json'), 'utf8'));
