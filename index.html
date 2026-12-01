@@ -444,6 +444,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .minbtn{margin-top:8px;background:none;border:1px solid var(--line);color:var(--sand3);border-radius:10px;font:inherit;font-size:var(--t-small);padding:5px 10px;cursor:pointer}
 .minute{text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .minute .mp{font-size:var(--t-cap);color:var(--dim)}
+/* the day's space picture behind the lesson (BUD-99): darkened so the text stays readable */
+.minute.space{background:linear-gradient(180deg,rgba(15,13,11,.42),rgba(15,13,11,.82) 70%),var(--space) center/cover no-repeat;border-radius:12px;padding:12px;border-top:0}
+.minute .mcred{display:block;margin-top:10px;font-size:var(--t-cap);color:var(--dim);text-decoration:none;overflow-wrap:anywhere}
 .minute .mq{font-size:var(--t-sub);line-height:1.35;color:var(--sand3);margin:6px 0 2px}
 .minute .ms{font-size:var(--t-small);color:var(--dim)}
 .minute .mb{font-size:var(--t-small);line-height:1.5;color:var(--ink);margin:8px 0}
@@ -876,6 +879,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🌌 Сургамжид сансрын зураг <small class="hint">NASA-гийн нээлттэй зураг, өдөрт нэг</small></span><input type="checkbox" id="spaceOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🛰 ISS дээгүүр нисэхэд мэдэгдэх <small class="hint" id="issHint"></small></span><input type="checkbox" id="issOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
@@ -2532,7 +2536,7 @@ let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow(); $("issOn").checked=cfg.iss; renderIss();
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow(); $("issOn").checked=cfg.iss; renderIss(); $("spaceOn").checked=cfg.space;
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
@@ -2735,6 +2739,7 @@ $("save").onclick=()=>{
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
+  cfg.space=$("spaceOn").checked;
   {const on=$("issOn").checked, was=cfg.iss; cfg.iss=on; if(on&&!was) setTimeout(issUpdate,0); if(!on) issPasses=[]}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
@@ -3759,6 +3764,33 @@ function renderMinute(){
   const r=$("minRead"); r.textContent=read?T("✓ Миний санд хадгалсан"):T("✓ Уншлаа"); r.disabled=read;
   r.onclick=()=>{minute.read[m.id]=k; store.set("elsen_minute",minute); buzz(12); renderMinute()};
   $("minMine").textContent=T("📖 Миний сан ({n})",{n}); $("minMine").onclick=()=>openLib("mine");
+  spaceBehind(box,k);
+}
+/* ---------- the day's space picture (BUD-99) ----------
+   NASA's own pictures (public domain), picked once a month by scripts/space-images.mjs into space/list.json on GitHub
+   Pages. Only when the lesson is opened: the list (once a day) and today's picture come from the app's own site; no
+   key, no other server. Offline or switched off in Settings: the plain card. Title, credit and a link to the source. */
+const SPACE_BASE=/^https?:$/.test(location.protocol)?"space/":"https://abudhuu-arch.github.io/elsen-tsag/space/";
+cfg.space=cfg.space!==false;
+let spaceList=store.get("elsen_space",null);
+async function spaceToday(k){
+  if(!spaceList||spaceList.k!==k){
+    try{ const r=await fetch(SPACE_BASE+"list.json",{cache:"no-cache"}); if(r.ok){ const j=await r.json();
+      const items=(j.items||[]).filter(x=>x&&/^[\w-]+\.jpg$/.test(x.file)&&typeof x.title==="string");
+      if(items.length){ spaceList={k,items:items.slice(0,100)}; store.set("elsen_space",spaceList) } } }catch(e){ /* offline: yesterday's list */ }
+  }
+  const it=spaceList&&spaceList.items; if(!it||!it.length) return null;
+  return it[((daysBetween("2026-01-01",k)%it.length)+it.length)%it.length];
+}
+async function spaceBehind(box,k){
+  box.classList.remove("space"); box.style.removeProperty("--space");
+  if(!cfg.space) return;
+  const p=await spaceToday(k); if(!p||!minuteOpen||!box.isConnected) return;
+  const src=SPACE_BASE+p.file, img=new Image();
+  img.onload=()=>{ if(!minuteOpen) return; box.style.setProperty("--space",`url("${src}")`); box.classList.add("space");
+    let a=box.querySelector(".mcred"); if(!a){a=document.createElement("a"); a.className="mcred"; a.target="_blank"; a.rel="noopener"; box.appendChild(a)}
+    a.href=p.url&&/^https:\/\/images\.nasa\.gov\//.test(p.url)?p.url:"https://images.nasa.gov/"; a.textContent=`📷 ${p.title} · ${p.credit||"NASA"}` };
+  img.src=src;                                   // no internet: onerror, the plain card stays
 }
 $("minBtn").onclick=()=>{minuteOpen=!minuteOpen; renderMinute()};
 const doseText=(d,unit)=>!d?"":d[0]===d[1]?`${d[0]} ${U(unit,d[0])}`:`${d[0]} → ${d[1]} ${U(unit,d[1])} · ${T("7 хоног тутам")} +${d[2]}`;

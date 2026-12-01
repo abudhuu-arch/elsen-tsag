@@ -2018,6 +2018,27 @@ test('ISS (BUD-98): offline for more than 3 days or no real place → it says so
   await until(() => page.evaluate(() => issErr === 'place'), 'place');
 });
 
+test('space picture (BUD-99): behind the opened 1-minute lesson, NASA credit and source link; nothing fetched before; can be turned off', async t => {
+  const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'space/list.json'), 'utf8'));
+  assert.ok(list.items.length >= 28 && list.items.every(x => fs.existsSync(path.join(ROOT, 'space', x.file)) && /^https:\/\/images\.nasa\.gov\/details\//.test(x.url)));
+  assert.ok(list.items.every(x => fs.statSync(path.join(ROOT, 'space', x.file)).size < 160000), 'small pictures');
+  const got = [];
+  const { page } = await open(t, null, { time: new Date(2026, 11, 1, 12), setup: ctx => ctx.on('request', r => { if (/\/space\//.test(r.url())) got.push(r.url()); }) });
+  await page.waitForTimeout(500);
+  assert.equal(got.length, 0, 'nothing until the lesson is opened');
+  await page.click('#minBtn');
+  await page.waitForSelector('#minute.space');
+  const want = list.items[334 % list.items.length];                 // 1 Dec 2026 = day 334 since 1 Jan 2026
+  assert.equal(await page.textContent('#minute .mcred'), `📷 ${want.title} · ${want.credit}`);
+  assert.equal(await page.getAttribute('#minute .mcred', 'href'), want.url);
+  assert.match(await page.evaluate(() => getComputedStyle(document.getElementById('minute')).backgroundImage), new RegExp(want.file.replace('.', '\\.')));
+  // off in Settings: the plain card
+  await page.click('#openSet'); await page.click('label:has(#spaceOn)'); await page.click('#save');
+  await page.click('#minBtn'); await page.click('#minBtn');
+  assert.equal(await page.evaluate(() => document.getElementById('minute').classList.contains('space')), false);
+  assert.equal(await page.locator('#minute .mcred').count(), 0);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

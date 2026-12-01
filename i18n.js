@@ -255,6 +255,9 @@ ui:{
 "📤 Хуваалцах":["📤 Share", "📤 Sdílet"],
 "Баярлалаа":["Thanks", "Díky"],
 "Хуулагдлаа ✓":["Copied ✓", "Zkopírováno ✓"],
+// space picture (BUD-99)
+"🌌 Сургамжид сансрын зураг":["🌌 Space picture behind the lesson", "🌌 Vesmírný snímek u lekce"],
+"NASA-гийн нээлттэй зураг, өдөрт нэг":["NASA's public pictures, one a day", "Veřejné snímky NASA, jeden denně"],
 // the ISS (BUD-98)
 "🛰 ISS дээгүүр нисэхэд мэдэгдэх":["🛰 Tell me when the ISS flies over", "🛰 Upozornit, když přelétá ISS"],
 "Анхнаасаа унтраалттай. Асаавал станцын тойрог замыг өдөрт нэг удаа CelesTrak-аас татна, байршил илгээгдэхгүй.":["Off by default. When on, the station's orbit comes from CelesTrak once a day; your location is never sent.", "Ve výchozím stavu vypnuto. Po zapnutí se dráha stanice stáhne jednou denně z CelesTraku; tvoje poloha se nikam neposílá."],
