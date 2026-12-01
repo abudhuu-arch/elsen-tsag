@@ -1817,6 +1817,23 @@ test('calm mode (BUD-95): follows the shift (sleeping in the morning after a nig
   } else assert.fail('shift schedule not applied: sleepS ' + night);
 });
 
+test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the heavy effects off; normal frames do not', async t => {
+  const { page } = await open(t);
+  assert.equal(await page.evaluate(() => LITE.on), false);
+  // 3 s of steady 33 ms frames: stays
+  assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 1000; fpsWatch(33, ts); for (let i = 0; i < 100; i++) fpsWatch(33, ts += 33); return LITE.on; }), false);
+  // 3 s of 80 ms frames: lite, the grains stop, the dashed stream shows
+  assert.ok(await page.evaluate(() => gRaf !== 0));
+  assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 9000; fpsWatch(80, ts); for (let i = 0; i < 45; i++) fpsWatch(80, ts += 80); return LITE.why; }), 'fps');
+  assert.equal(await page.evaluate(() => gRaf), 0);
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lite')));
+  await page.click('nav.tabs button[data-v="v-sw"]'); await page.click('nav.tabs button[data-v="v-day"]');
+  assert.equal(await page.evaluate(() => gRaf), 0, 'stays off');
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const p2 = await ctx.newPage(); await p2.emulateMedia({ reducedMotion: 'reduce' }); await p2.goto(base);
+  assert.equal(await p2.evaluate(() => LITE.why), 'motion'); await ctx.close();
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

@@ -1185,6 +1185,26 @@ function drawGlass(elapsed){
    "reduce motion" turns it off and the ring then steps once a second from tick(). */
 const REDUCED=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}})();
 const G={topY:288,hBot:0,rem:1};
+/* Lite mode (BUD-90 speed guard): heavy effects (falling grains, glass blur, tilting sand) turn themselves off and the
+   plain version shows when: reduce motion or reduce transparency is on, the device is small (≤2 cores or ≤2 GB),
+   Save-Data is on, or the grains miss their frames (a frame every 33 ms is the aim; a 3 s stretch with most frames
+   over 50 ms means the phone is struggling or in Low Power Mode). Once on, it stays on until the app is opened again. */
+const LITE={on:false,why:"",slow:0,seen:0,t0:0};
+function liteOn(why){ if(LITE.on) return; LITE.on=true; LITE.why=why; document.documentElement.classList.add("lite");
+  try{ if(gRaf) stopGrains() }catch(e){ /* before the grains exist */ } if(typeof tiltStop==="function") tiltStop() }
+(()=>{ try{
+  if(matchMedia("(prefers-reduced-transparency: reduce)").matches) return liteOn("transparency");
+  if(REDUCED) return liteOn("motion");
+  if((navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2) return liteOn("device");
+  if(navigator.connection&&navigator.connection.saveData) return liteOn("save-data");
+}catch(e){} })();
+// called with the time between two drawn frames (ms); a hidden page or a new tab resets the window
+function fpsWatch(dt,ts){
+  if(LITE.on) return;
+  if(!LITE.t0||dt>1000){ LITE.t0=ts; LITE.slow=0; LITE.seen=0; return }
+  LITE.seen++; if(dt>50) LITE.slow++;
+  if(ts-LITE.t0>=3000){ if(LITE.seen>=20&&LITE.slow/LITE.seen>0.6) liteOn("fps"); LITE.t0=ts; LITE.slow=0; LITE.seen=0 }
+}
 let dayFrac=0, grainsOn=false, flipping=false;
 const RING_LEN=2*Math.PI*140;
 (function ringTicks(){
@@ -1239,6 +1259,7 @@ function grainFrame(ts){
   gRaf=requestAnimationFrame(grainFrame);
   const dt=gLast?Math.min(0.1,(ts-gLast)/1000):0;
   if(gLast&&ts-gLast<30) return;                  // ≈30 fps is plenty and halves the battery cost
+  if(gLast) fpsWatch(ts-gLast,ts); if(LITE.on) return;
   gLast=ts;
   drawRing(new Date());
   if(!cx||flipping||!sizeCanvas()) return;
@@ -1267,10 +1288,10 @@ function grainFrame(ts){
     m.setAttribute("cx",100+Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4);
     m.setAttribute("ry",Math.min(7,1+G.hBot*.08)+Math.sin(t*2.9)*.35)}
 }
-const grainsWanted=()=>!REDUCED&&document.visibilityState==="visible"&&$("v-day").classList.contains("on");
+const grainsWanted=()=>!REDUCED&&!LITE.on&&document.visibilityState==="visible"&&$("v-day").classList.contains("on");
 function startGrains(){
   if(gRaf||!grainsWanted()) return;
-  grainsOn=true; gLast=0; drawGlass(dayFrac); gRaf=requestAnimationFrame(grainFrame);
+  grainsOn=true; gLast=0; LITE.t0=0; drawGlass(dayFrac); gRaf=requestAnimationFrame(grainFrame);
 }
 function stopGrains(){
   if(gRaf) cancelAnimationFrame(gRaf); gRaf=0; grainsOn=false; grains=[]; piles=[];
