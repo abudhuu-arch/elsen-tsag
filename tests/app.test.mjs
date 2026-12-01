@@ -1713,6 +1713,60 @@ test('privacy and support pages: one language at a time, the other page keeps it
   }
 });
 
+test('share card (BUD-94): a milestone or the week as a picture, Story or square, names only when chosen, the app link with it', async t => {
+  const cfg = { dayStart: '00:00', v: 2, tasks: [{ id: 'w', name: 'Алхах', start: '2026-11-10' }, { id: 'p', name: 'Нууц дадал', start: '2026-11-10' }] };
+  const hist = {}; for (let d = 12; d <= 17; d++) hist[`2026-11-${d}`] = { w: '19:00', p: '20:00' };
+  const seed = `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_notes='{"2026-11-17":"нууц тэмдэглэл"}'}`;
+  const shared = [];
+  const { page } = await open(t, seed, { time: new Date(2026, 10, 18, 12, 0), setup: async ctx => {
+    await ctx.exposeFunction('__shared', o => shared.push(o));
+    await ctx.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: () => true }); Object.defineProperty(navigator, 'share', { value: async o => window.__shared({ text: o.text, files: o.files.map(f => [f.name, f.type, f.size]) }) }); });
+  } });
+  const size = () => page.evaluate(() => new Promise(r => { const i = document.getElementById('scardImg'); const go = () => r([i.naturalWidth, i.naturalHeight]); i.complete && i.naturalWidth ? go() : i.onload = go; }));
+  // a new badge: the celebration's Share opens the card with the habit's name
+  await page.locator('#tasks .task').nth(0).locator('.t').click();
+  await page.waitForSelector('#bpop:not([hidden])');
+  await page.click('#bpopShare');
+  await page.waitForSelector('#scard:not([hidden])');
+  assert.deepEqual(await size(), [1080, 1920]);
+  assert.ok(await page.isChecked('#scardNames'));
+  assert.match(await page.getAttribute('#scardImg', 'alt'), /7 хоногийн тэмдэг: Алхах/);
+  await page.screenshot({ path: path.join(os.tmpdir(), 'elsen-scard-badge.png') });
+  await page.click('#scardSize [data-s="square"]');
+  await page.waitForFunction(() => document.getElementById('scardImg').naturalHeight === 1080);
+  assert.equal(await page.getAttribute('#scardSize [data-s="square"]', 'aria-checked'), 'true');
+  await page.uncheck('#scardNames');
+  assert.doesNotMatch(await page.getAttribute('#scardImg', 'alt'), /Алхах/);
+  await page.click('#scardGo');
+  await until(() => shared.length === 1, 'shared');
+  assert.deepEqual(shared[0].files.map(f => f.slice(0, 2)), [['elsen-tsag-badge-square.png', 'image/png']]);
+  assert.ok(shared[0].files[0][2] > 10000, 'a real picture');
+  assert.match(shared[0].text, /https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\//);
+  assert.doesNotMatch(shared[0].text, /Алхах|нууц/);
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isHidden('#scard')); assert.ok(await page.isVisible('#bpop'), 'Escape closes only the card');
+  await page.click('#bpopOk');
+  // the week from Stats: no names unless chosen, never notes
+  await page.click('nav.tabs button[data-v="v-stat"]');
+  await page.click('#wkShare');
+  await page.waitForSelector('#scard:not([hidden])');
+  assert.ok(!(await page.isChecked('#scardNames')));
+  const alt = await page.getAttribute('#scardImg', 'alt');
+  assert.match(alt, /Энэ долоо хоног: \d+% хийсэн/); assert.doesNotMatch(alt, /Алхах|Нууц|нууц/);
+  await page.screenshot({ path: path.join(os.tmpdir(), 'elsen-scard-week.png') });
+  await page.click('#scardX'); assert.ok(await page.isHidden('#scard'));
+});
+
+test('share card (BUD-94) in English and Czech: no Mongolian text left', async t => {
+  for (const lang of ['en', 'cs']) {
+    const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,tasks:[{id:'a',name:'Run',start:'2026-11-10'}]});localStorage.elsen_hist=JSON.stringify({'2026-11-17':{a:'08:00'}})}`, { time: new Date(2026, 10, 18, 12, 0) });
+    await page.click('nav.tabs button[data-v="v-stat"]'); await page.click('#wkShare');
+    const txt = await page.evaluate(() => document.getElementById('scard').innerText + ' ' + document.getElementById('scardImg').alt + ' ' + document.getElementById('wkShare').getAttribute('aria-label'));
+    assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, lang + ': ' + txt);
+    await page.screenshot({ path: path.join(os.tmpdir(), `elsen-scard-${lang}.png`) });
+  }
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

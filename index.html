@@ -473,6 +473,16 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .bdg span.on{border-color:var(--sand);box-shadow:0 0 0 2px rgba(227,178,107,.15)}
 .bpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,8,6,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .bpop[hidden]{display:none}
+/* share card (BUD-94) */
+.scard{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,6,.9)}
+.scard[hidden]{display:none}
+.scard .sp{width:100%;max-width:400px;max-height:100%;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.scard .sh{display:flex;align-items:center;justify-content:space-between}
+.scard img{display:block;margin:0 auto;max-width:100%;max-height:48vh;border-radius:14px;border:1px solid var(--line)}
+.scard .tg{display:flex;gap:10px;align-items:center;font-size:var(--t-body);color:var(--ink)}
+.scard .tg input{width:22px;height:22px;accent-color:var(--sand)}
+.scard .small{margin:0;color:var(--mute);font-size:var(--t-small)}
+.wkshare{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--sand);font-size:var(--t-small)}
 .bpop .bc{width:100%;max-width:360px;text-align:center;background:linear-gradient(180deg,#2f2418,#1d1712);border:1px solid var(--sand2);border-radius:22px;padding:28px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .bpop .bi{font-size:72px;line-height:1;margin-bottom:12px}
 .bpop .bt{display:flex;flex-direction:column;gap:4px;font-size:var(--t-small);color:var(--mute)}
@@ -711,7 +721,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div class="card msum" id="mSum" hidden></div>
     <section>
       <div class="sh"><h2>Энэ долоо хоног</h2>
-        <div class="wknav"><button id="wkPrev" aria-label="Өмнөх 7 хоног">‹</button><button id="wkNext" aria-label="Дараагийн 7 хоног">›</button></div></div>
+        <div class="wknav"><button class="wkshare" id="wkShare" aria-label="Энэ 7 хоногийг хуваалцах">📤</button><button id="wkPrev" aria-label="Өмнөх 7 хоног">‹</button><button id="wkNext" aria-label="Дараагийн 7 хоног">›</button></div></div>
       <div class="card wk" id="wkStat"></div>
     </section>
     <section>
@@ -863,6 +873,14 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 </div>
 
 <div class="bpop" id="bpop" role="dialog" aria-modal="true" aria-labelledby="bpopT" hidden><div class="bc"><div class="bi" id="bpopI"></div><div class="bt"><b id="bpopT"></b><span id="bpopS"></span></div><p class="bp" id="bpopP"></p><div class="pair2"><button class="btn" id="bpopShare">📤 Хуваалцах</button><button class="btn primary" id="bpopOk">Баярлалаа</button></div></div></div>
+<div class="scard" id="scard" role="dialog" aria-modal="true" aria-labelledby="scardT" hidden><div class="sp">
+  <div class="sh"><h2 id="scardT">Хуваалцах карт</h2><button class="iconbtn" id="scardX" aria-label="Хаах">×</button></div>
+  <img id="scardImg" alt="">
+  <div class="tabseg" id="scardSize" role="radiogroup" aria-label="Хэмжээ"><button data-s="story" role="radio">Story 9:16</button><button data-s="square" role="radio">1:1</button></div>
+  <label class="tg"><input type="checkbox" id="scardNames"> Дадлын нэрийг харуулах</label>
+  <p class="small" id="scardNote">Тэмдэглэл, нойр, ус зэрэг хувийн мэдээлэл зурагт орохгүй.</p>
+  <div class="pair2"><button class="btn primary" id="scardGo">📤 Хуваалцах</button></div>
+</div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden></button><button id="toastX" class="tx" aria-label="Хаах" hidden>×</button></div>
 
@@ -3437,11 +3455,7 @@ function showBadgePop(){
   $("bpopI").textContent=ic; $("bpopT").textContent=badgeName(n); $("bpopS").textContent=HN(t); $("bpopP").textContent=line;
   el.hidden=false; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); document.body.classList.add("noscroll");
   if(typeof unlockAudio==="function"){unlockAudio(); chime()} buzz([40,60,40,60,120]); glowGlass();
-  $("bpopShare").onclick=async()=>{
-    const text=`${ic} ${badgeName(n)}: ${HN(t)}. ${line} · ${T("Элсэн цаг")}`;
-    try{ if(navigator.share){await navigator.share({text}); return} }catch(e){ if(e&&e.name==="AbortError") return }
-    try{ await navigator.clipboard.writeText(text); toast(T("Хуулагдлаа ✓"),null,null,2000) }catch(e){}
-  };
+  $("bpopShare").onclick=()=>openShareCard({kind:"badge",t,n,ic});
   $("bpopOk").onclick=closeBadgePop; el.onclick=e=>{if(e.target===el) closeBadgePop()};
   setTimeout(()=>{ if(!el.hidden) $("bpopOk").focus({preventScroll:true}) },50);
 }
@@ -3450,6 +3464,112 @@ function closeBadgePop(){
   el.hidden=true; el.classList.remove("go"); document.body.classList.remove("noscroll"); bpopOn=false; showBadgePop();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("bpop").hidden) closeBadgePop()});
+/* ---------- share card (BUD-94): a picture of a milestone or of the week, made on the phone (canvas) ----------
+   Story 9:16 or square 1:1. Only what the person sees in the preview goes out: the number, the week's bars and,
+   if they choose, habit names. Notes, sleep, water and ratings are never drawn. The app's link is in the picture
+   and in the text that goes with it, so a friend can open it. No server. */
+const APP_URL="https://abudhuu-arch.github.io/elsen-tsag/";
+let scard=null;   // {kind:"badge",t,n,ic} | {kind:"week",mon}
+function openShareCard(o){
+  scard={size:"story",names:o.kind==="badge",...o};
+  const el=$("scard"); el.hidden=false; document.body.classList.add("noscroll");
+  $("scardNames").checked=scard.names;
+  drawShareCard();
+  // the picture uses the app's fonts: draw again once they are loaded (offline, from fonts/)
+  try{Promise.all(['600 40px "Cormorant Garamond"','500 40px Manrope'].map(f=>document.fonts.load(f,"Элсэн цаг 0123"))).then(()=>{if(scard) drawShareCard()},()=>{})}catch(e){}
+  setTimeout(()=>$("scardX").focus({preventScroll:true}),30);
+}
+function closeShareCard(){ const el=$("scard"); if(el.hidden) return; el.hidden=true; scard=null;
+  if($("bpop").hidden&&!$("sheet").classList.contains("on")) document.body.classList.remove("noscroll") }
+$("scardX").onclick=closeShareCard;
+$("scard").onclick=e=>{if(e.target===$("scard")) closeShareCard()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scard").hidden){e.stopImmediatePropagation(); closeShareCard()}},true);
+$("scardSize").querySelectorAll("button").forEach(b=>b.onclick=()=>{scard.size=b.dataset.s; drawShareCard()});
+$("scardNames").onchange=e=>{scard.names=e.target.checked; drawShareCard()};
+$("wkShare").onclick=()=>openShareCard({kind:"week",mon:wkMon||mondayOf(dayKey(new Date()))});
+// what the card says, as lines of text (also the text that goes with the picture)
+function shareCardData(c){
+  if(c.kind==="badge"){
+    return {icon:c.ic, big:String(c.n), unit:T("өдөр тасралтгүй",{n:c.n}), title:badgeName(c.n), names:c.names?[HN(c.t)]:[],
+      text:`${c.ic} ${badgeName(c.n)}${c.names?": "+HN(c.t):""} · ${T("Элсэн цаг")} ${APP_URL}`};
+  }
+  const W=weekData(c.mon), st=dayDate(c.mon), end=dayDate(addDays(c.mon,6));
+  const pct=W.pct==null?0:W.pct;
+  const names=c.names?cfg.tasks.filter(t=>W.on.some(d=>doneOn(t,d.k))).map(HN).slice(0,5):[];
+  return {icon:"⏳", big:PCT(pct), unit:T("хийсэн"), title:`${fmtMD(st)} – ${fmtMD(end)}`, names, bars:W.days.map(d=>({on:d.on,r:d.s.tot?d.s.c/d.s.tot:0,l:WD_MON[d.i]})),
+    full:W.full, text:`⏳ ${T("Энэ долоо хоног")}: ${PCT(pct)} ${T("хийсэн")}${W.full?" · "+T("Бүгдийг хийсэн өдөр")+": "+W.full:""} · ${T("Элсэн цаг")} ${APP_URL}`};
+}
+function drawShareCard(){
+  if(!scard) return;
+  $("scardSize").querySelectorAll("button").forEach(b=>{const on=b.dataset.s===scard.size; b.classList.toggle("on",on); b.setAttribute("aria-checked",String(on))});
+  const c=shareCanvas(scard); scard.canvas=c;
+  $("scardImg").src=c.toDataURL("image/png");
+  $("scardImg").alt=shareCardData(scard).text;
+}
+function shareCanvas(o){
+  const W=1080, sq=o.size==="square", H=sq?1080:1920, c=document.createElement("canvas"); c.width=W; c.height=H;
+  const g=c.getContext("2d"); if(!g) return c;
+  const d=shareCardData(o), serif='"Cormorant Garamond",Georgia,serif', sans='Manrope,system-ui,sans-serif', cxm=W/2, z=sq?.7:1;
+  const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#241c14"); bg.addColorStop(1,"#0f0d0b"); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(W/2,H*.38,10,W/2,H*.38,W*.75); glow.addColorStop(0,"rgba(227,178,107,.22)"); glow.addColorStop(1,"rgba(227,178,107,0)");
+  g.fillStyle=glow; g.fillRect(0,0,W,H);
+  g.textAlign="center"; g.textBaseline="middle";
+  const text=(t,font,color,y,max=W-140,x=cxm)=>{g.font=font; g.fillStyle=color; g.fillText(fitText(g,t,max),x,y)};
+  // blocks top to bottom: [height, draw(y = top of the block)]; the whole stack is centred above the footer
+  const blocks=[];
+  const hw=170*z, hh=300*z;
+  blocks.push([hh,y=>{
+    g.save(); g.translate(cxm,y); g.strokeStyle="#c98f45"; g.lineWidth=8*z; g.lineCap="round";
+    g.beginPath(); g.moveTo(-hw*.62,0); g.lineTo(hw*.62,0); g.moveTo(-hw*.62,hh); g.lineTo(hw*.62,hh); g.stroke();
+    const bulb=()=>{g.beginPath(); g.moveTo(-hw/2,10*z); g.bezierCurveTo(-hw/2,hh*.36,-12*z,hh*.42,-10*z,hh/2); g.bezierCurveTo(-12*z,hh*.58,-hw/2,hh*.64,-hw/2,hh-10*z);
+      g.lineTo(hw/2,hh-10*z); g.bezierCurveTo(hw/2,hh*.64,12*z,hh*.58,10*z,hh/2); g.bezierCurveTo(12*z,hh*.42,hw/2,hh*.36,hw/2,10*z); g.closePath()};
+    bulb(); g.fillStyle="rgba(244,234,217,.05)"; g.fill(); g.lineWidth=5*z; g.strokeStyle="rgba(243,217,166,.7)"; g.stroke();
+    g.save(); bulb(); g.clip(); g.fillStyle="#e3b26b";
+    g.beginPath(); g.moveTo(-hw/2,hh); g.lineTo(-hw/2,hh*.86); g.quadraticCurveTo(0,hh*.66,hw/2,hh*.86); g.lineTo(hw/2,hh); g.fill();
+    g.beginPath(); g.moveTo(-hw*.32,hh*.3); g.quadraticCurveTo(0,hh*.36,hw*.32,hh*.3); g.lineTo(0,hh*.47); g.closePath(); g.fill();
+    g.fillRect(-2.5*z,hh*.47,5*z,hh*.3); g.restore(); g.restore()}]);
+  blocks.push([40*z,()=>{}]);
+  // the number: Manrope has lining figures (Cormorant's old-style 7 hangs below the line)
+  blocks.push([250*z,y=>text(d.big,`700 ${230*z}px ${sans}`,"#f3d9a6",y+125*z)]);
+  blocks.push([60*z,y=>text(d.unit,`500 ${48*z}px ${sans}`,"#a99a85",y+20*z)]);
+  blocks.push([90*z,y=>text(d.title,`600 ${54*z}px ${sans}`,"#f4ead9",y+50*z)]);
+  if(d.bars){
+    const bw=80*z, gap=34*z, bh=(sq?120:240)*z, x0=cxm-(7*bw+6*gap)/2;
+    blocks.push([40*z+bh+70*z,y=>{y+=40*z;
+      d.bars.forEach((b,i)=>{const x=x0+i*(bw+gap), h=b.on?Math.max(12,b.r*bh):12;
+        g.fillStyle="rgba(244,234,217,.08)"; roundRect(g,x,y,bw,bh,14*z); g.fill();
+        g.fillStyle=!b.on?"rgba(244,234,217,.15)":b.r>=1?"#f3d9a6":"#c98f45"; roundRect(g,x,y+bh-h,bw,h,14*z); g.fill();
+        text(b.l,`500 ${34*z}px ${sans}`,"#a99a85",y+bh+42*z,bw+gap,x+bw/2)})}]);
+  }
+  const names=d.names.slice(0,sq?2:5);
+  if(names.length){ blocks.push([30*z,()=>{}]); names.forEach(n=>blocks.push([66*z,y=>text("✓ "+n,`500 ${44*z}px ${sans}`,"#e3b26b",y+33*z,W-160)])) }
+  const foot=sq?200:320, total=blocks.reduce((a,b)=>a+b[0],0);
+  let y=Math.max(sq?50:120,(H-foot-total)/2);
+  blocks.forEach(([h,f])=>{f(y); y+=h});
+  // the app and its link
+  text(T("Элсэн цаг"),`700 ${(sq?56:70)}px ${serif}`,"#f4ead9",H-(sq?140:230));
+  text(APP_URL.replace(/^https:\/\//,"").replace(/\/$/,""),`600 ${(sq?32:40)}px ${sans}`,"#e3b26b",H-(sq?88:160));
+  text(T("Надтай хамт дадлаа хэвшүүлээрэй"),`400 ${(sq?30:36)}px ${sans}`,"#a99a85",H-(sq?44:104));
+  return c;
+}
+function fitText(g,t,max){ if(g.measureText(t).width<=max) return t; while(t.length>1&&g.measureText(t+"…").width>max) t=t.slice(0,-1); return t+"…" }
+function roundRect(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath() }
+$("scardGo").onclick=async()=>{
+  if(!scard||!scard.canvas) return;
+  const d=shareCardData(scard), name=`elsen-tsag-${scard.kind}-${scard.size}.png`, url=scard.canvas.toDataURL("image/png");
+  if(window.NATIVE&&NativeApp.shareImage){
+    try{await NativeApp.shareImage(name,url.split(",")[1],T("Элсэн цаг"),d.text); return}
+    catch(e){if(/cancel/i.test(e&&e.message||"")) return}
+  }
+  try{
+    const blob=await new Promise(r=>scard.canvas.toBlob(r,"image/png")), f=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:d.text}); return}
+  }catch(e){if(e&&e.name==="AbortError") return}
+  // no share sheet (a computer): the picture is saved and the text with the link is copied
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  try{await navigator.clipboard.writeText(d.text)}catch(e){}
+  toast(T("Зураг хадгалагдлаа, холбоос хуулагдлаа ✓"),null,null,2500);
+};
 /* ---------- praise (BUD-85): one short, warm line after each tick ----------
    Lines come from i18n.js (praise). A line is not shown again for 7 days (repeats feel fake):
    elsen_praise = {lineId: dayKey last shown}. Never guilt: after a break it says "a fresh start". */
