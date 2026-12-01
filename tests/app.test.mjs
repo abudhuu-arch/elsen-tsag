@@ -1292,8 +1292,21 @@ test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer
   assert.ok(await page.evaluate(() => !!hist[dayKey(new Date())].r));
   assert.match(await say('Ном уншиж эхэлье'), /Ном унших · 30 минут/);
   assert.ok(await page.evaluate(() => !!tm[dayKey(new Date())].b.run));
-  assert.match(await say('Маргааш 7 цагт бясалгал сануул'), /Бясалгал: маргаашаас өдөр бүр 07:00/);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2].rem), '07:00');
+  // "tomorrow at 7" is one reminder tomorrow, not every day (BUD-81); every day only when said, or on the button
+  assert.match(await say('Маргааш 7 цагт бясалгал сануул'), /Бясалгал: маргааш 07:00-д нэг удаа сануулна/);
+  let m = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2]);
+  assert.equal(m.rem, ''); assert.deepEqual(m.remOnce, { k: '2026-11-19', t: '07:00' });
+  assert.equal(await page.textContent('#voiceDaily'), 'Өдөр бүр 07:00-д сануулах уу?');
+  assert.match(await say('7 цагт гүйлт сануул'), /Гүйх: маргааш 07:00-д нэг удаа/);       // 7:00 has passed today → tomorrow
+  assert.match(await say('Орой 8 цагт бясалгал сануул'), /Бясалгал: өнөөдөр 20:00-д нэг удаа/);
+  assert.equal(await page.textContent('.task[data-id="m"] .tm'), '⏰ 20:00 ·1×');
+  await page.click('#voiceDaily');
+  m = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2]);
+  assert.equal(m.rem, '20:00'); assert.equal(m.remOnce, undefined);
+  assert.match(await say('Өдөр бүр 7 цагт бясалгал сануул'), /Бясалгал: өдөр бүр 07:00/);
+  m = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2]);
+  assert.equal(m.rem, '07:00'); assert.equal(m.remOnce, undefined);
+  assert.ok(await page.isHidden('#voiceDaily'));
   assert.equal(await say('Өнөөдөр хэдийг хийсэн бэ?'), 'Өнөөдөр 1/3 хийсэн. Үлдсэн: Ном унших, Бясалгал.');
   assert.match(await say('Гүйлт хийлээ'), /аль хэдийн/);
   assert.match(await say('сайн уу'), /Ойлгосонгүй/);
@@ -1452,6 +1465,12 @@ test('iOS app: reminders and a running timer are handed to the system for when t
   assert.equal(tmr.at, +day + 15 * 60000);
   await page.locator('#tasks .task').nth(0).locator('.tbtn').click();
   await until(() => ![...nat.st.pending.values()].some(n => n.extra.key === 'timer-a'), 'timer removed');
+  // a one-time reminder (by voice) is planned once, on its day, in place of the daily one
+  await page.evaluate(k => { cfg.tasks.find(x => x.id === 'a').remOnce = { k, t: '10:15' }; store.set('elsen_cfg', cfg); nativePlan(); }, '2026-11-19');
+  await until(() => [...nat.st.pending.values()].some(n => n.extra && n.extra.key === 'once-a-2026-11-19'), 'one-time reminder planned');
+  { const keys = [...nat.st.pending.values()].map(n => n.extra && n.extra.key);
+    assert.ok(!keys.includes('rem-a-2026-11-19'), 'the daily one gives way that day');
+    assert.ok(keys.includes('rem-a-2026-11-20')); }
   // ticking a habit removes today's reminder for it
   await page.locator('#tasks .task').nth(0).locator('.t').click();
   await until(() => !keys.length || ![...nat.st.pending.values()].some(n => n.extra.key === 'rem-a-' + k0), 'done today');

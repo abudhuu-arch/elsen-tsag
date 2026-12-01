@@ -773,6 +773,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   <div class="vh"><span id="voiceSt" aria-live="polite"></span><button id="voiceX" aria-label="Хаах">×</button></div>
   <div class="vt" id="voiceT"></div>
   <div class="vr" id="voiceR" aria-live="polite"></div>
+  <button class="btn" id="voiceDaily" hidden></button>
   <div class="vx" id="voiceEx"></div>
   <form id="voiceF"><input id="voiceIn" type="text" enterkeyhint="send" autocomplete="off" placeholder="Эсвэл энд бичээрэй" aria-label="Тушаалаа бичих"><button class="btn primary" type="submit">OK</button></form>
 </div></div>
@@ -2442,8 +2443,14 @@ function nativePlan(){
       const [h,m]=t.rem.split(":").map(Number), at=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i,h,m);
       if(+at<=now) return; const k=dayKey(at);
       if((hist[k]||{})[t.id]||!isDue(t,k)) return;
+      if(onceOn(t,k)) return;                          // that day the one-time reminder rings instead
       out.push({key:"rem-"+t.id+"-"+k,at:+at,title:"⏰ "+HN(t),
         body:[remBody(t),wordLine(at)].filter(Boolean).join("\n")}) });
+    cfg.tasks.forEach(t=>{ const o=t.remOnce; if(!o||!isKey(o.k)||!isHM(o.t)) return;
+      const [y,mo,d]=o.k.split("-").map(Number), [h,m]=o.t.split(":").map(Number);
+      let at=new Date(y,mo-1,d,h,m); if(dayKey(at)!==o.k) at=new Date(y,mo-1,d+1,h,m);   // before the day start: the next date
+      if(+at<=now||(hist[o.k]||{})[t.id]) return;
+      out.push({key:"once-"+t.id+"-"+o.k,at:+at,title:"⏰ "+HN(t),body:[remBody(t),wordLine(at)].filter(Boolean).join("\n")}) });
     if(cfg.rituals) for(let i=0;i<7;i++){ const day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i), k=dayKey(new Date(day.getTime()+12*3600000)), s=sch(k);
       const am=atWall(day,s.sleepE), pm=atWall(day,(s.sleepS-60+1440)%1440);
       if(+am>now&&!focus[k]) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:[T("Өнөөдрийн ганц чухал зүйл юу вэ?"),wordLine(am)].filter(Boolean).join("\n")});
@@ -2501,20 +2508,30 @@ function remEditor(t){
   x.onclick=e=>{e.preventDefault(); i.value=""; t.rem=""; sync(); i.focus()};
   sync(); l.append(i,x); return l;
 }
+/* A one-time reminder (said by voice: "remind me tomorrow at 7"): {k: day key, t: "HH:MM"} on the habit.
+   It rings once on that day, then is gone; the daily one (t.rem) is not touched. */
+const onceOn=(t,k)=>t.remOnce&&t.remOnce.k===k&&isHM(t.remOnce.t)?t.remOnce.t:"";
+function dropOldOnce(){ const k=dayKey(new Date()); let ch=false;
+  cfg.tasks.forEach(t=>{ if(t.remOnce&&!(isKey(t.remOnce.k)&&t.remOnce.k>=k&&isHM(t.remOnce.t))){ delete t.remOnce; ch=true } });
+  if(ch) store.set("elsen_cfg",cfg) }
+function remToday(t,k){ const o=onceOn(t,k); return o||(isDue(t,k)?t.rem:"") }
 function reminderLabel(t,done,el){
-  if(!t.rem||done[t.id]||!isDue(t,dayKey(new Date()))) return;
-  el.textContent=`⏰ ${fmtHM(t.rem)}`;
-  if(nowSince()>=sinceStart(toMin(t.rem))) el.classList.add("late");
+  const k=dayKey(new Date()), r=remToday(t,k);
+  if(!r||done[t.id]) return;
+  el.textContent=`⏰ ${fmtHM(r)}`+(onceOn(t,k)?" ·1×":"");
+  if(nowSince()>=sinceStart(toMin(r))) el.classList.add("late");
 }
 function checkReminders(){
   const ns=nowSince(); if(ns===lastRemCheck) return; lastRemCheck=ns;
-  $("remHint").hidden=!!window.NATIVE||!cfg.tasks.some(t=>t.rem);   // the iOS app sends them while closed
+  $("remHint").hidden=!!window.NATIVE||!cfg.tasks.some(t=>t.rem||t.remOnce);   // the iOS app sends them while closed
   const k=dayKey(new Date()), done=hist[k]||{};
+  dropOldOnce();
   if(!notified[k]) notified={[k]:{}};                 // keep only today's record
   const sent=notified[k], due=[], missed=[];
   cfg.tasks.forEach(t=>{
-    if(!t.rem||done[t.id]||sent[t.id]||!isDue(t,k)) return;
-    const rs=sinceStart(toMin(t.rem)); if(ns<rs) return;
+    const r=remToday(t,k);
+    if(!r||done[t.id]||sent[t.id]) return;
+    const rs=sinceStart(toMin(r)); if(ns<rs) return;
     sent[t.id]=1; (ns-rs<=15?due:missed).push(t);     // >15 min late = app was closed: just mark it
   });
   if(cfg.rituals&&!window.NATIVE){ const n=new Date(), s=sch(k), m=n.getHours()*60+n.getMinutes();
@@ -3444,7 +3461,8 @@ const VK={
   remind:/сануул|remind|připomeň|připomenout|připomínk/,
   timer:/эхэл|эхлүүл|таймер|start|begin|timer|začn|začít|spusť|časovač/,
   done:/хийлээ|хийсэн|хийчихлээ|дууслаа|дуусгалаа|гүйцээ|done|did|finished|completed|hotovo|splněn|udělal|dokončil/,
-  tomorrow:/маргааш|tomorrow|zítra/};
+  tomorrow:/маргааш|tomorrow|zítra/,
+  daily:/өдөр бүр|every ?day|daily|každý den|denně|každé ráno/};
 // Number words (recognisers usually write digits, but not always)
 const VNUM={"нэг":1,"хоёр":2,"гурав":3,"гурван":3,"дөрөв":4,"дөрвөн":4,"тав":5,"таван":5,"зургаа":6,"зургаан":6,"долоо":7,"долоон":7,"найм":8,"найман":8,"ес":9,"есөн":9,"арав":10,"арван":10,"хорь":20,"хорин":20,"гуч":30,"гучин":30,
   "one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12,"fifteen":15,"twenty":20,"thirty":30,"forty":40,"sixty":60,
@@ -3480,7 +3498,7 @@ function parseVoice(text){
   const t=voiceNorm(text);
   const kind=VK.status.test(t)?"status":VK.remind.test(t)?"remind":VK.timer.test(t)?"timer":VK.done.test(t)?"done":"";
   const mm=/(\d{1,3})\s*(?:мин|minut|min)/.exec(t);
-  return {kind,t,habit:kind&&kind!=="status"?voiceHabit(t):null,time:kind==="remind"?voiceTime(t):"",min:mm?+mm[1]:0,tomorrow:VK.tomorrow.test(t)};
+  return {kind,t,habit:kind&&kind!=="status"?voiceHabit(t):null,time:kind==="remind"?voiceTime(t):"",min:mm?+mm[1]:0,tomorrow:VK.tomorrow.test(t),daily:VK.daily.test(t)};
 }
 function voiceStatus(){
   const k=dayKey(new Date()), d=hist[k]||{}, due=cfg.tasks.filter(x=>countsOn(x,k)), done=due.filter(x=>d[x.id]), left=due.filter(x=>!d[x.id]);
@@ -3488,7 +3506,12 @@ function voiceStatus(){
   if(!left.length) return T("Өнөөдөр бүгдийг хийлээ: {n}.",{n:done.length});
   return T("Өнөөдөр {a}/{b} хийсэн. Үлдсэн: {list}.",{a:done.length,b:due.length,list:left.slice(0,4).map(HN).join(", ")+(left.length>4?"…":"")});
 }
+function remSaved(){
+  store.set("elsen_cfg",cfg); renderTasks(); lastRemCheck=-1; nativePlan();
+  if(typeof askNotify==="function"&&notifPerm()==="default") askNotify();
+}
 function runVoice(text){
+  $("voiceDaily").hidden=true;
   const c=parseVoice(text), k=dayKey(new Date()), h=c.habit;
   let say="";
   if(!c.kind) say=T("Ойлгосонгүй. Доорх жишээ шиг хэлээрэй.");
@@ -3506,9 +3529,18 @@ function runVoice(text){
   }
   else if(c.kind==="remind"){
     if(!c.time) say=T("Хэдэн цагт сануулахыг хэлээрэй. Жишээ: «7 цагт».");
-    else { h.rem=c.time; store.set("elsen_cfg",cfg); renderTasks(); lastRemCheck=-1;
-      if(typeof askNotify==="function"&&notifPerm()==="default") askNotify();
+    else if(c.daily){ h.rem=c.time; delete h.remOnce; remSaved();
       say=T(c.tomorrow?"⏰ {name}: маргаашаас өдөр бүр {t}-д сануулна":"⏰ {name}: өдөр бүр {t}-д сануулна",{name:HN(h),t:fmtHM(c.time)}) }
+    else {
+      // only what was said: one reminder, on that day (BUD-81). Every day only if the person says so.
+      const [hh,mm]=c.time.split(":").map(Number), n=new Date();
+      let at=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hh,mm);
+      const tom=c.tomorrow||+at<=+n; if(tom) at=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,hh,mm);
+      h.remOnce={k:dayKey(at),t:c.time}; remSaved();
+      say=T(tom?"⏰ {name}: маргааш {t}-д нэг удаа сануулна":"⏰ {name}: өнөөдөр {t}-д нэг удаа сануулна",{name:HN(h),t:fmtHM(c.time)});
+      if(h.rem!==c.time){ const b=$("voiceDaily"); b.hidden=false; b.textContent=T("Өдөр бүр {t}-д сануулах уу?",{t:fmtHM(c.time)});
+        b.onclick=()=>{ h.rem=c.time; delete h.remOnce; remSaved(); b.hidden=true; $("voiceR").textContent=T("⏰ {name}: өдөр бүр {t}-д сануулна",{name:HN(h),t:fmtHM(c.time)}) } }
+    }
   }
   $("voiceR").textContent=say;
   return {...c,say};
