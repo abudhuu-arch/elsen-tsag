@@ -497,6 +497,14 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .calm .breath b{font-variant-numeric:lining-nums tabular-nums;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-size:46px;font-weight:600;color:#f0c98f}
 .calm .bsay{text-align:center;font-size:var(--t-sub);color:#e9d6bb;min-height:1.5em}
 .calm .bdone{text-align:center;font-size:60px;margin-top:20px}
+/* goal planner (BUD-88) */
+.planr{display:flex;flex-direction:column;gap:12px}.planr .small{margin:0;color:var(--mute);font-size:var(--t-small);line-height:1.45}
+.planr textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:var(--t-body)}
+.planres{display:flex;flex-direction:column;gap:10px}
+.pli{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;opacity:.7}.pli.on{opacity:1;border-color:var(--sand2)}
+.pli .plt{display:flex;gap:10px;align-items:center}.pli .plt input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--sand)}
+.pli .plt input[type=text]{flex:1;min-width:0}
+.pli .small{margin:0}.planres .plx{font-size:var(--t-small);color:var(--ink)}.planres .note{font-size:var(--t-small);color:var(--mute)}
 /* share card (BUD-94) */
 .scard{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,6,.9)}
 .scard[hidden]{display:none}
@@ -896,7 +904,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 <div class="sheet" id="lib">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="libTitle">
     <h3 id="libTitle" tabindex="-1">Дадлын сан</h3>
-    <div class="tabseg" id="libTabs" role="tablist"><button data-t="habits" role="tab">📚 Дадлын сан</button><button data-t="chal" role="tab">🏁 30 хоногийн сорилт</button><button data-t="mine" role="tab">📖 Миний сан</button></div>
+    <div class="tabseg" id="libTabs" role="tablist"><button data-t="habits" role="tab">📚 Дадлын сан</button><button data-t="plan" role="tab">🧭 Зорилго</button><button data-t="chal" role="tab">🏁 30 хоногийн сорилт</button><button data-t="mine" role="tab">📖 Миний сан</button></div>
     <div id="libBody"></div>
     <button class="btn" id="libClose">Хаах</button>
   </div>
@@ -3508,6 +3516,8 @@ function renderLib(){
       box.appendChild(libRow("",tx(it.name),[doseText(it.dose,tx(it.unit)),f].filter(Boolean).join(" · "),T(have?"✓ Нэмсэн":"+ Нэмэх"),have,()=>addFromLib(it),
         have?`${tx(it.name)}: ${T("нэмсэн")}`:`${T("Нэмэх")}: ${tx(it.name)}`));
     });
+  } else if(libTab==="plan"){
+    renderPlanner(box);
   } else if(libTab==="mine"){
     const read=I18.minute.filter(x=>minute.read[x.id]).sort((a,b)=>minute.read[b.id].localeCompare(minute.read[a.id]));
     const w=document.createElement("div"); w.className="mine";
@@ -3528,6 +3538,123 @@ function renderLib(){
 }
 // A ready-made habit joins the list in the current language, starting small from today.
 let habSeq=0;
+/* ---------- goal planner (BUD-88), the first version without AI ----------
+   The person writes (or dictates with the keyboard's 🎤) a goal in any of the 3 languages: "run 5 km in 3 months and
+   speak English, I work shifts". Key words pick ready-made habits from the library; a deadline sets how fast the dose
+   grows each week; shifts tie each habit to an event ("after waking up") instead of a clock time. Nothing is saved
+   until "Save"; every line can be changed or left out first. At most 3 habits are ticked: starting small works best.
+   Later: Apple's on-device model where the phone and the language allow it, a cloud model in Premium (BUD-83). */
+const GOALS=[
+  // [key, words (any language), library ids, after (anchor), 2-minute version, pillar]
+  ["run",/гүй|\bкм\b|марафон|\brun|jog|marathon|\bkm\b|běh|běž|maraton/i,["br","bt"],"Ажлын",{br:"Гутлаа өмсөөд 2 минут алхах",bt:"2 минут сунах"}],
+  ["en",/англи|english|angli/i,["ll","lw"],"Өглөөний цайны",{ll:"Нэг дасгал хийх",lw:"2 шинэ үг"}],
+  ["cs",/чех|czech|češ|česk/i,["ll","lw"],"Өглөөний цайны",{ll:"Нэг дасгал хийх",lw:"2 шинэ үг"}],
+  ["lang",/хэл\b|хэлээр|language|jazyk/i,["ll","lw"],"Өглөөний цайны",{ll:"Нэг дасгал хийх",lw:"2 шинэ үг"}],
+  ["read",/ном|унших|\bread|book|čte|číst|čtení|knih/i,["mr"],"Унтахын өмнө, шүдээ угаасны",{mr:"1 хуудас унших"}],
+  ["sleep",/нойр|унта|\bsleep|bed\b|spán|spát/i,["bn","cp"],"Унтахын өмнө, шүдээ угаасны",{cp:"Утсаа өөр өрөөнд тавих"}],
+  ["fit",/жин|турах|хүч|фитнес|булчин|weight|fit\b|fitness|strong|muscle|hubn|váh|kondic|posil/i,["bs","bp","bw"],"Ажлын",{bs:"5 удаа суух",bp:"3 удаа түлхэх",bw:"2 минут алхах"}],
+  ["calm",/стресс|тайван|бясалга|сэтгэл|stress|calm|anxi|meditat|klid|stres|medit/i,["cm","cg"],"Сэрсний",{cm:"3 удаа гүнзгий амьсгалах",cg:"1 зүйл бичих"}],
+  ["money",/мөнгө|хадгалам|хэмнэ|өр\b|money|saving|save money|budget|debt|peníz|spoř|rozpoč|dluh/i,["mt","ms"],"Оройн хоолны",{mt:"Өнөөдрийн нэг зардлаа бичих"}],
+  ["family",/гэр бүл|хүүх|ээж|аав|family|child|kids|parent|rodin|dět|rodič/i,["fp","fc"],"Ажлын",{fp:"2 минут хамт тоглох"}],
+  ["screen",/утас|дэлгэц|сошиал|фэйсбүүк|screen|phone|social media|telefon|obrazov|sociální/i,["md","cp"],"Оройн хоолны",{md:"Утсаа 2 минут холдуулах"}],
+  ["water",/\bус\b|ус уух|water|\bvod/i,["bh"],"Сэрсний",{bh:"1 аяга ус"}],
+  ["learn",/сурах|суралц|мэдлэг|learn|study|knowledge|učit|studov|vzdělá/i,["mn","ml"],"Оройн хоолны",{mn:"1 өгүүлбэр тэмдэглэх"}],
+];
+const MAX_PICK=3;
+// "3 сар", "3 months", "3 měsíce", "12 долоо хоног", "12 weeks", "12 týdnů", "6 weeks" → weeks
+function goalWeeks(text){
+  const m=/(\d{1,2})\s*(сар|month|měsíc)/i.exec(text); if(m) return Math.round(+m[1]*4.35);
+  const w=/(\d{1,2})\s*(долоо хоног|7 хоног|week|týd)/i.exec(text); if(w) return +w[1];
+  return 0;
+}
+// "5 км" / "10 km": the run grows to about 6 min per km
+const goalKm=text=>{const m=/(\d{1,2})\s*(км|km)\b/i.exec(text); return m?+m[1]:0};
+const shiftWork=text=>/ээлж|shift|směn/i.test(text)||!!(cfg.shifts&&cfg.shifts.on);
+function planFromGoal(text){
+  const t=String(text||""), weeks=goalWeeks(t), shifts=shiftWork(t), km=goalKm(t), notes=[], items=[], seen=new Set();
+  let wordLang="";
+  const hits=GOALS.filter(g=>g[1].test(t));
+  // "learn English" is a language goal, not a general "learn" one
+  if(hits.some(g=>g[0]==="en"||g[0]==="cs")) hits.splice(0,hits.length,...hits.filter(g=>g[0]!=="lang"));
+  if(hits.some(g=>/^(en|cs|lang)$/.test(g[0]))) hits.splice(0,hits.length,...hits.filter(g=>g[0]!=="learn"));
+  hits.forEach(([key,,ids,after,mini])=>{
+    if(key==="en") wordLang="en"; if(key==="cs") wordLang="cs";
+    ids.forEach((id,i)=>{
+      const it=LIB_BY_ID[id]; if(!it||seen.has(id)) return; seen.add(id);
+      let from=it.dose?it.dose[0]:0, to=it.dose?it.dose[1]:0, step=it.dose?it.dose[2]:0;
+      if(id==="br"&&km) to=Math.max(to,Math.min(120,Math.round(km*6/5)*5));
+      let fast=false;
+      if(it.dose&&weeks>1&&to>from){ const need=Math.ceil((to-from)/(weeks-1)); if(need>step){ step=Math.min(need,step*2||need); fast=need>step } }
+      if(fast) notes.push(T("«{name}»: {w} долоо хоногт зорилгодоо хүрэхэд арай хурдан. Аажмаар өсгөх нь илүү найдвартай.",{name:tx(it.name),w:weeks}));
+      // shifts: an event, not a clock time (it moves with the shift); otherwise the habit's usual moment
+      const anchor=shifts?(key==="sleep"?"Унтахын өмнө, шүдээ угаасны":"Сэрсний"):after;
+      items.push({lib:id,key,on:false,name:tx(it.name),dose:it.dose?{from,to,step,unit:tx(it.unit)}:null,freq:it.freq||null,after:T(anchor),mini:mini[id]?T(mini[id]):"",first:i===0});
+    });
+  });
+  // tick the first habit of each goal, then the others, up to 3; skip what the person already has
+  const have=id=>cfg.tasks.some(x=>x.lib===id);
+  let n=0; [true,false].forEach(first=>items.forEach(x=>{if(n<MAX_PICK&&x.first===first&&!x.on&&!have(x.lib)){x.on=true; n++}}));
+  items.forEach(x=>{x.have=have(x.lib)});
+  if(items.length>MAX_PICK) notes.unshift(T("Эхлээд {n}-аас олныг бүү эхлүүл: эхний 2–3 долоо хоногт тогтсоны дараа дараагийнхыг нэмээрэй.",{n:MAX_PICK}));
+  if(shifts) notes.push(T("Ээлжийн ажилтай тул дадлуудыг цагаар биш, «сэрсний дараа» гэх мэт үйлээр холбов. Ээлж солигдоход ч хэвээр."));
+  return {items,notes,wordLang,weeks,shifts};
+}
+let planr={text:"",res:null};
+function renderPlanner(box){
+  const w=document.createElement("div"); w.className="planr"; box.appendChild(w);
+  const p=document.createElement("p"); p.className="small"; p.textContent=T("Зорилгоо өөрийнхөөрөө бич. Тохирох дадал, эхлэх ба зорилгын хэмжээ, «юуны дараа» хийх, 2 минутын хувилбарыг санал болгоно. Та засаад «Хадгалах» дарсан үед л нэмэгдэнэ."); w.appendChild(p);
+  const ta=document.createElement("textarea"); ta.id="planIn"; ta.rows=3; ta.maxLength=300; ta.value=planr.text;
+  ta.placeholder=T("Жишээ нь: 3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна. Ээлжийн ажилтай."); ta.setAttribute("aria-label",T("Таны зорилго"));
+  ta.oninput=()=>planr.text=ta.value; w.appendChild(ta);
+  const go=document.createElement("button"); go.className="btn primary"; go.id="planGo"; go.textContent=T("🧭 Төлөвлөгөө гаргах");
+  go.onclick=()=>{planr.text=ta.value.trim(); planr.res=planr.text?planFromGoal(planr.text):null; renderLib();
+    setTimeout(()=>{const r=$("planRes"); if(r) r.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})},30)};
+  w.appendChild(go);
+  const r=planr.res; if(!r) return;
+  const res=document.createElement("div"); res.id="planRes"; res.className="planres"; w.appendChild(res);
+  if(!r.items.length){const e=document.createElement("div"); e.className="empty"; e.textContent=T("Тохирох дадал олдсонгүй. Гүйх, хэл, ном, нойр, жин, стресс, мөнгө, гэр бүл гэх мэт үгээр бичээд үзээрэй, эсвэл «Дадлын сан»-аас сонгоорой."); res.appendChild(e); return}
+  r.items.forEach((x,i)=>{
+    const row=document.createElement("div"); row.className="pli"+(x.on?" on":"");
+    const top=document.createElement("label"); top.className="plt";
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=x.on; cb.disabled=x.have; cb.onchange=()=>{x.on=cb.checked; row.classList.toggle("on",x.on); planCount()};
+    const nm=document.createElement("input"); nm.type="text"; nm.value=x.name; nm.maxLength=60; nm.setAttribute("aria-label",T("Дадлын нэр")); nm.oninput=()=>x.name=nm.value;
+    top.append(cb,nm); row.appendChild(top);
+    const ln=[];
+    if(x.have) ln.push(T("✓ Нэмсэн"));
+    if(x.dose) ln.push(x.dose.from===x.dose.to||!x.dose.step?`🎯 ${fmtQ(x.dose.to)} ${U(x.dose.unit,x.dose.to)}`:`📈 ${fmtQ(x.dose.from)} → ${fmtQ(x.dose.to)} ${U(x.dose.unit,x.dose.to)} · ${T("7 хоног тутам +{s}",{s:fmtQ(x.dose.step)})}`);
+    if(x.freq&&x.freq.t!=="daily") ln.push(freqText(x.freq));
+    if(x.mini) ln.push("⚡ "+x.mini);
+    const d=document.createElement("div"); d.className="small"; d.textContent=ln.join(" · "); row.appendChild(d);
+    const af=document.createElement("label"); af.className="fq after"; af.innerHTML="<span>🔗</span>";
+    const ai=document.createElement("input"); ai.type="text"; ai.maxLength=40; ai.value=x.after; ai.setAttribute("list","afterIdeas");
+    ai.setAttribute("aria-label",T("Юуны дараа хийх: {name}",{name:x.name})); ai.oninput=()=>x.after=ai.value;
+    const sfx=document.createElement("span"); sfx.textContent=T("дараа");
+    if(LI()) af.append(sfx,ai); else af.append(ai,sfx); row.appendChild(af);
+    res.appendChild(row);
+  });
+  const ex=[];
+  if(r.wordLang) ex.push(T("🗣 Цагийн үг: {l}",{l:r.wordLang==="en"?"English":"Čeština"}));
+  if(r.weeks) ex.push(T("⏳ {w} долоо хоногийн төлөвлөгөө",{w:r.weeks}));
+  ex.forEach(t=>{const e=document.createElement("div"); e.className="plx"; e.textContent=t; res.appendChild(e)});
+  r.notes.forEach(t=>{const e=document.createElement("div"); e.className="note"; e.textContent=t; res.appendChild(e)});
+  const sv=document.createElement("button"); sv.className="btn primary"; sv.id="planSave"; res.appendChild(sv);
+  sv.onclick=savePlan; planCount();
+}
+function planCount(){const b=$("planSave"); if(!b||!planr.res) return; const n=planr.res.items.filter(x=>x.on&&!x.have).length;
+  b.disabled=!n; b.textContent=T("Хадгалах ({n} дадал)",{n})}
+function savePlan(){
+  const r=planr.res; if(!r) return;
+  const pick=r.items.filter(x=>x.on&&!x.have&&x.name.trim()); if(!pick.length) return;
+  pick.forEach(x=>{const it=LIB_BY_ID[x.lib], t=habitFromLib(it);
+    t.name=x.name.trim().slice(0,60); t.after=(x.after||"").trim().slice(0,40); t.mini=(x.mini||"").trim().slice(0,40); delete t.ask;
+    if(t.dose&&x.dose) t.dose=normDose({...t.dose,from:x.dose.from,to:x.dose.to,step:x.dose.step});
+    cfg.tasks.push(t)});
+  if(r.wordLang) cfg.wordLang=r.wordLang;              // shown in the plan as "Word of the hour: …"
+  applyDose(); store.set("elsen_cfg",cfg); renderTasks(); renderWeek(); syncWaterTask(); buzz(15);
+  planr={text:"",res:null}; closeLib();
+  toast(T("Төлөвлөгөө хадгалагдлаа: {n} дадал ✓",{n:pick.length}));
+}
+
 function habitFromLib(it){
   const k=dayKey(new Date());
   const t={id:"h"+Date.now().toString(36)+(habSeq++),name:tx(it.name),min:0,rem:"",unit:"",link:"",freq:normFreq(it.freq),start:k,lib:it.id,after:"",mini:"",where:"",ask:1,

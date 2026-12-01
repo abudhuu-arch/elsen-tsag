@@ -1868,6 +1868,49 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   await page.waitForFunction(() => cfg.tilt === false && JSON.parse(localStorage.elsen_cfg).tilt === false);
 });
 
+test('goal planner (BUD-88): a goal in words becomes up to 3 habits with a start, a target, an anchor and a 2-minute version; nothing is saved until Save', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[{id:'x',name:'Ном унших',lib:'mr',start:'2026-11-01'}]});localStorage.elsen_hist='{}'}`);
+  const plan = txt => page.evaluate(txt => planFromGoal(txt), txt);
+  let r = await plan('3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна. Ээлжийн ажилтай.');
+  assert.deepEqual(r.items.map(x => x.lib), ['br', 'bt', 'll', 'lw']);
+  assert.deepEqual(r.items.filter(x => x.on).map(x => x.lib), ['br', 'bt', 'll'], 'first of each goal, then the next, at most 3');
+  assert.equal(r.wordLang, 'en'); assert.equal(r.weeks, 13); assert.ok(r.shifts);
+  assert.ok(r.items.every(x => x.after === 'Сэрсний'), 'shift work: tied to waking up, not to a clock');
+  assert.deepEqual(r.items[0].dose, { from: 10, to: 30, step: 5, unit: 'мин' });
+  // English and Czech goals; a deadline that needs faster growth says so; what you already have is not offered again
+  r = await plan('Read more books and sleep better in 2 weeks');
+  assert.deepEqual(r.items.map(x => [x.lib, x.on, x.have]), [['mr', false, true], ['bn', true, false], ['cp', true, false]]);
+  assert.ok(r.notes.some(n => /арай хурдан/.test(n)));
+  assert.equal(r.items.find(x => x.lib === 'cp').dose.step, 30, 'grows faster for a deadline, at most twice the usual step');
+  r = await plan('Chci se naučit česky a mít méně stresu');
+  assert.deepEqual(r.items.filter(x => x.on).map(x => x.lib), ['ll', 'lw', 'cm']); assert.equal(r.wordLang, 'cs');
+  assert.equal((await plan('jen tak')).items.length, 0);
+  // the screen: write, preview, change, save
+  await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
+  await page.fill('#planIn', '3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна.');
+  await page.click('#planGo');
+  assert.equal(await page.locator('#planRes .pli').count(), 4);
+  assert.equal(await page.textContent('#planSave'), 'Хадгалах (3 дадал)');
+  assert.equal(await page.evaluate(() => cfg.tasks.length), 1, 'nothing saved yet');
+  await page.locator('#planRes .pli').nth(1).locator('input[type=checkbox]').uncheck();
+  await page.locator('#planRes .pli').nth(0).locator('input[type=text]').first().fill('Өглөөний гүйлт');
+  await page.click('#planSave');
+  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
+  assert.deepEqual(c.tasks.slice(1).map(x => [x.lib, x.name, x.after, !!x.mini, x.dose && x.dose.to]), [['br', 'Өглөөний гүйлт', 'Ажлын', true, 30], ['ll', 'Хэлний аппаар хичээллэх', 'Өглөөний цайны', true, 20]]);
+  assert.equal(c.wordLang, 'en');
+  assert.ok(await page.isHidden('#lib'));
+});
+
+test('goal planner (BUD-88) in English and Czech: no Mongolian text left on the screen', async t => {
+  for (const [lang, goal] of [['en', 'I want to run 5 km in 3 months and save money'], ['cs', 'Chci běhat a číst knihy, pracuji na směny']]) {
+    const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,tasks:[]});localStorage.elsen_hist='{}'}`);
+    await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
+    await page.fill('#planIn', goal); await page.click('#planGo');
+    const txt = await page.evaluate(() => document.getElementById('libBody').innerText + [...document.querySelectorAll('#libBody input')].map(i => i.value + (i.placeholder || '') + (i.getAttribute('aria-label') || '')).join(' ') + document.getElementById('libTabs').innerText);
+    assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, lang + ': ' + txt.match(/.{0,30}[А-Яа-яӨөҮү].{0,30}/));
+  }
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
