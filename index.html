@@ -198,7 +198,7 @@ input[type=time],input[type=date],input[type=number]{color-scheme:dark}
 /* views + nav */
 .view{display:none}.view.on{display:block}
 .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:rgba(15,13,11,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 18px var(--bg);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav.tabs .in{display:flex;width:100%;max-width:460px;gap:6px}
 nav.tabs button{flex:1;background:none;border:0;color:var(--dim);font:inherit;font-size:var(--t-cap);font-weight:600;padding:6px 0;border-radius:10px;cursor:pointer}
 nav.tabs button span{display:block;font-size:20px;margin-bottom:2px}
@@ -488,11 +488,11 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .glass.glow{animation:glow 2.4s ease}
 @keyframes glow{0%,100%{filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}35%{filter:drop-shadow(0 0 26px rgba(243,217,166,.85)) brightness(1.18)}}
 /* 🎤 voice commands (BUD-81) */
-#v-day{padding-bottom:72px}   /* room under the last card for the 🎤 button */
-.micbtn{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:64px;height:64px;border-radius:50%;border:1px solid var(--sand2);background:linear-gradient(180deg,#3a2c1b,#241b12);color:var(--sand3);font-size:28px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.hbtns{display:flex;gap:8px}
+.micbtn{touch-action:none;-webkit-user-select:none;user-select:none}
 .micbtn[hidden]{display:none}
-.micbtn.on{background:var(--sand);color:#2a1d0c;box-shadow:0 0 0 8px rgba(227,178,107,.18),0 8px 24px rgba(0,0,0,.45)}
-.voice{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:center;padding:0 12px calc(160px + env(safe-area-inset-bottom))}
+.micbtn.on{background:var(--sand);color:#2a1d0c;border-color:var(--sand);box-shadow:0 0 0 6px rgba(227,178,107,.18)}
+.voice{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:center;padding:0 12px calc(92px + env(safe-area-inset-bottom))}
 .voice[hidden]{display:none}
 .voice .vp{width:100%;max-width:440px;background:var(--card);border:1px solid var(--sand2);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .voice .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:var(--t-small)}
@@ -536,7 +536,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <h1>Элсэн цаг</h1>
       <div class="date" id="date"></div>
     </div>
-    <button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button>
+    <div class="hbtns"><button class="iconbtn micbtn" id="micBtn" aria-label="Дуугаар тушаах" hidden>🎤</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
   </header>
 
   <div class="view on" id="v-day">
@@ -769,7 +769,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </div>
 </div>
 
-<button class="micbtn" id="micBtn" aria-label="Дуугаар тушаах" hidden>🎤</button>
 <div class="voice" id="voice" role="dialog" aria-labelledby="voiceSt" hidden><div class="vp">
   <div class="vh"><span id="voiceSt" aria-live="polite"></span><button id="voiceX" aria-label="Хаах">×</button></div>
   <div class="vt" id="voiceT"></div>
@@ -1531,7 +1530,23 @@ function wordAt(d){
 }
 const dueWords=k=>Object.entries(words[cfg.wordLang]||{}).filter(([,v])=>v.d<=k).map(([w])=>w);
 const findWord=w=>{const L=WD_[cfg.wordLang]||{}; for(const t in L){const e=L[t].find(x=>x[0]===w); if(e) return e} return null};
-function sayWord(w){ try{ const u=new SpeechSynthesisUtterance(w); u.lang=cfg.wordLang==="cs"?"cs-CZ":"en-GB"; speechSynthesis.cancel(); speechSynthesis.speak(u) }catch(e){} }
+/* Sound and the iPhone's silent switch: what the person asked to hear (🔊 pronunciation, the 🎤 answer) plays even
+   in silent mode; the praise chime and the sand sound respect it. "playback" only while speaking, "ambient" otherwise
+   (it also mixes with the person's own music). Native app: AVAudioSession (SpeechPlugin.audio); Safari: navigator.audioSession. */
+function audioMode(m){
+  try{ if(navigator.audioSession) navigator.audioSession.type=m }catch(e){}
+  if(window.NATIVE&&window.NativeApp&&NativeApp.audio) NativeApp.audio(m);
+}
+audioMode("ambient");
+let talkN=0;
+function talk(text,lang){
+  try{
+    const n=++talkN, u=new SpeechSynthesisUtterance(text); u.lang=lang;
+    u.onend=u.onerror=()=>{ if(n===talkN) audioMode("ambient") };   // a newer one is still speaking: leave it
+    audioMode("playback"); speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function sayWord(w){ talk(w,cfg.wordLang==="cs"?"cs-CZ":"en-GB") }
 let wordOpen=false, wordShown="", revQ=null;
 function renderWord(){
   const box=$("word"), cur=wordAt(new Date()); box.hidden=!cur; if(!cur) return;
@@ -3495,7 +3510,7 @@ function runVoice(text){
   return {...c,say};
 }
 function speak(text){
-  try{ const u=new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s.,:\/]/gu,"")); u.lang=VOICE_LOCALE(); speechSynthesis.cancel(); speechSynthesis.speak(u) }catch(e){}
+  talk(text.replace(/[^\p{L}\p{N}\s.,:\/]/gu,""),VOICE_LOCALE());
 }
 const VOICE_EX=()=>[T("«Гүйлт хийлээ»"),T("«Ном уншиж эхэлье»"),T("«Маргааш 7 цагт гүйлт сануул»"),T("«Өнөөдөр хэдийг хийсэн бэ?»")];
 let voiceRec=null, voiceOn=false;

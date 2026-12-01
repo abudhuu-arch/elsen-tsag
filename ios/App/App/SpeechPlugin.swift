@@ -15,7 +15,8 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "audio", returnType: CAPPluginReturnPromise)
     ]
 
     private let engine = AVAudioEngine()
@@ -27,6 +28,29 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func recognizer(_ call: CAPPluginCall) -> SFSpeechRecognizer? {
         SFSpeechRecognizer(locale: Locale(identifier: call.getString("locale") ?? "en-GB"))
+    }
+
+    /// Sound and the silent switch: "playback" while saying what the person asked to hear (🔊, the 🎤 answer),
+    /// so it plays in silent mode too; "ambient" otherwise, so the praise chime and the sand sound respect the
+    /// switch and mix with the person's own music.
+    override public func load() { Self.setAudio("ambient") }
+
+    static func setAudio(_ mode: String) {
+        let s = AVAudioSession.sharedInstance()
+        if mode == "playback" {
+            try? s.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try? s.setActive(true)
+        } else {
+            try? s.setCategory(.ambient, mode: .default, options: [])
+        }
+    }
+
+    @objc func audio(_ call: CAPPluginCall) {
+        let mode = call.getString("mode") ?? "ambient"
+        DispatchQueue.main.async {
+            if self.pending == nil { Self.setAudio(mode) }   // never while listening
+            call.resolve()
+        }
     }
 
     @objc func available(_ call: CAPPluginCall) {
@@ -119,5 +143,6 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin {
         request?.endAudio(); request = nil
         task?.cancel(); task = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        Self.setAudio("ambient")   // not left in record mode: the answer would come out of the earpiece
     }
 }

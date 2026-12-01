@@ -1567,6 +1567,32 @@ test('update.json lists every web file with its sha256 (run npm run build before
   assert.equal(live.minNative, 1);
 });
 
+test('sound and the silent switch: 🔊 and the spoken answer play in silent mode, then back to ambient; 🎤 sits in the header, covering nothing', async t => {
+  const nat = nativeApp();
+  const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { setup: async ctx => {
+    await nat.setup(ctx);
+    await ctx.addInitScript(`Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});
+      Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){(window.__said=window.__said||[]).push(u)}}})`);
+  } });
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'ambient', 'chime and sand respect the switch');
+  await page.evaluate(() => sayWord('hello'));
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'playback', 'asked-for speech plays in silent mode');
+  await page.evaluate(() => speak('Two of three'));                       // a newer one starts: the first ending changes nothing
+  await page.evaluate(() => window.__said[0].onend());
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'playback');
+  await page.evaluate(() => window.__said[1].onend());
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), 'ambient');
+  assert.deepEqual(await page.evaluate(() => window.__said.map(u => [u.text, u.lang])), [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
+  // 🎤 is in the header next to ⚙, not floating over the cards and the timeline
+  assert.ok(await page.isVisible('header #micBtn'));
+  assert.notEqual(await page.evaluate(() => getComputedStyle(micBtn).position), 'fixed');
+  await page.click('nav.tabs button[data-v="v-stat"]');
+  assert.ok(await page.isHidden('#micBtn'), 'only on the Day tab');
+  // the tab bar is solid: nothing shows through it
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('nav.tabs')).backgroundColor), 'rgb(15, 13, 11)');
+});
+
 test('iOS first start ends with how to add the widget; the web version has no such step', async t => {
   const nat = nativeApp();
   const { page } = await open(t, null, { setup: nat.setup, fresh: true, time: new Date(2026, 10, 18, 12, 0) });

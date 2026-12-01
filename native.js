@@ -172,6 +172,9 @@
     ok: safe(() => LU.ok(), {})                           // this version drew fine: keep it
   } : null;
 
+  // "playback" | "ambient" (see audioMode in index.html). An app built before this method just ignores it.
+  NativeApp.audio = mode => (typeof C.nativePromise === "function" ? C.nativePromise("Speech", "audio", { mode }) : Promise.resolve()).catch(() => {});
+
   /* ---------- files: the backup goes out through the share sheet ---------- */
   NativeApp.shareFile = async (name, text, title) => {
     const { uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
