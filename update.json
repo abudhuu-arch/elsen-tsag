@@ -1,11 +1,11 @@
 {
- "version": "7fc7dc7f19dc",
+ "version": "1b7fbabb0194",
  "minNative": 1,
  "files": {
-  "index.html": "6bc6a2f9e2ee419e0dd95d2d770417af4af2e41322cc7912c7df8c400ec0e332",
+  "index.html": "a9ab221f9f560d614022e8a7f733345337ae02cfa9103c26b23f5cce347cc58d",
   "i18n.js": "6cba9a5865f8eafc9308b2e4b10b2749a747de69368dfab29ac50ad799e45bdb",
   "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
-  "native.js": "3864eef077fe5d874efa3994d0fcc4bd9e1ac0dcd6e6080315959e3a94885c97",
+  "native.js": "9cf2492727f476ab9d45dd515a66136b82bbd5803856f542921661fe855ec18b",
   "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",
   "icons/apple-touch-icon.png": "7984779a11d2263cf28cc8d6a33c0a33109c70465608e1aa6f40f2871623fa37",
   "icons/badge-96.png": "2b2b63df9c7dd42a0c260b2cd1ca2cc2d383dacae62e947c8cbe9db50fff8181",

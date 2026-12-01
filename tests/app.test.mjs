@@ -1374,7 +1374,9 @@ function nativeApp(perm = 'granted') {
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
-        case 'pget': return a in st.pref ? st.pref[a] : null;
+        case 'pget': { const v = a in st.pref ? st.pref[a] : null;
+          // st.hold: every read but the restore mark waits until released (a slow native side)
+          return st.hold && a !== 'elsen_native_v1' ? new Promise(r => st.held.push(() => r(v))) : v; }
         case 'pset': st.pref[a] = b; return;
         case 'premove': delete st.pref[a]; return;
         case 'pkeys': return Object.keys(st.pref);
@@ -1415,6 +1417,12 @@ test('iOS app: old localStorage is copied to Preferences, writes are mirrored, a
   await until(() => nat.st.pref.elsen_native_v1, 'first copy');
   assert.equal(await page.evaluate(() => window.NATIVE), true);
   await until(() => nat.st.splash === 1, 'launch screen hidden once the page has drawn');
+  // BUD-89: on a later start the launch screen waits for one Preferences read (the restore decision), not one per key
+  nat.st.hold = true; nat.st.held = [];
+  await page.reload();
+  await until(() => nat.st.splash === 2, 'launch screen hidden while the key-by-key check is still waiting');
+  assert.ok(nat.st.held.length > 3, 'the key-by-key check was still waiting');
+  nat.st.hold = false; nat.st.held.forEach(r => r());
   // every elsen_* key is in Preferences, byte for byte, and localStorage still has its own copy
   const ls = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => /^elsen_/.test(k)).map(k => [k, localStorage.getItem(k)])));
   for (const k in ls) if (k !== 'elsen_native_ls') assert.equal(nat.st.pref[k], ls[k], k);
@@ -1703,4 +1711,15 @@ test('privacy and support pages: one language at a time, the other page keeps it
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
     assert.deepEqual(errs, []); await p.close();
   }
+});
+
+/* ---------- speed budget (BUD-89) ----------
+   Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
+   feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
+export const BUDGET = { ready: 1000, fcp: 1000, tap: 100, tab: 100, longest: 200, idle: 10, kb: 800 };
+test('speed budget (BUD-89): opens in under 1 s, a tap and a tab switch answer in under 100 ms, idle Day tab stays light', async () => {
+  const { measure } = await import('./perf.mjs');
+  const r = await measure({ cpu: 4, runs: 3, browser });
+  const over = Object.entries(BUDGET).filter(([k, max]) => !(r[k] <= max)).map(([k, max]) => `${k} ${Math.round(r[k])} > ${max}`);
+  assert.deepEqual(over, [], JSON.stringify(r));
 });

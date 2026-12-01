@@ -63,10 +63,8 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 #ringTicks line.q{stroke:var(--mute);stroke-width:2}
 .clock{font-family:"Cormorant Garamond",serif;font-size:56px;font-weight:600;line-height:1;margin-top:4px;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);display:flex;align-items:baseline}
 .clock .d{display:inline-block;min-width:.5em;text-align:center}
-.clock .d.roll{animation:roll .45s cubic-bezier(.2,.7,.3,1)}
 .clock .ss{font-size:var(--t-title);color:var(--sand);margin-left:2px}
 .clock .ss .d{min-width:.52em}
-@keyframes roll{0%{transform:translateY(-.35em);opacity:0;filter:blur(2px)}100%{transform:none;opacity:1;filter:none}}
 .clock .ampm{font-size:.32em;margin-left:.3em;letter-spacing:.05em;color:var(--mute)}
 .clock .ampm:empty{display:none}
 .clock .d:empty{min-width:0}
@@ -1170,7 +1168,8 @@ function setClock(n){
   $("ampm").textContent=h12?(n.getHours()<12?"AM":"PM"):"";
   for(let i=0;i<6;i++) if(t[i]!==clockTxt[i]){
     const e=clockEls[i]; e.textContent=t[i].trim();
-    if(clockTxt&&!REDUCED){e.classList.remove("roll"); void e.offsetWidth; e.classList.add("roll")}
+    // Web Animations: restarts the roll without forcing a layout of the page every second (BUD-89); transform and opacity only
+    if(clockTxt&&!REDUCED&&e.animate) e.animate([{transform:"translateY(-.35em)",opacity:0},{transform:"none",opacity:1}],{duration:450,easing:"cubic-bezier(.2,.7,.3,1)"})
   }
   clockTxt=t;
   $("clock").setAttribute("aria-label",T("Цаг {t}",{t:fmtHM(`${pad(n.getHours())}:${pad(n.getMinutes())}`)}));
@@ -3814,6 +3813,8 @@ showView(startView);
 if(FIRST_RUN) showOnb();
 // First time the app is opened on a new day: turn the hourglass over once.
 if(store.get("elsen_seen",null)!==lastKey){ if(store.get("elsen_seen",null)) setTimeout(flipGlass,400); store.set("elsen_seen",lastKey) }
+// BUD-89: the moment the first screen is drawn and usable (tests/perf.mjs and the speed budget test read it)
+try{performance.mark("elsen-ready")}catch(e){}
 </script>
 </body>
 </html>

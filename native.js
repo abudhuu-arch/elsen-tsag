@@ -29,8 +29,10 @@
     try { Splash.hide({ fadeOutDuration: 250 }).catch(() => {}); } catch (e) {}
   };
   NativeApp.hideSplash = hideSplash;
-  // After the data check: if the web storage has to be brought back, the page reloads behind the hourglass.
-  window.addEventListener("load", () => NativeApp.storageReady.then(() =>
+  // After the restore decision (one call): if the web storage has to be brought back, the page reloads behind the
+  // hourglass. The key-by-key check that Preferences has everything runs on after the page shows (BUD-89: it used to
+  // hold the launch screen for one native round trip per key).
+  window.addEventListener("load", () => NativeApp.storageChecked.then(() =>
     requestAnimationFrame(() => requestAnimationFrame(hideSplash))));
   setTimeout(hideSplash, 4000); // never keep it longer, even if something on the page fails
 
@@ -57,11 +59,15 @@
     if (this === ls && ours(String(k))) send(String(k), null);
   };
 
+  let checked;
+  NativeApp.storageChecked = new Promise(r => (checked = r));
   NativeApp.storageReady = (async () => {
-    if (!Pref) return;
+    if (!Pref) return checked();
     try {
       const copied = (await Pref.get({ key: MARK_P })).value;
-      if (copied && ls.getItem(MARK_L) == null) {
+      const restore = copied && ls.getItem(MARK_L) == null;
+      if (!restore) checked();
+      if (restore) {
         // Web storage was emptied (iOS may do this under low space): bring every key back, then start again.
         const { keys } = await Pref.keys();
         for (const k of keys) {
@@ -75,12 +81,11 @@
       }
       // First start: copy everything that is already here. Later starts: make sure Preferences has
       // every key localStorage has (a write can be lost if the app was killed mid-way).
-      for (let i = 0; i < ls.length; i++) {
-        const k = ls.key(i);
-        if (!ours(k)) continue;
-        const v = ls.getItem(k), old = (await Pref.get({ key: k })).value;
-        if (old !== v) await Pref.set({ key: k, value: v });
-      }
+      // read them all at once (each read is a round trip to the native side), then write the ones that differ, in order
+      const mine = [];
+      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (ours(k)) mine.push([k, ls.getItem(k)]); }
+      const have = await Promise.all(mine.map(([k]) => Pref.get({ key: k }).then(r => r.value, () => undefined)));
+      for (let i = 0; i < mine.length; i++) if (have[i] !== mine[i][1]) await Pref.set({ key: mine[i][0], value: mine[i][1] });
       if (!copied) {
         const at = new Date().toISOString();
         await Pref.set({ key: MARK_P, value: at });
@@ -89,6 +94,7 @@
     } catch (e) {
       console.warn("native storage", e);
     }
+    checked();
     ready = true;
     for (const [k, v] of queue) send(k, v);
     queue.clear();
