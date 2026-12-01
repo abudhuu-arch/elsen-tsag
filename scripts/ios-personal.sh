@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Installs the app on a connected iPhone with a free Apple ID (Personal Team), from the terminal.
 # A Personal Team cannot sign App Groups, so this copy of the project has no widget (BUD-28 brings it back
-# with a paid account). Everything else works: 🎤, Siri/Shortcuts (they run inside the app), over-the-air
-# updates. Installing over the app keeps its data.
+# with a paid account). Everything else works: 🎤, Siri/Shortcuts (they run inside the app), Apple Health,
+# over-the-air updates. Installing over the app keeps its data.
 #   scripts/ios-personal.sh [device-udid]     (Xcode must be signed in: Settings → Accounts)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,7 +23,7 @@ const drop = re => { const n = s.replace(re, ""); if (n === s) throw new Error("
 drop(/^\s*E15E0000000000000000A013 \/\* PBXTargetDependency \*\/,\n/m);                       // App no longer needs the widget
 drop(/^\s*E15E0000000000000000A008 \/\* ElsenWidget\.appex in Embed Foundation Extensions \*\/,\n/m);
 drop(/^\s*E15E0000000000000000A00E \/\* ElsenWidget \*\/,\n(?=[\s\S]*\/\* End PBXProject section)/m);   // not a target to build
-s = s.split("CODE_SIGN_ENTITLEMENTS = App/App.entitlements;").join("");                    // no App Group
+s = s.split("CODE_SIGN_ENTITLEMENTS = App/App.entitlements;").join("CODE_SIGN_ENTITLEMENTS = App/App.personal.entitlements;");   // Health, no App Group
 fs.writeFileSync(f, s);
 EOF
 sed -i '' 's/container:App\.xcodeproj/container:AppPersonal.xcodeproj/g' $P/xcshareddata/xcschemes/App.xcscheme

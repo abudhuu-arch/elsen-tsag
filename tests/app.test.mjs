@@ -1367,9 +1367,10 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{
  SplashScreen:{hide:o=>call('splash',o)},
  WidgetBridge:{update:({json})=>call('wupdate',json),takePending:()=>call('wtake').then(items=>({items}))},
  Speech:{available:({locale})=>call('savail',locale),start:({locale})=>call('slisten',locale),stop:()=>call('sstop'),say:({text,lang})=>call('ssay',text,lang)},
+ Health:{available:()=>call('havail'),request:({kinds})=>call('hreq',kinds),read:({kind,from,to})=>call('hread',kind,from,to)},
  LiveUpdate:{info:()=>call('uinfo'),check:()=>call('ucheck'),apply:()=>call('uapply'),ok:()=>call('uok')}}}})()`;
 function nativeApp(perm = 'granted') {
-  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '', said: [], ota: { status: 'none', checks: 0, ok: 0, applied: 0 } };
+  const st = { pref: {}, pending: new Map(), shared: [], file: null, perm, splash: 0, widget: null, ticks: [], heard: [], say: '', said: [], ota: { status: 'none', checks: 0, ok: 0, applied: 0 }, health: { run: 0, steps: 0, sleep: 0 }, asked: [], reads: [] };
   return { st, async setup(ctx) {
     await ctx.exposeFunction('__nat', (op, a, b) => {
       switch (op) {
@@ -1391,6 +1392,9 @@ function nativeApp(perm = 'granted') {
         case 'slisten': st.heard.push(a); if (a === 'mn-MN') throw Object.assign(new Error('UNSUPPORTED'), { code: 'UNSUPPORTED' }); return { text: st.say };
         case 'sstop': return;
         case 'ssay': st.said.push([a, b]); return { done: true };
+        case 'havail': return { available: true };
+        case 'hreq': st.asked.push(a); return { ok: true };
+        case 'hread': st.reads.push([a, b]); return { value: st.health[a] || 0 };
         case 'uinfo': return { running: 'abc1234def56', bundled: 'abc1234def56' };
         case 'ucheck': st.ota.checks++; return { status: st.ota.status, version: '0123456789ab' };
         case 'uapply': st.ota.applied++; return { applied: true };
@@ -1579,6 +1583,40 @@ test('iOS over-the-air update (BUD-87): the page says it drew, finds a new versi
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.elsen_cfg)).tasks.map(x => x.id), ['a']);
 });
 
+test('iOS Apple Health (BUD-93): a habit ticks itself when Health has it, from Settings with a threshold; read only, never unticks', async t => {
+  const nat = nativeApp();
+  nat.st.health = { run: 25, steps: 3000, sleep: 7.5 * 60 };
+  const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [
+    { id: 'r', name: 'Гүйх', start: '2026-11-01', health: { k: 'run', n: 20 } },
+    { id: 's', name: 'Алхах', start: '2026-11-01', health: { k: 'steps', n: 8000 } },
+    { id: 'z', name: 'Эрт унтах', start: '2026-11-01', health: { k: 'sleep', n: 7 } },
+    { id: 'b', name: 'Ном унших', start: '2026-11-01' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`,
+    { setup: nat.setup, time: new Date(2026, 10, 18, 12, 0) });
+  await until(async () => page.evaluate(() => !!(hist['2026-11-18'] || {}).r), 'run 25 min ≥ 20 → ✓');
+  await until(async () => page.evaluate(() => !!(hist['2026-11-18'] || {}).z), 'sleep 7.5 h ≥ 7 → ✓');
+  assert.equal(await page.evaluate(() => (hist['2026-11-18'] || {}).s), undefined, '3000 steps < 8000');
+  assert.match(await page.textContent('#toastMsg'), /Health-ээс «.*» бүртгэгдлээ!/);
+  // today since the day start; sleep from 18:00 the evening before
+  const r = nat.st.reads.find(x => x[0] === 'run'), z = nat.st.reads.find(x => x[0] === 'sleep');
+  assert.equal(r[1], +new Date(2026, 10, 18, 0, 0)); assert.equal(z[1], +new Date(2026, 10, 17, 18, 0));
+  // more steps later, back on screen → ✓; the habit without Health is never touched
+  nat.st.health.steps = 9000;
+  await page.evaluate(() => healthSync());
+  assert.ok(await page.evaluate(() => !!hist['2026-11-18'].s));
+  assert.equal(await page.evaluate(() => hist['2026-11-18'].b), undefined);
+  // Settings: the option is there in the app, picking a kind asks iOS for that one and sets a threshold
+  await page.click('#openSet');
+  const sel = page.locator('#editList .fq.health select');
+  assert.equal(await sel.count(), 4);
+  assert.equal(await sel.nth(3).inputValue(), '');
+  await sel.nth(3).selectOption('mindful');
+  assert.deepEqual(nat.st.asked.at(-1), ['mindful']);
+  assert.equal(await page.locator('#editList .fq.health').nth(3).locator('input').inputValue(), '5');
+  await page.click('#save');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[3].health), { k: 'mindful', n: 5 });
+});
+
 test('update.json lists every web file with its sha256 (run npm run build before committing)', async () => {
   const { manifest } = await import('../scripts/build-web.mjs');
   const live = JSON.parse(fs.readFileSync(path.join(ROOT, 'update.json'), 'utf8'));
@@ -1641,6 +1679,7 @@ test('web: the medical note is there in every language and native.js stays out o
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.match(await page.textContent('#v-food .disclaim'), /not medical advice/);
   assert.ok(await page.isHidden('#otaSec'), 'the web version updates through its service worker, no update section');
+  await page.click('#openSet'); assert.equal(await page.locator('#editList .fq.health').count(), 0, 'Health only in the iOS app');
 });
 
 test('privacy and support pages: one language at a time, the other page keeps it; linked from Settings', async t => {

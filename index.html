@@ -2120,6 +2120,7 @@ function renderEdit(){
     o.appendChild(afterEditor(t));
     o.appendChild(whereEditor(t));
     o.appendChild(miniEditor(t));
+    if(healthOK) o.appendChild(healthEditor(t));
     const mv=document.createElement("div"); mv.className="mv";
     [["↑",-1,T("Дээш")],["↓",1,T("Доош")]].forEach(([s,d,lab])=>{
       const x=document.createElement("button"); x.textContent=s; x.setAttribute("aria-label",lab+": "+(HN(t)||T("зүйл")));
@@ -2187,6 +2188,46 @@ function miniEditor(t){
   i.oninput=()=>t.mini=i.value;
   w.appendChild(i);
   return w;
+}
+/* ---------- Apple Health (iOS app, BUD-93): the habit ticks itself when Health already has it ----------
+   t.health = {k: run | workout | steps | mindful | sleep, n: threshold (minutes, or steps)}. Read only; it only
+   ever adds a ✓ (never takes one away), and only for today. */
+const HEALTH_KINDS={run:["🏃","Гүйлт","мин",20],workout:["💪","Дасгал","мин",30],steps:["👟","Алхам","алхам",8000],mindful:["🧘","Бясалгал","мин",5],sleep:["😴","Нойр","цаг",7]};
+let healthOK=false;
+function healthEditor(t){
+  const w=document.createElement("div"); w.className="fq health";
+  const h=t.health&&HEALTH_KINDS[t.health.k]?t.health:null, nm=(HN(t)||T("зүйл")).replace(/[<>&"]/g,"");
+  w.innerHTML=`<span>❤️ Health</span><select aria-label="${T("Apple Health-ээс автоматаар")}: ${nm}"><option value="">${T("Үгүй")}</option>${
+    Object.entries(HEALTH_KINDS).map(([k,v])=>`<option value="${k}">${v[0]} ${T(v[1])}</option>`).join("")}</select>`;
+  const sel=w.querySelector("select"); sel.value=h?h.k:"";
+  sel.onchange=()=>{ const k=sel.value;
+    t.health=k?{k,n:HEALTH_KINDS[k][3]}:null; w.replaceWith(healthEditor(t));
+    if(k) NativeApp.health.request([k]) };                                 // iOS asks once, with its own sheet
+  if(h){
+    const n=document.createElement("input"); n.type="number"; n.min="1"; n.inputMode="numeric"; n.value=h.n;
+    n.setAttribute("aria-label",T("Health-ийн босго: {name}",{name:nm}));
+    n.oninput=()=>{const v=+n.value; if(v>0) t.health={k:h.k,n:v}};
+    const u=document.createElement("span"); u.textContent=T(HEALTH_KINDS[h.k][2])+"+"; w.append(n,u);
+  }
+  return w;
+}
+async function healthSync(){
+  if(!healthOK) return;
+  const k=dayKey(new Date()), list=cfg.tasks.filter(t=>t.health&&HEALTH_KINDS[t.health.k]&&!(hist[k]||{})[t.id]);
+  if(!list.length) return;
+  const n=new Date(), [h,m]=(cfg.dayStart||"00:00").split(":").map(Number);
+  let from=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,m); if(+from>+n) from=new Date(+from-864e5);
+  for(const t of list){
+    const kind=t.health.k;
+    // sleep belongs to the night that ended this morning: from 18:00 the evening before
+    const f=kind==="sleep"?new Date(from.getFullYear(),from.getMonth(),from.getDate()-1,18,0):from;
+    let v=await NativeApp.health.read(kind,+f,Date.now());
+    if(kind==="sleep") v/=60;
+    if(v>=t.health.n&&!(hist[k]||{})[t.id]&&dayKey(new Date())===k){
+      markDone(t,k,false); renderTasks(); renderWeek();
+      toast(T("{e} Health-ээс «{name}» бүртгэгдлээ!",{e:HEALTH_KINDS[kind][0],name:HN(t)}));
+    }
+  }
 }
 // How often: every day / N times a week / chosen weekdays
 function freqEditor(t){
@@ -2466,7 +2507,8 @@ if(window.NATIVE){
   $("remNoteWeb").hidden=true; $("remNoteNat").hidden=false;
   NativeApp.notifReady.then(()=>{renderNotif(); nativePlan()});
   NativeApp.storageReady.then(()=>{widgetPending(); widgetSync()});
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){nativePlan(); widgetPending(); otaCheck(false)} else widgetSync()});
+  if(NativeApp.health) NativeApp.health.ready.then(ok=>{ healthOK=ok; NativeApp.storageReady.then(healthSync) });
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){nativePlan(); widgetPending(); otaCheck(false); healthSync()} else widgetSync()});
   if(NativeApp.update) otaStart();
 }
 /* ---------- the iOS app updates itself over the air from GitHub Pages (BUD-87) ----------

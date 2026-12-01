@@ -56,5 +56,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(SpeechPlugin())
         bridge?.registerPluginInstance(LiveUpdatePlugin())
+        bridge?.registerPluginInstance(HealthPlugin())
     }
 }

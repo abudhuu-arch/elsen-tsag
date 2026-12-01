@@ -179,6 +179,19 @@
   // "playback" | "ambient" (see audioMode in index.html). An app built before this method just ignores it.
   NativeApp.audio = mode => (typeof C.nativePromise === "function" ? C.nativePromise("Speech", "audio", { mode }) : Promise.resolve()).catch(() => {});
 
+  /* ---------- Apple Health, read only (ios/App/App/HealthPlugin.swift, BUD-93) ---------- */
+  const HK = Plug.Health || (typeof C.nativePromise === "function" ? {
+    available: () => C.nativePromise("Health", "available", {}),
+    request: o => C.nativePromise("Health", "request", o),
+    read: o => C.nativePromise("Health", "read", o)
+  } : null);
+  // ready: true when this app has the plugin and the phone has Health (an older app build: false, the option stays hidden)
+  NativeApp.health = HK ? {
+    ready: HK.available().then(r => !!(r && r.available)).catch(() => false),
+    request: kinds => HK.request({ kinds }).then(r => !!(r && r.ok)).catch(() => false),
+    read: (kind, from, to) => HK.read({ kind, from, to }).then(r => +(r && r.value) || 0).catch(() => 0)
+  } : null;
+
   /* ---------- files: the backup goes out through the share sheet ---------- */
   NativeApp.shareFile = async (name, text, title) => {
     const { uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
