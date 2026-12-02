@@ -493,7 +493,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .bpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,8,6,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .bpop[hidden]{display:none}
 /* calm mode before sleep (BUD-95): darker, warmer, slower */
-.calmoffer{margin:6px 0}.calmoffer .mh2{font-size:var(--t-small);color:var(--dim);margin-bottom:6px}.calmoffer p{margin:0 0 12px;color:var(--ink);font-size:var(--t-body);line-height:1.45}
+.calmoffer{margin:6px 0}.review .calmoffer{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}.calmoffer .mh2{font-size:var(--t-small);color:var(--dim);margin-bottom:6px}.calmoffer p{margin:0 0 12px;color:var(--ink);font-size:var(--t-body);line-height:1.45}
 .calm{position:fixed;inset:0;z-index:62;background:#0a0705;color:#e9d6bb;display:flex;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 .calm[hidden]{display:none}
 .calm .cin{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
@@ -594,6 +594,14 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 
   <div class="view on" id="v-day">
   <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div><div class="moonfact" id="moonFact" hidden></div>
+    <div class="word" id="word" hidden>
+      <div class="wk" id="wordK"></div>
+      <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
+      <button class="wsay" id="wordSay" aria-label="Сонсох">🔊</button>
+      <div class="wm" id="wordM" hidden></div>
+      <button class="minbtn" id="revOpen" hidden></button>
+      <div class="wrev" id="wordRev" hidden></div>
+    </div>
     <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div></div>
   <div class="card morning" id="morning" hidden>
     <div class="mh2">☀️ Өглөөний 1 минут</div>
@@ -601,11 +609,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
     <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
     <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
-  </div>
-  <div class="card calmoffer" id="calmOffer" hidden>
-    <div class="mh2">🌙 Унтахын өмнөх 10 минут</div>
-    <p>Өдрөө тайван дуусгая: 1 сайн зүйл, маргаашийн ганц чухал зүйл, 1 минут амьсгал.</p>
-    <div class="pair2"><button class="btn" id="calmLater">Өнөөдөр биш</button><button class="btn primary" id="calmStart">Эхлэх</button></div>
   </div>
   <div class="card journey" id="journey" hidden></div>
   <div class="hero">
@@ -659,14 +662,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
     <div class="left" id="left"></div>
     <div class="sunline" id="sunLine" hidden></div>
-    <div class="word" id="word" hidden>
-      <div class="wk" id="wordK"></div>
-      <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
-      <button class="wsay" id="wordSay" aria-label="Сонсох">🔊</button>
-      <div class="wm" id="wordM" hidden></div>
-      <button class="minbtn" id="revOpen" hidden></button>
-      <div class="wrev" id="wordRev" hidden></div>
-    </div>
   </div>
 
   <div class="now">
@@ -709,6 +704,10 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <div class="small" style="margin:0 0 10px">Өнөөдөр ямар өдөр байв?</div>
       <div class="rates" id="rates" role="radiogroup" aria-label="Өдрийн үнэлгээ"></div>
       <input type="text" id="revNote" maxlength="140" placeholder="Нэг мөр тэмдэглэл: юу сайн болов, юуг сайжруулах вэ" enterkeyhint="done" autocomplete="off">
+      <div class="calmoffer" id="calmOffer" hidden>
+        <p>Өдрөө тайван дуусгая: 1 сайн зүйл, маргаашийн ганц чухал зүйл, 1 минут амьсгал.</p>
+        <div class="pair2"><button class="btn" id="calmLater">Өнөөдөр биш</button><button class="btn primary" id="calmStart">Эхлэх</button></div>
+      </div>
     </div>
   </section>
 
@@ -1887,7 +1886,8 @@ function eveningNow(n){
   return pm!==ds&&daysBetween(k,dayKey(atWall(n,pm)))===0?inRange(m,pm,ds):end-n<=6*3600000;
 }
 function renderReview(){
-  const n=new Date(), {k}=dayBounds(n), v=review[k], show=!!v||eveningNow(n);
+  // one evening card (BUD-101): the rating, and inside it the calm-mode offer (1 good thing, tomorrow's thing, breathing)
+  const n=new Date(), {k}=dayBounds(n), v=review[k], show=!!v||eveningNow(n)||!$("calmOffer").hidden;
   $("reviewSec").hidden=!show; if(!show) return;
   $("revNote").hidden=!v;                                   // one tap is enough; the line is optional, after the rating
   $("rates").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-checked",!!v&&v.r===i+1));
@@ -2010,7 +2010,7 @@ for(const k in calm) if(!isKey(k)||!/^(done|later)$/.test(calm[k])) delete calm[
 function calmNow(n){const s=sch(dayKey(n)), m=n.getHours()*60+n.getMinutes(); return inRange(m,(s.sleepS-30+1440)%1440,(s.sleepS+120)%1440)}
 // the day the person wakes up in after this sleep: the next time it is wake-up o'clock
 function wakeKey(n){const s=sch(dayKey(n)), w=new Date(n); w.setHours(Math.floor(s.sleepE/60),s.sleepE%60,0,0); if(w<=n) w.setDate(w.getDate()+1); return dayKey(w)}
-function renderCalmOffer(){ const n=new Date(), k=dayKey(n); $("calmOffer").hidden=!!calm[k]||!calmNow(n)||!$("calm").hidden }
+function renderCalmOffer(){ const n=new Date(), k=dayKey(n); $("calmOffer").hidden=!!calm[k]||!calmNow(n)||!$("calm").hidden; renderReview() }
 let cm=null;   // {step, k, wk, rate, good, next}
 const CALM_STEPS=3;
 function openCalm(){
