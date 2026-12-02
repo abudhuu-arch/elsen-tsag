@@ -304,6 +304,8 @@ ui:{
 // goal planner (BUD-88)
 "🧭 Зорилго":["🧭 Goal", "🧭 Cíl"],
 "Өдрийн хуваарь":["Day schedule", "Rozvrh dne"],
+"Дэлгэрэнгүй: {name}":["Details: {name}", "Podrobnosti: {name}"],
+"Одоогоор дадал алга. Дээрх «+» товчоор эхний дадлаа сонгоорой.":["No habits yet. Pick your first one with the «+» button above.", "Zatím žádné návyky. Vyber první tlačítkem «+» nahoře."],
 "Дадал нэмэх: сан, сорилт, зорилго":["Add a habit: library, challenge, goal", "Přidat návyk: knihovna, výzva, cíl"],
 "+ Түргэн нэмэх":["+ Quick add", "+ Rychle přidat"],
 "Зорилгоо өөрийнхөөрөө бич. Тохирох дадал, эхлэх ба зорилгын хэмжээ, «юуны дараа» хийх, 2 минутын хувилбарыг санал болгоно. Та засаад «Хадгалах» дарсан үед л нэмэгдэнэ.":["Write your goal in your own words. You'll get matching habits, a start and a target, what to do them after, and a 2-minute version. Nothing is added until you edit it and tap “Save”.", "Napiš svůj cíl vlastními slovy. Dostaneš vhodné návyky, začátek a cíl, po čem je dělat a 2minutovou verzi. Nic se nepřidá, dokud to neupravíš a neklepneš na „Uložit“."],

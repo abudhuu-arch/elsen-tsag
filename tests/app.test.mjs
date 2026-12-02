@@ -93,23 +93,24 @@ test('corrupted or hand-edited data does not break the app', async t => {
 
 test('ticking a task updates count, week and storage; keyboard works', async t => {
   const { page } = await open(t);
-  await page.click('.task[data-id="t6"]');                     // t2 is the water task: a tap there adds a cup
+  await page.click('.task[data-id="t6"] .box');                // only ☐ ticks; t2 is the water task: ☐ there adds a cup
   assert.equal(await page.textContent('#cnt'), '1');
   assert.equal(await page.$eval('.day.today .dot', e => e.textContent), '1');
-  await page.focus('.task[data-id="t3"]'); await page.keyboard.press('Space');
-  assert.equal(await page.getAttribute('.task[data-id="t3"]', 'aria-checked'), 'true');
+  await page.focus('.task[data-id="t3"] .box'); await page.keyboard.press('Space');
+  assert.equal(await page.getAttribute('.task[data-id="t3"] .box', 'aria-checked'), 'true');
   const h = JSON.parse(await page.evaluate(() => localStorage.elsen_hist));
   assert.deepEqual(Object.keys(Object.values(h).find(d => Object.keys(d).length)).sort(), ['t3', 't6']);
 });
 
 test('task timer counts down, pauses, and completes the task', async t => {
   const { page } = await open(t);
+  await page.click('.task[data-id="t5"] .tx');                 // the row opens to show ▶ (BUD-101)
   await page.click('.task[data-id="t5"] .tbtn');
   await page.waitForTimeout(1100); await page.evaluate(() => tick());
   assert.match(await page.textContent('.task[data-id="t5"] .tbtn'), /^⏸ 29:5\d$/);
   await page.evaluate(() => { const s = tm[dayKey(new Date())].t5; s.run = Date.now() - 31 * 60000; });
   await page.evaluate(() => tick());
-  assert.equal(await page.getAttribute('.task[data-id="t5"]', 'aria-checked'), 'true');
+  assert.equal(await page.getAttribute('.task[data-id="t5"] .box', 'aria-checked'), 'true');
   assert.match(await page.textContent('#toastMsg'), /дууслаа/);
 });
 
@@ -350,6 +351,7 @@ test('backup by copy and paste: copies all data, paste restores it, bad text is 
 test('water: count cups, tap a cup, goal from settings, shown in stats', async t => {
   const { page } = await open(t);
   assert.equal(await page.locator('#cups .cup').count(), 8);
+  await page.click('.task[data-id="t2"] .tx');                 // the cups open inside the water habit (BUD-101)
   for (let i = 0; i < 3; i++) await page.click('#wPlus');
   assert.equal(await page.textContent('#wCnt'), '3');
   await page.click('#cups .cup >> nth=5');                 // fill up to the 6th cup
@@ -371,12 +373,13 @@ test('task amounts: log km on a task, shown in day details and month total', asy
   await page.locator('.editbox').nth(3).locator('input.unit').fill('км');   // "Алхах 30 минут"
   await page.click('#save');
   const card = page.locator('#tasks .task').nth(3);
+  await card.locator('.tx').click();
   await card.locator('.tqty').click();
   await card.locator('.tqin').fill('5,5');                 // comma works as a decimal point
   await card.locator('.tqin').press('Enter');
   assert.equal(await card.locator('.tqty').textContent(), '5.5 км');
   assert.equal(await page.evaluate(() => (qty[dayKey(new Date())] || {}).t4), 5.5);
-  assert.equal(await card.getAttribute('aria-checked'), 'false');   // logging an amount does not tick the task
+  assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');   // logging an amount does not tick the task
   await page.click('nav.tabs button[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /5\.5 км/);
   assert.match(await page.textContent('#perTask'), /Нийт 5\.5 км · 1 өдөр/);
@@ -440,7 +443,7 @@ test('first week: one small new thing a day, day 3 warns about days 3–4; the 7
   // the pledge is still offered; take it
   await page.locator('#journey .btn', { hasText: 'Би амлаж байна' }).click();
   assert.equal(await page.evaluate(() => journey.pledge.start), '2026-11-18');
-  await page.locator('#tasks .task').first().locator('.t').click();                    // today done
+  await page.locator('#tasks .task').first().locator('.box').click();                    // today done
   assert.match(await page.textContent('#journey h3'), /1\/7/);
   // six more kept days → kept, badge
   await page.evaluate(() => { for (let i = 1; i <= 6; i++) (hist[addDays('2026-11-18', i)] = { a: '08:00' }); store.set('elsen_hist', hist); });
@@ -585,21 +588,22 @@ test('"Ус уух 8 аяга" follows the water counter: taps add cups, it tick
   const card = page.locator('#tasks .task').nth(1);
   assert.equal(await page.evaluate(() => cfg.tasks[1].link), 'water');       // linked automatically by its name
   assert.equal(await page.evaluate(() => cfg.waterGoal), 8);
-  await card.click(); await card.click();
-  assert.equal(await page.textContent('#wCnt'), '2');                         // a tap on the task = one cup
+  await card.locator('.box').click(); await card.locator('.box').click();
+  assert.equal(await page.textContent('#wCnt'), '2');                         // ☐ on the water task = one cup
   assert.match(await card.locator('.tm').textContent(), /💧 2\/8/);
-  assert.equal(await card.getAttribute('aria-checked'), 'false');
+  assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');
+  await card.locator('.tx').click();                                          // the row opens: cups and −/+
   await page.click('#cups .cup >> nth=7');                                    // 8 cups
-  assert.equal(await card.getAttribute('aria-checked'), 'true');
+  assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'true');
   assert.ok(await page.evaluate(() => !!hist[dayKey(new Date())].t2));
   await page.click('#wMinus');                                                // back under the goal → not done
-  assert.equal(await card.getAttribute('aria-checked'), 'false');
+  assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');
   // unlink in settings: the task becomes an ordinary tick box again, and stays unlinked after reload
   await page.click('#openSet');
   await page.locator('.editbox').nth(1).locator('label.wl input').uncheck();
   await page.click('#save');
-  await card.click();
-  assert.equal(await card.getAttribute('aria-checked'), 'true');
+  await card.locator('.box').click();
+  assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'true');
   assert.equal(await page.textContent('#wCnt'), '7');
   await page.reload();
   assert.equal(await page.evaluate(() => cfg.tasks[1].link), '');
@@ -664,7 +668,7 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
   assert.equal(await pw.getAttribute('aria-label'), '66 хоногийн замын 49 дэх өдөр');
   assert.equal(Math.round(parseFloat(await pw.locator('i').evaluate(e => e.style.width))), 74);
     // tick reading: it becomes "18 дахь өдөр"
-  await page.locator('#tasks .task').nth(0).locator('.t').click();
+  await page.locator('#tasks .task').nth(0).locator('.box').click();
   assert.equal(await line(0), '🔥 18 дахь өдөр');
   // the day's score: fixed habits due today; "2 a week" counts only on a day it's done
   assert.equal(await page.textContent('#tot'), '3');
@@ -675,7 +679,7 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
   assert.match(await run.getAttribute('class'), /\boff\b/);
   assert.match(await line(1), /Өнөөдөр биш · Да·Лх·Ба/);
   assert.equal(await page.textContent('#tot'), '2');
-  await run.locator('.t').click();
+  await run.locator('.box').click();
   assert.equal(await page.textContent('#tot'), '3');                  // done on an extra day → counts that day
   // Settings: frequency editor saves weekdays and "N a week"
   await page.click('#openSet');
@@ -717,6 +721,7 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   // journal has both rests left: rest today → out of today's count, streak kept, can be undone
   assert.equal(await row(1).locator('.rbtn').textContent(), '☾ Амрах 2/2');
   assert.equal(await page.textContent('#tot'), '2');
+  await row(1).locator('.tx').click();
   await row(1).locator('.rbtn').click();
   assert.match(await row(1).getAttribute('class'), /\brest\b/);
   assert.match(await row(1).locator('.st').textContent(), /🔥 17 өдөр тасралтгүй · ☾ Амрах өдөр/);
@@ -731,7 +736,7 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   assert.doesNotMatch(await row(1).locator('.st').textContent(), /🔥/);
   // ticking a habit on a picked rest day clears the rest
   await page.evaluate(() => { setRest(cfg.tasks[0], dayKey(new Date()), true); renderTasks(); });
-  await row(0).locator('.t').click();
+  await row(0).locator('.box').click();
   assert.equal(await page.evaluate(() => restPicked(cfg.tasks[0], dayKey(new Date()))), false);
 });
 
@@ -746,6 +751,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   // an open habit offers both: tap the row = full, "⚡ 2 мин" = the smallest version
   assert.equal(await row(0).locator('.mbtn').textContent(), '⚡ 2 мин');
   assert.equal(await row(0).locator('.mbtn').getAttribute('title'), 'Ганц хуудас');
+  await row(0).locator('.tx').click();
   await row(0).locator('.mbtn').click();
   assert.match(await row(0).getAttribute('class'), /\bdone\b.*\bmini\b/);
   assert.match(await row(0).locator('.st').textContent(), /^🔥 18 дахь өдөр · ⚡ Ганц хуудас$/);   // the streak goes on
@@ -762,7 +768,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   assert.doesNotMatch(await row(0).getAttribute('class'), /\bmini\b/);
   assert.match(await row(0).getAttribute('class'), /\bdone\b/);
   assert.equal(await row(0).locator('.mbtn').count(), 0);
-  await row(1).locator('.mbtn').click(); await row(1).locator('.t').click();
+  await row(1).locator('.tx').click(); await row(1).locator('.mbtn').click(); await row(1).locator('.box').click();
   assert.doesNotMatch(await row(1).getAttribute('class'), /\bdone\b/);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), {});
   // next day without the smallest version marked: a mini day still counts for the streak
@@ -1066,7 +1072,7 @@ test('first start: skipping leaves an empty list with a pointer to the library',
   await page.click('#onbSkip');
   assert.ok(await page.isHidden('#onb'));
   assert.equal(await page.locator('#tasks .task').count(), 0);
-  assert.match(await page.textContent('#tasks .empty'), /Habit library/);         // a new phone in English
+  assert.match(await page.textContent('#tasks .empty'), /«\+» button/);           // a new phone in English
 });
 
 test('existing data never sees the welcome screens and keeps its own list', async t => {
@@ -1199,7 +1205,7 @@ test('badges: 7 in a row earns one with a small celebration; old streaks earn qu
   assert.deepEqual(Object.keys(b.r).sort(), ['21', '7']);
   assert.ok(await page.isHidden('#bpop'));
   // walking reaches 7 today → badge + pop-up
-  await page.locator('#tasks .task').nth(1).locator('.t').click();
+  await page.locator('#tasks .task').nth(1).locator('.box').click();
   await page.waitForSelector('#bpop:not([hidden])');
   assert.equal(await page.textContent('#bpopT'), '7 хоногийн тэмдэг');
   assert.equal(await page.textContent('#bpopS'), 'Алхах');
@@ -1209,7 +1215,7 @@ test('badges: 7 in a row earns one with a small celebration; old streaks earn qu
   b = await page.evaluate(() => JSON.parse(localStorage.elsen_badges));
   assert.equal(b.w['7'], '2026-11-18');
   // unticking never takes a badge away
-  await page.locator('#tasks .task').nth(1).locator('.t').click();
+  await page.locator('#tasks .task').nth(1).locator('.box').click();
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_badges).w['7']), '2026-11-18');
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_badges')));
   // Stats: badge page and the month in words
@@ -1240,7 +1246,7 @@ test('praise: a short warm line after each tick, by habit kind, never the same w
   const all = Object.values(P).filter(Array.isArray).flat().flat().join(' ');
   assert.doesNotMatch(all, /алгас|алдс|skipped|missed|vynechal|zmeškal/i);                     // never guilt
   const msg = async () => (await page.waitForSelector('#toast.on')) && page.textContent('#toastMsg');
-  const tick = async i => { await page.locator('#tasks .task').nth(i).locator('.t').click(); };
+  const tick = async i => { await page.locator('#tasks .task').nth(i).locator('.box').click(); };
   await tick(0);                                                                                   // run: 4 days, body kind or any
   const m1 = await msg();
   const fromGroup = (m, gs) => gs.some(g => P[g].some(l => l[0].replace('{n}', '4') === m));
@@ -1431,7 +1437,7 @@ test('iOS app: old localStorage is copied to Preferences, writes are mirrored, a
   assert.equal(ls.elsen_pantry, '["Өндөг"]');
   assert.ok(nat.st.pref.elsen_premig_v1, 'the pre-upgrade copy goes along too');
   // a new tick is mirrored
-  await page.locator('#tasks .task').nth(0).locator('.t').click();
+  await page.locator('#tasks .task').nth(0).locator('.box').click();
   await until(() => JSON.parse(nat.st.pref.elsen_hist)[keyAgo(0)]?.t1, 'mirrored tick');
   // iOS empties the web storage: everything comes back from Preferences, no welcome screens
   await page.evaluate(() => { localStorage.clear(); location.reload(); });
@@ -1472,6 +1478,7 @@ test('iOS app: reminders and a running timer are handed to the system for when t
   assert.match(await page.textContent('#notifNote'), /апп хаалттай үед ч/);
   // a running timer: its end is scheduled; pausing takes it away
   await page.click('#save');
+  await page.locator('#tasks .task').nth(0).locator('.tx').click();
   await page.locator('#tasks .task').nth(0).locator('.tbtn').click();
   await until(() => [...nat.st.pending.values()].some(n => n.extra.key === 'timer-a'), 'timer scheduled');
   const tmr = [...nat.st.pending.values()].find(n => n.extra.key === 'timer-a');
@@ -1485,7 +1492,7 @@ test('iOS app: reminders and a running timer are handed to the system for when t
     assert.ok(!keys.includes('rem-a-2026-11-19'), 'the daily one gives way that day');
     assert.ok(keys.includes('rem-a-2026-11-20')); }
   // ticking a habit removes today's reminder for it
-  await page.locator('#tasks .task').nth(0).locator('.t').click();
+  await page.locator('#tasks .task').nth(0).locator('.box').click();
   await until(() => !keys.length || ![...nat.st.pending.values()].some(n => n.extra.key === 'rem-a-' + k0), 'done today');
 });
 
@@ -1736,7 +1743,7 @@ test('share card (BUD-94): a milestone or the week as a picture, Story or square
   } });
   const size = () => page.evaluate(() => new Promise(r => { const i = document.getElementById('scardImg'); const go = () => r([i.naturalWidth, i.naturalHeight]); i.complete && i.naturalWidth ? go() : i.onload = go; }));
   // a new badge: the celebration's Share opens the card with the habit's name
-  await page.locator('#tasks .task').nth(0).locator('.t').click();
+  await page.locator('#tasks .task').nth(0).locator('.box').click();
   await page.waitForSelector('#bpop:not([hidden])');
   await page.click('#bpopShare');
   await page.waitForSelector('#scard:not([hidden])');

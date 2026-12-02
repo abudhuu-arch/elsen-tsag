@@ -593,6 +593,20 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .linkbtn{background:none;border:0;padding:6px 0;color:var(--sand);font:inherit;font-size:var(--t-small);cursor:pointer}
 .lesson .quote{margin-top:12px;font-size:var(--t-small)}
 .morning #amWake{margin-top:10px}
+.task:not(.open) .st,.task:not(.open) .pw,.task:not(.open) .mbtn,.task:not(.open) .tqty,.task:not(.open) .treset,.task:not(.open):not(.running):not(.tpart) .tbtn,.task:not(.open):not(.running) .tp{display:none}
+.task .th{display:flex;align-items:baseline;gap:8px;min-width:0}
+.task .fl{flex:none;font-size:var(--t-small);color:var(--sand3);font-variant-numeric:tabular-nums}
+.task.open .fl{display:none}
+.task .tx{cursor:pointer;outline-offset:4px}
+.task .box{cursor:pointer}
+.task .box:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+.task:not(.open){padding:12px 14px}
+.task .water{flex-basis:100%;margin-top:10px}
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.wrow .wh{display:flex;align-items:center;gap:12px;cursor:pointer}
+.wrow .wh .t{flex:1;font-size:var(--t-body)}
+.wrow .wi{width:24px;text-align:center;font-size:18px}
+.wrow .water{margin-top:12px}
 </style>
 </head>
 <body>
@@ -700,6 +714,13 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div class="prog"><div id="prog" style="width:0"></div></div>
     <div class="alldone" id="alldone">Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.</div>
     <div id="tasks"></div>
+    <div class="wrow" id="waterSec">
+      <div class="wh" id="waterHead" role="button" tabindex="0" aria-expanded="false" aria-controls="waterBody"><span class="wi" aria-hidden="true">💧</span><span class="t">Ус</span><span class="count"><b id="wCnt">0</b> / <span id="wGoal">8</span> аяга</span></div>
+      <div class="water" id="waterBody" hidden>
+        <div class="cups" id="cups"></div>
+        <div class="wbtns"><button class="wminus" id="wMinus" aria-label="Нэг аяга хасах">−</button><button class="wplus" id="wPlus">💧 +1 аяга</button></div>
+      </div>
+    </div>
     <div class="small" id="remHint" style="text-align:center" hidden>⏰ Сануулга зөвхөн апп нээлттэй үед ирнэ</div>
   </section>
 
@@ -727,13 +748,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </section>
 
 
-  <section id="waterSec">
-    <div class="sh"><h2>Ус</h2><div class="count"><b id="wCnt">0</b> / <span id="wGoal">8</span> аяга</div></div>
-    <div class="card water">
-      <div class="cups" id="cups"></div>
-      <div class="wbtns"><button class="wminus" id="wMinus" aria-label="Нэг аяга хасах">−</button><button class="wplus" id="wPlus">💧 +1 аяга</button></div>
-    </div>
-  </section>
 
 
   </div>
@@ -1759,19 +1773,44 @@ function markDone(t,k,small){
   store.set("elsen_hist",hist);
   if(small||isObj(mini[k])&&mini[k][t.id]) setMini(t.id,k,!!small);
 }
+// BUD-101: a habit row shows ☐, the name and 🔥; a tap on the row opens the rest (2 min, timer, rest, amount, path).
+// Which rows are open lives only in memory: nothing is saved.
+const openRows=new Set();
+let waterRow=false;     // today a habit is linked to water: the cups open inside that row
+function toggleRow(el,on){
+  const id=el.dataset.id; on=on==null?!openRows.has(id):on;
+  if(on) openRows.add(id); else openRows.delete(id);
+  el.classList.toggle("open",on); el.querySelector(".tx").setAttribute("aria-expanded",String(on));
+  placeWater();
+}
+// the cups and −/+ : inside the open water habit, or in the water row of their own
+function placeWater(){
+  const body=$("waterBody"), row=waterRow&&$("tasks").querySelector(".task.wlink");
+  if(row&&row.classList.contains("open")){ if(body.parentNode!==row) row.appendChild(body); body.hidden=false; return }
+  if(body.parentNode!==$("waterSec")) $("waterSec").appendChild(body);
+  body.hidden=!waterOpen;
+}
+let waterOpen=false;
 function renderTasks(){
-  const k=dayKey(new Date()), done=todayDone(), box=$("tasks"); box.innerHTML="";
+  const k=dayKey(new Date()), done=todayDone(), box=$("tasks");
+  if($("waterBody").parentNode!==$("waterSec")) $("waterSec").appendChild($("waterBody"));      // keep it out of the rows about to go
+  box.innerHTML="";
   const ids=cfg.tasks.filter(t=>countsOn(t,k)).map(t=>t.id);       // today's score: habits due today (+ extras done)
   if((snap[k]||[]).join()!==ids.join()){snap[k]=ids; store.set("elsen_snap",snap)}
-  if(!cfg.tasks.length){const e=document.createElement("div"); e.className="empty"; e.textContent=T("Одоогоор дадал алга. Доорх «Дадлын сан»-аас эхний дадлаа сонгоорой."); box.appendChild(e)}
+  if(!cfg.tasks.length){const e=document.createElement("div"); e.className="empty"; e.textContent=T("Одоогоор дадал алга. Дээрх «+» товчоор эхний дадлаа сонгоорой."); box.appendChild(e)}
   cfg.tasks.forEach(t=>{
     const el=document.createElement("div");
     const small=isMini(t.id,k);
-    el.className="task"+(done[t.id]?" done":"")+(small?" mini":"")+(isDue(t,k)?"":" off")+(!done[t.id]&&restPicked(t,k)?" rest":""); el.dataset.id=t.id;
-    el.tabIndex=0; el.setAttribute("role","checkbox"); el.setAttribute("aria-checked",done[t.id]?"true":"false");
-    el.onkeydown=e=>{if(e.target===el&&(e.key===" "||e.key==="Enter")){e.preventDefault();el.click()}};
-    el.innerHTML=`<div class="box"></div><div class="tx"><div class="t"></div><div class="st"></div><div class="pw"><div class="path"><i></i></div><span></span></div><div class="tp" hidden><i></i></div></div><div class="tm"></div>`;
+    const isOpen=openRows.has(t.id);
+    el.className="task"+(done[t.id]?" done":"")+(small?" mini":"")+(isDue(t,k)?"":" off")+(!done[t.id]&&restPicked(t,k)?" rest":"")+(isOpen?" open":""); el.dataset.id=t.id;
+    el.innerHTML=`<div class="box" role="checkbox" tabindex="0"></div><div class="tx" role="button" tabindex="0"><div class="th"><div class="t"></div><span class="fl"></span></div><div class="st"></div><div class="pw"><div class="path"><i></i></div><span></span></div><div class="tp" hidden><i></i></div></div><div class="tm"></div>`;
+    const bx=el.querySelector(".box"), tx=el.querySelector(".tx");
+    bx.setAttribute("aria-checked",done[t.id]?"true":"false"); bx.setAttribute("aria-label",HN(t));
+    bx.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();bx.click()}};
+    tx.setAttribute("aria-expanded",String(isOpen)); tx.setAttribute("aria-label",T("Дэлгэрэнгүй: {name}",{name:HN(t)}));
+    tx.onkeydown=e=>{if(e.target===tx&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggleRow(el)}};
     el.querySelector(".t").textContent=HN(t);
+    { const n=streakOf(t,k), fl=el.querySelector(".fl"); if(n>0){ fl.textContent="🔥 "+n; fl.title=T("{n} өдөр тасралтгүй",{n}) } }
     const st=habitLine(t,k), stEl=el.querySelector(".st"); stEl.textContent=st;
     { const picked=!done[t.id]&&restPicked(t,k), used=monthRests(t,k).length;
       if(picked||(!done[t.id]&&isDue(t,k)&&used<REST_MONTH&&streakOf(t,k)>0)){      // only when there is a streak to keep
@@ -1791,7 +1830,7 @@ function renderTasks(){
       mb.onclick=e=>{e.stopPropagation(); if(small) setMini(t.id,k,false); else markDone(t,k,true); buzz(12); renderTasks(); renderWeek(); if(!small) praiseAfterTick(t,k,true)};
     }
     stEl.hidden=!stEl.childNodes.length;
-    if(small) el.setAttribute("aria-label",HN(t)+": "+T("хамгийн бага хувилбараар хийсэн"));
+    if(small) bx.setAttribute("aria-label",HN(t)+": "+T("хамгийн бага хувилбараар хийсэн"));
     let pf=null; if(t.ask===1){el.classList.add("asking"); pf=planForm(t)}
     { const d=pathDay(t,k), pw=el.querySelector(".pw"), fin=d>=PATH;
       pw.classList.toggle("fin",fin); pw.querySelector("i").style.width=Math.min(100,d/PATH*100)+"%";
@@ -1799,7 +1838,7 @@ function renderTasks(){
       pw.title=fin?T("66 хоногийн зам дууссан"):T("66 хоногийн замын {n} {ord} өдөр",{n:d,ord:ordSuf(d)}); pw.setAttribute("aria-label",pw.title); pw.setAttribute("role","img") }
     if(wl){ el.classList.add("wlink"); el.querySelector(".tp").hidden=false;
       const n=water[k]||0; el.querySelector(".tp i").style.width=Math.min(100,n/cfg.waterGoal*100)+"%";
-      el.setAttribute("aria-label",T("{name}: {n}/{g} аяга. Дарж нэг аяга нэмнэ",{name:HN(t),n,g:cfg.waterGoal})) }
+      bx.setAttribute("aria-label",T("{name}: {n}/{g} аяга. Дарж нэг аяга нэмнэ",{name:HN(t),n,g:cfg.waterGoal})) }
     if(t.unit) el.appendChild(qtyButton(t,k));
     if(mb) el.appendChild(mb);
     if(t.min>0&&!done[t.id]){
@@ -1811,18 +1850,20 @@ function renderTasks(){
       el.append(r,b);
     }
     if(pf) el.appendChild(pf);                         // last: it takes the card's full width under the row
-    el.onclick=()=>{
+    el.onclick=e=>{
+      if(!e.target.closest(".box")){ toggleRow(el); return }          // the row opens; only ☐ ticks (BUD-101)
       let ticked=false;
-      if(wl){ $("wPlus").click(); return }                 // water task: a tap is one more cup; it ticks itself at the goal
+      if(wl){ $("wPlus").click(); return }                 // water task: ☐ is one more cup; it ticks itself at the goal
       const d=todayDone();
       if(d[t.id]){ delete d[t.id]; store.set("elsen_hist",hist); if(isObj(mini[k])&&mini[k][t.id]) setMini(t.id,k,false) }
       else { buzz(15); markDone(t,k,false); ticked=true }
       renderTasks(); renderWeek();
       if(ticked) praiseAfterTick(t,k,false);
-      const again=$("tasks").querySelector(`[data-id="${t.id}"]`); if(again&&document.activeElement===document.body) again.focus({preventScroll:true});
+      const again=$("tasks").querySelector(`[data-id="${t.id}"] .box`); if(again&&document.activeElement===document.body) again.focus({preventScroll:true});
     };
     box.appendChild(el);
   });
+  waterRow=!!box.querySelector(".task.wlink"); placeWater();
   const c=ids.filter(id=>done[id]).length, tot=ids.length;
   $("cnt").textContent=c; $("tot").textContent=tot;
   $("prog").style.width=(tot?c/tot*100:0)+"%";
@@ -2231,7 +2272,7 @@ function syncWaterTask(){
   store.set("elsen_hist",hist); renderTasks(); renderWeek();
 }
 function renderWater(){
-  const g=cfg.waterGoal; $("waterSec").hidden=!g; if(!g) return;
+  const g=cfg.waterGoal; $("waterSec").hidden=!g||waterRow; if(!g) return;
   const n=water[dayKey(new Date())]||0, box=$("cups");
   $("wCnt").textContent=n; $("wGoal").textContent=g;
   if(box.children.length!==Math.max(g,n)){
@@ -2245,6 +2286,10 @@ function renderWater(){
   $("wMinus").disabled=!n;
 }
 $("wPlus").onclick=()=>{const n=(water[dayKey(new Date())]||0)+1; buzz(n===cfg.waterGoal?[30,40,60]:12); setWater(n); if(n===cfg.waterGoal) toast(T("💧 Өнөөдрийн усаа бүрэн уулаа"))};
+function waterToggle(){ waterOpen=!waterOpen; $("waterHead").setAttribute("aria-expanded",String(waterOpen)); placeWater() }
+$("waterHead").onclick=waterToggle;
+$("waterBody").addEventListener("click",e=>e.stopPropagation());      // a cup or −/+ inside the water habit never toggles the row
+$("waterHead").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); waterToggle()}};
 $("wMinus").onclick=()=>setWater((water[dayKey(new Date())]||0)-1);
 
 // A day is scored against the tasks it had (snapshot); days before snapshots existed use today's list.
@@ -2424,6 +2469,7 @@ function updateTaskTimers(){
       tp.firstChild.style.width=Math.min(100,goal?p/goal*100:0)+"%"; }
     const b=el.querySelector(".tbtn"), rs=el.querySelector(".treset");
     if(rs) rs.hidden=running||!(p>0&&p<goal);
+    el.classList.toggle("tpart",!running&&t.min>0&&!done[t.id]&&p>0&&p<goal);
     if(b){
       const partial=p>0&&p<goal;
       b.textContent=running?`⏸ ${fmtLeft(goal-p)}`:partial?`▶ ${fmtLeft(goal-p)}`:`▶ ${T("{m}м",{m:t.min})}`;
