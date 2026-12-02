@@ -1300,6 +1300,9 @@ test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer
   assert.deepEqual(await p('Kolik mám dnes hotovo?'), ['status', null, '', 0, false]);
   assert.deepEqual(await p('Zítra v 7:30 připomeň běh'), ['remind', 'r', '07:30', 0, true]);
   assert.deepEqual(await p('хоол идлээ'), ['', null, '', 0, false]);
+  // a goal opens the planner (BUD-88), even with words that would start a timer
+  for (const g of ['3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна', 'I want to start running 5 km', 'Chci za 3 měsíce uběhnout 5 km'])
+    assert.equal((await p(g))[0], 'goal', g);
   // typed in the panel (also where speech is not available): the commands act
   await page.evaluate(() => voiceUI(true));
   const say = async x => { await page.fill('#voiceIn', x); await page.press('#voiceIn', 'Enter'); return page.textContent('#voiceR'); };
@@ -1325,6 +1328,14 @@ test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer
   assert.equal(await say('Өнөөдөр хэдийг хийсэн бэ?'), 'Өнөөдөр 1/3 хийсэн. Үлдсэн: Ном унших, Бясалгал.');
   assert.match(await say('Гүйлт хийлээ'), /аль хэдийн/);
   assert.match(await say('сайн уу'), /Ойлгосонгүй/);
+  // said aloud, a goal opens the planner with the words and its suggestions; nothing is saved yet
+  const n0 = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.length);
+  await page.fill('#voiceIn', '3 сарын дотор 5 км гүймээр байна'); await page.press('#voiceIn', 'Enter');
+  assert.ok(await page.isHidden('#voice'));
+  assert.equal(await page.getAttribute('#libTabs [data-t="plan"]', 'aria-selected'), 'true');
+  assert.equal(await page.inputValue('#planIn'), '3 сарын дотор 5 км гүймээр байна');
+  assert.ok(await page.isVisible('#planRes'));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.length), n0);
 });
 
 test('offline in English: translations, lessons and the library come from the cache', async t => {

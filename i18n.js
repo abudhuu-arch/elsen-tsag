@@ -233,6 +233,8 @@ ui:{
 "«Ном уншиж эхэлье»":["“Start reading”", "„Začni číst knihu“"],
 "«Маргааш 7 цагт гүйлт сануул»":["“Remind me to run at 7 tomorrow”", "„Zítra v 7 připomeň běh“"],
 "«Өнөөдөр хэдийг хийсэн бэ?»":["“How many have I done today?”", "„Kolik mám dnes hotovo?“"],
+"«3 сарын дотор 5 км гүймээр байна»":["“I want to run 5 km in 3 months”", "„Chci za 3 měsíce uběhnout 5 km“"],
+"🧭 Зорилгоор тань төлөвлөгөө гаргалаа. Засаад «Хадгалах» дарна уу.":["🧭 Here is a plan for your goal. Edit it, then tap “Save”.", "🧭 Tady je plán pro tvůj cíl. Uprav ho a klepni na „Uložit“."],
 "Өнөөдөр хийх дадал алга.":["Nothing is due today.", "Dnes nemáš žádný návyk."],
 "Өнөөдөр бүгдийг хийлээ: {n}.":["All done today: {n}.", "Dnes je vše hotovo: {n}."],
 "Өнөөдөр {a}/{b} хийсэн. Үлдсэн: {list}.":["Today: {a} of {b} done. Left: {list}.", "Dnes splněno {a} z {b}. Zbývá: {list}."],
