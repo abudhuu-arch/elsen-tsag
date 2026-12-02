@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TEAM=${TEAM:-AJ3FCGV3BF}
-DEV=${1:-$(xcrun devicectl list devices 2>/dev/null | awk '/connected/ && /physical/ {for(i=1;i<=NF;i++) if($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)}
+DEV=${1:-$(xcrun devicectl list devices 2>/dev/null | awk '/physical/ && /connected|available \(paired\)/ {for(i=1;i<=NF;i++) if($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)}
 [ -n "$DEV" ] || { echo "No iPhone connected"; exit 1; }
 OUT=${OUT:-${TMPDIR:-/tmp}/elsen-personal}
 
