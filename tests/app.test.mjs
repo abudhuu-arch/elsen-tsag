@@ -47,6 +47,11 @@ async function open(t, seed, opts = {}) {
   t.after(async () => { assert.deepEqual(errors, [], 'page errors'); await ctx.close(); });
   return { page, ctx };
 }
+// One card of the day shows at a time (BUD-101): close the ones before it, as a person would, until this one shows.
+async function showCard(page, id) {
+  for (let i = 0; i < 5 && !(await page.isVisible('#' + id)); i++) await page.click('#todayX');
+  assert.ok(await page.isVisible('#' + id), `card of the day: ${id}`);
+}
 const keyAgo = days => { const d = new Date(); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 test('index.html is well-formed: no script text leaks into the page', () => {
@@ -395,7 +400,7 @@ test('evening review: from an hour before bed (23:00 → 22:00), one tap, the li
   assert.ok(!(await p1.isVisible('#reviewSec')));
   const eve = new Date(); eve.setHours(22, 30, 0, 0);
   const { page } = await open(t, null, { time: eve });
-  assert.ok(await page.isVisible('#reviewSec'));
+  await showCard(page, 'reviewSec');
   assert.equal(await page.textContent('#reviewSec h2'), '🌙 Оройн 1 минут');
   assert.ok(await page.isHidden('#revNote'));                                    // one tap is enough
   await page.click('#rates button >> nth=3');
@@ -467,6 +472,7 @@ test('word of the hour: a new word each hour on the topic of the day; tapping sh
   const cfg = { dayStart: '00:00', v: 2, onboarded: true, lang: 'mn', wordLang: 'en',
     tasks: [{ id: 'l', name: 'Шинэ үг цээжлэх', lib: 'lw', start: '2026-11-01' }] };
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))}}`, { time: new Date(2026, 10, 18, 9, 5) });
+  await showCard(page, 'lesson');                          // the word lives in the lesson card (BUD-101)
   assert.ok(await page.isVisible('#word'));
   const w1 = await page.textContent('#wordW');
   assert.match(await page.textContent('#wordP'), /^\/.+\/$/);                          // IPA
@@ -481,6 +487,7 @@ test('word of the hour: a new word each hour on the topic of the day; tapping sh
   assert.notEqual(await page.textContent('#wordW'), w1);
   // tomorrow it is due: known → in 1 day, then 3; not known → back to tomorrow
   await page.clock.setFixedTime(new Date(2026, 10, 19, 9, 0)); await page.evaluate(() => tick());
+  await showCard(page, 'lesson');                          // a new day: yesterday's closed cards are back
   assert.equal(await page.textContent('#revOpen'), '🔁 Давтах үг: 1');
   await page.click('#revOpen'); await page.click('#wordRev .wbody');
   await page.locator('#wordRev .btn', { hasText: 'Мэдсэн' }).click();
@@ -544,7 +551,7 @@ test('weekly report: Sunday card on the Day tab, best day, weak task, totals; al
     water['2026-11-09'] = 6; water['2026-11-10'] = 8;
     renderTasks();
   });
-  assert.ok(await page.isVisible('#wkDaySec'));
+  await showCard(page, 'wkDaySec');
   const txt = await page.textContent('#wkDay');
   assert.match(txt, /93%/);                                   // 39 of 42
   assert.match(txt, /5 өдөр бүгдийг биелүүлсэн/);
@@ -870,6 +877,7 @@ test('1-minute lesson: 60 in 5 pillars and 3 languages; own areas come more ofte
   const days = await page.evaluate(() => Array.from({ length: 10 }, (_, i) => pillarFor(addDays('2026-11-18', i))));
   assert.ok(days.filter(p => p === want).length >= 5, days.join());
   // open, read, it stays today's lesson and is in My library
+  await showCard(page, 'lesson');
   assert.ok(await page.isHidden('#minute'));
   await page.click('#minBtn');
   const q = await page.textContent('#minute .mq');
@@ -1791,6 +1799,7 @@ test('calm mode before sleep (BUD-95): offered 30 min before bed, feeds the even
   // 22:00: not yet; 22:31: offered
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}';localStorage.elsen_focus=${JSON.stringify(JSON.stringify({ '2026-11-19': { t: 'Өмнө бичсэн', d: false } }))}}`,
     { time: new Date(2026, 10, 18, 22, 31) });
+  await showCard(page, 'reviewSec');                       // the calm offer is inside the evening card
   assert.ok(await page.isVisible('#calmOffer'));
   await page.click('#calmStart');
   assert.ok(await page.isVisible('#calm'));
@@ -1825,7 +1834,8 @@ test('calm mode (BUD-95): follows the shift (sleeping in the morning after a nig
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { time: new Date(2026, 10, 18, 7, 40) });
   const night = await page.evaluate(() => sch(dayKey(new Date())).sleepS);
   if (night === 480) {                          // the shift is read as planned: offered at 07:40, before sleeping at 08:00
-    assert.ok(await page.isVisible('#calmOffer'));
+    await showCard(page, 'reviewSec');                       // the calm offer is inside the evening card
+  assert.ok(await page.isVisible('#calmOffer'));
     await page.click('#calmStart');
     const txt = await page.evaluate(() => document.getElementById('calm').innerText);
     assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, txt);
@@ -2034,6 +2044,7 @@ test('space picture (BUD-99): behind the opened 1-minute lesson, NASA credit and
   const { page } = await open(t, null, { time: new Date(2026, 11, 1, 12), setup: ctx => ctx.on('request', r => { if (/\/space\//.test(r.url())) got.push(r.url()); }) });
   await page.waitForTimeout(500);
   assert.equal(got.length, 0, 'nothing until the lesson is opened');
+  await showCard(page, 'lesson');
   await page.click('#minBtn');
   await page.waitForSelector('#minute.space');
   const want = list.items[334 % list.items.length];                 // 1 Dec 2026 = day 334 since 1 Jan 2026
@@ -2045,6 +2056,45 @@ test('space picture (BUD-99): behind the opened 1-minute lesson, NASA credit and
   await page.click('#minBtn'); await page.click('#minBtn');
   assert.equal(await page.evaluate(() => document.getElementById('minute').classList.contains('space')), false);
   assert.equal(await page.locator('#minute .mcred').count(), 0);
+});
+
+test('calm Day tab (BUD-101): one card of the day, closed until tomorrow; rows open on a tap; day bar from the hourglass; one "+"', async t => {
+  const { page } = await open(t, null, { time: new Date(2026, 10, 18, 8, 0) });
+  const keys0 = await page.evaluate(() => Object.keys(localStorage).sort());
+  const shown = () => page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null));
+  let s = await shown();
+  assert.equal(s.length, 1, s.join());
+  const first = s[0];
+  await page.click('#todayX');                                                     // closed: the next one that applies
+  s = await shown();
+  assert.ok(s.length <= 1 && !s.includes(first), s.join());
+  await page.reload();
+  assert.ok(!(await shown()).includes(first), 'stays closed today');
+  // a habit row: ☐, name, 🔥 only; a tap opens ⚡ 2 min and ▶; only ☐ ticks
+  const row = page.locator('#tasks .task').nth(4);
+  assert.ok(await row.locator('.tbtn').isHidden());
+  assert.ok(await row.locator('.mbtn').isHidden());
+  await row.locator('.tx').click();
+  assert.ok(await row.locator('.tbtn').isVisible());
+  assert.ok(await row.locator('.mbtn').isVisible());
+  assert.equal(await row.locator('.box').getAttribute('aria-checked'), 'false');
+  await row.locator('.tx').click();
+  assert.ok(await row.locator('.tbtn').isHidden());
+  // the 24-hour bar opens from the hourglass
+  assert.ok(await page.isHidden('#bar'));
+  await page.click('#hg');
+  assert.ok(await page.isVisible('#bar'));
+  assert.equal(await page.getAttribute('#hg', 'aria-expanded'), 'true');
+  // one "+": library, challenge, goal
+  assert.ok(await page.isHidden('#openLib'));
+  await page.click('#libPlus');
+  for (const b of ['#openLib', '#openChal', '#openPlan']) assert.ok(await page.isVisible(b), b);
+  await page.click('#openPlan');
+  assert.equal(await page.getAttribute('#libTabs [data-t="plan"]', 'aria-selected'), 'true');
+  assert.ok(await page.isHidden('#libBtns'));
+  // nothing new is stored: open rows live in memory, closed cards in sessionStorage
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), keys0);
+  assert.ok(await page.evaluate(() => !!sessionStorage.getItem('today_closed')));
 });
 
 /* ---------- speed budget (BUD-89) ----------

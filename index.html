@@ -607,6 +607,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .wrow .wh .t{flex:1;font-size:var(--t-body)}
 .wrow .wi{width:24px;text-align:center;font-size:18px}
 .wrow .water{margin-top:12px}
+#today{margin-top:18px}          /* by id: .today is also the calendar's today cell */
+#today .tc-off{display:none!important}
+#todayX{display:block;margin:-2px auto 0;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -620,26 +623,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
   </header>
 
   <div class="view on" id="v-day">
-  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div><div class="moonfact" id="moonFact" hidden></div>
-    <div class="word" id="word" hidden>
-      <div class="wk" id="wordK"></div>
-      <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
-      <button class="wsay" id="wordSay" aria-label="Сонсох">🔊</button>
-      <div class="wm" id="wordM" hidden></div>
-      <button class="minbtn" id="revOpen" hidden></button>
-      <div class="wrev" id="wordRev" hidden></div>
-    </div>
-    <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div>
-    <div class="quote">Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.</div></div>
-  <div class="card morning" id="morning" hidden>
-    <div class="mh2">☀️ Өглөөний 1 минут</div>
-    <div id="amAsk"><label for="amIn">Өнөөдрийн ганц чухал зүйл юу вэ?</label>
-      <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
-    <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
-    <button class="btn" id="amWake" hidden>☀️ Одоо бослоо</button>
-    <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
-  </div>
-  <div class="card journey" id="journey" hidden></div>
   <div class="hero">
     <div class="hg" id="hg" role="button" tabindex="0" aria-expanded="false" aria-controls="dayMap" aria-label="Өдрийн хуваарь">
     <svg class="ring" viewBox="0 0 300 300">
@@ -728,12 +711,17 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     <div class="sh"><h2 id="chName"></h2><div class="count" id="chDay"></div></div>
     <div class="card chal" id="chCard"></div>
   </section>
-
-  <section id="wkDaySec" hidden>
-    <div class="sh"><h2>Энэ долоо хоног</h2><div class="count">Ням гараг</div></div>
-    <div class="card wk" id="wkDay"></div>
-  </section>
-
+  <!-- BUD-101: one card of the day, the first that applies: first week → morning → evening → week report → lesson -->
+  <div class="todaycard" id="today">
+  <div class="card journey" id="journey" hidden></div>
+  <div class="card morning" id="morning" hidden>
+    <div class="mh2">☀️ Өглөөний 1 минут</div>
+    <div id="amAsk"><label for="amIn">Өнөөдрийн ганц чухал зүйл юу вэ?</label>
+      <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
+    <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
+    <button class="btn" id="amWake" hidden>☀️ Одоо бослоо</button>
+    <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
+  </div>
   <section id="reviewSec" hidden>
     <div class="sh"><h2>🌙 Оройн 1 минут</h2><div class="count" id="revWhen"></div></div>
     <div class="card review">
@@ -746,6 +734,25 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       </div>
     </div>
   </section>
+  <section id="wkDaySec" hidden>
+    <div class="sh"><h2>Энэ долоо хоног</h2><div class="count">Ням гараг</div></div>
+    <div class="card wk" id="wkDay"></div>
+  </section>
+  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div><div class="moonfact" id="moonFact" hidden></div>
+    <div class="word" id="word" hidden>
+      <div class="wk" id="wordK"></div>
+      <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
+      <button class="wsay" id="wordSay" aria-label="Сонсох">🔊</button>
+      <div class="wm" id="wordM" hidden></div>
+      <button class="minbtn" id="revOpen" hidden></button>
+      <div class="wrev" id="wordRev" hidden></div>
+    </div>
+    <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div>
+    <div class="quote">Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.</div></div>
+    <button class="linkbtn todayx" id="todayX" hidden>× Маргааш хүртэл нуух</button>
+  </div>
+
+
 
 
 
@@ -2053,7 +2060,7 @@ $("amIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); $("amSave").clic
 $("amFocus").onclick=()=>{const f=focus[dayKey(new Date())]; if(!f) return; f.d=!f.d; store.set("elsen_focus",focus); if(f.d) buzz(15); renderMorning()};
 $("amFocus").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("amFocus").click()}};
 $("amWake").onclick=()=>$("slNow").click();
-$("amLesson").onclick=()=>{minuteOpen=true; renderMinute(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
+$("amLesson").onclick=()=>{minuteOpen=true; todayLesson=true; renderMinute(); arrangeToday(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
 
 /* ---------- calm mode before sleep (BUD-95) ----------
    From 30 minutes before bedtime (today's schedule: shifts included) the Day tab offers 10 calm minutes:
@@ -4433,6 +4440,25 @@ $("voiceX").onclick=()=>voiceUI(false);
 $("voiceF").onsubmit=e=>{e.preventDefault(); const v=$("voiceIn").value.trim(); if(!v) return; $("voiceT").textContent="“"+v+"”"; runVoice(v); $("voiceIn").value=""};
 function micSync(){ $("micBtn").hidden=!$("v-day").classList.contains("on"); if($("micBtn").hidden) voiceUI(false) }
 micSync();
+
+/* ---------- one card of the day (BUD-101) ----------
+   Each card still decides by itself whether it applies (its own render sets .hidden); of those, only the first one
+   not closed today shows. Closing lasts the day, in sessionStorage: nothing new in localStorage. */
+const TODAY_CARDS=["journey","morning","reviewSec","wkDaySec","lesson"];
+let todayLesson=false;      // "read today's lesson" from the morning card: the lesson takes the place for now
+function todayClosed(){ try{const v=JSON.parse(sessionStorage.getItem("today_closed")||"null"); return v&&v.k===dayKey(new Date())?v.ids:[]}catch(e){return []} }
+function arrangeToday(){
+  const closed=todayClosed(), want=TODAY_CARDS.filter(id=>!$(id).hidden);
+  const pick=todayLesson&&want.includes("lesson")?"lesson":want.find(id=>!closed.includes(id))||null;
+  TODAY_CARDS.forEach(id=>$(id).classList.toggle("tc-off",id!==pick));
+  const x=$("todayX"); if(x.hidden!==!pick) x.hidden=!pick;      // only on a change: the observer below watches hidden
+  x.dataset.id=pick||"";
+}
+$("todayX").onclick=()=>{ const id=$("todayX").dataset.id; if(!id) return;
+  const ids=[...todayClosed(),id]; try{sessionStorage.setItem("today_closed",JSON.stringify({k:dayKey(new Date()),ids}))}catch(e){}
+  if(id==="lesson") todayLesson=false; arrangeToday() };
+new MutationObserver(arrangeToday).observe($("today"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
+arrangeToday();
 // BUD-101: the 24-hour bar and its legend open from the hourglass; the food tab's quick-add chips start folded
 function dayMap(on){ $("dayMap").hidden=!on; $("hg").setAttribute("aria-expanded",String(on)) }
 $("hg").addEventListener("click",()=>dayMap($("dayMap").hidden));
