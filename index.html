@@ -598,7 +598,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .task .fl{flex:none;font-size:var(--t-small);color:var(--sand3);font-variant-numeric:tabular-nums}
 .task.open .fl{display:none}
 .task .tx{cursor:pointer;outline-offset:4px}
-.task .box{cursor:pointer}
+.task .box{cursor:pointer;position:relative}
+.task .box::before{content:"";position:absolute;inset:-11px}   /* the tap area is 44×44pt; the box stays 26 */
 .task .box:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
 .task:not(.open){padding:12px 14px}
 .task .water{flex-basis:100%;margin-top:10px}
@@ -4443,10 +4444,14 @@ micSync();
 
 /* ---------- one card of the day (BUD-101) ----------
    Each card still decides by itself whether it applies (its own render sets .hidden); of those, only the first one
-   not closed today shows. Closing lasts the day, in sessionStorage: nothing new in localStorage. */
+   not closed today shows. Closing lasts until tomorrow, also after the app is closed: one new key,
+   elsen_today_closed {k:day, ids} (no other key changes; an older session's sessionStorage value still counts). */
 const TODAY_CARDS=["journey","morning","reviewSec","wkDaySec","lesson"];
 let todayLesson=false;      // "read today's lesson" from the morning card: the lesson takes the place for now
-function todayClosed(){ try{const v=JSON.parse(sessionStorage.getItem("today_closed")||"null"); return v&&v.k===dayKey(new Date())?v.ids:[]}catch(e){return []} }
+function todayClosed(){ const k=dayKey(new Date()), ids=new Set();
+  for(const st of [()=>localStorage.getItem("elsen_today_closed"),()=>sessionStorage.getItem("today_closed")])
+    try{const v=JSON.parse(st()||"null"); if(v&&v.k===k&&Array.isArray(v.ids)) v.ids.forEach(i=>ids.add(i))}catch(e){}
+  return [...ids]; }
 function arrangeToday(){
   const closed=todayClosed(), want=TODAY_CARDS.filter(id=>!$(id).hidden);
   const pick=todayLesson&&want.includes("lesson")?"lesson":want.find(id=>!closed.includes(id))||null;
@@ -4455,7 +4460,7 @@ function arrangeToday(){
   x.dataset.id=pick||"";
 }
 $("todayX").onclick=()=>{ const id=$("todayX").dataset.id; if(!id) return;
-  const ids=[...todayClosed(),id]; try{sessionStorage.setItem("today_closed",JSON.stringify({k:dayKey(new Date()),ids}))}catch(e){}
+  const ids=[...todayClosed(),id]; try{localStorage.setItem("elsen_today_closed",JSON.stringify({k:dayKey(new Date()),ids}))}catch(e){}
   if(id==="lesson") todayLesson=false; arrangeToday() };
 new MutationObserver(arrangeToday).observe($("today"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
 arrangeToday();

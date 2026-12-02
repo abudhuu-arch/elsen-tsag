@@ -2074,6 +2074,19 @@ test('calm Day tab (BUD-101): one card of the day, closed until tomorrow; rows o
   assert.ok(s.length <= 1 && !s.includes(first), s.join());
   await page.reload();
   assert.ok(!(await shown()).includes(first), 'stays closed today');
+  await page.evaluate(() => sessionStorage.removeItem('today_closed')); await page.reload();   // the app was closed: still closed
+  assert.ok(!(await shown()).includes(first), 'stays closed after the app is closed');
+  const closed = await page.evaluate(() => JSON.parse(localStorage.elsen_today_closed));
+  assert.deepEqual(closed.ids, [first]);
+  await page.evaluate(id => localStorage.elsen_today_closed = JSON.stringify({ k: '2026-11-17', ids: [id] }), first);
+  await page.reload();
+  assert.deepEqual(await shown(), [first], 'yesterday\'s close is over');
+  await page.click('#todayX');
+  // ☐ is a 44×44 tap target: taps 21px from its centre still tick it
+  const hit = await page.evaluate(() => { const b = document.querySelector('#tasks .task .box'), r = b.getBoundingClientRect(),
+    cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    return [[-21, 0], [21, 0], [0, -21], [0, 21]].map(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy) === b); });
+  assert.deepEqual(hit, [true, true, true, true]);
   // a habit row: ☐, name, 🔥 only; a tap opens ⚡ 2 min and ▶; only ☐ ticks
   const row = page.locator('#tasks .task').nth(4);
   assert.ok(await row.locator('.tbtn').isHidden());
@@ -2096,9 +2109,9 @@ test('calm Day tab (BUD-101): one card of the day, closed until tomorrow; rows o
   await page.click('#openPlan');
   assert.equal(await page.getAttribute('#libTabs [data-t="plan"]', 'aria-selected'), 'true');
   assert.ok(await page.isHidden('#libBtns'));
-  // nothing new is stored: open rows live in memory, closed cards in sessionStorage
-  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), keys0);
-  assert.ok(await page.evaluate(() => !!sessionStorage.getItem('today_closed')));
+  // one new key only: the closed card of the day; open rows live in memory
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), [...keys0, 'elsen_today_closed'].sort());
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('today_closed')), null);   // no longer written there
 });
 
 /* ---------- speed budget (BUD-89) ----------
