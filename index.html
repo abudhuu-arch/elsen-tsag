@@ -89,7 +89,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
 .sunmk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f6c97a;opacity:.9;border-radius:1px}
 .hero{position:relative}
-.moonbtn{position:absolute;top:2px;right:6px;z-index:2;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;opacity:.75;cursor:pointer;padding:0}
+.moonbtn{flex:none;width:32px;height:32px;margin:-6px 0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;opacity:.75;cursor:pointer;padding:0}
 .hg[data-sun=night]~.moonbtn,.hero:has(.hg[data-sun=night]) .moonbtn{opacity:1;filter:drop-shadow(0 0 6px rgba(236,231,218,.45))}
 .moonfact{margin-top:8px;font-size:var(--t-small);color:var(--mute);line-height:1.45}
 #toastMsg{white-space:pre-line}
@@ -580,6 +580,19 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .chal .cf button{background:none;border:none;color:var(--dim);font:inherit;font-size:var(--t-small);text-decoration:underline;cursor:pointer;padding:6px 0}
 .chal .fin{text-align:center;font-size:var(--t-body);line-height:1.5}
 .quote{text-align:center;font-style:italic;font-size:var(--t-sub);color:var(--mute);margin-top:30px}
+/* BUD-101: a calmer Day tab */
+.hmeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;margin-top:6px}
+.hmeta .left,.hmeta .sunline{margin-top:0}
+.hg{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hg:focus-visible{outline:2px solid var(--sand2);outline-offset:4px;border-radius:50%}
+.daymap{margin-top:4px}
+.shr{display:flex;align-items:center;gap:10px}
+.plusbtn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--sand2);background:var(--card);color:var(--sand);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0}
+.plusbtn.on{background:var(--sand);color:#2a1d0c}
+.libmenu{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.libmenu .btn{margin:0;font-size:var(--t-small);padding:11px 8px}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--sand);font:inherit;font-size:var(--t-small);cursor:pointer}
+.lesson .quote{margin-top:12px;font-size:var(--t-small)}
+.morning #amWake{margin-top:10px}
 </style>
 </head>
 <body>
@@ -602,18 +615,19 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <button class="minbtn" id="revOpen" hidden></button>
       <div class="wrev" id="wordRev" hidden></div>
     </div>
-    <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div></div>
+    <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div>
+    <div class="quote">Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.</div></div>
   <div class="card morning" id="morning" hidden>
     <div class="mh2">☀️ Өглөөний 1 минут</div>
     <div id="amAsk"><label for="amIn">Өнөөдрийн ганц чухал зүйл юу вэ?</label>
       <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
     <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
+    <button class="btn" id="amWake" hidden>☀️ Одоо бослоо</button>
     <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
   </div>
   <div class="card journey" id="journey" hidden></div>
   <div class="hero">
-    <button class="moonbtn" id="moonBtn" aria-label="Сар"></button>
-    <div class="hg" id="hg" aria-hidden="true">
+    <div class="hg" id="hg" role="button" tabindex="0" aria-expanded="false" aria-controls="dayMap" aria-label="Өдрийн хуваарь">
     <svg class="ring" viewBox="0 0 300 300">
       <g id="ringTicks"></g>
       <circle cx="150" cy="150" r="140" fill="none" stroke="var(--line)" stroke-width="1.5"/>
@@ -660,32 +674,33 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     </div>
     </div>
     <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
-    <div class="left" id="left"></div>
-    <div class="sunline" id="sunLine" hidden></div>
+    <div class="hmeta"><button class="moonbtn" id="moonBtn" aria-label="Сар"></button><div class="left" id="left"></div><div class="sunline" id="sunLine" hidden></div></div>
   </div>
 
   <div class="now">
     <div class="pill"><div class="k">Одоо</div><div class="v" id="nowBlock">—</div><div class="s" id="nowSub"></div><div class="bprog" hidden><i id="nowProg"></i></div></div>
     <div class="pill"><div class="k">Дараа нь</div><div class="v" id="nextBlock">—</div><div class="s" id="nextSub"></div></div>
   </div>
-
+  <div class="shiftinfo" id="shiftInfo" hidden></div>
+  <div class="daymap" id="dayMap" hidden>
   <div class="bar" id="bar"></div>
   <div class="ticks" id="ticks"></div>
-  <div class="shiftinfo" id="shiftInfo" hidden></div>
   <div class="legend">
     <span><i style="background:var(--sleep)"></i>Унтах</span>
     <span><i style="background:var(--work)"></i>Ажил</span>
     <span><i style="background:var(--free)"></i>Чөлөөт</span>
     <span id="lgRem" hidden><i class="lgdot"></i>Сануулга</span>
   </div>
+  </div>
+
 
   <section>
-    <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="count"><b id="cnt">0</b> / <span id="tot">0</span></div></div>
+    <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="shr"><div class="count"><b id="cnt">0</b> / <span id="tot">0</span></div><button class="plusbtn" id="libPlus" aria-expanded="false" aria-controls="libBtns" aria-label="Дадал нэмэх: сан, сорилт, зорилго" hidden>+</button></div></div>
+    <div class="libmenu" id="libBtns" hidden><button class="btn" id="openLib">📚 Дадлын сан</button><button class="btn" id="openChal">🏁 30 хоногийн сорилт</button><button class="btn" id="openPlan">🧭 Зорилго</button></div>
     <div class="prog"><div id="prog" style="width:0"></div></div>
     <div class="alldone" id="alldone">Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.</div>
     <div id="tasks"></div>
     <div class="small" id="remHint" style="text-align:center" hidden>⏰ Сануулга зөвхөн апп нээлттэй үед ирнэ</div>
-    <div class="pair2 libbtns" id="libBtns" hidden><button class="btn" id="openLib">📚 Дадлын сан</button><button class="btn" id="openChal">🏁 30 хоногийн сорилт</button></div>
   </section>
 
   <section id="chalSec" hidden>
@@ -711,17 +726,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     </div>
   </section>
 
-  <section id="sleepSec">
-    <div class="sh"><h2>Нойр</h2><div class="count" id="slAvg"></div></div>
-    <div class="card sleep">
-      <div class="slrow">
-        <label><span>😴 Унтсан</span><input type="time" id="slS"></label>
-        <label><span>☀️ Боссон</span><input type="time" id="slW"></label>
-        <div class="sldur" id="slDur">—</div>
-      </div>
-      <button class="btn" id="slNow">☀️ Одоо бослоо</button>
-    </div>
-  </section>
 
   <section id="waterSec">
     <div class="sh"><h2>Ус</h2><div class="count"><b id="wCnt">0</b> / <span id="wGoal">8</span> аяга</div></div>
@@ -731,13 +735,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
     </div>
   </section>
 
-  <section>
-    <div class="sh"><h2>Сүүлийн 7 хоног</h2></div>
-    <div class="week" id="week"></div>
-    <div class="streak" id="streak"></div>
-  </section>
 
-  <div class="quote">Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.</div>
   </div>
 
   <!-- STOPWATCH -->
@@ -775,6 +773,22 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
         <div class="wknav"><button class="wkshare" id="wkShare" aria-label="Энэ 7 хоногийг хуваалцах">📤</button><button id="wkPrev" aria-label="Өмнөх 7 хоног">‹</button><button id="wkNext" aria-label="Дараагийн 7 хоног">›</button></div></div>
       <div class="card wk" id="wkStat"></div>
     </section>
+    <section id="sleepSec">
+      <div class="sh"><h2>Нойр</h2><div class="count" id="slAvg"></div></div>
+      <div class="card sleep">
+        <div class="slrow">
+          <label><span>😴 Унтсан</span><input type="time" id="slS"></label>
+          <label><span>☀️ Боссон</span><input type="time" id="slW"></label>
+          <div class="sldur" id="slDur">—</div>
+        </div>
+        <button class="btn" id="slNow">☀️ Одоо бослоо</button>
+      </div>
+    </section>
+    <section>
+      <div class="sh"><h2>Сүүлийн 7 хоног</h2></div>
+      <div class="week" id="week"></div>
+      <div class="streak" id="streak"></div>
+    </section>
     <section>
       <div class="sh"><h2>Сарын хуанли</h2></div>
       <div class="card">
@@ -805,8 +819,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
       <div class="card">
         <div class="addrow"><input type="text" id="pIn" placeholder="Жишээ нь: үхрийн мах 1 кг"><button class="addbtn" id="pAdd">+</button></div>
         <div class="pantry" id="pantry"></div>
-        <div class="small">Түргэн нэмэх:</div>
-        <div class="quick" id="quick"></div>
+        <button class="linkbtn" id="quickBtn" aria-expanded="false" aria-controls="quick">+ Түргэн нэмэх</button>
+        <div class="quick" id="quick" hidden></div>
       </div>
     </section>
 
@@ -1997,6 +2011,7 @@ $("amSave").onclick=()=>{const t=$("amIn").value.trim().slice(0,80); if(!t){$("a
 $("amIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); $("amSave").click()}};
 $("amFocus").onclick=()=>{const f=focus[dayKey(new Date())]; if(!f) return; f.d=!f.d; store.set("elsen_focus",focus); if(f.d) buzz(15); renderMorning()};
 $("amFocus").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("amFocus").click()}};
+$("amWake").onclick=()=>$("slNow").click();
 $("amLesson").onclick=()=>{minuteOpen=true; renderMinute(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
 
 /* ---------- calm mode before sleep (BUD-95) ----------
@@ -2174,6 +2189,7 @@ function saveSleep(){
   if(isHM(s)&&isHM(w)&&s!==w){ sleepLog[k]={s,w}; store.set("elsen_sleep",sleepLog) }
   else if(!s&&!w&&sleepLog[k]){ delete sleepLog[k]; store.set("elsen_sleep",sleepLog) }
   renderSleep();
+  if($("v-stat").classList.contains("on")&&typeof renderStats==="function") renderStats();   // sleep is edited in Statistics (BUD-101)
 }
 // average over the last 7 days that have a record (today included)
 function sleepAvg(endKey,days){
@@ -2187,7 +2203,7 @@ function renderSleep(){
   $("slDur").textContent=v?fmtDur(sleepMin(v)):"—";
   const a=sleepAvg(k,7);
   $("slAvg").textContent=a?T("7 хоногт дунджаар {d}",{d:fmtDur(a.min)}):"";
-  $("slNow").hidden=!!(v&&v.w);
+  $("slNow").hidden=!!(v&&v.w); $("amWake").hidden=$("slNow").hidden;      // the same button on the morning card (BUD-101)
 }
 $("slS").onchange=()=>{slDraft.k=dayKey(new Date()); saveSleep()};
 $("slW").onchange=()=>{slDraft.k=dayKey(new Date()); saveSleep()};
@@ -3810,8 +3826,12 @@ function closeLibUI(){
   $("lib").classList.remove("on"); document.body.classList.remove("noscroll"); document.body.style.top=""; window.scrollTo(0,libY);
 }
 function closeLib(){closeLibUI(); if(history.state&&history.state.lib) histBack()}
-$("openLib").onclick=()=>openLib("habits");
-$("openChal").onclick=()=>openLib("chal");
+$("openLib").onclick=()=>{libMenu(false); openLib("habits")};
+$("openChal").onclick=()=>{libMenu(false); openLib("chal")};
+$("openPlan").onclick=()=>{libMenu(false); openLib("plan")};
+// one "+" next to the habits title opens the three ways to add (BUD-101)
+function libMenu(on){ $("libBtns").hidden=!on; $("libPlus").setAttribute("aria-expanded",String(on)); $("libPlus").classList.toggle("on",on) }
+$("libPlus").onclick=()=>libMenu($("libBtns").hidden);
 $("libClose").onclick=closeLib;
 $("lib").onclick=e=>{if(e.target.id==="lib")closeLib()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("lib").classList.contains("on"))closeLib()});
@@ -4009,7 +4029,7 @@ function endChal(){
   chal.cur=null; saveChal(); renderChal();
 }
 function renderChal(){
-  $("libBtns").hidden=!I18.library.length;
+  $("libPlus").hidden=!I18.library.length; if($("libPlus").hidden) libMenu(false);
   const cur=chal.cur, c=cur&&chalDef(cur.id), sec=$("chalSec");
   sec.hidden=!c; if(!c) return;
   const today=dayKey(new Date()), i=Math.max(0,daysBetween(cur.start,today)), log=chal.log[chalKey(cur)]||(chal.log[chalKey(cur)]={});
@@ -4367,6 +4387,11 @@ $("voiceX").onclick=()=>voiceUI(false);
 $("voiceF").onsubmit=e=>{e.preventDefault(); const v=$("voiceIn").value.trim(); if(!v) return; $("voiceT").textContent="“"+v+"”"; runVoice(v); $("voiceIn").value=""};
 function micSync(){ $("micBtn").hidden=!$("v-day").classList.contains("on"); if($("micBtn").hidden) voiceUI(false) }
 micSync();
+// BUD-101: the 24-hour bar and its legend open from the hourglass; the food tab's quick-add chips start folded
+function dayMap(on){ $("dayMap").hidden=!on; $("hg").setAttribute("aria-expanded",String(on)) }
+$("hg").addEventListener("click",()=>dayMap($("dayMap").hidden));
+$("hg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault(); dayMap($("dayMap").hidden)}});
+$("quickBtn").onclick=()=>{const on=$("quick").hidden; $("quick").hidden=!on; $("quickBtn").setAttribute("aria-expanded",String(on))};
 function glowGlass(){
   const g=document.querySelector(".hero .glass"); if(!g||REDUCED) return;
   g.classList.remove("glow"); void g.getBoundingClientRect(); g.classList.add("glow"); setTimeout(()=>g.classList.remove("glow"),2600);

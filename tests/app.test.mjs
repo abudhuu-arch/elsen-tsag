@@ -165,6 +165,7 @@ test('stopwatch laps, persists, and credits time to a task', async t => {
 test('food plan works offline (fallbackPlan) and through Claude when available', async t => {
   const { page } = await open(t);
   await page.click('nav.tabs button[data-v="v-food"]');
+  await page.click('#quickBtn');                                       // the quick-add chips start folded (BUD-101)
   await page.click('#quick .chip:has-text("Өндөг")');
   await page.fill('#note', 'загас идэхгүй'); await page.dispatchEvent('#note', 'change');
   await page.click('#gen'); await page.waitForTimeout(200);
@@ -516,6 +517,7 @@ test('words: 10 topics × 50 words (500) in English and Czech, every entry compl
 test('sleep log: times give the duration, 7-day average, stats', async t => {
   const prev = { [keyAgo(1)]: { s: '22:00', w: '06:00' }, [keyAgo(2)]: { s: '00:30', w: '07:30' }, [keyAgo(9)]: { s: '20:00', w: '10:00' } };
   const { page } = await open(t, `()=>{localStorage.elsen_sleep=${JSON.stringify(JSON.stringify(prev))}}`);
+  await page.click('nav.tabs button[data-v="v-stat"]');              // sleep lives in Statistics (BUD-101)
   await page.fill('#slS', '23:30'); await page.dispatchEvent('#slS', 'change');
   assert.equal(await page.textContent('#slDur'), '—');               // only one time so far
   await page.fill('#slW', '06:45'); await page.dispatchEvent('#slW', 'change');
@@ -523,7 +525,6 @@ test('sleep log: times give the duration, 7-day average, stats', async t => {
   // 7 h 15 m, 8 h, 7 h → 7 h 25 m; the night 9 days ago is outside the week
   assert.equal(await page.textContent('#slAvg'), '7 хоногт дунджаар 7ц 25м');
   assert.ok(!(await page.isVisible('#slNow')));
-  await page.click('nav.tabs button[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /😴 7ц 15м \(23:30–06:45\)/);
   assert.match(await page.textContent('#moreTiles'), /Нойр · дундаж/);
 });
@@ -784,7 +785,7 @@ test('when, where, after what: every new habit asks once; the plan shows on the 
   const row = i => page.locator('#tasks .task').nth(i);
   assert.equal(await row(0).locator('.plan').count(), 0);                      // old habits are not asked
   // a habit from the library asks right away on its card
-  await page.click('#openLib'); await page.locator('#libBody .li button').first().click(); await page.click('#libClose');
+  await page.click('#libPlus'); await page.click('#openLib'); await page.locator('#libBody .li button').first().click(); await page.click('#libClose');
   const plan = row(1).locator('.plan');
   assert.equal(await plan.locator('h4').textContent(), 'Хэзээ, хаана хийх вэ?');
   await plan.locator('input').nth(0).fill('Ажлаас ирсний');
@@ -971,7 +972,7 @@ test('habit library: 6 categories of 6–8 habits; adding one starts small from 
   const cats = await page.evaluate(() => I18N.cats.map(c => [c.id, I18N.library.filter(x => x.cat === c.id).length]));
   assert.deepEqual(cats.map(c => c[0]), ['lang', 'body', 'mind', 'family', 'calm', 'money']);
   assert.ok(cats.every(([, n]) => n >= 6 && n <= 8), JSON.stringify(cats));
-  await page.click('#openLib');
+  await page.click('#libPlus'); await page.click('#openLib');
   assert.ok(await page.$eval('#lib', e => e.classList.contains('on')));
   assert.equal(await page.locator('#libBody .libcats .chip').count(), 6);
   const first = page.locator('#libBody .li').first();
@@ -999,7 +1000,7 @@ test('30-day challenge: start, today\'s task, tick, days go by, finish', async t
   assert.equal(await page.evaluate(() => I18N.challenges.length), 6);
   assert.ok(await page.evaluate(() => I18N.challenges.every(c => (c.vals || c.days).length === 30)));
   assert.ok(await page.isHidden('#chalSec'));
-  await page.click('#openChal');
+  await page.click('#libPlus'); await page.click('#openChal');
   await page.locator('#libBody .li', { hasText: '30 хоногийн суулт' }).locator('.lbtn').click();
   assert.ok(await page.isVisible('#chalSec'));
   assert.equal(await page.textContent('#chDay'), '1 дэх өдөр / 30');
@@ -1013,7 +1014,7 @@ test('30-day challenge: start, today\'s task, tick, days go by, finish', async t
   assert.equal(await page.textContent('#chCard .ct .t'), 'Амрах өдөр: 5 минут сунгалт хий');
   assert.equal(await page.locator('#chCard .dots i.miss').count(), 2);
   // only one challenge at a time
-  await page.click('#openChal');
+  await page.click('#libPlus'); await page.click('#openChal');
   assert.ok(await page.locator('#libBody .lbtn').first().isDisabled());
   await page.goBack();
   // after 30 days: finished card, then it's archived
@@ -1145,7 +1146,7 @@ test('translations: Czech and English everywhere (Settings, library, first start
       await page.click('#onbNext');
     }
     await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#save');
-    await page.click('#openLib'); await noMn('#lib', 'library');
+    await page.click('#libPlus'); await page.click('#openLib'); await noMn('#lib', 'library');
     await page.click('#libTabs [data-t="chal"]'); await noMn('#lib', 'challenges'); await page.click('#libClose');
     assert.match(await page.evaluate(() => [1, 2, 5, 0].map(n => T('{n} өдөр', { n })).join('|')), day);
   }
@@ -1320,7 +1321,7 @@ test('offline in English: translations, lessons and the library come from the ca
   await page.reload();
   assert.equal(await page.title(), 'Sand Clock');
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day/);
-  await page.click('#openLib');
+  await page.click('#libPlus'); await page.click('#openLib');
   assert.equal(await page.locator('#libBody .li').first().locator('.t').textContent(), 'Learn new words');
   await ctx.setOffline(false);
 });
@@ -1897,7 +1898,7 @@ test('goal planner (BUD-88): a goal in words becomes up to 3 habits with a start
   assert.deepEqual(r.items.filter(x => x.on).map(x => x.lib), ['ll', 'lw', 'cm']); assert.equal(r.wordLang, 'cs');
   assert.equal((await plan('jen tak')).items.length, 0);
   // the screen: write, preview, change, save
-  await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
+  await page.click('#libPlus'); await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
   await page.fill('#planIn', '3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна.');
   await page.click('#planGo');
   assert.equal(await page.locator('#planRes .pli').count(), 4);
@@ -1915,7 +1916,7 @@ test('goal planner (BUD-88): a goal in words becomes up to 3 habits with a start
 test('goal planner (BUD-88) in English and Czech: no Mongolian text left on the screen', async t => {
   for (const [lang, goal] of [['en', 'I want to run 5 km in 3 months and save money'], ['cs', 'Chci běhat a číst knihy, pracuji na směny']]) {
     const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,tasks:[]});localStorage.elsen_hist='{}'}`);
-    await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
+    await page.click('#libPlus'); await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
     await page.fill('#planIn', goal); await page.click('#planGo');
     const txt = await page.evaluate(() => document.getElementById('libBody').innerText + [...document.querySelectorAll('#libBody input')].map(i => i.value + (i.placeholder || '') + (i.getAttribute('aria-label') || '')).join(' ') + document.getElementById('libTabs').innerText);
     assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, lang + ': ' + txt.match(/.{0,30}[А-Яа-яӨөҮү].{0,30}/));
