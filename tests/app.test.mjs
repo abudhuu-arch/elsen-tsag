@@ -2061,6 +2061,10 @@ test('space picture (BUD-99): behind the opened 1-minute lesson, NASA credit and
 test('calm Day tab (BUD-101): one card of the day, closed until tomorrow; rows open on a tap; day bar from the hourglass; one "+"', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 18, 8, 0) });
   const keys0 = await page.evaluate(() => Object.keys(localStorage).sort());
+  // a 390×844 phone: the hourglass, Now / Next and the first habits show without scrolling
+  const fold = await page.evaluate(() => { const nav = document.querySelector('nav.tabs').getBoundingClientRect().top;
+    return ['#hg', '.now', '#tasks .task:nth-child(2)'].map(sel => document.querySelector(sel).getBoundingClientRect().bottom <= nav); });
+  assert.deepEqual(fold, [true, true, true]);
   const shown = () => page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null));
   let s = await shown();
   assert.equal(s.length, 1, s.join());
