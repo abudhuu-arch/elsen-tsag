@@ -991,7 +991,7 @@ test('habit library: 6 categories of 6–8 habits; adding one starts small from 
   assert.equal(await page.locator('#libBody .libcats .chip').count(), 6);
   const first = page.locator('#libBody .li').first();
   assert.equal(await first.locator('.t').textContent(), 'Шинэ үг цээжлэх');
-  assert.equal(await first.locator('.st').textContent(), '5 → 20 үг · 7 хоног тутам +5');
+  assert.equal(await first.locator('.st').textContent(), '5 → 20 үг · долоо хоног тутам +5');
   await first.locator('.lbtn').click();
   assert.equal(await first.locator('.lbtn').textContent(), '✓ Нэмсэн');
   assert.ok(await first.locator('.lbtn').isDisabled());
@@ -1080,7 +1080,7 @@ test('first start: skipping leaves an empty list with a pointer to the library',
   await page.click('#onbSkip');
   assert.ok(await page.isHidden('#onb'));
   assert.equal(await page.locator('#tasks .task').count(), 0);
-  assert.match(await page.textContent('#tasks .empty'), /«\+» button/);           // a new phone in English
+  assert.match(await page.textContent('#tasks .empty'), /“\+” button/);           // a new phone in English
 });
 
 test('existing data never sees the welcome screens and keeps its own list', async t => {
@@ -1297,6 +1297,7 @@ test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer
   assert.deepEqual(await p('Remind me to run at 7 pm tomorrow'), ['remind', 'r', '19:00', 0, true]);
   assert.deepEqual(await p('Start reading for 20 minutes'), ['timer', 'b', '', 20, false]);
   assert.deepEqual(await p('Běh hotovo'), ['done', 'r', '', 0, false]);
+  assert.deepEqual(await p('Běh hotový'), ['done', 'r', '', 0, false]);   // the example as shown (BUD-102)
   assert.deepEqual(await p('Kolik mám dnes hotovo?'), ['status', null, '', 0, false]);
   assert.deepEqual(await p('Zítra v 7:30 připomeň běh'), ['remind', 'r', '07:30', 0, true]);
   assert.deepEqual(await p('хоол идлээ'), ['', null, '', 0, false]);
