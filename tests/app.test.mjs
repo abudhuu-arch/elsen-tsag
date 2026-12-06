@@ -1593,7 +1593,8 @@ test('iOS voice: the 🎤 listens through the native plugin in the app language;
   assert.deepEqual(nat.st.heard, ['en-GB', 'en-GB']);
   assert.deepEqual(nat.st.said, [['Today: 1 of 2 done. Left: Shatar togloh.', 'en-GB']]);
   assert.equal(await page.textContent('#voiceR'), 'Өнөөдөр 1/2 хийсэн. Үлдсэн: Шатар тоглох.');
-  assert.match(await page.textContent('#voiceEx'), /^🇬🇧 Англиар хэлнэ үүЖишээ:.*Run done/, 'hint, then English examples');
+  assert.match(await page.textContent('#voiceEx'), /^🇬🇧 Англиар хэлнэ үү, жишээ нь: «How many are done\?»Жишээ:.*Run done/, 'hint with an English example, then English examples');
+  // the hint's example is understood: it is the very sentence said above, answered with today's count
   assert.ok(await page.isVisible('#voiceIn'));
 });
 

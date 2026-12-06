@@ -4422,7 +4422,7 @@ const voiceEngine=()=>window.NATIVE?(window.NativeApp&&NativeApp.speech?"native"
 function voiceUI(open){
   $("voice").hidden=!open;
   // in the language the 🎤 listens in; when that is not the app's (Mongolian on the iPhone, BUD-92) it says so first
-  if(open){ $("voiceEx").innerHTML=(VOICE_LANG()!==cfg.lang?"<b>"+T("🇬🇧 Англиар хэлнэ үү")+"</b><br>":"")+T("Жишээ:")+"<br>"+inLang(VOICE_LANG(),VOICE_EX).join("<br>"); }
+  if(open){ $("voiceEx").innerHTML=(VOICE_LANG()!==cfg.lang?"<b>"+T("🇬🇧 Англиар хэлнэ үү, жишээ нь: «How many are done?»")+"</b><br>":"")+T("Жишээ:")+"<br>"+inLang(VOICE_LANG(),VOICE_EX).join("<br>"); }
   else voiceStop();
 }
 function voiceState(on,msg){voiceOn=on; $("micBtn").classList.toggle("on",on); $("voiceSt").textContent=msg||""}
