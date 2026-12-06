@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build-web.mjs",
     "ios": "node scripts/build-web.mjs && npx cap sync ios && npx cap open ios",
-    "sync": "node scripts/build-web.mjs && npx cap sync ios"
+    "sync": "node scripts/build-web.mjs && npx cap sync ios",
+    "test": "npm --prefix tests test"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.2",
