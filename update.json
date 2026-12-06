@@ -1,9 +1,9 @@
 {
- "version": "0f6d1da70b7c",
+ "version": "52f7c04cb214",
  "minNative": 1,
  "files": {
-  "index.html": "b11e77faa10cd8044ecabc141dd116cb8be416c29de7c389b714100d6558c35e",
-  "i18n.js": "dbe0cf77bd13d422b77dd02d313954c529f976ed5fac4fa027839c4e3a6f501c",
+  "index.html": "fbb7873225b6f9e4b16f0040dd0475dd76c7eae6d99407d906669c6f4c77fdff",
+  "i18n.js": "ecd011c69030690d8c84deb4f45adb4322e1b648d3366866f46d034c1ef6e3df",
   "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
   "native.js": "0ecb4fbe3416f7f89ce6a151e07fe16c79776b13bb68dea743e30d9b46d95293",
   "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",

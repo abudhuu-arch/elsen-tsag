@@ -50,6 +50,12 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
                 self.synth.speak(u)
             }
         }
+        // ELSEN_JS_TEST="js" runs it in the page 4 s after start (the page's own path: talk() → Speech.say).
+        if let js = ProcessInfo.processInfo.environment["ELSEN_JS_TEST"], !js.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                self.bridge?.webView?.evaluateJavaScript(js) { r, e in print("ElsenAudio js-test result=\(String(describing: r)) error=\(String(describing: e))") }
+            }
+        }
         #endif
     }
 
@@ -116,7 +122,9 @@ public class SpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDeleg
     @objc func audio(_ call: CAPPluginCall) {
         let mode = call.getString("mode") ?? "ambient"
         DispatchQueue.main.async {
-            if self.pending == nil { Self.setAudio(mode) }   // never while listening
+            // never while listening, nor while saying something: a page (re)loading asks for "ambient", and in
+            // silent mode that cut the answer off mid-sentence (BUD-92 log); say() goes back to it when done
+            if self.pending == nil && self.current == nil { Self.setAudio(mode) }
             call.resolve()
         }
     }

@@ -1580,9 +1580,17 @@ test('iOS voice: the 🎤 listens through the native plugin in the app language;
   await until(async () => (await page.textContent('#voiceR')) === '✓ Run', 'ticked by voice');
   assert.deepEqual(nat.st.heard, ['en-GB']);
   assert.equal(await page.textContent('#voiceT'), '“Run done”');
-  await page.evaluate(() => { cfg.lang = 'mn'; });
+  assert.doesNotMatch(await page.textContent('#voiceEx'), /English/, 'no hint when the app is in English');
+  // the phone can't recognise or say Mongolian (BUD-92): the 🎤 listens in English and answers aloud in English,
+  // a Mongolian habit name in Latin letters; the screen stays Mongolian
+  await page.evaluate(() => { cfg.lang = 'mn'; cfg.tasks.push({ id: 'b', name: 'Шатар тоглох', start: '2026-11-01' }); });
+  nat.st.say = 'How many are done?';
   await page.evaluate(() => voiceStart());
-  await until(async () => /танихгүй/.test(await page.textContent('#voiceSt')), 'Mongolian not recognised → message');
+  await until(() => nat.st.said.length === 1, 'answered aloud');
+  assert.deepEqual(nat.st.heard, ['en-GB', 'en-GB']);
+  assert.deepEqual(nat.st.said, [['Today: 1 of 2 done. Left: Shatar togloh.', 'en-GB']]);
+  assert.equal(await page.textContent('#voiceR'), 'Өнөөдөр 1/2 хийсэн. Үлдсэн: Шатар тоглох.');
+  assert.match(await page.textContent('#voiceEx'), /^🇬🇧 Англиар хэлнэ үүЖишээ:.*Run done/, 'hint, then English examples');
   assert.ok(await page.isVisible('#voiceIn'));
 });
 
@@ -1682,7 +1690,7 @@ test('sound and the silent switch: the iOS app speaks through the phone (BUD-92)
   await page.evaluate(() => sayWord('hello'));
   await page.evaluate(() => speak('Two of three'));
   await until(() => nat.st.said.length === 2, 'spoken natively');
-  assert.deepEqual(nat.st.said, [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
+  assert.deepEqual(nat.st.said, [['hello', 'en-GB'], ['Two of three', 'en-GB']]);
   assert.equal(await page.evaluate(() => (window.__said || []).length), 0);
   // 🎤 is in the header next to ⚙, not floating over the cards and the timeline
   assert.ok(await page.isVisible('header #micBtn'));

@@ -238,6 +238,7 @@ ui:{
 "Өнөөдөр хийх дадал алга.":["Nothing is due today.", "Dnes nemáš žádný návyk."],
 "Өнөөдөр бүгдийг хийлээ: {n}.":["All done today: {n}.", "Dnes je vše hotovo: {n}."],
 "Өнөөдөр {a}/{b} хийсэн. Үлдсэн: {list}.":["Today: {a} of {b} done. Left: {list}.", "Dnes splněno {a} z {b}. Zbývá: {list}."],
+"🇬🇧 Англиар хэлнэ үү":["🇬🇧 Please speak in English", "🇬🇧 Mluvte prosím anglicky"],
 "Ойлгосонгүй. Доорх жишээ шиг хэлээрэй.":["Sorry, I didn't get that. Try one of the examples below.", "Tomu nerozumím. Zkus to jako v příkladech níže."],
 "Аль дадал болохыг ойлгосонгүй. Дадлын нэрийг хэлээрэй.":["Which habit? Say its name.", "Který návyk? Řekni jeho název."],
 "«{name}» аль хэдийн хийгдсэн ✓":["“{name}” is already done ✓", "„{name}“ už je hotovo ✓"],

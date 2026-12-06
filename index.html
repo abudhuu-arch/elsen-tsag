@@ -4300,7 +4300,14 @@ function praiseAfterTick(t,k,small){
    gives the words; simple keywords in three languages turn them into a command. No AI, no server of ours.
      "Гүйлт хийлээ" → tick · "Ном уншиж эхэлье" → its timer · "Маргааш 7 цагт гүйлт сануул" → reminder
      "Өнөөдөр хэдийг хийсэн бэ?" → the answer is shown and spoken. Typing works too (and where speech does not). */
-const VOICE_LOCALE=()=>({mn:"mn-MN",en:"en-GB",cs:"cs-CZ"})[cfg.lang]||"en-GB";
+// The iPhone neither recognises nor says Mongolian (BUD-92: the 🎤 got "unsupported", and an English voice reading
+// Cyrillic stayed silent). In the app the 🎤 then listens, and answers aloud, in English; the screen stays Mongolian.
+const VOICE_LANG=()=>window.NATIVE&&cfg.lang==="mn"?"en":cfg.lang;
+const VOICE_LOCALE=()=>({mn:"mn-MN",en:"en-GB",cs:"cs-CZ"})[VOICE_LANG()]||"en-GB";
+function inLang(l,fn){ const was=cfg.lang; cfg.lang=l; try{ return fn() }finally{ cfg.lang=was } }
+// Mongolian Cyrillic in Latin letters, so an English voice can read a habit's own name ("Шатар тоглох" → "Shatar togloh")
+const LATIN={а:"a",б:"b",в:"v",г:"g",д:"d",е:"ye",ё:"yo",ж:"j",з:"z",и:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",ө:"u",п:"p",р:"r",с:"s",т:"t",у:"u",ү:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"i",ь:"",э:"e",ю:"yu",я:"ya"};
+const toLatin=s=>String(s).replace(/[а-яёөү]/gi,ch=>{ const lo=ch.toLowerCase(), l=LATIN[lo]; return ch===lo?l:l.charAt(0).toUpperCase()+l.slice(1) });
 const VK={
   status:/хэдий|хэдэн|юу үлд|үлдсэн|how many|what.?s left|status|kolik|co (mi )?zbývá/,
   remind:/сануул|remind|připomeň|připomenout|připomínk/,
@@ -4362,7 +4369,7 @@ function runVoice(text){
   const c=parseVoice(text), k=dayKey(new Date()), h=c.habit;
   let say="";
   if(!c.kind) say=T("Ойлгосонгүй. Доорх жишээ шиг хэлээрэй.");
-  else if(c.kind==="status"){ say=voiceStatus(); speak(say) }
+  else if(c.kind==="status"){ say=voiceStatus(); speak(VOICE_LANG()===cfg.lang?say:toLatin(inLang(VOICE_LANG(),voiceStatus))) }
   else if(c.kind==="goal"){
     // the planner gets the words as said; nothing is saved until "Save" there
     planr.text=String(text).trim().slice(0,300); planr.res=planFromGoal(planr.text);
@@ -4407,7 +4414,8 @@ let voiceRec=null, voiceOn=false;
 const voiceEngine=()=>window.NATIVE?(window.NativeApp&&NativeApp.speech?"native":""):(window.SpeechRecognition||window.webkitSpeechRecognition?"web":"");
 function voiceUI(open){
   $("voice").hidden=!open;
-  if(open){ $("voiceEx").innerHTML=T("Жишээ:")+"<br>"+VOICE_EX().join("<br>"); }
+  // in the language the 🎤 listens in; when that is not the app's (Mongolian on the iPhone, BUD-92) it says so first
+  if(open){ $("voiceEx").innerHTML=(VOICE_LANG()!==cfg.lang?"<b>"+T("🇬🇧 Англиар хэлнэ үү")+"</b><br>":"")+T("Жишээ:")+"<br>"+inLang(VOICE_LANG(),VOICE_EX).join("<br>"); }
   else voiceStop();
 }
 function voiceState(on,msg){voiceOn=on; $("micBtn").classList.toggle("on",on); $("voiceSt").textContent=msg||""}
