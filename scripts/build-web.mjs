@@ -3,9 +3,9 @@
 // carries its own files, icon and launch screen.
 //
 // It also writes update.json (in the repo root, served by GitHub Pages, and in www/): the list of the
-// app's files with their sha256. The iOS app reads it to update itself over the air (BUD-87,
-// ios/App/App/LiveUpdate.swift). A test fails when the root update.json is out of date, so run
-// `npm run build` before committing.
+// app's files with their sha256, and seq, a number that goes up with every new version (see nextSeq).
+// The iOS app reads it to update itself over the air (BUD-87, ios/App/App/LiveUpdate.swift).
+// A test fails when the root update.json is out of date, so run `npm run build` before committing.
 //
 // update.sig: an Ed25519 signature of update.json's exact bytes (base64). The app accepts an update only
 // when it verifies with OTA_PUBLIC_KEY (also in LiveUpdate.swift), so a changed site or a man in the middle
@@ -38,13 +38,24 @@ function walk(p, out) {
   return out;
 }
 
-/** {version, minNative, files: {path: sha256}}; the version is a hash of every file, so it changes with any edit. */
-export function manifest(dir = root) {
+/** The update.json written last time ({} if none). */
+export const previous = (dir = root) => { try { return JSON.parse(readFileSync(join(dir, "update.json"), "utf8")); } catch { return {}; } };
+
+/** seq orders the versions (the version itself is a hash and says nothing about which is newer, BUD-106):
+ *  it goes up by one whenever the files change and stays put when they do not, so the build is repeatable.
+ *  The app never takes a version whose seq is not above the one it runs. */
+export const nextSeq = (prev, version) => {
+  const s = Number.isInteger(prev.seq) && prev.seq > 0 ? prev.seq : 0;
+  return prev.version === version ? Math.max(s, 1) : s + 1;
+};
+
+/** {version, seq, minNative, files: {path: sha256}}; the version is a hash of every file, so it changes with any edit. */
+export function manifest(dir = root, prev = previous(dir)) {
   const files = {};
   for (const f of WEB_FILES) for (const p of walk(join(dir, f), []))
     files[relative(dir, p).split(sep).join("/")] = createHash("sha256").update(readFileSync(p)).digest("hex");
   const version = createHash("sha256").update(JSON.stringify([MIN_NATIVE, files])).digest("hex").slice(0, 12);
-  return { version, minNative: MIN_NATIVE, files };
+  return { version, seq: nextSeq(prev, version), minNative: MIN_NATIVE, files };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -65,5 +76,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } else if (!(existsSync(sigPath) && verifySig(m, readFileSync(sigPath, "utf8")))) {
     note = ", NOT signed: no key at " + keyPath + " (the app will not take this version)";
   }
-  console.log("www/ ready, update.json " + JSON.parse(m).version + note);
+  console.log("www/ ready, update.json " + JSON.parse(m).version + " seq " + JSON.parse(m).seq + note);
 }

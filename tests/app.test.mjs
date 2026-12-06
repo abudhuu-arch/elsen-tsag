@@ -1452,6 +1452,8 @@ test('iOS app: old localStorage is copied to Preferences, writes are mirrored, a
   nat.st.hold = false; nat.st.held.forEach(r => r());
   // every elsen_* key is in Preferences, byte for byte, and localStorage still has its own copy
   const ls = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => /^elsen_/.test(k)).map(k => [k, localStorage.getItem(k)])));
+  // the copy to Preferences is asynchronous (a key written just after the start, like elsen_ota_seen, arrives a moment later)
+  await until(() => Object.keys(ls).every(k => k === 'elsen_native_ls' || nat.st.pref[k] === ls[k]), 'every key mirrored');
   for (const k in ls) if (k !== 'elsen_native_ls') assert.equal(nat.st.pref[k], ls[k], k);
   assert.deepEqual(JSON.parse(ls.elsen_hist), histOld);
   assert.equal(ls.elsen_pantry, '["Өндөг"]');
@@ -1678,6 +1680,29 @@ test('update.json lists every web file with its sha256 (run npm run build before
   assert.deepEqual(live, manifest(), 'update.json is out of date: run npm run build');
   for (const f of ['index.html', 'i18n.js', 'words.js', 'native.js', 'fonts/fonts.css']) assert.ok(live.files[f], f);
   assert.equal(live.minNative, 1);
+  assert.ok(Number.isInteger(live.seq) && live.seq >= 1, 'update.json has a seq');
+});
+
+test('update.json seq orders the versions: up by one on any change, the same on a rebuild; the app never goes back (BUD-106)', async () => {
+  const { manifest, nextSeq } = await import('../scripts/build-web.mjs');
+  // the rule
+  assert.equal(nextSeq({}, 'aaa'), 1, 'the first version');
+  assert.equal(nextSeq({ version: 'aaa' }, 'aaa'), 1, 'a list from before seq: 1');
+  assert.equal(nextSeq({ version: 'aaa', seq: 7 }, 'aaa'), 7, 'a rebuild of the same files keeps it');
+  assert.equal(nextSeq({ version: 'aaa', seq: 7 }, 'bbb'), 8, 'new files: one up');
+  assert.equal(nextSeq({ version: 'aaa', seq: -3 }, 'bbb'), 1);
+  assert.equal(nextSeq({ version: 'aaa', seq: '9' }, 'bbb'), 1, 'only a whole number counts');
+  // on the real files: a rebuild changes nothing, any edit is one up
+  const now = manifest();
+  assert.equal(manifest(undefined, now).seq, now.seq);
+  assert.equal(manifest(undefined, { ...now, version: 'other' }).seq, now.seq + 1);
+  // the app: a version is taken only when its seq is above the running one, and seq is in the signed list
+  const swift = fs.readFileSync(path.join(ROOT, 'ios/App/App/LiveUpdate.swift'), 'utf8');
+  assert.match(swift, /func newer\(_ candidate: Int, than current: Int\) -> Bool \{ candidate > current \}/);
+  assert.match(swift, /guard newer\(seq\(m\), than: runningSeq\) else/, 'check() skips a version that is not newer');
+  assert.match(swift, /!newer\(seq\(in: dir\(c\)\), than: bundledSeq\)/, 'a start drops downloaded files not newer than the app\'s own');
+  assert.match(swift, /newer\(seq\(in: dir\(r\)\), than: runningSeq\) else \{ return nil \}/, 'apply() too');
+  assert.ok(swift.indexOf('signed(d, sig: sig)') < swift.indexOf('guard newer(seq(m)'), 'seq is read only from a signed list');
 });
 
 test('sound and the silent switch: the iOS app speaks through the phone (BUD-92); the web sets playback only while speaking; 🎤 sits in the header', async t => {

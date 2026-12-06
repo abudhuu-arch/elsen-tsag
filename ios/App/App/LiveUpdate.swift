@@ -14,6 +14,8 @@ import CryptoKit
 /// update.json must come with update.sig, an Ed25519 signature made with the project's private key (kept off
 /// git and off GitHub): the sha256 sums show a file is whole, the signature shows who published the list.
 /// A new install of the app (Xcode, App Store) brings its own files and drops the downloaded ones.
+/// Versions are ordered by update.json "seq" (the version is a hash): the app never goes to a version whose seq
+/// is not above the one it runs, so files installed by cable that are newer than the site stay (BUD-106).
 enum LiveUpdate {
     static let site = "https://abudhuu-arch.github.io/elsen-tsag/"
     /// What this build's Swift side offers; update.json "minNative" above it waits for a new app install.
@@ -47,13 +49,21 @@ enum LiveUpdate {
     }
     static func dir(_ v: String) -> URL { snapshots.appendingPathComponent(v, isDirectory: true) }
 
-    static func version(in dir: URL) -> String? {
-        guard let d = try? Data(contentsOf: dir.appendingPathComponent("update.json")),
-              let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
-        return o["version"] as? String
+    private static func meta(in dir: URL) -> [String: Any]? {
+        guard let d = try? Data(contentsOf: dir.appendingPathComponent("update.json")) else { return nil }
+        return try? JSONSerialization.jsonObject(with: d) as? [String: Any]
     }
+    static func version(in dir: URL) -> String? { meta(in: dir)?["version"] as? String }
+    /// update.json "seq"; 0 when it has none (built before seq existed)
+    static func seq(_ m: [String: Any]?) -> Int { max(0, (m?["seq"] as? Int) ?? 0) }
+    static func seq(in dir: URL) -> Int { seq(meta(in: dir)) }
+    /// true when a version numbered `candidate` may replace the one numbered `current`
+    static func newer(_ candidate: Int, than current: Int) -> Bool { candidate > current }
+
     static var bundledVersion: String { version(in: bundleDir) ?? "" }
+    static var bundledSeq: Int { seq(in: bundleDir) }
     static var running: String { ud.string(forKey: K.current) ?? bundledVersion }
+    static var runningSeq: Int { ud.string(forKey: K.current).map { seq(in: dir($0)) } ?? bundledSeq }
     static var bad: [String] { ud.stringArray(forKey: K.bad) ?? [] }
 
     private static func usable(_ v: String?) -> Bool {
@@ -67,10 +77,15 @@ enum LiveUpdate {
         if ud.string(forKey: K.current) != nil, ud.string(forKey: K.bundle) != bundledVersion {
             ud.removeObject(forKey: K.current); ud.removeObject(forKey: K.trial); ud.removeObject(forKey: K.ready)
         }
+        // Downloaded files not newer than the app's own (a cable install of newer files, BUD-106): the app's own.
+        if let c = ud.string(forKey: K.current), !newer(seq(in: dir(c)), than: bundledSeq) {
+            print("LiveUpdate drop \(c) seq=\(seq(in: dir(c))): app's own \(bundledVersion) seq=\(bundledSeq)")
+            ud.removeObject(forKey: K.current); ud.removeObject(forKey: K.trial)
+        }
         // Downloaded last time and not switched on yet: this start is the moment.
         if let r = ud.string(forKey: K.ready), r != running {
             ud.removeObject(forKey: K.ready)
-            if usable(r) && r != bundledVersion { switchOn(r) }
+            if usable(r) && r != bundledVersion && newer(seq(in: dir(r)), than: runningSeq) { switchOn(r) }
         }
         guard let cur = ud.string(forKey: K.current) else { return nil }
         guard usable(cur) else { ud.removeObject(forKey: K.current); ud.removeObject(forKey: K.trial); return nil }
@@ -128,6 +143,11 @@ enum LiveUpdate {
               let files = m["files"] as? [String: String], files["index.html"] != nil
         else { throw err("bad update.json") }
         if v == running || bad.contains(v) { return .none }
+        // an older version (or one with the same number) is never offered, however it differs (BUD-106)
+        guard newer(seq(m), than: runningSeq) else {
+            print("LiveUpdate skip \(v) seq=\(seq(m)): running \(running) seq=\(runningSeq)")
+            return .none
+        }
         if (m["minNative"] as? Int ?? 1) > nativeLevel { return .needsApp(v) }
         if ud.string(forKey: K.ready) == v && usable(v) { return .ready(v) }
 
@@ -159,7 +179,7 @@ enum LiveUpdate {
 
     /// Switches to the downloaded version now (the web view reloads). false: nothing is ready.
     static func applyReady() -> URL? {
-        guard let r = ud.string(forKey: K.ready), usable(r), r != running else { return nil }
+        guard let r = ud.string(forKey: K.ready), usable(r), r != running, newer(seq(in: dir(r)), than: runningSeq) else { return nil }
         ud.removeObject(forKey: K.ready)
         switchOn(r)
         return dir(r)
@@ -205,6 +225,7 @@ public class LiveUpdatePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func info(_ call: CAPPluginCall) {
         call.resolve(["running": LiveUpdate.running, "bundled": LiveUpdate.bundledVersion,
+                      "seq": LiveUpdate.runningSeq, "bundledSeq": LiveUpdate.bundledSeq,
                       "ready": UserDefaults.standard.string(forKey: "ota.ready") ?? "", "native": LiveUpdate.nativeLevel])
     }
 
