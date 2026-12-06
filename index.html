@@ -76,8 +76,9 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .pill .k{font-size:var(--t-cap);color:var(--dim);}
 .pill .v{font-size:var(--t-body);font-weight:600;margin-top:4px}
 .pill .s{font-size:var(--t-small);color:var(--mute);margin-top:2px}
+#v-stat>section{content-visibility:auto;contain-intrinsic-size:auto 300px}   /* sections below the screen are laid out when scrolled to: the first open of Stats was the slowest tab switch (BUD-89) */
 .bprog{height:4px;border-radius:2px;background:var(--bg2);margin-top:8px;overflow:hidden}
-.bprog i{display:block;height:100%;width:0;border-radius:2px;background:var(--free);transition:width 1s linear}
+.bprog i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;border-radius:2px;background:var(--free)}   /* scaleX, no transition (BUD-89): a second moves it less than a pixel, and animating width laid the page out 60× a second */
 #nowBlock[data-b=work]~.bprog i{background:var(--work)}
 #nowBlock[data-b=sleep]~.bprog i{background:var(--sleep)}
 #nowBlock[data-b=free]~.bprog i{background:#6f9a7c}
@@ -1245,6 +1246,10 @@ function drawGlass(elapsed){
   $("stream").setAttribute("y2",topY);
   // the dashed SVG stream is the still picture; while grains are animating on the canvas they replace it
   $("stream").style.opacity = rem>0.002&&!grainsOn ? 1 : 0;
+  // its SMIL dash animation repainted the page 60× a second even while hidden under the grains (BUD-89):
+  // it runs only while the stream shows, never in light mode (a still dashed line there)
+  const sv=$("stream").ownerSVGElement, run=rem>0.002&&!grainsOn&&!REDUCED&&!LITE.on;
+  try{ if(sv.animationsPaused()===run) run?sv.unpauseAnimations():sv.pauseAnimations() }catch(e){}
   G.topY=topY; G.hBot=hBot; G.rem=rem;
 }
 
@@ -1260,7 +1265,7 @@ const G={topY:288,hBot:0,rem:1};
    over 50 ms means the phone is struggling or in Low Power Mode). Once on, it stays on until the app is opened again. */
 const LITE={on:false,why:"",slow:0,seen:0,t0:0};
 function liteOn(why){ if(LITE.on) return; LITE.on=true; LITE.why=why; document.documentElement.classList.add("lite");
-  try{ if(gRaf) stopGrains(); tiltStop() }catch(e){ /* before the grains exist */ } }
+  try{ if(gRaf||gWait) stopGrains(); tiltStop() }catch(e){ /* before the grains exist */ } }
 (()=>{ try{
   if(matchMedia("(prefers-reduced-transparency: reduce)").matches) return liteOn("transparency");
   if(REDUCED) return liteOn("motion");
@@ -1314,7 +1319,7 @@ function setClock(n){
 
 // Falling grains on a canvas laid exactly over the glass (glass units: 200 × 320).
 const cv=$("grains"), cx=cv.getContext&&cv.getContext("2d");
-let grains=[], piles=[], gRaf=0, gLast=0, gAcc=0;
+let grains=[], piles=[], gRaf=0, gWait=0, gLast=0, gAcc=0;   // gRaf: the frame asked for; gWait: the timer before it
 function sizeCanvas(){
   const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
   if(!r.width) return false;
@@ -1325,9 +1330,10 @@ function sizeCanvas(){
 function grainFrame(ts){
   gRaf=0;
   if(!grainsWanted()){stopGrains(); return}
-  gRaf=requestAnimationFrame(grainFrame);
+  // ≈30 fps is plenty and halves the battery cost: wait ~25 ms on a timer, then for the next frame. Asking for every
+  // frame (60, 120 Hz) and skipping half woke the page for nothing: 2 % of the CPU on an idle Day tab (BUD-89)
+  gWait=setTimeout(()=>{gWait=0; if(grainsOn) gRaf=requestAnimationFrame(grainFrame)},25);
   const dt=gLast?Math.min(0.1,(ts-gLast)/1000):0;
-  if(gLast&&ts-gLast<30) return;                  // ≈30 fps is plenty and halves the battery cost
   if(gLast) fpsWatch(ts-gLast,ts); if(LITE.on) return;
   gLast=ts;
   drawRing(new Date());
@@ -1368,12 +1374,12 @@ function tiltStop(){ if(!tiltLive) return; tiltLive=false; removeEventListener("
 function tiltAsk(){ try{ const D=window.DeviceOrientationEvent; if(D&&typeof D.requestPermission==="function")   // iPhone: must be asked from a tap
   D.requestPermission().then(r=>{ if(r!=="granted"){cfg.tilt=false; store.set("elsen_cfg",cfg); tiltStop(); toast(T("Хөдөлгөөн мэдрэгчийн зөвшөөрөл алга"))} else if(grainsOn) tiltStart() },()=>{}) }catch(e){} }
 function startGrains(){
-  if(gRaf||!grainsWanted()) return;
+  if(gRaf||gWait||!grainsWanted()) return;
   tiltStart();
   grainsOn=true; gLast=0; LITE.t0=0; drawGlass(dayFrac); gRaf=requestAnimationFrame(grainFrame);
 }
 function stopGrains(){
-  if(gRaf) cancelAnimationFrame(gRaf); gRaf=0; grainsOn=false; grains=[]; piles=[]; tiltStop();
+  if(gRaf) cancelAnimationFrame(gRaf); clearTimeout(gWait); gRaf=gWait=0; grainsOn=false; grains=[]; piles=[]; tiltStop();
   if(cx){cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height)}
   drawGlass(dayFrac);
 }
@@ -2585,7 +2591,7 @@ function tick(){
     const bEnd=atWall(n,Math.floor(m)+nx.at), pv=prevChange(Math.floor(m)), bStart=atWall(n,Math.floor(m)-pv+1);
     const left=Math.max(0,bEnd-n), tot=Math.max(1,bEnd-bStart);
     $("nowSub").textContent=T("{d} үлдсэн",{d:fmtDur(Math.ceil(left/60000))});
-    $("nowProg").style.width=Math.min(100,(n-bStart)/tot*100)+"%";
+    $("nowProg").style.transform=`scaleX(${Math.max(0,Math.min(1,(n-bStart)/tot)).toFixed(4)})`;
     $("nowProg").parentNode.hidden=false;
   } else { $("nowSub").textContent=""; $("nowProg").parentNode.hidden=true; }
   $("nextBlock").textContent=nx?NAMES[nx.b]:"—";

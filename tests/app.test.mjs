@@ -302,9 +302,9 @@ test('the clock keeps running even if one update throws; hero animates only on t
   const a = await page.textContent('#clock');
   await page.waitForFunction(x => document.getElementById('clock').textContent !== x, a, { timeout: 3000 });
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
-  assert.ok(await page.evaluate(() => gRaf !== 0));
+  assert.ok(await page.evaluate(() => (gRaf || gWait) !== 0));
   await page.click('nav.tabs button[data-v="v-stat"]');
-  assert.equal(await page.evaluate(() => gRaf), 0);
+  assert.equal(await page.evaluate(() => gRaf || gWait), 0);
   assert.equal(await page.evaluate(() => cfg.sandSound), false);
 });
 
@@ -1876,14 +1876,14 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   // 3 s of steady 33 ms frames: stays
   assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 1000; fpsWatch(33, ts); for (let i = 0; i < 100; i++) fpsWatch(33, ts += 33); return LITE.on; }), false);
   // 3 s of 80 ms frames: lite, the grains stop, the dashed stream shows
-  assert.ok(await page.evaluate(() => gRaf !== 0));
+  assert.ok(await page.evaluate(() => (gRaf || gWait) !== 0));
   assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 9000; fpsWatch(80, ts); for (let i = 0; i < 45; i++) fpsWatch(80, ts += 80); return LITE.why; }), 'fps');
-  assert.equal(await page.evaluate(() => gRaf), 0);
+  assert.equal(await page.evaluate(() => gRaf || gWait), 0);
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lite')));
   await page.click('nav.tabs button[data-v="v-sw"]');
   assert.equal(await page.evaluate(() => document.getElementById('v-sw').getAnimations().length), 0, 'no tab animation in lite mode');
   await page.click('nav.tabs button[data-v="v-day"]');
-  assert.equal(await page.evaluate(() => gRaf), 0, 'stays off');
+  assert.equal(await page.evaluate(() => gRaf || gWait), 0, 'stays off');
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const p2 = await ctx.newPage(); await p2.emulateMedia({ reducedMotion: 'reduce' }); await p2.goto(base);
   assert.equal(await p2.evaluate(() => LITE.why), 'motion'); await ctx.close();
