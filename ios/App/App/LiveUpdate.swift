@@ -16,6 +16,33 @@ import CryptoKit
 /// A new install of the app (Xcode, App Store) brings its own files and drops the downloaded ones.
 /// Versions are ordered by update.json "seq" (the version is a hash): the app never goes to a version whose seq
 /// is not above the one it runs, so files installed by cable that are newer than the site stay (BUD-106).
+// BEGIN OTAPolicy (Foundation only: tests/app.test.mjs compiles this part with swiftc)
+/// BUD-103 option B: a store build (Release: TestFlight, App Store) takes over the air only text and fonts:
+/// i18n.js, words.js and fonts/. Any other file (index.html, native.js, lib/, icons/, manifest.json) must be
+/// exactly the one the app was installed with, or the update waits for a new App Store version ("app").
+/// Those files are never downloaded: they are copied from the app itself, so no code comes from the network.
+/// A build installed by cable from Xcode (Debug) still takes every file, for testing.
+enum OTAPolicy {
+    #if DEBUG
+    static let storeBuild = false
+    #else
+    static let storeBuild = true
+    #endif
+
+    /// a file that may come over the air in a store build
+    static func dataOnly(_ path: String) -> Bool {
+        path == "i18n.js" || path == "words.js" || (path.hasPrefix("fonts/") && !path.contains(".."))
+    }
+
+    /// The files of `new` (path: sha256) that a store build cannot take: a code file that differs from the
+    /// app's own (`bundled`), is new, or is gone. Empty: the update is only text and fonts.
+    static func blocked(new: [String: String], bundled: [String: String]) -> [String] {
+        let paths = Set(new.keys).union(bundled.keys).filter { !dataOnly($0) }
+        return paths.filter { new[$0]?.lowercased() != bundled[$0]?.lowercased() }.sorted()
+    }
+}
+// END OTAPolicy
+
 enum LiveUpdate {
     static let site = "https://abudhuu-arch.github.io/elsen-tsag/"
     /// What this build's Swift side offers; update.json "minNative" above it waits for a new app install.
@@ -61,6 +88,7 @@ enum LiveUpdate {
     static func newer(_ candidate: Int, than current: Int) -> Bool { candidate > current }
 
     static var bundledVersion: String { version(in: bundleDir) ?? "" }
+    static var bundledFiles: [String: String] { meta(in: bundleDir)?["files"] as? [String: String] ?? [:] }
     static var bundledSeq: Int { seq(in: bundleDir) }
     static var running: String { ud.string(forKey: K.current) ?? bundledVersion }
     static var runningSeq: Int { ud.string(forKey: K.current).map { seq(in: dir($0)) } ?? bundledSeq }
@@ -149,6 +177,12 @@ enum LiveUpdate {
             return .none
         }
         if (m["minNative"] as? Int ?? 1) > nativeLevel { return .needsApp(v) }
+        // BUD-103 B: a store build takes only text and fonts; changed code waits for the App Store
+        let own = bundledFiles
+        if OTAPolicy.storeBuild {
+            let no = OTAPolicy.blocked(new: files, bundled: own)
+            if !no.isEmpty { print("LiveUpdate \(v): needs the App Store for \(no.joined(separator: ", "))"); return .needsApp(v) }
+        }
         if ud.string(forKey: K.ready) == v && usable(v) { return .ready(v) }
 
         let fm = FileManager.default
@@ -160,9 +194,16 @@ enum LiveUpdate {
             // only plain relative paths inside the folder
             guard path.range(of: "^[A-Za-z0-9_][A-Za-z0-9._/-]*$", options: .regularExpression) != nil,
                   !path.contains("..") else { throw err("bad path \(path)") }
-            let enc = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
-            let (data, r) = try await fetch(URL(string: site + enc + "?v=" + String(sum.prefix(12)))!)
-            guard (r as? HTTPURLResponse)?.statusCode == 200 else { throw err("\(path): HTTP") }
+            let data: Data
+            if OTAPolicy.storeBuild && !OTAPolicy.dataOnly(path) {
+                // the same file as the app's own (checked above): copied from the app, never downloaded
+                data = try Data(contentsOf: bundleDir.appendingPathComponent(path))
+            } else {
+                let enc = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
+                let (got, r) = try await fetch(URL(string: site + enc + "?v=" + String(sum.prefix(12)))!)
+                guard (r as? HTTPURLResponse)?.statusCode == 200 else { throw err("\(path): HTTP") }
+                data = got
+            }
             let got = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
             // GitHub Pages may still be serving the previous file: try again on the next check
             guard got == sum.lowercased() else { throw err("\(path): checksum") }

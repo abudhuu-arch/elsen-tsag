@@ -1722,6 +1722,47 @@ test('iOS Apple Health (BUD-93): a habit ticks itself when Health has it, from S
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[3].health), { k: 'mindful', n: 5 });
 });
 
+test('store build takes only text and fonts over the air (BUD-103 B): a code change waits for the App Store', async t => {
+  const { execFileSync } = await import('node:child_process');
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const swift = fs.readFileSync(new URL('../ios/App/App/LiveUpdate.swift', import.meta.url), 'utf8');
+  const part = swift.match(/\/\/ BEGIN OTAPolicy[^\n]*\n([\s\S]*?)\/\/ END OTAPolicy/);
+  assert.ok(part, 'the OTAPolicy part is marked in LiveUpdate.swift');
+  assert.match(swift, /if OTAPolicy\.storeBuild \{\s*let no = OTAPolicy\.blocked\(new: files, bundled: own\)[\s\S]*?return \.needsApp\(v\)/, 'check() refuses before any download');
+  assert.match(swift, /if OTAPolicy\.storeBuild && !OTAPolicy\.dataOnly\(path\) \{\s*\/\/[^\n]*\n\s*data = try Data\(contentsOf: bundleDir/, 'code files are copied from the app, not downloaded');
+  try { execFileSync('swiftc', ['--version'], { stdio: 'ignore' }); } catch { t.skip('no swiftc on this machine'); return; }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ota-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'policy.swift'), 'import Foundation\n' + part[1]);
+  fs.writeFileSync(path.join(dir, 'main.swift'), `
+let own = ["index.html": "aa", "native.js": "bb", "i18n.js": "cc", "words.js": "dd", "fonts/a.woff2": "ee", "lib/x.js": "ff"]
+func out(_ n: [String: String]) -> String { OTAPolicy.blocked(new: n, bundled: own).joined(separator: ",") }
+var n = own; n["i18n.js"] = "c2"; n["words.js"] = "d2"; n["fonts/a.woff2"] = "e2"; n["fonts/b.woff2"] = "new"
+print("text:" + out(n))
+n = own; n["index.html"] = "a2"; print("html:" + out(n))
+n = own; n["lib/y.js"] = "new"; print("newcode:" + out(n))
+n = own; n["native.js"] = nil; print("gone:" + out(n))
+n = own; n["index.html"] = "AA"; print("case:" + out(n))
+print("data:" + [OTAPolicy.dataOnly("i18n.js"), OTAPolicy.dataOnly("words.js"), OTAPolicy.dataOnly("fonts/x.woff2"), OTAPolicy.dataOnly("index.html"), OTAPolicy.dataOnly("i18n.js.map"), OTAPolicy.dataOnly("fonts/../index.html")].map { $0 ? "1" : "0" }.joined())
+print("debug:" + (OTAPolicy.storeBuild ? "store" : "dev"))
+`);
+  for (const [flags, mode] of [[[], 'store'], [['-D', 'DEBUG'], 'dev']]) {
+    execFileSync('swiftc', [...flags, '-o', path.join(dir, 'p'), path.join(dir, 'policy.swift'), path.join(dir, 'main.swift')], { stdio: 'pipe' });
+    const r = execFileSync(path.join(dir, 'p'), { encoding: 'utf8' }).trim().split('\n');
+    assert.deepEqual(r, ['text:', 'html:index.html', 'newcode:lib/y.js', 'gone:native.js', 'case:', 'data:111000', 'debug:' + mode]);
+  }
+  // the build's warning (scripts/build-web.mjs) follows the same rule
+  const { storeOnly, otaDataOnly } = await import('../scripts/build-web.mjs');
+  const own = { 'index.html': 'aa', 'native.js': 'bb', 'i18n.js': 'cc', 'words.js': 'dd', 'fonts/a.woff2': 'ee', 'lib/x.js': 'ff' };
+  assert.deepEqual(storeOnly({ ...own, 'i18n.js': 'c2', 'words.js': 'd2', 'fonts/b.woff2': 'n' }, own), []);
+  assert.deepEqual(storeOnly({ ...own, 'index.html': 'a2', 'lib/y.js': 'n' }, own), ['index.html', 'lib/y.js']);
+  assert.deepEqual(['i18n.js', 'words.js', 'fonts/x.woff2', 'index.html', 'i18n.js.map', 'fonts/../index.html'].map(otaDataOnly), [true, true, true, false, false, false]);
+  // i18n.js and words.js stay data: no function in them, so what comes over the air carries no logic
+  for (const f of ['i18n.js', 'words.js']) {
+    const src = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    assert.doesNotMatch(src.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/'(?:[^'\\\n]|\\.)*'/g, "''"), /\bfunction\b|=>|\beval\b|\bimport\b/, f + ' must hold data only');
+  }
+});
+
 test('update.sig: update.json is signed with the over-the-air key (BUD-87); a changed byte or another key fails', async () => {
   const { verifySig, OTA_PUBLIC_KEY } = await import('../scripts/build-web.mjs');
   const json = fs.readFileSync(path.join(ROOT, 'update.json')), sig = fs.readFileSync(path.join(ROOT, 'update.sig'), 'utf8');

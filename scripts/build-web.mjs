@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 // Copies the web app into www/, the folder Capacitor bundles into the iOS app (npm run build).
 // The service worker and the install screenshots/splash images are left out: the native app
 // carries its own files, icon and launch screen.
@@ -58,6 +59,21 @@ export function manifest(dir = root, prev = previous(dir)) {
   return { version, seq: nextSeq(prev, version), minNative: MIN_NATIVE, files };
 }
 
+/** BUD-103 B: what a store build (TestFlight, App Store) may take over the air; the same rule as OTAPolicy in LiveUpdate.swift */
+export const otaDataOnly = p => p === "i18n.js" || p === "words.js" || (p.startsWith("fonts/") && !p.includes(".."));
+/** the code files that differ between two manifests' file lists: these reach a store build only with a new App Store version */
+export const storeOnly = (now, store) =>
+  [...new Set([...Object.keys(now), ...Object.keys(store)])].filter(p => !otaDataOnly(p) && now[p] !== store[p]).sort();
+/** the newest store-N git tag (N largest) and its update.json, or null */
+function lastStore() {
+  try {
+    const tags = execFileSync("git", ["tag", "--list", "store-*"], { cwd: root, encoding: "utf8" }).split("\n").filter(t => /^store-\d+$/.test(t));
+    if (!tags.length) return null;
+    const tag = tags.sort((a, b) => +a.slice(6) - +b.slice(6)).at(-1);
+    return { tag, m: JSON.parse(execFileSync("git", ["show", tag + ":update.json"], { cwd: root, encoding: "utf8" })) };
+  } catch { return null; }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const out = join(root, "www");
   rmSync(out, { recursive: true, force: true });
@@ -77,4 +93,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     note = ", NOT signed: no key at " + keyPath + " (the app will not take this version)";
   }
   console.log("www/ ready, update.json " + JSON.parse(m).version + " seq " + JSON.parse(m).seq + note);
+  const st = lastStore();
+  if (st) {
+    const no = storeOnly(JSON.parse(m).files, st.m.files || {});
+    if (no.length) console.log("note: changed since " + st.tag + ", these go out only with a new App Store version, not over the air (BUD-103): " + no.join(", "));
+  }
 }
