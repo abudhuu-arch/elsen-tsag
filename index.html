@@ -6,6 +6,7 @@
 <title>Элсэн цаг</title>
 <meta name="description" content="Өдрийн элс урсахыг харж, заавал хийх зүйлсээ биелүүл.">
 <meta name="theme-color" content="#0f0d0b">
+<script>(function(){var h=new Date().getHours();document.documentElement.setAttribute("data-sky",h<5||h>=21?"night":h<7?"dawn":h<11?"morning":h<14?"noon":h<18?"day":"evening")})()</script>
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
@@ -614,6 +615,35 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 #today .tc-off{display:none!important}
 #v-sw>.clock{text-align:center;margin:10px 0 6px}#v-sw>.daymap{margin-bottom:14px}
 #tasks .pw{display:none}
+/* ---------- BUD-107: the opening moment ----------
+   The page sits on the sky of this moment: night (with stars), dawn, morning, day, noon, evening, from the sun's
+   real times. It is one fixed layer that changes only when the phase does (a few times a day): nothing moves, so it
+   costs nothing between frames. Surfaces are Liquid Glass: a little light, blurred sky behind them, a bright top
+   edge. Reduce Transparency and lite mode get plain, solid surfaces. */
+html{background:#0f0d0b}body{background:transparent}      /* body's own background would cover the sky layer */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--sky)}
+html{--sky:linear-gradient(180deg,#1e1712 0%,#0f0d0b 55%)}
+html[data-sky=night]{--sky:radial-gradient(90% 40% at 50% 0%,#16203d 0%,transparent 70%),linear-gradient(180deg,#0a0f1f 0%,#0b0c13 50%,#0d0c0b 100%)}
+html[data-sky=dawn]{--sky:radial-gradient(100% 45% at 50% 0%,#5a3048 0%,transparent 70%),linear-gradient(180deg,#2b1d33 0%,#1a1219 50%,#100d0c 100%)}
+html[data-sky=morning]{--sky:radial-gradient(100% 45% at 50% 0%,#3b5a7a 0%,transparent 70%),linear-gradient(180deg,#223247 0%,#151a22 50%,#0f0e0d 100%)}
+html[data-sky=day]{--sky:radial-gradient(100% 45% at 50% 0%,#3d6690 0%,transparent 70%),linear-gradient(180deg,#22384f 0%,#141b24 50%,#0f0e0d 100%)}
+html[data-sky=noon]{--sky:radial-gradient(100% 45% at 50% 0%,#4a7aa6 0%,transparent 70%),linear-gradient(180deg,#27425c 0%,#151d27 50%,#0f0e0d 100%)}
+html[data-sky=evening]{--sky:radial-gradient(100% 45% at 50% 0%,#7a4326 0%,transparent 70%),linear-gradient(180deg,#3a2216 0%,#1a120e 50%,#0f0d0b 100%)}
+html[data-sky=night] body::after{content:"";position:fixed;inset:0 0 45% 0;z-index:-1;pointer-events:none;opacity:.9;
+  background:radial-gradient(1.2px 1.2px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 22% 30%,rgba(255,255,255,.8),transparent),radial-gradient(1.4px 1.4px at 37% 8%,#fff,transparent),
+  radial-gradient(1px 1px at 52% 22%,rgba(255,255,255,.7),transparent),radial-gradient(1.2px 1.2px at 66% 6%,#fff,transparent),radial-gradient(1px 1px at 78% 26%,rgba(255,255,255,.8),transparent),
+  radial-gradient(1.5px 1.5px at 91% 14%,#fff,transparent),radial-gradient(1px 1px at 14% 48%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 46% 40%,rgba(255,255,255,.55),transparent),
+  radial-gradient(1.2px 1.2px at 85% 44%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 30% 62%,rgba(255,255,255,.45),transparent),radial-gradient(1px 1px at 72% 58%,rgba(255,255,255,.45),transparent)}
+header .iconbtn,#tasks .task,.wrow,.pill,.card,.plusbtn,.addf input,.daymap{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border-color:rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 20px rgba(0,0,0,.22)}
+#tasks .task.done{background:linear-gradient(180deg,rgba(120,170,100,.16),rgba(120,170,100,.07));border-color:rgba(140,190,120,.28)}
+.panel{background:rgba(24,21,19,.78);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);border-top-color:rgba(255,255,255,.14)}
+html.lite header .iconbtn,html.lite #tasks .task,html.lite .wrow,html.lite .pill,html.lite .card,html.lite .plusbtn,html.lite .addf input,html.lite .daymap,html.lite .panel{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card);box-shadow:none}
+html.lite #tasks .task.done{background:#1b2018}
+html.lite body::after{display:none}
 </style>
 </head>
 <body>
@@ -1535,6 +1565,7 @@ function renderSun(){
   document.querySelectorAll("#bar .sunmk").forEach(e=>e.remove());
   const ph=sunPhase(n,s), pal=s?SUN_PAL[ph]:SUN_PAL.day; SUN_GR=pal;
   if(hg){ ["--sg1","--sg2","--sgm"].forEach((v,i)=>hg.style.setProperty(v,pal[i])); hg.dataset.sun=s?ph:"" }
+  if(s&&document.documentElement.dataset.sky!==ph) document.documentElement.dataset.sky=ph;      // the sky behind the page (BUD-107)
   line.hidden=!s; if(!s) return;
   const hm=d=>fmtHM(`${pad(d.getHours())}:${pad(d.getMinutes())}`), left=d=>fmtDur(Math.max(1,Math.round((d-n)/60000)));
   let t;
