@@ -264,6 +264,12 @@ ui:{
 // the ISS (BUD-98)
 "🛰 ISS дээгүүр нисэхэд мэдэгдэх":["🛰 Tell me when the ISS flies over", "🛰 Upozornit, když přelétá ISS"],
 "Нэмэлт":["Extras", "Doplňky"],
+"Дадлаа бичээд Enter дар":["Write your habit, then Enter", "Napiš svůj návyk a stiskni Enter"],
+"Шинэ дадал":["New habit", "Nový návyk"],
+"Хэлж бичих":["Dictate", "Nadiktovat"],
+"Дадал нэмэх":["Add a habit", "Přidat návyk"],
+"📖 Миний сан":["📖 My library", "📖 Moje knihovna"],
+"Одоогоор дадал алга. Дээрх «+» дарж дадлаа өөрийнхөөрөө бичээрэй.":["No habits yet. Tap the “+” button above and write one in your own words.", "Zatím žádné návyky. Klepni na „+“ nahoře a napiš svůj vlastními slovy."],
 "Өдрийн сансрын зураг":["The day's space picture", "Vesmírný snímek dne"],
 "Ачаалж байна…":["Loading…", "Načítá se…"],
 "Интернэтэд холбогдоход өдрийн зураг харагдана.":["The day's picture shows when you're online.", "Snímek dne se ukáže, až budeš online."],

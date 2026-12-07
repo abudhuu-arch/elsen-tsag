@@ -98,7 +98,8 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.equal(await page.evaluate(() => cfg.sun.mode), 'tz');
   assert.deepEqual(await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null)), [], 'no card of the day');
   await page.click('#hg'); assert.ok(await page.isHidden('#dayMap'), 'no day map without Now / Next');
-  await page.click('#libPlus'); assert.ok(await page.isVisible('#lib'), '"+" opens the library at once'); await page.click('#libClose');
+  await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn'), '"+" opens one text field'); assert.ok(await page.isHidden('#lib'));
+  await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#addF'));
   // Settings → Extras: everything is there, unticked; ticking two brings them back, and they stay after a reload
   await page.click('#openSet');
   for (const k of await page.evaluate(() => XTRA)) assert.equal(await page.isChecked('#x_' + k), false, k);
@@ -837,39 +838,23 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_mini')));
 });
 
-test('when, where, after what: every new habit asks once; the plan shows on the card and in the reminder', async t => {
-  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', v: 2, tasks: [{ id: 'a', name: 'Ном унших' }] }))}}`,
+test('when, where, after what (BUD-107: never asked): set in Settings, shown on the card and in the reminder', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', v: 2, tasks: [{ id: 'a', name: 'Ном унших' }, { id: 'b', name: 'Гүйх', ask: 1 }] }))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
-  assert.equal(await row(0).locator('.plan').count(), 0);                      // old habits are not asked
-  // a habit from the library asks right away on its card
-  await page.click('#libPlus'); await page.click('#openLib'); await page.locator('#libBody .li button').first().click(); await page.click('#libClose');
-  const plan = row(1).locator('.plan');
-  assert.equal(await plan.locator('h4').textContent(), 'Хэзээ, хаана хийх вэ?');
-  await plan.locator('input').nth(0).fill('Ажлаас ирсний');
-  await plan.locator('input').nth(1).fill('Гэртээ');
-  await plan.locator('input[type=time]').fill('18:30');
-  const name = await row(1).locator('.t').textContent();
-  assert.equal(await plan.locator('.pv').textContent(), `Ажлаас ирсний дараа, Гэртээ, 18:30 цагт → ${name}`);
-  assert.doesNotMatch(await row(1).getAttribute('class'), /\bdone\b/);         // typing in the plan never ticks it
-  await plan.locator('.btn.primary').click();
-  assert.equal(await row(1).locator('.plan').count(), 0);
-  assert.match(await row(1).locator('.st').textContent(), /^🔗 Ажлаас ирсний дараа · 📍 Гэртээ/);
-  assert.match(await row(1).locator('.tm').textContent(), /⏰ 18:30/);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[1]);
-  assert.equal(saved.after, 'Ажлаас ирсний'); assert.equal(saved.where, 'Гэртээ'); assert.equal(saved.rem, '18:30'); assert.equal(saved.ask, undefined);
-  assert.equal(await page.evaluate(() => remBody(cfg.tasks[1])), 'Ажлаас ирсний дараа · Гэртээ — Хийх цаг боллоо');
-  // a habit added in Settings is asked too; "Дараа" asks no more
-  await page.click('#openSet'); await page.click('#addTask');
-  await page.locator('#editList input.nm').last().fill('Гүйх'); await page.click('#save');
-  assert.equal(await row(2).locator('.plan').count(), 1);
-  await row(2).locator('.plan .btn:not(.primary)').click();
-  assert.equal(await row(2).locator('.plan').count(), 0);
-  assert.equal(await page.evaluate(() => 'ask' in cfg.tasks[2]), false);
-  // "where" can be changed later in Settings
+  assert.equal(await page.locator('#tasks .plan').count(), 0, 'no question, not even for a habit that was waiting for one');
+  // a new habit from "+" and one from Settings: no question either
+  await page.click('#libPlus'); await page.fill('#addIn', 'Бясалгал'); await page.press('#addIn', 'Enter');
+  await page.click('#openSet'); await page.click('#addTask'); await page.locator('#editList input.nm').last().fill('Иога'); await page.click('#save');
+  assert.equal(await page.locator('#tasks .task').count(), 4); assert.equal(await page.locator('#tasks .plan').count(), 0);
+  assert.ok(await page.evaluate(() => cfg.tasks.slice(2).every(t => !('ask' in t))));
+  // "after" and "where" in Settings show on the card and in the reminder
   await page.click('#openSet');
-  await page.locator('.editbox').nth(2).locator('.fq.where input').fill('Цэцэрлэгт хүрээлэнд'); await page.click('#save');
-  assert.match(await row(2).locator('.st').textContent(), /📍 Цэцэрлэгт хүрээлэнд/);
+  await page.locator('.editbox').nth(1).locator('.fq.where input').fill('Цэцэрлэгт хүрээлэнд'); await page.click('#save');
+  assert.match(await row(1).locator('.st').textContent(), /📍 Цэцэрлэгт хүрээлэнд/);
+  await page.evaluate(() => { cfg.tasks[1].after = 'Ажлаас ирсний'; renderTasks() });
+  assert.match(await row(1).locator('.st').textContent(), /^🔗 Ажлаас ирсний дараа · 📍 Цэцэрлэгт хүрээлэнд/);
+  assert.equal(await page.evaluate(() => remBody(cfg.tasks[1])), 'Ажлаас ирсний дараа · Цэцэрлэгт хүрээлэнд — Хийх цаг боллоо');
 });
 
 test('international: 12 h AM/PM or 24 h clock, the week starts on Monday or Sunday; saved times stay 24 h', async t => {
@@ -1026,41 +1011,61 @@ test('lesson of the day: one of 365, changes with the date, offline from i18n.js
   assert.ok(await page.evaluate(() => I18N.lessons.every(l => ['p', 's', 't'].includes(l[0]) && l.slice(1).every(x => typeof x === 'string' && x.length > 5))));
 });
 
-test('habit library: 6 categories of 6–8 habits; adding one starts small from today', async t => {
-  const { page } = await open(t, null, { time: new Date(2026, 10, 18, 12, 0) });
+test('"+" (BUD-107): one field, your own words, Enter; numbers in it set the timer, amount, days and reminder; nothing else is asked', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', v: 2, tasks: [{ id: 'a', name: 'Шинэ үг цээжлэх', lib: 'lw', dose: { from: 5, to: 20, step: 5, unit: 'үг', since: '2026-11-01' } }] }))};localStorage.elsen_hist='{}'}`,
+    { time: new Date(2026, 10, 18, 12, 0) });
+  const add = async txt => { await page.click('#libPlus'); await page.fill('#addIn', txt); await page.press('#addIn', 'Enter'); return page.evaluate(() => cfg.tasks[cfg.tasks.length - 1]) };
+  assert.ok(await page.isHidden('#addF'));
+  await page.click('#libPlus');
+  assert.ok(await page.isVisible('#addIn')); assert.equal(await page.evaluate(() => document.activeElement.id), 'addIn');
+  assert.ok(await page.isHidden('#addMic'), 'Mongolian: typing only');
+  assert.equal(await page.locator('#libBtns, #openLib, #openChal, #openPlan, #libTabs').count(), 0, 'no library, challenge or goal planner');
+  await page.click('#libPlus'); assert.ok(await page.isHidden('#addF'), 'a second tap closes it');
+  // the name stays as written; the numbers only fill in the details
+  let h = await add('20 мин гүйх');
+  assert.deepEqual([h.name, h.min, h.rem, h.freq, h.dose, h.lib, 'ask' in h], ['20 мин гүйх', 20, '', { t: 'daily' }, null, undefined, false]);
+  assert.ok(await page.isHidden('#addF')); assert.equal(await page.textContent('#toastMsg'), '«20 мин гүйх» нэмэгдлээ ✓');
+  h = await add('  Ном   унших 10 хуудас ');
+  assert.deepEqual([h.name, h.unit, h.dose], ['Ном унших 10 хуудас', 'хуудас', { from: 10, to: 10, step: 0, unit: 'хуудас', since: '2026-11-18' }]);
+  h = await add('Усанд сэлэх 7 хоногт 3 удаа');
+  assert.deepEqual(h.freq, { t: 'week', n: 3 });
+  h = await add('Бясалгал 06:45');
+  assert.equal(h.rem, '06:45');
+  h = await add('Шатар тоглох');
+  assert.deepEqual([h.name, h.min, h.rem, h.unit, h.freq], ['Шатар тоглох', 0, '', '', { t: 'daily' }]);
+  // empty does nothing; Escape closes without adding
+  const n = await page.evaluate(() => cfg.tasks.length);
+  await add('   '); await page.click('#libPlus'); await page.fill('#addIn', 'юу ч биш'); await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => cfg.tasks.length), n);
+  // saved, on the list, and the old habit from the library is untouched
+  const saved = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks);
+  assert.deepEqual(saved.map(t => t.name), ['Шинэ үг цээжлэх', '20 мин гүйх', 'Ном унших 10 хуудас', 'Усанд сэлэх 7 хоногт 3 удаа', 'Бясалгал 06:45', 'Шатар тоглох']);
+  assert.equal(saved[0].lib, 'lw'); assert.deepEqual(saved[0].dose, { from: 5, to: 20, step: 5, unit: 'үг', since: '2026-11-01' });
+  assert.equal(await page.locator('#tasks .task').count(), 6);
+  // the library data stays (old habits keep their names in every language)
   const cats = await page.evaluate(() => I18N.cats.map(c => [c.id, I18N.library.filter(x => x.cat === c.id).length]));
   assert.deepEqual(cats.map(c => c[0]), ['lang', 'body', 'mind', 'family', 'calm', 'money']);
-  assert.ok(cats.every(([, n]) => n >= 6 && n <= 8), JSON.stringify(cats));
-  await page.click('#libPlus'); await page.click('#openLib');
-  assert.ok(await page.$eval('#lib', e => e.classList.contains('on')));
-  assert.equal(await page.locator('#libBody .libcats .chip').count(), 6);
-  const first = page.locator('#libBody .li').first();
-  assert.equal(await first.locator('.t').textContent(), 'Шинэ үг цээжлэх');
-  assert.equal(await first.locator('.st').textContent(), '5 → 20 үг · долоо хоног тутам +5');
-  await first.locator('.lbtn').click();
-  assert.equal(await first.locator('.lbtn').textContent(), '✓ Нэмсэн');
-  assert.ok(await first.locator('.lbtn').isDisabled());
-  const t7 = await page.evaluate(() => cfg.tasks[cfg.tasks.length - 1]);
-  assert.equal(t7.name, 'Шинэ үг цээжлэх'); assert.equal(t7.lib, 'lw'); assert.equal(t7.start, '2026-11-18');
-  assert.deepEqual(t7.dose, { from: 5, to: 20, step: 5, unit: 'үг', since: '2026-11-18' });
-  // a weekday habit from another category keeps its days
-  await page.locator('#libBody .libcats .chip').nth(5).click();
-  await page.locator('#libBody .li', { hasText: 'Гэрээс хоол авч явах' }).locator('.lbtn').click();
-  assert.deepEqual(await page.evaluate(() => cfg.tasks[cfg.tasks.length - 1].freq), { t: 'days', d: [1, 2, 3, 4, 5] });
-  // back button closes the library; the new habits are on the list
-  await page.goBack();
-  assert.ok(!(await page.$eval('#lib', e => e.classList.contains('on'))));
-  assert.equal(await page.locator('#tasks .task').count(), 8);
-  assert.match(await page.locator('#tasks .task').nth(6).locator('.st').textContent(), /📈 5 → 20 үг/);
+  // English and Czech: the field is translated, and 🎤 is there where the phone can listen
+  for (const [lang, ph, said] of [['en', 'Write your habit, then Enter', 'Run 3x a week'], ['cs', 'Napiš svůj návyk a stiskni Enter', 'Běhat 3x týdně']]) {
+    const { page: q } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,lang:'${lang}',tasks:[]});localStorage.elsen_hist='{}';
+      window.SpeechRecognition=class{start(){setTimeout(()=>{this.onresult({results:[[{transcript:${JSON.stringify(said)}}]]});this.onend()},20)}stop(){}}}`);
+    await q.click('#libPlus');
+    assert.equal(await q.getAttribute('#addIn', 'placeholder'), ph);
+    assert.ok(await q.isVisible('#addMic'), lang + ': 🎤 shown');
+    await q.click('#addMic'); await until(async () => await q.inputValue('#addIn') === said, 'dictated into the field');
+    assert.equal(await q.evaluate(() => cfg.tasks.length), 0, 'dictation only fills the field; Enter adds');
+    await q.press('#addIn', 'Enter');
+    assert.deepEqual(await q.evaluate(() => [cfg.tasks[0].name, cfg.tasks[0].freq]), [said, { t: 'week', n: 3 }]);
+  }
 });
 
-test('30-day challenge: start, today\'s task, tick, days go by, finish', async t => {
+test('30-day challenge (already running): today\'s task, tick, days go by, finish; kept after BUD-107', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 18, 12, 0) });
   assert.equal(await page.evaluate(() => I18N.challenges.length), 6);
   assert.ok(await page.evaluate(() => I18N.challenges.every(c => (c.vals || c.days).length === 30)));
   assert.ok(await page.isHidden('#chalSec'));
-  await page.click('#libPlus'); await page.click('#openChal');
-  await page.locator('#libBody .li', { hasText: '30 хоногийн суулт' }).locator('.lbtn').click();
+  // BUD-107: no new challenges are started; one already running keeps its card to the end
+  await page.evaluate(() => { chal.cur = { id: 'sq', start: '2026-11-18' }; chal.log['sq@2026-11-18'] = {}; saveChal(); renderChal() });
   assert.ok(await page.isVisible('#chalSec'));
   assert.equal(await page.textContent('#chDay'), '1 дэх өдөр / 30');
   assert.equal(await page.textContent('#chCard .ct .t'), 'Өнөөдөр 20 суулт хий');
@@ -1072,10 +1077,6 @@ test('30-day challenge: start, today\'s task, tick, days go by, finish', async t
   assert.equal(await page.textContent('#chDay'), '4 дэх өдөр / 30');
   assert.equal(await page.textContent('#chCard .ct .t'), 'Амрах өдөр: 5 минут сунгалт хий');
   assert.equal(await page.locator('#chCard .dots i.miss').count(), 2);
-  // only one challenge at a time
-  await page.click('#libPlus'); await page.click('#openChal');
-  assert.ok(await page.locator('#libBody .lbtn').first().isDisabled());
-  await page.goBack();
   // after 30 days: finished card, then it's archived
   await page.clock.setFixedTime(new Date(2026, 11, 19, 12, 0)); await page.evaluate(() => tick());
   assert.match(await page.textContent('#chCard'), /Сорилт дууслаа!.*30 өдрөөс 1 өдөр нь/s);
@@ -1205,11 +1206,8 @@ test('translations: Czech and English everywhere (Settings, library, first start
       await page.click('#onbNext');
     }
     await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#save');
-    // a new person (BUD-107): Goals and the challenge are off, so "+" opens the library itself
-    await page.click('#libPlus'); await noMn('#lib', 'library');
-    assert.ok(await page.isHidden('#libTabs [data-t="chal"]'), 'the challenge tab is an extra');
-    await page.evaluate(() => { cfg.x.chal = true; applyX(); });
-    await page.click('#libTabs [data-t="chal"]'); await noMn('#lib', 'challenges'); await page.click('#libClose');
+    // "+" (BUD-107): one field
+    await page.click('#libPlus'); await noMn('#addF', '"+"'); await page.click('#libPlus');
     assert.match(await page.evaluate(() => [1, 2, 5, 0].map(n => T('{n} өдөр', { n })).join('|')), day);
   }
 });
@@ -1349,9 +1347,8 @@ test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer
   assert.deepEqual(await p('Kolik mám dnes hotovo?'), ['status', null, '', 0, false]);
   assert.deepEqual(await p('Zítra v 7:30 připomeň běh'), ['remind', 'r', '07:30', 0, true]);
   assert.deepEqual(await p('хоол идлээ'), ['', null, '', 0, false]);
-  // a goal opens the planner (BUD-88), even with words that would start a timer
-  for (const g of ['3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна', 'I want to start running 5 km', 'Chci za 3 měsíce uběhnout 5 km'])
-    assert.equal((await p(g))[0], 'goal', g);
+  // a goal said aloud opens nothing and adds nothing (BUD-107: the voice never adds habits)
+  assert.notEqual((await p('3 сарын дотор 5 км гүймээр байна'))[0], 'goal');
   // typed in the panel (also where speech is not available): the commands act
   await page.evaluate(() => voiceUI(true));
   const say = async x => { await page.fill('#voiceIn', x); await page.press('#voiceIn', 'Enter'); return page.textContent('#voiceR'); };
@@ -1377,26 +1374,21 @@ test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer
   assert.equal(await say('Өнөөдөр хэдийг хийсэн бэ?'), 'Өнөөдөр 1/3 хийсэн. Үлдсэн: Ном унших, Бясалгал.');
   assert.match(await say('Гүйлт хийлээ'), /аль хэдийн/);
   assert.match(await say('сайн уу'), /Ойлгосонгүй/);
-  // said aloud, a goal opens the planner with the words and its suggestions; nothing is saved yet
   const n0 = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.length);
-  await page.fill('#voiceIn', '3 сарын дотор 5 км гүймээр байна'); await page.press('#voiceIn', 'Enter');
-  assert.ok(await page.isHidden('#voice'));
-  assert.equal(await page.getAttribute('#libTabs [data-t="plan"]', 'aria-selected'), 'true');
-  assert.equal(await page.inputValue('#planIn'), '3 сарын дотор 5 км гүймээр байна');
-  assert.ok(await page.isVisible('#planRes'));
+  await page.fill('#voiceIn', 'I want to read a book every day'); await page.press('#voiceIn', 'Enter');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.length), n0);
+  assert.equal(await page.locator('#lib.on').count(), 0);
 });
 
 test('offline in English: translations, lessons and the library come from the cache', async t => {
-  const { page, ctx } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en'})}`);
+  const { page, ctx } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en',tasks:[{id:'a',name:'Шинэ үг цээжлэх',lib:'lw'}]})}`);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await ctx.setOffline(true);
   await page.reload();
   assert.equal(await page.title(), 'Sand Clock');
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day/);
-  await page.click('#libPlus'); await page.click('#openLib');
-  assert.equal(await page.locator('#libBody .li').first().locator('.t').textContent(), 'Learn new words');
+  assert.equal(await page.locator('#tasks .task .t').first().textContent(), 'Learn new words');
   await ctx.setOffline(false);
 });
 
@@ -1989,49 +1981,6 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   await page.waitForFunction(() => cfg.tilt === false && JSON.parse(localStorage.elsen_cfg).tilt === false);
 });
 
-test('goal planner (BUD-88): a goal in words becomes up to 3 habits with a start, a target, an anchor and a 2-minute version; nothing is saved until Save', async t => {
-  const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[{id:'x',name:'Ном унших',lib:'mr',start:'2026-11-01'}]});localStorage.elsen_hist='{}'}`);
-  const plan = txt => page.evaluate(txt => planFromGoal(txt), txt);
-  let r = await plan('3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна. Ээлжийн ажилтай.');
-  assert.deepEqual(r.items.map(x => x.lib), ['br', 'bt', 'll', 'lw']);
-  assert.deepEqual(r.items.filter(x => x.on).map(x => x.lib), ['br', 'bt', 'll'], 'first of each goal, then the next, at most 3');
-  assert.equal(r.wordLang, 'en'); assert.equal(r.weeks, 13); assert.ok(r.shifts);
-  assert.ok(r.items.every(x => x.after === 'Сэрсний'), 'shift work: tied to waking up, not to a clock');
-  assert.deepEqual(r.items[0].dose, { from: 10, to: 30, step: 5, unit: 'мин' });
-  // English and Czech goals; a deadline that needs faster growth says so; what you already have is not offered again
-  r = await plan('Read more books and sleep better in 2 weeks');
-  assert.deepEqual(r.items.map(x => [x.lib, x.on, x.have]), [['mr', false, true], ['bn', true, false], ['cp', true, false]]);
-  assert.ok(r.notes.some(n => /арай хурдан/.test(n)));
-  assert.equal(r.items.find(x => x.lib === 'cp').dose.step, 30, 'grows faster for a deadline, at most twice the usual step');
-  r = await plan('Chci se naučit česky a mít méně stresu');
-  assert.deepEqual(r.items.filter(x => x.on).map(x => x.lib), ['ll', 'lw', 'cm']); assert.equal(r.wordLang, 'cs');
-  assert.equal((await plan('jen tak')).items.length, 0);
-  // the screen: write, preview, change, save
-  await page.click('#libPlus'); await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
-  await page.fill('#planIn', '3 сарын дотор 5 км гүйж, англиар ярьдаг болмоор байна.');
-  await page.click('#planGo');
-  assert.equal(await page.locator('#planRes .pli').count(), 4);
-  assert.equal(await page.textContent('#planSave'), 'Хадгалах (3 дадал)');
-  assert.equal(await page.evaluate(() => cfg.tasks.length), 1, 'nothing saved yet');
-  await page.locator('#planRes .pli').nth(1).locator('input[type=checkbox]').uncheck();
-  await page.locator('#planRes .pli').nth(0).locator('input[type=text]').first().fill('Өглөөний гүйлт');
-  await page.click('#planSave');
-  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
-  assert.deepEqual(c.tasks.slice(1).map(x => [x.lib, x.name, x.after, !!x.mini, x.dose && x.dose.to]), [['br', 'Өглөөний гүйлт', 'Ажлын', true, 30], ['ll', 'Хэлний аппаар хичээллэх', 'Өглөөний цайны', true, 20]]);
-  assert.equal(c.wordLang, 'en');
-  assert.ok(await page.isHidden('#lib'));
-});
-
-test('goal planner (BUD-88) in English and Czech: no Mongolian text left on the screen', async t => {
-  for (const [lang, goal] of [['en', 'I want to run 5 km in 3 months and save money'], ['cs', 'Chci běhat a číst knihy, pracuji na směny']]) {
-    const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,tasks:[]});localStorage.elsen_hist='{}'}`);
-    await page.click('#libPlus'); await page.click('#openLib'); await page.click('#libTabs [data-t="plan"]');
-    await page.fill('#planIn', goal); await page.click('#planGo');
-    const txt = await page.evaluate(() => document.getElementById('libBody').innerText + [...document.querySelectorAll('#libBody input')].map(i => i.value + (i.placeholder || '') + (i.getAttribute('aria-label') || '')).join(' ') + document.getElementById('libTabs').innerText);
-    assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, lang + ': ' + txt.match(/.{0,30}[А-Яа-яӨөҮү].{0,30}/));
-  }
-});
-
 test('sun clock (BUD-96): sunrise and sunset from the time zone, the sand changes colour with the sun, marks on the day line, polar days', async t => {
   const at = (h, m = 0) => new Date(Date.UTC(2026, 11, 1, h - 1, m));    // Prague (UTC+1), 1 December
   let { page } = await open(t, null, { tz: 'Europe/Prague', time: at(12) });
@@ -2233,13 +2182,8 @@ test('calm Day tab (BUD-101): one card of the day, closed until tomorrow; rows o
   await page.click('#hg');
   assert.ok(await page.isVisible('#bar'));
   assert.equal(await page.getAttribute('#hg', 'aria-expanded'), 'true');
-  // one "+": library, challenge, goal
-  assert.ok(await page.isHidden('#openLib'));
-  await page.click('#libPlus');
-  for (const b of ['#openLib', '#openChal', '#openPlan']) assert.ok(await page.isVisible(b), b);
-  await page.click('#openPlan');
-  assert.equal(await page.getAttribute('#libTabs [data-t="plan"]', 'aria-selected'), 'true');
-  assert.ok(await page.isHidden('#libBtns'));
+  // one "+": one text field (BUD-107)
+  await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn')); await page.click('#libPlus');
   // one new key only: the closed card of the day; open rows live in memory
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), [...keys0, 'elsen_today_closed'].sort());
   assert.equal(await page.evaluate(() => sessionStorage.getItem('today_closed')), null);   // no longer written there
