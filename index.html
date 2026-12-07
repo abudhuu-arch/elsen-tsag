@@ -586,6 +586,7 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 .shr{display:flex;align-items:center;gap:10px}
 .plusbtn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--sand2);background:var(--card);color:var(--sand);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0}
 .plusbtn.on{background:var(--sand);color:#2a1d0c}
+form.onbadd{margin:20px 0 8px}#onbBody .langs{display:flex;flex-direction:row;gap:8px}#onbBody .langs .btn{flex:1;margin:0;padding-left:6px;padding-right:6px;text-align:center}.onbwidget{margin-top:14px;text-align:left}.onbwidget>summary{cursor:pointer;color:var(--sand)}.onbwidget p{margin:8px 0}
 .addf{display:flex;gap:8px;margin:0 0 12px}.addf input{flex:1;min-width:0;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--sand2);border-radius:12px;padding:11px 12px}
 .addmic{flex:none;width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer}.addmic.on{background:var(--sand)}
 .linkbtn{background:none;border:0;padding:6px 0;color:var(--sand);font:inherit;font-size:var(--t-small);cursor:pointer}
@@ -4510,98 +4511,58 @@ function renderMonthStory(y,m,counted,full,best,avg,prev){
   lines.forEach(l=>{const p=document.createElement("p"); p.textContent=l; box.appendChild(p)});
 }
 
-/* ---------- welcome screens (first start only) ----------
-   1 welcome + language · 2 what to learn (categories) · 3 pick 1–3 habits · 4 sleep and work hours.
-   Progress lives in sessionStorage so a language change (page reload) continues where it was. */
-let onb={step:0,cats:[],picks:[]};
+/* ---------- first start (BUD-107: one screen) ----------
+   Welcome, the language, one field for the first habit (Enter starts), "Skip". No questions: sleep and work hours
+   keep their defaults (Settings changes them). On iOS the widget how-to is folded on the same screen.
+   The typed text lives in sessionStorage so a language change (page reload) keeps it. */
+let onb={text:""};
 try{const o=JSON.parse(sessionStorage.getItem("elsen_onb")||"null"); if(isObj(o)) onb={...onb,...o}}catch(e){}
 const saveOnb=()=>{try{sessionStorage.setItem("elsen_onb",JSON.stringify(onb))}catch(e){}};
-const ONB_STEPS=()=>[...(I18.library.length?["hi","cats","picks","day"]:["hi","day"]),...(window.NATIVE?["widget"]:[])];
-const ONB_MAX=3;
+const ONB_STEPS=()=>["one"];
 function showOnb(){$("onb").hidden=false; document.body.classList.add("noscroll"); renderOnb()}
 function renderOnb(){
-  const steps=ONB_STEPS(), st=steps[Math.min(onb.step,steps.length-1)], body=$("onbBody");
-  $("onbDots").innerHTML=steps.map((_,i)=>`<i class="${i===onb.step?"on":""}"></i>`).join("");
-  $("onbBack").hidden=onb.step===0; $("onbNext").disabled=false;
-  $("onbNext").textContent=T(onb.step===steps.length-1?"Эхлэх":"Үргэлжлүүлэх");
+  const body=$("onbBody");
+  $("onbDots").innerHTML=""; $("onbBack").hidden=true; $("onbNext").disabled=false; $("onbNext").textContent=T("Эхлэх");
   body.innerHTML="";
   const h=(tag,text,id)=>{const e=document.createElement(tag); e.textContent=text; if(id) e.id=id; body.appendChild(e); return e};
-  if(st==="hi"){
-    h("div","⏳").className="onbglass";
-    h("h2",T("Тавтай морил"),"onbTitle");
-    h("p",T("Өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход Элсэн цаг тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна."));
-    const l=document.createElement("div"); l.className="langs"; l.setAttribute("role","radiogroup"); l.setAttribute("aria-label","Хэл · Language · Jazyk");
-    LANGS.forEach(code=>{const b=document.createElement("button"); b.className="btn"+(cfg.lang===code?" on":""); b.textContent=I18.langs[code]||code;
-      b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(cfg.lang===code)); b.lang=code;
-      b.onclick=()=>{if(cfg.lang===code) return; cfg.lang=code; cfg.onboarded=false; store.set("elsen_cfg",cfg); saveOnb(); location.reload()};
-      l.appendChild(b)});
-    body.appendChild(l);
-  } else if(st==="cats"){
-    h("h2",T("Юунд суралцмаар байна?"),"onbTitle");
-    h("p",T("Нэг эсвэл хэдэн чиглэл сонгоорой."));
-    const g=document.createElement("div"); g.className="onbcats";
-    I18.cats.forEach(c=>{const b=document.createElement("button"); const on=onb.cats.includes(c.id);
-      b.innerHTML=`<span aria-hidden="true">${c.icon}</span>`; b.append(tx(c.name)); b.setAttribute("aria-pressed",String(on));
-      b.onclick=()=>{onb.cats=on?onb.cats.filter(x=>x!==c.id):[...onb.cats,c.id]; saveOnb(); renderOnb()};
-      g.appendChild(b)});
-    body.appendChild(g);
-    $("onbNext").disabled=!onb.cats.length;
-  } else if(st==="picks"){
-    h("h2",T("1–3 дадал сонгоорой"),"onbTitle");
-    h("p",T("Цөөнөөр эхлэх нь амжилтын түлхүүр. Бүгд жижиг хэмжээнээс эхэлж, долоо хоног тутам өснө."));
-    const list=document.createElement("div"); list.className="onbpick";
-    const items=I18.library.filter(x=>!onb.cats.length||onb.cats.includes(x.cat));
-    items.forEach(it=>{
-      const on=onb.picks.includes(it.id), full=!on&&onb.picks.length>=ONB_MAX;
-      const r=document.createElement("div"); r.className="li"; r.tabIndex=0; r.setAttribute("role","checkbox");
-      r.setAttribute("aria-checked",String(on)); r.setAttribute("aria-disabled",String(full));
-      r.innerHTML=`<div class="box"></div><div class="tx"><div class="t"></div><div class="st"></div></div>`;
-      r.querySelector(".t").textContent=tx(it.name);
-      const f=it.freq&&it.freq.t!=="daily"?freqText(it.freq):"";
-      r.querySelector(".st").textContent=[doseText(it.dose,tx(it.unit)),f].filter(Boolean).join(" · ")||T("Өдөр бүр");
-      r.onclick=()=>{if(full) return; onb.picks=on?onb.picks.filter(x=>x!==it.id):[...onb.picks,it.id]; saveOnb(); renderOnb()};
-      r.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); r.click()}};
-      list.appendChild(r)});
-    h("div",T("{n}/3 сонгосон",{n:onb.picks.length})).className="small";
-    body.appendChild(list);
-    $("onbNext").disabled=!onb.picks.length;
-  } else if(st==="widget"){
-    h("div","🧩").className="onbglass";
-    h("h2",T("Нүүр дэлгэцэнд виджет нэм"),"onbTitle");
-    h("p",T("Аппыг нээлгүйгээр элсэн цаг, өнөөдрийн дадлаа харж, ✓ дарж тэмдэглэнэ."));
+  h("div","⏳").className="onbglass";
+  h("h2",T("Тавтай морил"),"onbTitle");
+  h("p",T("Өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход Элсэн цаг тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна."));
+  const l=document.createElement("div"); l.className="langs"; l.setAttribute("role","radiogroup"); l.setAttribute("aria-label","Хэл · Language · Jazyk");
+  LANGS.forEach(code=>{const b=document.createElement("button"); b.className="btn"+(cfg.lang===code?" on":""); b.textContent=I18.langs[code]||code;
+    b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(cfg.lang===code)); b.lang=code;
+    b.onclick=()=>{if(cfg.lang===code) return; cfg.lang=code; cfg.onboarded=false; store.set("elsen_cfg",cfg); saveOnb(); location.reload()};
+    l.appendChild(b)});
+  body.appendChild(l);
+  const f=document.createElement("form"); f.className="addf onbadd"; f.autocomplete="off";
+  const i=document.createElement("input"); i.type="text"; i.id="onbIn"; i.maxLength=60; i.enterKeyHint="go";
+  i.placeholder=T("Эхний дадлаа бичээрэй"); i.setAttribute("aria-label",T("Эхний дадлаа бичээрэй")); i.value=onb.text||"";
+  i.oninput=()=>{onb.text=i.value; saveOnb()};
+  f.onsubmit=e=>{e.preventDefault(); $("onbNext").click()};
+  f.appendChild(i); body.appendChild(f);
+  h("div",T("Жишээ нь: «20 мин гүйх», «10 хуудас унших». Цагаа дараа нь ⚙-оос тохируулна.")).className="note";
+  if(window.NATIVE){
+    const d=document.createElement("details"); d.className="onbwidget";
+    d.innerHTML=`<summary>🧩 ${T("Нүүр дэлгэцэнд виджет нэм")}</summary>`;
+    const p=document.createElement("p"); p.textContent=T("Аппыг нээлгүйгээр элсэн цаг, өнөөдрийн дадлаа харж, ✓ дарж тэмдэглэнэ."); d.appendChild(p);
     const ol=document.createElement("ol"); ol.className="onbsteps";
     [T("Нүүр дэлгэцийн хоосон хэсгийг удаан дар"),T("Зүүн дээд буланд «+» (Edit → Add Widget) дар"),T("«Элсэн цаг»-ийг хайж, хэмжээгээ сонгоод «Add Widget» дар"),
      T("Түгжээтэй дэлгэцэнд: түгжээтэй дэлгэцийг удаан дарж «Customize» → дарааллын виджет")].forEach(x=>{const li=document.createElement("li"); li.textContent=x; ol.appendChild(li)});
-    body.appendChild(ol);
-  } else {
-    h("h2",T("Таны өдөр"),"onbTitle");
-    h("p",T("Хэзээ унтаж, хэзээ ажилладгаа оруулбал өдрийн элсэн цаг чиний хэмнэлээр урсана."));
-    const v=onb.day||{sleepS:cfg.sleepS,sleepE:cfg.sleepE,workS:cfg.workS,workE:cfg.workE};
-    const row=(lab,a,b)=>{const r=document.createElement("div"); r.className="row";
-      r.innerHTML=`<label>${lab}</label><div class="pair"><input type="time" id="onb_${a}" value="${v[a]}" aria-label="${lab}">–<input type="time" id="onb_${b}" value="${v[b]}" aria-label="${lab}"></div>`;
-      body.appendChild(r)};
-    row("😴 "+T("Унтах"),"sleepS","sleepE"); row("💼 "+T("Ажил"),"workS","workE");
-    h("div",T("Ээлжээр ажилладаг бол дараа нь Тохиргоо → «Ээлжээр ажилладаг»-аас оруулна.")).className="note";
-    body.querySelectorAll("input").forEach(i=>i.onchange=()=>{onb.day={...v,[i.id.slice(4)]:i.value}; Object.assign(v,onb.day); saveOnb()});
+    d.appendChild(ol); body.appendChild(d);
   }
   setTimeout(()=>{const t=$("onbTitle"); if(t){t.tabIndex=-1; t.focus({preventScroll:true})}},0);
 }
 function endOnb(apply){
-  if(apply){
-    const d=onb.day; if(d) ["sleepS","sleepE","workS","workE"].forEach(k=>{if(isHM(d[k])) cfg[k]=d[k]});
-    onb.picks.map(id=>I18.library.find(x=>x.id===id)).filter(Boolean).forEach(it=>cfg.tasks.push(habitFromLib(it)));
-  }
+  // the first habit, read the same way as "+" ("20 мин гүйх" → a 20-minute timer)
+  const first=apply&&$("onbIn")?habitFromText($("onbIn").value):null;
+  if(first) cfg.tasks.push(first);
   cfg.onboarded=true; applyDose(); store.set("elsen_cfg",cfg);
   try{sessionStorage.removeItem("elsen_onb")}catch(e){}
   $("onb").hidden=true; document.body.classList.remove("noscroll");
   drawBar(); renderTasks(); renderWeek(); tick();
-  if(apply&&cfg.tasks.length) toast(T("Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳"));
+  if(first){ syncWaterTask(); toast(T("Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳")) }
 }
-$("onbNext").onclick=()=>{const n=ONB_STEPS().length;
-  ["sleepS","sleepE","workS","workE"].forEach(k=>{const i=$("onb_"+k); if(i&&isHM(i.value)) (onb.day=onb.day||{})[k]=i.value});
-  if(onb.step>=n-1){
-    endOnb(true)} else {onb.step++; saveOnb(); renderOnb(); $("onb").scrollTop=0}};
-$("onbBack").onclick=()=>{if(onb.step>0){onb.step--; saveOnb(); renderOnb()}};
+$("onbNext").onclick=()=>endOnb(true);
 $("onbSkip").onclick=()=>endOnb(false);
 // Settings: language. The page reloads so every text, date and name switches at once.
 $("langSel").value=cfg.lang;

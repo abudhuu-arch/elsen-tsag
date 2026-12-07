@@ -90,11 +90,7 @@ test('one screen (BUD-107): no tab bar; Stats, stopwatch and food open from the 
 
 test('extras (BUD-107): a new person starts with every extra off; Settings → Extras turns one on; anyone with data keeps them all', async t => {
   const { page } = await open(t, null, { fresh: true, time: new Date(2026, 11, 8, 12, 0) });
-  for (let i = 0; i < 5 && await page.isVisible('#onb'); i++) {
-    if (i === 1) await page.locator('#onbBody .onbcats button').first().click();
-    if (i === 2) await page.locator('#onbBody .onbpick .li').first().click();
-    await page.click('#onbNext');
-  }
+  await page.fill('#onbIn', 'Read a book'); await page.click('#onbNext');           // first start: one screen (BUD-107)
   assert.ok(await page.isHidden('#onb'));
   const off = await page.evaluate(() => XTRA.filter(k => X(k)));
   assert.deepEqual(off, [], 'every extra off');
@@ -1109,38 +1105,35 @@ test('30-day challenge (already running): today\'s task, tick, days go by, finis
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_chal')));
 });
 
-test('first start: welcome screens pick a language, areas, 1–3 habits and hours; no sample habits appear', async t => {
+test('first start (BUD-107): one screen: the language, one field for the first habit, Enter; no questions, no sample habits', async t => {
   const { page } = await open(t, null, { fresh: true, time: new Date(2026, 10, 18, 12, 0) });
   assert.ok(await page.isVisible('#onb'));
   assert.equal(await page.evaluate(() => cfg.tasks.length), 0);                      // nobody else's list
-  // language: English → the page reloads and stays on the welcome screens
+  assert.deepEqual(await page.evaluate(() => ONB_STEPS()), ['one']);
+  assert.ok(await page.isHidden('#onbBack'));
+  // what was typed survives a language change: English → the page reloads and stays on the welcome screen
+  await page.fill('#onbIn', '20 min run');
   await page.locator('#onbBody .langs button', { hasText: 'English' }).click();
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.ok(await page.isVisible('#onb'));
   assert.equal(await page.textContent('#onbTitle'), 'Welcome');
-  await page.click('#onbNext');
-  assert.equal(await page.textContent('#onbTitle'), 'What would you like to learn?');
-  assert.ok(await page.locator('#onbNext').isDisabled());
-  await page.locator('.onbcats button', { hasText: 'Languages' }).click();
-  await page.locator('.onbcats button', { hasText: 'Calm' }).click();
-  await page.click('#onbNext');
-  const rows = page.locator('.onbpick .li');
-  assert.equal(await rows.count(), 14);                                               // 7 + 7 from the two areas
-  for (let i = 0; i < 4; i++) await rows.nth(i).click({ force: true });             // the 4th is refused
-  assert.equal(await page.locator('.onbpick .li[aria-checked=true]').count(), 3);
-  await page.click('#onbNext');
-  assert.equal(await page.textContent('#onbTitle'), 'Your day');
-  await page.fill('#onb_sleepS', '22:30'); await page.fill('#onb_workS', '08:00');
-  await page.click('#onbNext');
+  assert.equal(await page.inputValue('#onbIn'), '20 min run');
+  assert.equal(await page.textContent('#onbNext'), 'Start');
+  const before = await page.evaluate(() => [cfg.sleepS, cfg.workS]);
+  await page.press('#onbIn', 'Enter');                                               // Enter starts
   assert.ok(await page.isHidden('#onb'));
   const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
   assert.equal(c.onboarded, true); assert.equal(c.lang, 'en');
-  assert.equal(c.sleepS, '22:30'); assert.equal(c.workS, '08:00');
-  assert.deepEqual(c.tasks.map(x => x.name), ['Learn new words', 'Language app lesson', 'Listen to a podcast in the language']);
-  assert.deepEqual(c.tasks[0].dose, { from: 5, to: 20, step: 5, unit: 'words', since: '2026-11-18' });
-  assert.equal(await page.locator('#tasks .task').count(), 3);
+  assert.deepEqual([c.sleepS, c.workS], before, 'hours keep their defaults');
+  assert.deepEqual(c.tasks.map(x => [x.name, x.min]), [['20 min run', 20]]);       // read like "+": a 20-minute timer
+  assert.equal(await page.locator('#tasks .task').count(), 1);
+  assert.equal(await page.locator('#tasks .task .tbtn').textContent(), '▶ 20m');
   await page.reload();
   assert.ok(await page.isHidden('#onb'));                                             // only once
+  // "Start" with nothing typed: an empty list, like "Skip"
+  const { page: p2 } = await open(t, null, { fresh: true });
+  await p2.click('#onbNext');
+  assert.ok(await p2.isHidden('#onb')); assert.equal(await p2.locator('#tasks .task').count(), 0);
 });
 
 test('first start: skipping leaves an empty list with a pointer to the library', async t => {
@@ -1221,12 +1214,8 @@ test('translations: Czech and English everywhere (Settings, library, first start
     const noMn = async (sel, why) => { const txt = (await page.evaluate(s => document.querySelector(s).innerText, sel)).replace(/Монгол/g, ''); assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яӨөҮү][^\n]*/) || [''])[0]}`); };
     await page.locator('#onbBody .langs button').nth(lang === 'cs' ? 2 : 1).click();
     await page.waitForFunction(l => document.documentElement.lang === l, lang);
-    for (let i = 0; i < 4 && await page.isVisible('#onb'); i++) {               // every welcome screen
-      await noMn('#onb', `first start ${i + 1}`);
-      if (i === 1) await page.locator('#onbBody .onbcats button').first().click();
-      if (i === 2) await page.locator('#onbBody .onbpick .li').first().click();
-      await page.click('#onbNext');
-    }
+    await noMn('#onb', 'first start');                                       // the one welcome screen (BUD-107)
+    await page.click('#onbNext');
     await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#save');
     // "+" (BUD-107): one field
     await page.click('#libPlus'); await noMn('#addF', '"+"'); await page.click('#libPlus');
@@ -1841,17 +1830,18 @@ test('sound and the silent switch: the iOS app speaks through the phone (BUD-92)
   assert.deepEqual(await w.evaluate(() => window.__said.map(u => [u.text, u.lang])), [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
 });
 
-test('iOS first start ends with how to add the widget; the web version has no such step', async t => {
+test('iOS first start shows how to add the widget, folded on the same screen; the web version has none', async t => {
   const nat = nativeApp();
   const { page } = await open(t, null, { setup: nat.setup, fresh: true, time: new Date(2026, 10, 18, 12, 0) });
-  assert.equal(await page.evaluate(() => ONB_STEPS().at(-1)), 'widget');
-  await page.evaluate(() => { onb.step = ONB_STEPS().length - 1; renderOnb(); });
-  assert.equal(await page.textContent('#onbTitle'), 'Add a widget to your Home Screen');   // a new phone in English
+  assert.deepEqual(await page.evaluate(() => ONB_STEPS()), ['one']);
+  assert.equal(await page.textContent('#onbBody .onbwidget summary'), '🧩 Add a widget to your Home Screen');   // a new phone in English
+  assert.ok(await page.isHidden('#onbBody .onbsteps'));
+  await page.click('#onbBody .onbwidget summary');
   assert.equal(await page.locator('#onbBody .onbsteps li').count(), 4);
   await page.click('#onbNext');
   assert.ok(await page.isHidden('#onb'));
   const { page: web } = await open(t, null, { fresh: true });
-  assert.ok(!(await web.evaluate(() => ONB_STEPS())).includes('widget'));
+  assert.equal(await web.locator('#onbBody .onbwidget').count(), 0);
 });
 
 test('web: the medical note is there in every language and native.js stays out of the way', async t => {

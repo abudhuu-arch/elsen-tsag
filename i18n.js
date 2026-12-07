@@ -264,6 +264,8 @@ ui:{
 // the ISS (BUD-98)
 "🛰 ISS дээгүүр нисэхэд мэдэгдэх":["🛰 Tell me when the ISS flies over", "🛰 Upozornit, když přelétá ISS"],
 "Нэмэлт":["Extras", "Doplňky"],
+"Эхний дадлаа бичээрэй":["Write your first habit", "Napište svůj první návyk"],
+"Жишээ нь: «20 мин гүйх», «10 хуудас унших». Цагаа дараа нь ⚙-оос тохируулна.":["For example: “20 min run”, “read 10 pages”. Set your hours later in ⚙.", "Například „20 min běh“, „přečíst 10 stran“. Své hodiny nastavíte později v ⚙."],
 "{name}: дарж тэмдэглэнэ, удаан дарж засна":["{name}: tap to tick, press and hold to edit", "{name}: klepnutím odškrtneš, podržením upravíš"],
 "Өнөөдөр":["Today", "Dnes"],
 "↑ Дээш":["↑ Up", "↑ Nahoru"],
