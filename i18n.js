@@ -264,6 +264,13 @@ ui:{
 // the ISS (BUD-98)
 "🛰 ISS дээгүүр нисэхэд мэдэгдэх":["🛰 Tell me when the ISS flies over", "🛰 Upozornit, když přelétá ISS"],
 "Нэмэлт":["Extras", "Doplňky"],
+"Өдрийн сансрын зураг":["The day's space picture", "Vesmírný snímek dne"],
+"Ачаалж байна…":["Loading…", "Načítá se…"],
+"Интернэтэд холбогдоход өдрийн зураг харагдана.":["The day's picture shows when you're online.", "Snímek dne se ukáže, až budeš online."],
+"Зөвшөөрөх":["Allow", "Povolit"],
+"Унтраах":["Turn off", "Vypnout"],
+"ISS дээгүүр нисэхэд мэдэгдэх":["Tell me when the ISS flies over", "Upozornit, když přelétá ISS"],
+"ISS дээгүүр нисэхэд мэдэгдэх үү? Тойрог замыг өдөрт нэг удаа CelesTrak-аас татна, байршил илгээгдэхгүй.":["Tell you when the ISS flies over? The orbit comes from CelesTrak once a day; your location is never sent.", "Upozornit tě, když přelétá ISS? Dráha se stáhne jednou denně z CelesTraku; tvoje poloha se nikam neposílá."],
 "Анхнаасаа унтраалттай. Хэрэгтэйгээ асаагаарай.":["All off to begin with. Turn on what you need.", "Na začátku je vše vypnuté. Zapni si, co potřebuješ."],
 "Дээд талд товч гарна":["A button appears at the top", "Nahoře se objeví tlačítko"],
 "Өдөр рүү буцах":["Back to the day", "Zpět na den"],

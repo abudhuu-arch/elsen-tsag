@@ -90,10 +90,12 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.ok(await page.isHidden('#onb'));
   const off = await page.evaluate(() => XTRA.filter(k => X(k)));
   assert.deepEqual(off, [], 'every extra off');
-  assert.deepEqual(await page.evaluate(() => [cfg.emoji, cfg.space, cfg.waterGoal, cfg.rituals, cfg.sun.mode]), [false, false, 0, false, 'off']);
+  assert.deepEqual(await page.evaluate(() => [cfg.emoji, cfg.space, cfg.waterGoal, cfg.rituals, cfg.sun.mode]), [false, false, 0, false, 'tz']);
   // the Day screen: the hourglass, the habits and one "+"
-  for (const sel of ['.now', '#moonBtn', '#sunLine', '#waterSec', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]']) assert.ok(await page.isHidden(sel), sel);
-  for (const sel of ['#hg', '#tasks .task', '#libPlus', 'header .vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
+  for (const sel of ['.now', '#waterSec', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]']) assert.ok(await page.isHidden(sel), sel);
+  // the sky is for everyone (moon, sun from the time zone, the ISS, the day's space picture), no location asked
+  for (const sel of ['#hg', '#moonBtn', '#sunLine', '#issBtn', '#spaceBtn', '#tasks .task', '#libPlus', 'header .vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
+  assert.equal(await page.evaluate(() => cfg.sun.mode), 'tz');
   assert.deepEqual(await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null)), [], 'no card of the day');
   await page.click('#hg'); assert.ok(await page.isHidden('#dayMap'), 'no day map without Now / Next');
   await page.click('#libPlus'); assert.ok(await page.isVisible('#lib'), '"+" opens the library at once'); await page.click('#libClose');
@@ -103,7 +105,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   await page.click('label:has(#x_now)'); await page.click('label:has(#x_sw)'); await page.click('#save');
   assert.ok(await page.isVisible('.now')); assert.ok(await page.isVisible('header .vbtn[data-v="v-sw"]'));
   await page.reload();
-  assert.ok(await page.isVisible('.now')); assert.ok(await page.isHidden('#moonBtn'));
+  assert.ok(await page.isVisible('.now')); assert.ok(await page.isHidden('#waterSec'));
   // turning the stopwatch off while it is open goes back to the day
   await page.click('header .vbtn[data-v="v-sw"]'); await page.click('#openSet'); await page.click('label:has(#x_sw)'); await page.click('#save');
   assert.ok(await page.isVisible('#v-day'));
@@ -112,7 +114,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   const { page: old } = await open(t, null, { time: new Date(2026, 11, 8, 12, 0) });
   assert.equal(await old.evaluate(() => XTRA.every(k => X(k))), true);
   for (const sel of ['.now', '#moonBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]']) assert.ok(await old.isVisible(sel), sel);
-  await old.click('#openSet'); assert.ok(await old.isChecked('#x_moon'));
+  await old.click('#openSet'); assert.ok(await old.isChecked('#x_lesson'));
 });
 
 test('old saved data migrates without losing history', async t => {
@@ -2051,11 +2053,14 @@ test('sun clock (BUD-96): sunrise and sunset from the time zone, the sand change
   ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'gps',lat:78.2,lon:15.6}});localStorage.elsen_hist='{}'}`, { tz: 'Europe/Oslo', time: new Date(Date.UTC(2026, 11, 21, 11)) }));
   assert.equal(await page.textContent('#sunLine'), '🌑 Өнөөдөр нар мандахгүй');
   assert.equal(await page.getAttribute('#hg', 'data-sun'), 'night');
-  // Settings: a city, then off (no line, no marks, the usual sand)
+  // Settings: a city; there is no "off" any more (BUD-107: the sun is for everyone)
   await page.click('#openSet'); await page.selectOption('#sunSel', { label: 'Улаанбаатар' });
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).sun), { mode: 'city', lat: 47.92, lon: 106.92 });
-  await page.selectOption('#sunSel', 'off'); await page.click('#save');
-  assert.ok(await page.isHidden('#sunLine')); assert.equal(await page.locator('#bar .sunmk').count(), 0);
+  assert.equal(await page.locator('#sunSel option[value="off"]').count(), 0);
+  // someone who had turned it off sees it again, from the time zone
+  ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'off'}});localStorage.elsen_hist='{}'}`, { tz: 'Europe/Prague', time: at(12) }));
+  assert.ok(await page.isVisible('#sunLine')); assert.equal(await page.evaluate(() => cfg.sun.mode), 'tz');
+  await page.click('#sunLine'); assert.match(await page.textContent('#toastMsg'), /^🌇 Нар жаргахад/, 'a tap shows the whole line');
 });
 
 test('sun clock (BUD-96) in English and Czech: the line and the Settings list have no Mongolian left', async t => {
@@ -2124,6 +2129,42 @@ test('ISS (BUD-98): offline for more than 3 days or no real place → it says so
   assert.equal(await page.textContent('#issHint'), "The orbit data is out of date: it updates when you're online.");
   ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],iss:true});localStorage.elsen_hist='{}'}`, { tz: 'Pacific/Fiji', time: new Date(Date.UTC(2026, 11, 1, 11)), setup }));
   await until(() => page.evaluate(() => issErr === 'place'), 'place');
+});
+
+test('the sky under the hourglass (BUD-107): 🛰 asks once and only a yes fetches the orbit and sends notices; 🌌 opens the day\'s picture', async t => {
+  const tle = fs.readFileSync(path.join(ROOT, 'tests/iss-2026-12-01.tle'), 'utf8');
+  const asked = [], got = [];
+  const setup = async ctx => { await ctx.route('https://celestrak.org/**', r => { asked.push(r.request().url()); r.fulfill({ status: 200, contentType: 'text/plain', body: tle, headers: { 'access-control-allow-origin': '*' } }); });
+    ctx.on('request', r => { if (/\/space\//.test(r.url())) got.push(r.url()); }); };
+  const seed = `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'city',lat:50.08,lon:14.42}});localStorage.elsen_hist='{}'}`;
+  const { page } = await open(t, seed, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 1, 11)), setup });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelector('.sky').children].map(e => e.id)), ['moonBtn', 'sunLine', 'issBtn', 'spaceBtn'], 'one row: 🌙 ☀️ 🛰 🌌');
+  const row = await page.evaluate(() => [...document.querySelector('.sky').children].map(e => Math.round(e.getBoundingClientRect().top + e.offsetHeight / 2)));
+  assert.ok(Math.max(...row) - Math.min(...row) <= 2, 'on one line: ' + row);
+  await page.waitForTimeout(1500);
+  assert.equal(asked.length, 0, 'nothing fetched before a yes'); assert.equal(got.length, 0);
+  // 🛰: one question; "×" says no and nothing happens
+  await page.click('#issBtn');
+  assert.match(await page.textContent('#toastMsg'), /^🛰 ISS дээгүүр нисэхэд мэдэгдэх үү\?/);
+  await page.click('#toastX'); await page.waitForTimeout(500);
+  assert.equal(asked.length, 0); assert.equal(await page.evaluate(() => cfg.iss), false);
+  // yes: the orbit (no location in the request), the next pass, kept on
+  await page.click('#issBtn'); await page.click('#toastBtn');
+  await until(() => page.evaluate(() => issPasses.length > 0), 'passes', 8000);
+  assert.equal(asked.length, 1); assert.doesNotMatch(asked[0], /50\.|14\.|lat|lon/i);
+  await until(async () => /^🛰 Дараагийн нислэг: .*17:06/.test(await page.textContent('#toastMsg')), 'the next pass is shown');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).iss), true);
+  assert.ok(await page.evaluate(() => issBtn.classList.contains('on')));
+  // a tap now offers to turn it off
+  await page.click('#issBtn'); assert.equal(await page.textContent('#toastBtn'), 'Унтраах');
+  await page.click('#toastBtn'); assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).iss), false);
+  // 🌌: the day's picture from the app's own site, with the NASA credit; Escape closes it
+  const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'space/list.json'), 'utf8')), want = list.items[334 % list.items.length];
+  await page.click('#spaceBtn');
+  await page.waitForSelector('#spaceImg:not([hidden])');
+  assert.match(await page.getAttribute('#spaceImg', 'src'), new RegExp(want.file.replace('.', '\\.')));
+  assert.equal(await page.textContent('#spaceCap a'), `📷 ${want.title} · ${want.credit}`);
+  await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#spaceView'));
 });
 
 test('space picture (BUD-99): behind the opened 1-minute lesson, NASA credit and source link; nothing fetched before; can be turned off', async t => {
