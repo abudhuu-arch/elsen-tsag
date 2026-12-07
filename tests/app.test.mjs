@@ -51,7 +51,11 @@ async function open(t, seed, opts = {}) {
 const go = async (page, v) => { if (v !== 'v-day') return page.click(`header .vbtn[data-v="${v}"]`); if (await page.isVisible('#backDay')) await page.click('#backDay'); };
 // One card of the day shows at a time (BUD-101): close the ones before it, as a person would, until this one shows.
 // BUD-107: a long press on a habit opens its editor (a right click / the context-menu key does the same)
-const editHabit = async (page, i) => { await page.locator('#tasks .task').nth(i).locator('.tx').dispatchEvent('contextmenu'); await page.waitForSelector('#hedit.on'); return page.locator('#heEdit .editbox'); };
+const editHabit = async (page, i) => {
+  await page.locator('#tasks .task').nth(i).locator('.tx').dispatchEvent('contextmenu'); await page.waitForSelector('#hedit.on');
+  for (const d of await page.locator('#heEdit details.more:not([open]) > summary').all()) await d.click();   // "Details" open
+  return page.locator('#heEdit .editbox');
+};
 const saveHabit = page => page.click('#heSave');
 async function showCard(page, id) {
   // BUD-107: the cards of the day live in 📖
@@ -2235,6 +2239,11 @@ test('a habit row (BUD-107 stage 3): a tap ticks, ▶ runs its timer, a long pre
   assert.ok(await page.isVisible('#hedit'));
   assert.equal(await page.textContent('#heTitle'), 'Бясалгал');
   assert.equal(await row(2).locator('.box').getAttribute('aria-checked'), 'false', 'the long press did not tick');
+  // name, reminder and how often in view; the rest folded under "Details" for a habit that uses none of it
+  assert.ok(await page.isVisible('#heEdit input.nm')); assert.ok(await page.isVisible('#heEdit input[type=time]'));
+  assert.equal(await page.locator('#heEdit details.more').getAttribute('open'), null);
+  assert.ok(await page.isHidden('#heEdit .fq.after input'));
+  await page.click('#heEdit details.more > summary'); assert.ok(await page.isVisible('#heEdit .fq.after input'));
   // rename, move up, save
   await page.locator('#heEdit input.nm').fill('Бясалгал 10 мин');
   await page.click('#heUp');
@@ -2243,6 +2252,9 @@ test('a habit row (BUD-107 stage 3): a tap ticks, ▶ runs its timer, a long pre
   assert.ok(await page.isHidden('#hedit'));
   assert.equal(await row(1).locator('.t').textContent(), 'Бясалгал 10 мин');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.map(t => t.name)), ['Ном унших', 'Бясалгал 10 мин', 'Гүйх']);
+  // a habit with a timer opens with "Details" open
+  await page.keyboard.press('Escape'); await page.locator('#tasks .task').nth(0).locator('.tx').dispatchEvent('contextmenu');
+  assert.equal(await page.locator('#heEdit details.more').getAttribute('open'), ''); await page.click('#heClose');
   // closing without saving changes nothing; Back (the phone's back) closes it too
   await editHabit(page, 2); await page.locator('#heEdit input.nm').fill('xxx'); await page.goBack();
   assert.ok(await page.isHidden('#hedit')); assert.equal(await row(2).locator('.t').textContent(), 'Гүйх');

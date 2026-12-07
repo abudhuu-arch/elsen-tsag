@@ -158,6 +158,8 @@ h2{font-size:var(--t-title);font-weight:600;color:var(--sand3)}
 .editbox .edit{margin-bottom:6px}
 .editbox .edit input{background:var(--bg2)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
+details.more{width:100%}details.more>summary{cursor:pointer;color:var(--mute);font-size:var(--t-small);padding:8px 2px;list-style-position:inside}
+details.more>.opts{padding-top:6px}
 .opts label{display:flex;align-items:center;gap:6px;font-size:var(--t-small);color:var(--mute)}
 .opts input{background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 8px;font:inherit;font-size:var(--t-small);color-scheme:dark}
 .opts input[type=number]{width:62px}
@@ -2748,22 +2750,29 @@ function renderEdit(list,l){
     const mi=document.createElement("input");mi.type="number";mi.min="0";mi.max="600";mi.inputMode="numeric";mi.placeholder="—";mi.value=t.min||"";
     mi.oninput=e=>t.min=Math.max(0,Math.min(600,parseInt(e.target.value,10)||0));
     const mu=document.createElement("span");mu.textContent=T("мин");
-    lm.append(mi,mu); o.appendChild(lm);
+    lm.append(mi,mu);
+    // BUD-107: name, reminder, how often in view; the rest folded under "Details" (open when the habit uses any of it)
+    const more=document.createElement("details"); more.className="more";
+    more.open=!!(t.min||t.unit||t.link||t.dose||t.after||t.where||t.mini||t.health);
+    more.innerHTML=`<summary>${T("Дэлгэрэнгүй")}</summary>`;
+    const mo=document.createElement("div"); mo.className="opts"; more.appendChild(mo);
+    mo.appendChild(lm);
     const lu=document.createElement("label"); lu.innerHTML=`<span>📏 ${T("Тоо")}</span>`;
     const ui=document.createElement("input"); ui.type="text"; ui.className="unit"; ui.maxLength=12; ui.placeholder=T("км, хуудас…"); ui.value=U(t.unit);
     ui.setAttribute("aria-label",T("Бүртгэх нэгж: {name}",{name:HN(t)||T("зүйл")})); ui.oninput=e=>t.unit=e.target.value;
-    lu.appendChild(ui); o.appendChild(lu);
+    lu.appendChild(ui); mo.appendChild(lu);
     const lw=document.createElement("label"); lw.className="wl"; lw.innerHTML=`<input type="checkbox"><span>💧 ${T("Устай холбох")}</span>`;
     const wc=lw.querySelector("input"); wc.checked=t.link==="water"; wc.setAttribute("aria-label",T("Ус тоологчтой холбох: {name}",{name:HN(t)||T("зүйл")}));
     wc.onchange=()=>{list.forEach(x=>{if(x!==t&&wc.checked)x.link=""}); t.link=wc.checked?"water":""; renderEdit(list,l)};
     if(typeof remEditor==="function") o.appendChild(remEditor(t));
-    o.appendChild(lw);
     o.appendChild(freqEditor(t));
-    o.appendChild(doseEditor(t));
-    o.appendChild(afterEditor(t));
-    o.appendChild(whereEditor(t));
-    o.appendChild(miniEditor(t));
-    if(healthOK) o.appendChild(healthEditor(t));
+    mo.appendChild(lw);
+    mo.appendChild(doseEditor(t));
+    mo.appendChild(afterEditor(t));
+    mo.appendChild(whereEditor(t));
+    mo.appendChild(miniEditor(t));
+    if(healthOK) mo.appendChild(healthEditor(t));
+    o.appendChild(more);
     const mv=document.createElement("div"); mv.className="mv";
     [["↑",-1,T("Дээш")],["↓",1,T("Доош")]].forEach(([s,d,lab])=>{
       const x=document.createElement("button"); x.textContent=s; x.setAttribute("aria-label",lab+": "+(HN(t)||T("зүйл")));
