@@ -526,7 +526,8 @@ header .hbtns{flex:none;gap:6px}
 header .iconbtn{width:40px;height:40px;font-size:19px}
 @media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:36px;height:36px;font-size:17px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
-html.no-sw .vbtn[data-v=v-sw],html.no-food .vbtn[data-v=v-food]{display:none}
+header .vbtn.xoff,#micBtn.xoff{display:none}
+header.many .hbtns{gap:4px}header.many .iconbtn{width:34px;height:34px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
 /* BUD-107: extras turned off (Settings → Extras) */
 html.no-now .now,html.no-now #dayMap{display:none!important}
 html.no-share #wkShare,html.no-share #bpopShare{display:none!important}
@@ -604,7 +605,8 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 .wrow .water{margin-top:12px}
 #today{margin-top:18px}          /* by id: .today is also the calendar's today cell */
 #today .tc-off{display:none!important}
-#todayX{display:block;margin:-2px auto 0;color:var(--dim)}
+#v-sw>.clock{text-align:center;margin:10px 0 6px}#v-sw>.daymap{margin-bottom:14px}
+#tasks .pw{display:none}
 </style>
 </head>
 <body>
@@ -614,12 +616,12 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
       <h1>Элсэн цаг</h1>
       <div class="date" id="date"></div>
     </div></div>
-    <div class="hbtns"><button class="iconbtn micbtn" id="micBtn" aria-label="Дуугаар тушаах" hidden>🎤</button><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
+    <div class="hbtns"><button class="iconbtn micbtn" id="micBtn" aria-label="Дуугаар тушаах" hidden>🎤</button><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
   </header>
 
   <div class="view on" id="v-day">
   <div class="hero">
-    <div class="hg" id="hg" role="button" tabindex="0" aria-expanded="false" aria-controls="dayMap" aria-label="Өдрийн хуваарь">
+    <div class="hg" id="hg" role="img" aria-label="Элсэн цаг">
     <svg class="ring" viewBox="0 0 300 300">
       <g id="ringTicks"></g>
       <circle cx="150" cy="150" r="140" fill="none" stroke="var(--line)" stroke-width="1.5"/>
@@ -665,33 +667,17 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
     <canvas id="grains"></canvas>
     </div>
     </div>
-    <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
+    
     <div class="hmeta"><div class="left" id="left"></div>
       <!-- BUD-107: the sky, for everyone: moon, sun, the ISS, the day's space picture -->
       <div class="sky"><button class="moonbtn" id="moonBtn" aria-label="Сар"></button><div class="sunline" id="sunLine" role="button" tabindex="0" hidden></div><button class="skybtn" id="issBtn" aria-label="ISS">🛰</button><button class="skybtn" id="spaceBtn" aria-label="Өдрийн сансрын зураг">🌌</button></div></div>
   </div>
 
-  <div class="now">
-    <div class="pill"><div class="k">Одоо</div><div class="v" id="nowBlock">—</div><div class="s" id="nowSub"></div><div class="bprog" hidden><i id="nowProg"></i></div></div>
-    <div class="pill"><div class="k">Дараа нь</div><div class="v" id="nextBlock">—</div><div class="s" id="nextSub"></div></div>
-  </div>
-  <div class="shiftinfo" id="shiftInfo" hidden></div>
-  <div class="daymap" id="dayMap" hidden>
-  <div class="bar" id="bar"></div>
-  <div class="ticks" id="ticks"></div>
-  <div class="legend">
-    <span><i style="background:var(--sleep)"></i>Унтах</span>
-    <span><i style="background:var(--work)"></i>Ажил</span>
-    <span><i style="background:var(--free)"></i>Чөлөөт</span>
-    <span id="lgRem" hidden><i class="lgdot"></i>Сануулга</span>
-  </div>
-  </div>
 
 
   <section>
-    <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="shr"><div class="count"><b id="cnt">0</b> / <span id="tot">0</span></div><button class="plusbtn" id="libPlus" aria-expanded="false" aria-controls="addF" aria-label="Дадал нэмэх">+</button></div></div>
+    <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="shr"><button class="plusbtn" id="libPlus" aria-expanded="false" aria-controls="addF" aria-label="Дадал нэмэх">+</button></div></div>
     <form class="addf" id="addF" hidden autocomplete="off"><input type="text" id="addIn" maxlength="60" enterkeyhint="done" placeholder="Дадлаа бичээд Enter дар" aria-label="Шинэ дадал"><button type="button" class="addmic" id="addMic" aria-label="Хэлж бичих" hidden>🎤</button></form>
-    <div class="prog"><div id="prog" style="width:0"></div></div>
     <div class="alldone" id="alldone">Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.</div>
     <div id="tasks"></div>
     <div class="wrow" id="waterSec">
@@ -701,14 +687,22 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
         <div class="wbtns"><button class="wminus" id="wMinus" aria-label="Нэг аяга хасах">−</button><button class="wplus" id="wPlus">💧 +1 аяга</button></div>
       </div>
     </div>
-    <div class="small" id="remHint" style="text-align:center" hidden>⏰ Сануулга зөвхөн апп нээлттэй үед ирнэ</div>
   </section>
 
   <section id="chalSec" hidden>
     <div class="sh"><h2 id="chName"></h2><div class="count" id="chDay"></div></div>
     <div class="card chal" id="chCard"></div>
   </section>
-  <!-- BUD-101: one card of the day, the first that applies: first week → morning → evening → week report → lesson -->
+
+
+
+
+
+
+  </div>
+
+  <!-- BUD-107: 📖 the minute of the day: morning, evening (and calm mode), the lesson, the word, the first week -->
+  <div class="view" id="v-read">
   <div class="todaycard" id="today">
   <div class="card journey" id="journey" hidden></div>
   <div class="card morning" id="morning" hidden>
@@ -717,7 +711,6 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
       <div class="amrow"><input type="text" id="amIn" maxlength="80" placeholder="Жишээ нь: тайлангаа дуусгах" enterkeyhint="done" autocomplete="off"><button class="btn primary" id="amSave">Хадгалах</button></div></div>
     <div id="amShow" hidden><div class="amf" role="checkbox" tabindex="0" id="amFocus"><span class="box"></span><span id="amText"></span></div></div>
     <button class="btn" id="amWake" hidden>☀️ Одоо бослоо</button>
-    <button class="minbtn" id="amLesson">⏱ Өдрийн сургамжийг унших</button>
   </div>
   <section id="reviewSec" hidden>
     <div class="sh"><h2>🌙 Оройн 1 минут</h2><div class="count" id="revWhen"></div></div>
@@ -731,11 +724,7 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
       </div>
     </div>
   </section>
-  <section id="wkDaySec" hidden>
-    <div class="sh"><h2>Энэ долоо хоног</h2><div class="count">Ням гараг</div></div>
-    <div class="card wk" id="wkDay"></div>
-  </section>
-  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div><div class="moonfact" id="moonFact" hidden></div>
+  <div class="lesson" id="lesson" hidden><div class="lk" id="lessonK"></div><div class="lt" id="lessonT"></div>
     <div class="word" id="word" hidden>
       <div class="wk" id="wordK"></div>
       <button class="wbody" id="wordBtn" aria-expanded="false"><span class="ww" id="wordW"></span> <span class="wp" id="wordP"></span></button>
@@ -746,18 +735,28 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
     </div>
     <button class="minbtn" id="minBtn" aria-expanded="false" aria-controls="minute" hidden>⏱ 1 минутын сургамж</button><div class="minute" id="minute" hidden></div>
     <div class="quote">Элс зогсохгүй. Харин чи түүнийг юунд зарцуулахаа сонгоно.</div></div>
-    <button class="linkbtn todayx" id="todayX" hidden>× Маргааш хүртэл нуух</button>
   </div>
-
-
-
-
-
-
   </div>
 
   <!-- STOPWATCH -->
   <div class="view" id="v-sw">
+    <!-- BUD-107: everything about time is here: the clock, now / next, the day map, shifts; then timers -->
+    <div class="clock" id="clock" role="timer" aria-label="Одоогийн цаг">--:--:--</div>
+  <div class="now">
+    <div class="pill"><div class="k">Одоо</div><div class="v" id="nowBlock">—</div><div class="s" id="nowSub"></div><div class="bprog" hidden><i id="nowProg"></i></div></div>
+    <div class="pill"><div class="k">Дараа нь</div><div class="v" id="nextBlock">—</div><div class="s" id="nextSub"></div></div>
+  </div>
+  <div class="shiftinfo" id="shiftInfo" hidden></div>
+  <div class="daymap" id="dayMap">
+  <div class="bar" id="bar"></div>
+  <div class="ticks" id="ticks"></div>
+  <div class="legend">
+    <span><i style="background:var(--sleep)"></i>Унтах</span>
+    <span><i style="background:var(--work)"></i>Ажил</span>
+    <span><i style="background:var(--free)"></i>Чөлөөт</span>
+    <span id="lgRem" hidden><i class="lgdot"></i>Сануулга</span>
+  </div>
+  </div>
     <div class="sw">
       <div class="ring">
         <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#2a2219" stroke-width="6"/>
@@ -873,6 +872,7 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h3 id="sheetTitle" tabindex="-1">Тохиргоо</h3>
     <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
+    <div class="sub">Цаг</div>
     <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel"><option value="auto">Утасны тохиргоогоор</option><option value="24">24 цаг</option><option value="12">12 цаг (AM/PM)</option></select></div>
     <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
     <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel"><option value="auto">Бүс нутгаар</option><option value="1">Даваа</option><option value="0">Ням</option></select></div>
@@ -898,29 +898,27 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>☀️🌙 Өглөө, оройн сануулга <small class="hint">Сэрэх цагт ба унтахаас 1 цагийн өмнө</small></span><input type="checkbox" id="ritualOn" checked><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🛰 ISS дээгүүр нисэхэд мэдэгдэх <small class="hint" id="issHint"></small></span><input type="checkbox" id="issOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🔊 Дуу</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="sub">Нэмэлт</div>
     <div class="note">Анхнаасаа унтраалттай. Хэрэгтэйгээ асаагаарай.</div>
-    <label class="switch"><span>⏱ Секундомер <small class="hint">Дээд талд товч гарна</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>⏱ Секундомер <small class="hint">⏱ дотор</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🥣 Хоол ба фитнес <small class="hint">Дээд талд товч гарна</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🕐 «Одоо», «Дараа нь» <small class="hint">Элсэн цагийн доор; элсэн цагийг дарвал өдрийн зураглал</small></span><input type="checkbox" id="x_now"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🕐 Цаг, «Одоо», «Дараа нь», өдрийн зураглал <small class="hint">⏱ дотор</small></span><input type="checkbox" id="x_now"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🌱 Эхний 7 хоногийн зөвлөгөө</span><input type="checkbox" id="x_journey"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>☀️ Өглөө, оройн 1 минут <small class="hint">Өдөр таб дээрх карт</small></span><input type="checkbox" id="x_ritual"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🧘 Тайван горим <small class="hint">Оройн картаас санал болгоно</small></span><input type="checkbox" id="x_calm"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>📖 Өдрийн сургамж</span><input type="checkbox" id="x_lesson"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🌌 Сургамжид сансрын зураг <small class="hint">NASA-гийн нээлттэй зураг, өдөрт нэг</small></span><input type="checkbox" id="spaceOn"><i aria-hidden="true"></i></label>
-    <div class="row"><label for="wordSel">🗣 Ямар хэл сурах вэ? <small class="hint">Элсэн цагийн доор цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
-    <label class="switch"><span>📅 Долоо хоногийн тойм <small class="hint">Ням гарагт</small></span><input type="checkbox" id="x_week"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>☀️ Өглөө, оройн 1 минут <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_ritual"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🧘 Тайван горим <small class="hint">📖 оройн картаас</small></span><input type="checkbox" id="x_calm"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>📖 Өдрийн сургамж <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_lesson"><i aria-hidden="true"></i></label>
+    <div class="row"><label for="wordSel">🗣 Ямар хэл сурах вэ? <small class="hint">📖 дотор, цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
+    <label class="switch"><span>🎤 Дуугаар тушаах <small class="hint">Дээд талд 🎤: тэмдэглэх, таймер, сануулга</small></span><input type="checkbox" id="x_voice"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📤 Хуваалцах карт</span><input type="checkbox" id="x_share"><i aria-hidden="true"></i></label>
     <div class="row"><label for="waterGoalIn">💧 Өдөрт уух ус <small class="hint">0 бол нуух</small></label><div class="pair"><input type="number" id="waterGoalIn" min="0" max="20" inputmode="numeric" style="width:70px">аяга</div></div>
     <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
-    <div class="sub">Өгөгдөл</div>
+    <div class="sub">Нөөц</div>
     <div class="note" id="backupNote"></div>
     <button class="btn" id="exportBtn">💾 Нөөц хуулбар хадгалах</button>
     <button class="btn" id="importBtn">📂 Нөөцөөс сэргээх</button>
@@ -1030,11 +1028,19 @@ const LANGS=["mn","en","cs"];
 if(!LANGS.includes(cfg.lang)) cfg.lang=FIRST_RUN?(()=>{const l=(navigator.language||"").slice(0,2).toLowerCase(); return LANGS.includes(l)?l:"en"})():"mn";
 cfg.onboarded=!FIRST_RUN;
 // BUD-107: extras. A new person starts with every one of them off; anyone with data keeps what they had (all on).
-const XTRA=["sw","food","now","journey","ritual","calm","lesson","week","share"];
+const XTRA=["sw","food","now","journey","ritual","calm","lesson","share","voice"];
 if(FIRST_RUN&&!isObjT(cfg.x)){ cfg.x=Object.fromEntries(XTRA.map(k=>[k,false]));
   Object.assign(cfg,{emoji:false,space:false,waterGoal:0,rituals:false}) }
+// voice (BUD-107) came after the others: whoever has any extra on keeps the 🎤 they had
+if(isObjT(cfg.x)&&!("voice" in cfg.x)) cfg.x.voice=Object.values(cfg.x).some(v=>v!==false);
 const X=k=>!(isObjT(cfg.x)&&cfg.x[k]===false);
-function applyX(){ XTRA.forEach(k=>document.documentElement.classList.toggle("no-"+k,!X(k))) }
+// a header button shows only when there is something behind it
+const VIEW_OK={"v-sw":()=>X("sw")||X("now"),"v-food":()=>X("food"),"v-read":()=>X("ritual")||X("lesson")||X("calm")||X("journey")||!!cfg.wordLang};
+const viewOK=v=>!VIEW_OK[v]||VIEW_OK[v]();
+function applyX(){ XTRA.forEach(k=>document.documentElement.classList.toggle("no-"+k,!X(k)));
+  document.querySelectorAll("header .vbtn").forEach(b=>b.classList.toggle("xoff",!viewOK(b.dataset.v))); document.getElementById("micBtn").classList.toggle("xoff",!X("voice"));
+  // an old user with every extra on has six buttons: make them a little smaller so the title still fits
+  document.querySelector("header").classList.toggle("many",document.querySelectorAll("header .hbtns>button:not(.xoff)").length>4) }
 applyX();
 /* ---------- translation ----------
    Mongolian text is the key; i18n.js gives [English, Čeština] for it. Missing → the Mongolian stays,
@@ -1617,7 +1623,6 @@ function renderMoon(){
   const m=moonToday(new Date());
   b.innerHTML=moonSVG(m,m.place.lat<0,22);
   b.setAttribute("aria-label",`${T(m.name)} · ${PCT(Math.round(m.frac*100))}`);
-  renderMoonFact(m);
 }
 // days from today to a date, by calendar day
 const daysTo=d=>daysBetween(keyOfDate(new Date()),keyOfDate(d));
@@ -1628,16 +1633,12 @@ function moonInfo(){
   if(m.full) lines.push("🌕 "+when(m.full,"Тэргэл сар {n} хоногийн дараа","Өнөөдөр тэргэл сар","Маргааш тэргэл сар"));
   if(m.nw) lines.push("🌑 "+when(m.nw,"Шинэ сар {n} хоногийн дараа","Өнөөдөр шинэ сар","Маргааш шинэ сар"));
   lines.push(`↑ ${T("Сар мандах")} ${hm(m.rise)} · ↓ ${T("шингэх")} ${hm(m.set)}`);
-  toast(lines.join("\n"),null,null,7000);
+  const f=m.full&&daysTo(m.full)===0?"full":m.nw&&daysTo(m.nw)===0?"new":""; if(f) lines.push(T(MOON_FACTS[f]));
+  toast(lines.join("\n"),null,null,f?12000:7000);
 }
-// on the day of a full or new moon, a short fact goes under the day's lesson
+// on the day of a full or new moon, 🌙 tells a short fact
 const MOON_FACTS={full:"🌕 Өнөөдөр тэргэл сар. Тэргэл сарын үеэр хүмүүс дунджаар 20 минут бага унтаж байсан гэсэн судалгаа бий (Cajochen, 2013). Өнөө орой унтахдаа өрөөгөө харанхуй болгоорой.",
   new:"🌑 Өнөөдөр шинэ сар: шөнийн тэнгэр хамгийн харанхуй, од харахад хамгийн тохиромжтой. Сар 29.5 хоног тутам шинээр эхэлдэг шиг дадал ч хэзээ ч шинээр эхэлж болно."};
-function renderMoonFact(m){
-  const e=$("moonFact"); if(!e) return;
-  const k=m.full&&daysTo(m.full)===0?"full":m.nw&&daysTo(m.nw)===0?"new":"";
-  e.hidden=!k; if(k) e.textContent=T(MOON_FACTS[k]);
-}
 $("moonBtn").onclick=moonInfo;
 $("sunLine").onclick=()=>toast($("sunLine").textContent,null,null,7000);
 $("sunLine").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault(); $("sunLine").click()}};
@@ -1818,7 +1819,6 @@ function renderTasks(){
     tx.setAttribute("aria-expanded",String(isOpen)); tx.setAttribute("aria-label",T("Дэлгэрэнгүй: {name}",{name:HN(t)}));
     tx.onkeydown=e=>{if(e.target===tx&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggleRow(el)}};
     el.querySelector(".t").textContent=HN(t);
-    { const n=streakOf(t,k), fl=el.querySelector(".fl"); if(n>0){ fl.textContent="🔥 "+n; fl.title=T("{n} өдөр тасралтгүй",{n}) } }
     const st=habitLine(t,k), stEl=el.querySelector(".st"); stEl.textContent=st;
     { const picked=!done[t.id]&&restPicked(t,k), used=monthRests(t,k).length;
       if(picked||(!done[t.id]&&isDue(t,k)&&used<REST_MONTH&&streakOf(t,k)>0)){      // only when there is a streak to keep
@@ -1871,8 +1871,6 @@ function renderTasks(){
   });
   waterRow=!!box.querySelector(".task.wlink"); placeWater();
   const c=ids.filter(id=>done[id]).length, tot=ids.length;
-  $("cnt").textContent=c; $("tot").textContent=tot;
-  $("prog").style.width=(tot?c/tot*100:0)+"%";
   $("alldone").classList.toggle("on", tot>0 && c===tot);
   // Number of things left today on the installed app icon (where supported)
   try{if(navigator.setAppBadge){const left=tot-c; (left>0?navigator.setAppBadge(left):navigator.clearAppBadge()).catch(()=>{})}}catch(e){}
@@ -2051,7 +2049,6 @@ function renderMorning(){
   $("morning").hidden=!show; if(!show) return;
   $("amAsk").hidden=!!f; $("amShow").hidden=!f;
   if(f){$("amText").textContent="🎯 "+f.t; $("amFocus").setAttribute("aria-checked",String(f.d))}
-  $("amLesson").hidden=!I18.minute.length;
 }
 $("amSave").onclick=()=>{const t=$("amIn").value.trim().slice(0,80); if(!t){$("amIn").focus(); return}
   focus[dayKey(new Date())]={t,d:false}; store.set("elsen_focus",focus); buzz(12); renderMorning()};
@@ -2059,7 +2056,6 @@ $("amIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); $("amSave").clic
 $("amFocus").onclick=()=>{const f=focus[dayKey(new Date())]; if(!f) return; f.d=!f.d; store.set("elsen_focus",focus); if(f.d) buzz(15); renderMorning()};
 $("amFocus").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("amFocus").click()}};
 $("amWake").onclick=()=>$("slNow").click();
-$("amLesson").onclick=()=>{minuteOpen=true; todayLesson=true; renderMinute(); arrangeToday(); $("lesson").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})};
 
 /* ---------- calm mode before sleep (BUD-95) ----------
    From 30 minutes before bedtime (today's schedule: shifts included) the Day tab offers 10 calm minutes:
@@ -2400,14 +2396,12 @@ const PATH=66;
 const pathDay=(t,k)=>daysBetween(startOf(t),k)+1;
 // The line under a habit's name: streak, and how often it is due.
 function habitLine(t,k){
-  const s=streakOf(t,k), wk=(t.freq||{}).t==="week", p=[];
+  const wk=(t.freq||{}).t==="week", p=[];
   if(t.after) p.push("🔗 "+T("{x} дараа",{x:t.after}));
   if(t.where) p.push("📍 "+t.where);
-  if(s>0) p.push("🔥 "+(doneOn(t,k)?T(wk?"{n} {ord} удаа":"{n} {ord} өдөр",{n:s,ord:ordSuf(s)}):T(wk?"{n} удаа дараалан":"{n} өдөр тасралтгүй",{n:s})));
   if(!doneOn(t,k)&&restPicked(t,k)) p.push(T("☾ Амрах өдөр"));
   if(isMini(t.id,k)) p.push("⚡ "+miniText(t));
-  if(t.dose){const v=doseNow(t,k); p.push(v===t.dose.to?`🎯 ${fmtQ(v)} ${U(t.dose.unit,v)}`:`📈 ${fmtQ(v)} → ${fmtQ(t.dose.to)} ${U(t.dose.unit,t.dose.to)}`)}
-  if(wk) p.push(T("7 хоногт {a}/{b}",{a:weekDone(t,k),b:t.freq.n}));
+  if(wk) p.push(freqText(t.freq));
   else if((t.freq||{}).t==="days") p.push(fixedDue(t,k)?freqText(t.freq):T("Өнөөдөр биш")+" · "+freqText(t.freq));
   return p.join(" · ");
 }
@@ -2571,7 +2565,7 @@ function tick(){
   setClock(n);
   const remSec=Math.max(0,Math.round((end-n)/1000));
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
-  $("left").innerHTML=T("Өдөр дуусахад <b>{t}</b> үлдлээ · {p}% урссан",{t:`${pad(rh)}:${pad(rm)}:${pad(rs)}`,p:Math.round(elapsed*100)});
+  { const left=T("Өнөөдөр {h} ц {m} мин үлдлээ",{h:rh,m:rm}); if(tick.left!==left){ tick.left=left; $("left").textContent=left } }
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
   { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon(); issCheck(); if(cfg.iss&&!(mm%360)) issUpdate()}} }   // morning / evening minute appear on time
 
@@ -2604,7 +2598,7 @@ let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow(); $("issOn").checked=cfg.iss; renderIss(); $("spaceOn").checked=cfg.space;
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow(); renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
@@ -2809,16 +2803,13 @@ $("save").onclick=()=>{
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
-  cfg.space=$("spaceOn").checked;
-  {const on=$("issOn").checked, was=cfg.iss; cfg.iss=on; if(on&&!was) setTimeout(issUpdate,0); if(!on) issPasses=[]}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   cfg.x=Object.fromEntries(XTRA.map(k=>[k,$("x_"+k).checked])); applyX();
-  if(!X("now")) dayMap(false);
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
   closeSettings(); drawBar(); renderTasks(); renderWeek(); tick(); sandSoundSync(); renderFoodShift(); renderPlan(); syncWaterTask();
-  renderCalmOffer(); renderIss(); arrangeToday(); if(viewNow==="v-sw"&&!X("sw")||viewNow==="v-food"&&!X("food")) goView("v-day");
+  renderCalmOffer(); renderIss(); arrangeToday(); if(!viewOK(viewNow)) goView("v-day");
   toast(T("Хадгаллаа ✓"));
 };
 
@@ -2880,7 +2871,7 @@ function goView(v){
 }
 let viewNow="";
 function showView(v){
-  if(!$(v)||v==="v-sw"&&!X("sw")||v==="v-food"&&!X("food")) v="v-day";
+  if(!$(v)||!viewOK(v)) v="v-day";
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));
   // a soft arrival (BUD-90): fade and rise 8 px in 180 ms, transform and opacity only; not at start, not in lite mode
   if(viewNow&&viewNow!==v&&!REDUCED&&!LITE.on&&$(v).animate) $(v).animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.7,.3,1)"});
@@ -3122,7 +3113,7 @@ function reminderLabel(t,done,el){
 }
 function checkReminders(){
   const ns=nowSince(); if(ns===lastRemCheck) return; lastRemCheck=ns;
-  $("remHint").hidden=!!window.NATIVE||!cfg.tasks.some(t=>t.rem||t.remOnce);   // the iOS app sends them while closed
+
   const k=dayKey(new Date()), done=hist[k]||{};
   dropOldOnce();
   if(!notified[k]) notified={[k]:{}};                 // keep only today's record
@@ -3359,8 +3350,7 @@ $("wkNext").onclick=()=>{wkMon=addDays(wkMon,7); renderWeekStat()};
 // and once in the evening as a notification.
 function renderWeekDay(){
   const k=dayKey(new Date()), sun=dayDate(k).getDay()===(WEEK0()+6)%7;
-  $("wkDaySec").hidden=!sun; if(!sun) return;
-  renderWeekReport($("wkDay"),mondayOf(k));
+  if(!sun) return;
   const {end}=dayBounds(new Date()), mon=mondayOf(k);
   if(end-Date.now()<=4*3600000&&store.get("elsen_week_sent","")!==mon){
     store.set("elsen_week_sent",mon);
@@ -3840,7 +3830,6 @@ function renderMinute(){
   const r=$("minRead"); r.textContent=read?T("✓ Миний санд хадгалсан"):T("✓ Уншлаа"); r.disabled=read;
   r.onclick=()=>{minute.read[m.id]=k; store.set("elsen_minute",minute); buzz(12); renderMinute()};
   $("minMine").textContent=T("📖 Миний сан ({n})",{n}); $("minMine").onclick=()=>openLib();
-  spaceBehind(box,k);
 }
 /* ---------- the day's space picture (BUD-99) ----------
    NASA's own pictures (public domain), picked once a month by scripts/space-images.mjs into space/list.json on GitHub
@@ -3857,16 +3846,6 @@ async function spaceToday(k){
   }
   const it=spaceList&&spaceList.items; if(!it||!it.length) return null;
   return it[((daysBetween("2026-01-01",k)%it.length)+it.length)%it.length];
-}
-async function spaceBehind(box,k){
-  box.classList.remove("space"); box.style.removeProperty("--space");
-  if(!cfg.space) return;
-  const p=await spaceToday(k); if(!p||!minuteOpen||!box.isConnected) return;
-  const src=SPACE_BASE+p.file, img=new Image();
-  img.onload=()=>{ if(!minuteOpen) return; box.style.setProperty("--space",`url("${src}")`); box.classList.add("space");
-    let a=box.querySelector(".mcred"); if(!a){a=document.createElement("a"); a.className="mcred"; a.target="_blank"; a.rel="noopener"; box.appendChild(a)}
-    a.href=p.url&&/^https:\/\/images\.nasa\.gov\//.test(p.url)?p.url:"https://images.nasa.gov/"; a.textContent=`📷 ${p.title} · ${p.credit||"NASA"}` };
-  img.src=src;                                   // no internet: onerror, the plain card stays
 }
 $("minBtn").onclick=()=>{minuteOpen=!minuteOpen; renderMinute()};
 // BUD-107: 🌌 under the hourglass opens the day's picture (asked for only now, from the app's own site)
@@ -4342,37 +4321,22 @@ function voiceStop(){
 }
 $("voiceX").onclick=()=>voiceUI(false);
 $("voiceF").onsubmit=e=>{e.preventDefault(); const v=$("voiceIn").value.trim(); if(!v) return; $("voiceT").textContent="“"+v+"”"; runVoice(v); $("voiceIn").value=""};
-function micSync(){ $("micBtn").hidden=!$("v-day").classList.contains("on"); if($("micBtn").hidden) voiceUI(false) }
+function micSync(){ $("micBtn").hidden=!$("v-day").classList.contains("on")||!X("voice"); if($("micBtn").hidden) voiceUI(false) }
 micSync();
 
 /* ---------- one card of the day (BUD-101) ----------
    Each card still decides by itself whether it applies (its own render sets .hidden); of those, only the first one
    not closed today shows. Closing lasts until tomorrow, also after the app is closed: one new key,
    elsen_today_closed {k:day, ids} (no other key changes; an older session's sessionStorage value still counts). */
-const TODAY_CARDS=["journey","morning","reviewSec","wkDaySec","lesson"];
-let todayLesson=false;      // "read today's lesson" from the morning card: the lesson takes the place for now
-function todayClosed(){ const k=dayKey(new Date()), ids=new Set();
-  for(const st of [()=>localStorage.getItem("elsen_today_closed"),()=>sessionStorage.getItem("today_closed")])
-    try{const v=JSON.parse(st()||"null"); if(v&&v.k===k&&Array.isArray(v.ids)) v.ids.forEach(i=>ids.add(i))}catch(e){}
-  return [...ids]; }
+const TODAY_CARDS=["journey","morning","reviewSec","lesson"];
 function arrangeToday(){
-  const XCARD={journey:"journey",morning:"ritual",reviewSec:"ritual",wkDaySec:"week",lesson:"lesson"};
+  const XCARD={journey:"journey",morning:"ritual",reviewSec:"ritual",lesson:"lesson"};
   // a card whose extra is off never shows (the lesson card still carries the word of the hour)
-  const closed=todayClosed(), want=TODAY_CARDS.filter(id=>!$(id).hidden&&(X(XCARD[id])||id==="lesson"&&!!cfg.wordLang));
-  const pick=todayLesson&&want.includes("lesson")?"lesson":want.find(id=>!closed.includes(id))||null;
-  TODAY_CARDS.forEach(id=>$(id).classList.toggle("tc-off",id!==pick));
-  const x=$("todayX"); if(x.hidden!==!pick) x.hidden=!pick;      // only on a change: the observer below watches hidden
-  x.dataset.id=pick||"";
+  TODAY_CARDS.forEach(id=>$(id).classList.toggle("tc-off",!(X(XCARD[id])||id==="lesson"&&!!cfg.wordLang)));
 }
-$("todayX").onclick=()=>{ const id=$("todayX").dataset.id; if(!id) return;
-  const ids=[...todayClosed(),id]; try{localStorage.setItem("elsen_today_closed",JSON.stringify({k:dayKey(new Date()),ids}))}catch(e){}
-  if(id==="lesson") todayLesson=false; arrangeToday() };
 new MutationObserver(arrangeToday).observe($("today"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
 arrangeToday();
-// BUD-101: the 24-hour bar and its legend open from the hourglass; the food tab's quick-add chips start folded
-function dayMap(on){ $("dayMap").hidden=!on; $("hg").setAttribute("aria-expanded",String(on)) }
-$("hg").addEventListener("click",()=>{ if(X("now")) dayMap($("dayMap").hidden) });
-$("hg").addEventListener("keydown",e=>{if(X("now")&&(e.key==="Enter"||e.key===" ")){e.preventDefault(); dayMap($("dayMap").hidden)}});
+// the food tab's quick-add chips start folded
 $("quickBtn").onclick=()=>{const on=$("quick").hidden; $("quick").hidden=!on; $("quickBtn").setAttribute("aria-expanded",String(on))};
 function glowGlass(){
   const g=document.querySelector(".hero .glass"); if(!g||REDUCED) return;

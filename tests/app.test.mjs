@@ -51,8 +51,9 @@ async function open(t, seed, opts = {}) {
 const go = async (page, v) => { if (v !== 'v-day') return page.click(`header .vbtn[data-v="${v}"]`); if (await page.isVisible('#backDay')) await page.click('#backDay'); };
 // One card of the day shows at a time (BUD-101): close the ones before it, as a person would, until this one shows.
 async function showCard(page, id) {
-  for (let i = 0; i < 5 && !(await page.isVisible('#' + id)); i++) await page.click('#todayX');
-  assert.ok(await page.isVisible('#' + id), `card of the day: ${id}`);
+  // BUD-107: the cards of the day live in 📖
+  if (!(await page.isVisible('#v-read'))) await page.click('header .vbtn[data-v="v-read"]');
+  assert.ok(await page.isVisible('#' + id), `card in 📖: ${id}`);
 }
 const keyAgo = days => { const d = new Date(); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -92,29 +93,38 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.deepEqual(off, [], 'every extra off');
   assert.deepEqual(await page.evaluate(() => [cfg.emoji, cfg.space, cfg.waterGoal, cfg.rituals, cfg.sun.mode]), [false, false, 0, false, 'tz']);
   // the Day screen: the hourglass, the habits and one "+"
-  for (const sel of ['.now', '#waterSec', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]']) assert.ok(await page.isHidden(sel), sel);
+  for (const sel of ['.now', '#clock', '#waterSec', '#micBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await page.isHidden(sel), sel);
+  // one line under the hourglass (BUD-107), no count or progress bar over the habits
+  assert.match(await page.textContent('#left'), /^\d+ h \d+ min left today$/);   // a new phone in English
+  assert.equal(await page.locator('#cnt, #prog, #tasks .st:not(:empty)').count(), 0);
   // the sky is for everyone (moon, sun from the time zone, the ISS, the day's space picture), no location asked
   for (const sel of ['#hg', '#moonBtn', '#sunLine', '#issBtn', '#spaceBtn', '#tasks .task', '#libPlus', 'header .vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
   assert.equal(await page.evaluate(() => cfg.sun.mode), 'tz');
   assert.deepEqual(await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null)), [], 'no card of the day');
-  await page.click('#hg'); assert.ok(await page.isHidden('#dayMap'), 'no day map without Now / Next');
   await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn'), '"+" opens one text field'); assert.ok(await page.isHidden('#lib'));
   await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#addF'));
   // Settings → Extras: everything is there, unticked; ticking two brings them back, and they stay after a reload
   await page.click('#openSet');
   for (const k of await page.evaluate(() => XTRA)) assert.equal(await page.isChecked('#x_' + k), false, k);
   await page.click('label:has(#x_now)'); await page.click('label:has(#x_sw)'); await page.click('#save');
-  assert.ok(await page.isVisible('.now')); assert.ok(await page.isVisible('header .vbtn[data-v="v-sw"]'));
+  assert.ok(await page.isHidden('.now'), 'time things are not on the Day screen');
+  await page.click('header .vbtn[data-v="v-sw"]');
+  for (const sel of ['#clock', '.now', '#dayMap', '#swGo']) assert.ok(await page.isVisible(sel), sel);   // ⏱: everything about time
   await page.reload();
-  assert.ok(await page.isVisible('.now')); assert.ok(await page.isHidden('#waterSec'));
-  // turning the stopwatch off while it is open goes back to the day
-  await page.click('header .vbtn[data-v="v-sw"]'); await page.click('#openSet'); await page.click('label:has(#x_sw)'); await page.click('#save');
+  assert.ok(await page.isVisible('.now'));
+  // ⏱ stays while "Now" is on; with both off, it goes back to the day
+  await page.click('#openSet'); await page.click('label:has(#x_sw)'); await page.click('#save');
+  assert.ok(await page.isVisible('#v-sw'));
+  await page.click('#openSet'); await page.click('label:has(#x_now)'); await page.click('#save');
   assert.ok(await page.isVisible('#v-day'));
 
   // a person with data: nothing they had disappears
   const { page: old } = await open(t, null, { time: new Date(2026, 11, 8, 12, 0) });
   assert.equal(await old.evaluate(() => XTRA.every(k => X(k))), true);
-  for (const sel of ['.now', '#moonBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]']) assert.ok(await old.isVisible(sel), sel);
+  for (const sel of ['#moonBtn', '#micBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
+  await old.click('header .vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
+  await old.click('header .vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
+  await old.click('#backDay');
   await old.click('#openSet'); assert.ok(await old.isChecked('#x_lesson'));
 });
 
@@ -145,7 +155,7 @@ test('corrupted or hand-edited data does not break the app', async t => {
 test('ticking a task updates count, week and storage; keyboard works', async t => {
   const { page } = await open(t);
   await page.click('.task[data-id="t6"] .box');                // only ☐ ticks; t2 is the water task: ☐ there adds a cup
-  assert.equal(await page.textContent('#cnt'), '1');
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).c)), '1');
   assert.equal(await page.$eval('.day.today .dot', e => e.textContent), '1');
   await page.focus('.task[data-id="t3"] .box'); await page.keyboard.press('Space');
   assert.equal(await page.getAttribute('.task[data-id="t3"] .box', 'aria-checked'), 'true');
@@ -464,6 +474,7 @@ test('evening review: from an hour before bed (23:00 → 22:00), one tap, the li
 test('morning minute: from waking for 4 hours, "the one important thing" stays for the day and can be ticked; follows shifts', async t => {
   const cfg = { dayStart: '00:00', v: 2, onboarded: true, sleepS: '23:00', sleepE: '07:00', tasks: [] };
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))}}`, { time: new Date(2026, 10, 18, 6, 30) });
+  await go(page, 'v-read');                                                      // BUD-107: the morning card is in 📖
   assert.ok(await page.isHidden('#morning'));                                    // before waking
   await page.clock.setFixedTime(new Date(2026, 10, 18, 7, 5)); await page.evaluate(() => tick());
   assert.ok(await page.isVisible('#morning'));
@@ -486,6 +497,7 @@ test('first week: one small new thing a day, day 3 warns about days 3–4; the 7
   const hist = { '2026-11-16': { a: '08:00' }, '2026-11-17': { a: '08:00' } };     // first used on the 16th → the 18th is day 3
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
+  await go(page, 'v-read');                                                      // BUD-107: in 📖
   assert.ok(await page.isVisible('#journey'));
   assert.equal(await page.textContent('#journey .jk'), 'Эхний 7 хоног · 3/7');
   assert.match(await page.textContent('#journey'), /урам хугарч магадгүй/);
@@ -494,7 +506,7 @@ test('first week: one small new thing a day, day 3 warns about days 3–4; the 7
   // the pledge is still offered; take it
   await page.locator('#journey .btn', { hasText: 'Би амлаж байна' }).click();
   assert.equal(await page.evaluate(() => journey.pledge.start), '2026-11-18');
-  await page.locator('#tasks .task').first().locator('.box').click();                    // today done
+  await go(page, 'v-day'); await page.locator('#tasks .task').first().locator('.box').click(); await go(page, 'v-read');   // today done
   assert.match(await page.textContent('#journey h3'), /1\/7/);
   // six more kept days → kept, badge
   await page.evaluate(() => { for (let i = 1; i <= 6; i++) (hist[addDays('2026-11-18', i)] = { a: '08:00' }); store.set('elsen_hist', hist); });
@@ -585,7 +597,7 @@ test('sleep log: times give the duration, 7-day average, stats', async t => {
   assert.match(await page.textContent('#moreTiles'), /Нойр · дундаж/);
 });
 
-test('weekly report: Sunday card on the Day tab, best day, weak task, totals; also in Stats', async t => {
+test('weekly report (BUD-107: in 📊 only): best day, weak task, totals', async t => {
   // a fixed Sunday evening; data for the Monday..Sunday before it
   const sun = new Date(2026, 10, 15, 21, 0, 0);
   const { page } = await open(t, null, { time: sun });
@@ -597,16 +609,15 @@ test('weekly report: Sunday card on the Day tab, best day, weak task, totals; al
     water['2026-11-09'] = 6; water['2026-11-10'] = 8;
     renderTasks();
   });
-  await showCard(page, 'wkDaySec');
-  const txt = await page.textContent('#wkDay');
+  assert.equal(await page.locator('#wkDay, #wkDaySec').count(), 0, 'no week card on the Day screen');
+  await page.click('header .vbtn[data-v="v-stat"]');
+  const txt = await page.textContent('#wkStat');
   assert.match(txt, /93%/);                                   // 39 of 42
   assert.match(txt, /5 өдөр бүгдийг биелүүлсэн/);
   assert.match(txt, /Анхаарах дадал: Ном унших 30 минут 5\/7 өдөр/);
   assert.match(txt, /Алхах 30 минут: 10\.5 км/);
   assert.match(txt, /Ус дунджаар 7 аяга/);
-  assert.equal(await page.locator('#wkDay .wbars i.full').count(), 5);
-  await page.click('header .vbtn[data-v="v-stat"]');
-  assert.match(await page.textContent('#wkStat'), /93%/);
+  assert.equal(await page.locator('#wkStat .wbars i.full').count(), 5);
   assert.ok(await page.isDisabled('#wkNext'));
 });
 
@@ -711,10 +722,11 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
     { time: new Date(2026, 10, 18, 12, 0) });
   // the habit's line without its rest button
   const line = i => page.locator('#tasks .task').nth(i).locator('.st').evaluate(e => [...e.childNodes].filter(n => n.nodeName !== 'BUTTON').map(n => n.textContent).join('').replace(/ · $/, ''));
-  assert.equal(await line(0), '🔥 17 өдөр тасралтгүй');                 // today not done yet: doesn't break it
-  assert.match(await line(1), /^🔥 4 өдөр тасралтгүй · Да·Лх·Ба$/);      // Tue/Thu/Sat/Sun are not run days
-  assert.equal(await line(2), '🔥 5 удаа дараалан · 7 хоногт 1/2');    // weeks of 2+ in a row, this week still open
-  assert.equal(await line(3), '🔥 1 өдөр тасралтгүй');                   // Monday (a due day) missed: only Tuesday counts
+  const fire = i => page.evaluate(i => streakOf(cfg.tasks[i], dayKey(new Date())), i);   // BUD-107: the streak is in 📊, not on the row
+  assert.equal(await fire(0), 17); assert.equal(await line(0), '');              // today not done yet: doesn't break it
+  assert.equal(await fire(1), 4); assert.equal(await line(1), 'Да·Лх·Ба');       // Tue/Thu/Sat/Sun are not run days
+  assert.equal(await fire(2), 5); assert.equal(await line(2), await page.evaluate(() => freqText(cfg.tasks[2].freq)));   // weeks of 2+ in a row
+  assert.equal(await fire(3), 1);                                               // Monday (a due day) missed: only Tuesday counts
   // 66-day path: started 1 Oct → 18 Nov is day 49
   const pw = page.locator('#tasks .task').nth(0).locator('.pw');
   assert.equal(await pw.locator('span').textContent(), '49/66');
@@ -722,18 +734,18 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
   assert.equal(Math.round(parseFloat(await pw.locator('i').evaluate(e => e.style.width))), 74);
     // tick reading: it becomes "18 дахь өдөр"
   await page.locator('#tasks .task').nth(0).locator('.box').click();
-  assert.equal(await line(0), '🔥 18 дахь өдөр');
+  assert.equal(await fire(0), 18);
   // the day's score: fixed habits due today; "2 a week" counts only on a day it's done
-  assert.equal(await page.textContent('#tot'), '3');
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '3');
   assert.deepEqual(await page.evaluate(() => snap[dayKey(new Date())]), ['r', 'g', 'j']);
   // Thursday: running is not due — shown dimmed, not in the count, still tickable as an extra
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
   const run = page.locator('#tasks .task').nth(1);
   assert.match(await run.getAttribute('class'), /\boff\b/);
   assert.match(await line(1), /Өнөөдөр биш · Да·Лх·Ба/);
-  assert.equal(await page.textContent('#tot'), '2');
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '2');
   await run.locator('.box').click();
-  assert.equal(await page.textContent('#tot'), '3');                  // done on an extra day → counts that day
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '3');                  // done on an extra day → counts that day
   // Settings: frequency editor saves weekdays and "N a week"
   await page.click('#openSet');
   const box = page.locator('.editbox').nth(0);
@@ -768,25 +780,26 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
-  assert.match(await row(0).locator('.st').textContent(), /^🔥 15 өдөр тасралтгүй$/);    // 2 missed days covered: no button left
+  const fire = i => page.evaluate(i => streakOf(cfg.tasks[i], dayKey(new Date())), i);   // BUD-107: the streak is in 📊, not on the row
+  assert.equal(await fire(0), 15); assert.equal(await row(0).locator('.st').textContent(), '');    // 2 missed days covered: no button left
   assert.equal(await row(0).locator('.rbtn').count(), 0);
   assert.match(await page.textContent('#streak'), /\b15\b/);                       // whole-day streak survives too (rest days don't add)
   // journal has both rests left: rest today → out of today's count, streak kept, can be undone
   assert.equal(await row(1).locator('.rbtn').textContent(), '☾ Амрах 2/2');
-  assert.equal(await page.textContent('#tot'), '2');
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '2');
   await row(1).locator('.tx').click();
   await row(1).locator('.rbtn').click();
   assert.match(await row(1).getAttribute('class'), /\brest\b/);
-  assert.match(await row(1).locator('.st').textContent(), /🔥 17 өдөр тасралтгүй · ☾ Амрах өдөр/);
-  assert.equal(await page.textContent('#tot'), '1');
+  assert.match(await row(1).locator('.st').textContent(), /^☾ Амрах өдөр/); assert.equal(await fire(1), 17);
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '1');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_rest)), { '2026-11-18': ['j'] });
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_rest')));          // in backups
   // next day: the rest day didn't break the streak; one rest left this month
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await row(1).locator('.st').textContent(), /^🔥 17 өдөр тасралтгүй · ☾ Амрах 1\/2$/);
+  assert.match(await row(1).locator('.st').textContent(), /^☾ Амрах 1\/2$/); assert.equal(await fire(1), 17);
   // a third missed day in the month breaks it: miss the 19th and 20th, look on the 21st
   await page.clock.setFixedTime(new Date(2026, 10, 21, 12, 0)); await page.evaluate(() => tick());
-  assert.doesNotMatch(await row(1).locator('.st').textContent(), /🔥/);
+  assert.equal(await fire(1), 0);
   // ticking a habit on a picked rest day clears the rest
   await page.evaluate(() => { setRest(cfg.tasks[0], dayKey(new Date()), true); renderTasks(); });
   await row(0).locator('.box').click();
@@ -801,14 +814,15 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
+  const fire = i => page.evaluate(i => streakOf(cfg.tasks[i], dayKey(new Date())), i);   // BUD-107: the streak is in 📊, not on the row
   // an open habit offers both: tap the row = full, "⚡ 2 мин" = the smallest version
   assert.equal(await row(0).locator('.mbtn').textContent(), '⚡ 2 мин');
   assert.equal(await row(0).locator('.mbtn').getAttribute('title'), 'Ганц хуудас');
   await row(0).locator('.tx').click();
   await row(0).locator('.mbtn').click();
   assert.match(await row(0).getAttribute('class'), /\bdone\b.*\bmini\b/);
-  assert.match(await row(0).locator('.st').textContent(), /^🔥 18 дахь өдөр · ⚡ Ганц хуудас$/);   // the streak goes on
-  assert.equal(await page.textContent('#cnt'), '1');
+  assert.match(await row(0).locator('.st').textContent(), /^⚡ Ганц хуудас$/); assert.equal(await fire(0), 18);   // the streak goes on
+  assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).c)), '1');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), { '2026-11-18': { r: 1 } });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].r), '12:00');   // hist keeps its format
   // stats: the day shows ⚡, the habit tells full from small
@@ -827,7 +841,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   // next day without the smallest version marked: a mini day still counts for the streak
   await row(1).locator('.mbtn').click();
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await row(1).locator('.st').textContent(), /^🔥 18 өдөр тасралтгүй · ☾ Амрах 2\/2$/);
+  assert.match(await row(1).locator('.st').textContent(), /^☾ Амрах 2\/2$/); assert.equal(await fire(1), 18);
   // set in Settings, kept in backups
   await page.click('#openSet');
   const mi = page.locator('.editbox').nth(1).locator('.fq.mini input');
@@ -935,9 +949,9 @@ test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changin
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))}}`, { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
   // 1 Nov + 17 days = week 2 → 5 + 2×5 = 15 min, and the timer is 15 min
-  assert.match(await row(0).locator('.st').textContent(), /📈 15 → 30 мин/);
+  assert.equal(await page.evaluate(() => doseNow(cfg.tasks[0], dayKey(new Date()))), 15);   // shown in 📊 (BUD-107)
   assert.equal(await row(0).locator('.tbtn').textContent(), '▶ 15м');
-  assert.match(await row(1).locator('.st').textContent(), /🎯 12 хуудас/);           // reached the goal, never above it
+  assert.equal(await page.evaluate(() => doseNow(cfg.tasks[1], dayKey(new Date()))), 12);   // reached the goal, never above it
   assert.equal(await row(1).locator('.tbtn').count(), 0);
   // a week later it grows by itself
   await page.clock.setFixedTime(new Date(2026, 10, 22, 12, 0)); await page.evaluate(() => tick());
@@ -1572,7 +1586,7 @@ test('iOS app: food plan never asks Claude, shows the medical note; backup goes 
   assert.ok(await page.isHidden('#appSec'));
   assert.ok(await page.isHidden('#remNoteWeb')); assert.match(await page.textContent('#remNoteNat'), /апп хаалттай үед ч ирнэ/);
   await page.evaluate(() => { cfg.tasks[0].rem = '23:59'; lastRemCheck = -1; tick(); });
-  assert.equal(await page.getAttribute('#remHint', 'hidden'), '', 'no "only while open" hint');
+  assert.equal(await page.locator('#remHint').count(), 0, 'no "only while open" hint on the Day screen (BUD-107)');
   await page.click('#exportBtn');
   await until(() => nat.st.shared.length, 'share sheet');
   assert.match(nat.st.file.path, /^elsen-tsag-\d{4}-\d\d-\d\d\.json$/);
@@ -2030,16 +2044,16 @@ test('the moon (BUD-97): phase and lit share, next full and new moon, rise and s
   await page.click('#moonBtn');
   const msg = await page.textContent('#toastMsg');
   assert.match(msg, /🌕 Тэргэл сар 23 хоногийн дараа/); assert.match(msg, /🌑 Шинэ сар 8 хоногийн дараа/); assert.match(msg, /Сар мандах/);
-  assert.ok(await page.isHidden('#moonFact'));
+  assert.doesNotMatch(msg, /Cajochen/);
   // last quarter: lit on the left in the north, on the right in the south
   const side = () => page.evaluate(() => { const m = moonToday(new Date()); const d = new DOMParser().parseFromString(moonSVG(m, m.place.lat < 0, 22), 'image/svg+xml'); return / 0 0 1 0,10 /.test(d.querySelector('path').getAttribute('d')) ? 'right' : 'left'; });
   assert.equal(await side(), 'left');
   ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'city',lat:-33.87,lon:151.21}});localStorage.elsen_hist='{}'}`, { tz: 'Australia/Sydney', time: new Date(Date.UTC(2026, 11, 1, 2)) }));
   assert.equal(await side(), 'right');
-  // full moon day: a fact under the day's lesson
+  // full moon day: 🌙 tells a short fact (BUD-107: only there)
   ({ page } = await open(t, null, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 24, 9)) }));
   assert.equal(await page.evaluate(() => moonToday(new Date()).name), 'Тэргэл сар');
-  assert.match(await page.evaluate(() => document.getElementById('moonFact').textContent), /^🌕 Өнөөдөр тэргэл сар/);
+  await page.click('#moonBtn'); assert.match(await page.textContent('#toastMsg'), /🌕 Өнөөдөр тэргэл сар\. Тэргэл сарын үеэр/);
 });
 
 test('ISS (BUD-98): off by default (nothing fetched); on: one orbit file a day, visible passes for the place, a notice 2 minutes before', async t => {
@@ -2051,14 +2065,12 @@ test('ISS (BUD-98): off by default (nothing fetched); on: one orbit file a day, 
   await page.waitForTimeout(2000);
   assert.equal(asked.length, 0, 'nothing is fetched while it is off');
   assert.equal(await page.evaluate(() => !!window.satellite), false, 'the orbit library is not even loaded');
-  await page.click('#openSet'); await page.click('label:has(#issOn)'); await page.click('#save');
+  await page.click('#issBtn'); await page.click('#toastBtn');                  // BUD-107: 🛰 is the only switch
   await until(() => page.evaluate(() => issPasses.length > 0), 'passes worked out', 8000).catch(async e => { throw new Error(e.message + ' ' + await page.evaluate(() => JSON.stringify([issErr, issBusy, cfg.iss, !!window.satellite, iss.at]))); });
   assert.equal(asked.length, 1); assert.doesNotMatch(asked[0], /50\.|14\.|lat|lon/i, 'no location in the request');
   const ps = await page.evaluate(() => issPasses.map(p => [p.start.toTimeString().slice(0, 5), p.max]));
   assert.deepEqual(ps[0], ['17:06', 23]);                                           // dusk pass from the west
-  await page.click('#openSet');
-  assert.match(await page.textContent('#issHint'), /^Дараагийн нислэг: .*17:06, хамгийн өндөр 23°$/);
-  await page.click('#save');
+  assert.match(await page.evaluate(() => issStatus()), /^Дараагийн нислэг: .*17:06, хамгийн өндөр 23°$/);
   // the iOS app has it scheduled for when it is closed
   await until(() => [...nat.st.pending.values()].some(n => /^🛰 ISS$/.test(n.title)), 'scheduled');
   const n = [...nat.st.pending.values()].find(n => n.title === '🛰 ISS');
@@ -2074,8 +2086,7 @@ test('ISS (BUD-98): offline for more than 3 days or no real place → it says so
   const setup = ctx => ctx.route('https://celestrak.org/**', r => r.fulfill({ status: 200, contentType: 'text/plain', body: '', headers: { 'access-control-allow-origin': '*' } }));   // no usable data (like offline)
   let { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,lang:'en',tasks:[],iss:true});localStorage.elsen_hist='{}';localStorage.elsen_iss=${JSON.stringify(JSON.stringify(old))}}`, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 1, 11)), setup });
   await until(() => page.evaluate(() => issErr === 'old'), 'old');
-  await page.click('#openSet');
-  assert.equal(await page.textContent('#issHint'), "The orbit data is out of date: it updates when you're online.");
+  assert.equal(await page.evaluate(() => issStatus()), "The orbit data is out of date: it updates when you're online.");
   ({ page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],iss:true});localStorage.elsen_hist='{}'}`, { tz: 'Pacific/Fiji', time: new Date(Date.UTC(2026, 11, 1, 11)), setup }));
   await until(() => page.evaluate(() => issErr === 'place'), 'place');
 });
@@ -2116,77 +2127,47 @@ test('the sky under the hourglass (BUD-107): 🛰 asks once and only a yes fetch
   await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#spaceView'));
 });
 
-test('space picture (BUD-99): behind the opened 1-minute lesson, NASA credit and source link; nothing fetched before; can be turned off', async t => {
+test('space picture (BUD-99, BUD-107): only behind 🌌; the pictures are small and credited; the 1-minute lesson fetches nothing', async t => {
   const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'space/list.json'), 'utf8'));
   assert.ok(list.items.length >= 28 && list.items.every(x => fs.existsSync(path.join(ROOT, 'space', x.file)) && /^https:\/\/images\.nasa\.gov\/details\//.test(x.url)));
   assert.ok(list.items.every(x => fs.statSync(path.join(ROOT, 'space', x.file)).size < 160000), 'small pictures');
   const got = [];
   const { page } = await open(t, null, { time: new Date(2026, 11, 1, 12), setup: ctx => ctx.on('request', r => { if (/\/space\//.test(r.url())) got.push(r.url()); }) });
-  await page.waitForTimeout(500);
-  assert.equal(got.length, 0, 'nothing until the lesson is opened');
   await showCard(page, 'lesson');
-  await page.click('#minBtn');
-  await page.waitForSelector('#minute.space');
-  const want = list.items[334 % list.items.length];                 // 1 Dec 2026 = day 334 since 1 Jan 2026
-  assert.equal(await page.textContent('#minute .mcred'), `📷 ${want.title} · ${want.credit}`);
-  assert.equal(await page.getAttribute('#minute .mcred', 'href'), want.url);
-  assert.match(await page.evaluate(() => getComputedStyle(document.getElementById('minute')).backgroundImage), new RegExp(want.file.replace('.', '\\.')));
-  // off in Settings: the plain card
-  await page.click('#openSet'); await page.click('label:has(#spaceOn)'); await page.click('#save');
-  await page.click('#minBtn'); await page.click('#minBtn');
+  await page.click('#minBtn'); await page.waitForTimeout(500);
+  assert.equal(got.length, 0, 'the lesson has no picture behind it any more');
   assert.equal(await page.evaluate(() => document.getElementById('minute').classList.contains('space')), false);
-  assert.equal(await page.locator('#minute .mcred').count(), 0);
+  assert.equal(await page.locator('#spaceOn').count(), 0, 'no switch in Settings');
 });
 
-test('calm Day tab (BUD-101): one card of the day, closed until tomorrow; rows open on a tap; day bar from the hourglass; one "+"', async t => {
+test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards of the day in 📖; time in ⏱; stats in 📊', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 18, 8, 0) });
   const keys0 = await page.evaluate(() => Object.keys(localStorage).sort());
-  // a 390×844 phone: the hourglass, Now / Next and the first habits show without scrolling
+  // a 390×844 phone: the hourglass and the first habits show without scrolling
   const fold = await page.evaluate(() => { const nav = innerHeight;
-    return ['#hg', '.now', '#tasks .task:nth-child(2)'].map(sel => document.querySelector(sel).getBoundingClientRect().bottom <= nav); });
-  assert.deepEqual(fold, [true, true, true]);
-  const shown = () => page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null));
-  let s = await shown();
-  assert.equal(s.length, 1, s.join());
-  const first = s[0];
-  await page.click('#todayX');                                                     // closed: the next one that applies
-  s = await shown();
-  assert.ok(s.length <= 1 && !s.includes(first), s.join());
-  await page.reload();
-  assert.ok(!(await shown()).includes(first), 'stays closed today');
-  await page.evaluate(() => sessionStorage.removeItem('today_closed')); await page.reload();   // the app was closed: still closed
-  assert.ok(!(await shown()).includes(first), 'stays closed after the app is closed');
-  const closed = await page.evaluate(() => JSON.parse(localStorage.elsen_today_closed));
-  assert.deepEqual(closed.ids, [first]);
-  await page.evaluate(id => localStorage.elsen_today_closed = JSON.stringify({ k: '2026-11-17', ids: [id] }), first);
-  await page.reload();
-  assert.deepEqual(await shown(), [first], 'yesterday\'s close is over');
-  await page.click('#todayX');
+    return ['#hg', '#tasks .task:nth-child(2)'].map(sel => document.querySelector(sel).getBoundingClientRect().bottom <= nav); });
+  assert.deepEqual(fold, [true, true]);
+  // the Day screen holds nothing else
+  for (const sel of ['.now', '#dayMap', '#clock', '#journey', '#morning', '#reviewSec', '#lesson', '#wkStat']) assert.ok(await page.isHidden(sel), sel);
+  assert.equal(await page.locator('#v-day #todayX, #v-day #cnt, #v-day #prog, #v-day #remHint').count(), 0);
+  // 📖: every card that applies, none to close
+  await page.click('header .vbtn[data-v="v-read"]');
+  const shown = await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null));
+  assert.ok(shown.includes('morning') && shown.includes('lesson'), shown.join());
+  assert.equal(await page.locator('#todayX').count(), 0);
+  // ⏱: the clock, now / next and the 24-hour bar, always open
+  await page.click('header .vbtn[data-v="v-sw"]');
+  for (const sel of ['#clock', '.now', '#bar']) assert.ok(await page.isVisible(sel), sel);
+  await page.click('#backDay');
   // ☐ is a 44×44 tap target: taps 21px from its centre still tick it
   const hit = await page.evaluate(() => { const b = document.querySelector('#tasks .task .box'), r = b.getBoundingClientRect(),
     cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     return [[-21, 0], [21, 0], [0, -21], [0, 21]].map(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy) === b); });
   assert.deepEqual(hit, [true, true, true, true]);
-  // a habit row: ☐, name, 🔥 only; a tap opens ⚡ 2 min and ▶; only ☐ ticks
-  const row = page.locator('#tasks .task').nth(4);
-  assert.ok(await row.locator('.tbtn').isHidden());
-  assert.ok(await row.locator('.mbtn').isHidden());
-  await row.locator('.tx').click();
-  assert.ok(await row.locator('.tbtn').isVisible());
-  assert.ok(await row.locator('.mbtn').isVisible());
-  assert.equal(await row.locator('.box').getAttribute('aria-checked'), 'false');
-  await row.locator('.tx').click();
-  assert.ok(await row.locator('.tbtn').isHidden());
-  // the 24-hour bar opens from the hourglass
-  assert.ok(await page.isHidden('#bar'));
-  await page.click('#hg');
-  assert.ok(await page.isVisible('#bar'));
-  assert.equal(await page.getAttribute('#hg', 'aria-expanded'), 'true');
-  // one "+": one text field (BUD-107)
+  // one "+": one text field
   await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn')); await page.click('#libPlus');
-  // one new key only: the closed card of the day; open rows live in memory
-  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), [...keys0, 'elsen_today_closed'].sort());
-  assert.equal(await page.evaluate(() => sessionStorage.getItem('today_closed')), null);   // no longer written there
+  // nothing new is stored by looking around
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), keys0);
 });
 
 /* ---------- speed budget (BUD-89) ----------
