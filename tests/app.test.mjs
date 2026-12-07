@@ -50,6 +50,9 @@ async function open(t, seed, opts = {}) {
 // One screen (BUD-107): a view opens from its header button; the day comes back with ‹ (already there: nothing to do)
 const go = async (page, v) => { if (v !== 'v-day') return page.click(`header .vbtn[data-v="${v}"]`); if (await page.isVisible('#backDay')) await page.click('#backDay'); };
 // One card of the day shows at a time (BUD-101): close the ones before it, as a person would, until this one shows.
+// BUD-107: a long press on a habit opens its editor (a right click / the context-menu key does the same)
+const editHabit = async (page, i) => { await page.locator('#tasks .task').nth(i).locator('.tx').dispatchEvent('contextmenu'); await page.waitForSelector('#hedit.on'); return page.locator('#heEdit .editbox'); };
+const saveHabit = page => page.click('#heSave');
 async function showCard(page, id) {
   // BUD-107: the cards of the day live in 📖
   if (!(await page.isVisible('#v-read'))) await page.click('header .vbtn[data-v="v-read"]');
@@ -165,7 +168,6 @@ test('ticking a task updates count, week and storage; keyboard works', async t =
 
 test('task timer counts down, pauses, and completes the task', async t => {
   const { page } = await open(t);
-  await page.click('.task[data-id="t5"] .tx');                 // the row opens to show ▶ (BUD-101)
   await page.click('.task[data-id="t5"] .tbtn');
   await page.waitForTimeout(1100); await page.evaluate(() => tick());
   assert.match(await page.textContent('.task[data-id="t5"] .tbtn'), /^⏸ 29:5\d$/);
@@ -312,20 +314,21 @@ test('phone: back button, settings scroll lock, reminder clear, keyboard, 16px f
   await page.tap('#openSet'); await page.tap('#close');
   await page.waitForFunction(() => !(history.state && history.state.sheet));
   // Fields are 16px so iPhone does not zoom in; reminder can be cleared
-  await page.tap('#openSet');
-  assert.equal(await page.$eval('.editbox input.nm', e => getComputedStyle(e).fontSize), '16px');
-  const rem = page.locator('.editbox').first().locator('input[type=time]');
+  await editHabit(page, 0);
+  assert.equal(await page.$eval('#heEdit .editbox input.nm', e => getComputedStyle(e).fontSize), '16px');
+  const rem = page.locator('#heEdit .editbox').first().locator('input[type=time]');
   await rem.fill('09:30');
-  const clr = page.locator('.editbox').first().locator('.remclr');
+  const clr = page.locator('#heEdit .editbox').first().locator('.remclr');
   assert.ok(await clr.isVisible());
   await clr.tap();
-  assert.equal(await page.evaluate(() => draft[0].rem), '');
+  assert.equal(await page.evaluate(() => heDraft[0].rem), '');
   assert.ok(!(await clr.isVisible()));
   // Keyboard up → tab bar hidden
   await page.locator('.editbox input.nm').first().focus();
   assert.ok(await page.evaluate(() => document.body.classList.contains('typing')));
   await page.locator('.editbox input.nm').first().blur();
   await page.waitForFunction(() => !document.body.classList.contains('typing'));
+  await page.click('#heClose');
   // iPhone launch screens exist for every <link> declared
   for (const href of await page.$$eval('link[rel=apple-touch-startup-image]', ls => ls.map(l => l.getAttribute('href'))))
     assert.ok(fs.existsSync(path.join(ROOT, href)), href);
@@ -412,7 +415,7 @@ test('backup by copy and paste: copies all data, paste restores it, bad text is 
 test('water: count cups, tap a cup, goal from settings, shown in stats', async t => {
   const { page } = await open(t);
   assert.equal(await page.locator('#cups .cup').count(), 8);
-  await page.click('.task[data-id="t2"] .tx');                 // the cups open inside the water habit (BUD-101)
+  await editHabit(page, 1);                                // the cups are in the water habit's editor (BUD-107)
   for (let i = 0; i < 3; i++) await page.click('#wPlus');
   assert.equal(await page.textContent('#wCnt'), '3');
   await page.click('#cups .cup >> nth=5');                 // fill up to the 6th cup
@@ -421,7 +424,7 @@ test('water: count cups, tap a cup, goal from settings, shown in stats', async t
   assert.equal(await page.textContent('#wCnt'), '5');
   await page.click('#wMinus');
   assert.equal(await page.evaluate(() => water[dayKey(new Date())]), 4);
-  await page.click('#openSet'); await page.fill('#waterGoalIn', '0'); await page.click('#save');
+  await page.click('#heClose'); await page.click('#openSet'); await page.fill('#waterGoalIn', '0'); await page.click('#save');
   assert.ok(!(await page.isVisible('#waterSec')));
   await page.click('header .vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /💧 4 аяга ус/);
@@ -430,24 +433,25 @@ test('water: count cups, tap a cup, goal from settings, shown in stats', async t
 
 test('task amounts: log km on a task, shown in day details and month total', async t => {
   const { page } = await open(t);
-  await page.click('#openSet');
-  await page.locator('.editbox').nth(3).locator('input.unit').fill('км');   // "Алхах 30 минут"
-  await page.click('#save');
-  const card = page.locator('#tasks .task').nth(3);
-  await card.locator('.tx').click();
-  await card.locator('.tqty').click();
-  await card.locator('.tqin').fill('5,5');                 // comma works as a decimal point
-  await card.locator('.tqin').press('Enter');
-  assert.equal(await card.locator('.tqty').textContent(), '5.5 км');
+  let eb = await editHabit(page, 3);
+  await eb.locator('input.unit').fill('км');   // "Алхах 30 минут"
+  await saveHabit(page);
+  const card = page.locator('#tasks .task').nth(3), day = page.locator('#heDay');
+  await editHabit(page, 3);                      // the amount is logged in the habit's editor (BUD-107)
+  await day.locator('.tqty').click();
+  await day.locator('.tqin').fill('5,5');                 // comma works as a decimal point
+  await day.locator('.tqin').press('Enter');
+  assert.equal(await day.locator('.tqty').textContent(), '5.5 км');
+  await page.click('#heClose');
   assert.equal(await page.evaluate(() => (qty[dayKey(new Date())] || {}).t4), 5.5);
   assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');   // logging an amount does not tick the task
   await page.click('header .vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /5\.5 км/);
   assert.match(await page.textContent('#perTask'), /Нийт 5\.5 км · 1 өдөр/);
   // clearing the field removes it
-  await page.click('#backDay');
-  await card.locator('.tqty').click(); await card.locator('.tqin').fill(''); await card.locator('.tqin').press('Enter');
-  assert.equal(await card.locator('.tqty').textContent(), '+ км');
+  await page.click('#backDay'); await editHabit(page, 3);
+  await day.locator('.tqty').click(); await day.locator('.tqin').fill(''); await day.locator('.tqin').press('Enter');
+  assert.equal(await day.locator('.tqty').textContent(), '+ км');
 });
 
 test('evening review: from an hour before bed (23:00 → 22:00), one tap, the line after it; saved and in stats', async t => {
@@ -656,16 +660,15 @@ test('"Ус уух 8 аяга" follows the water counter: taps add cups, it tick
   assert.equal(await page.textContent('#wCnt'), '2');                         // ☐ on the water task = one cup
   assert.match(await card.locator('.tm').textContent(), /💧 2\/8/);
   assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');
-  await card.locator('.tx').click();                                          // the row opens: cups and −/+
+  await editHabit(page, 1);                                                   // its editor: cups and −/+
   await page.click('#cups .cup >> nth=7');                                    // 8 cups
   assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'true');
   assert.ok(await page.evaluate(() => !!hist[dayKey(new Date())].t2));
   await page.click('#wMinus');                                                // back under the goal → not done
   assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');
-  // unlink in settings: the task becomes an ordinary tick box again, and stays unlinked after reload
-  await page.click('#openSet');
-  await page.locator('.editbox').nth(1).locator('label.wl input').uncheck();
-  await page.click('#save');
+  // unlink in its editor: the task becomes an ordinary tick box again, and stays unlinked after reload
+  await page.locator('#heEdit label.wl input').uncheck();
+  await saveHabit(page);
   await card.locator('.box').click();
   assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'true');
   assert.equal(await page.textContent('#wCnt'), '7');
@@ -688,10 +691,12 @@ test('data safety: a full copy is kept before the format upgrade; unknown fields
   await page.click('#openSet'); await page.click('#save');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[0].future), { x: 1 });
   // removing a habit archives it: its history and its row in Stats stay
-  await page.click('#openSet');
-  await page.locator('.editbox').nth(1).locator('button.del').click();
-  await page.click('#save');
+  await editHabit(page, 1); await page.click('#heDel');
   assert.equal(await page.locator('#tasks .task').count(), 1);
+  // "Буцаах" brings it back as it was, then delete it again
+  assert.equal(await page.textContent('#toastBtn'), 'Буцаах'); await page.click('#toastBtn');
+  assert.deepEqual(await page.evaluate(() => [cfg.tasks.map(x => x.id), cfg.archive.length]), [['t1', 't5'], 0]);
+  await editHabit(page, 1); await page.click('#heDel');
   const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
   assert.deepEqual(c.archive.map(x => [x.id, x.name]), [['t5', 'Ном унших 30 минут']]);
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.elsen_hist))[keyAgo(1)], { t5: '20:00' });
@@ -746,13 +751,13 @@ test('habits: own streak per habit, frequency (daily / N a week / weekdays), day
   assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '2');
   await run.locator('.box').click();
   assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '3');                  // done on an extra day → counts that day
-  // Settings: frequency editor saves weekdays and "N a week"
-  await page.click('#openSet');
-  const box = page.locator('.editbox').nth(0);
+  // the habit's editor (long press): frequency saves weekdays and "N a week"
+  const box = (await editHabit(page, 0)).first();
   await box.locator('.fq:not(.dose):not(.after):not(.mini):not(.where) select').selectOption('week');
   await box.locator('.fq:not(.dose):not(.after):not(.mini):not(.where) input').fill('4');
-  await page.locator('.editbox').nth(3).locator('.fq select').selectOption('days');
-  await page.click('#save');
+  await saveHabit(page);
+  await (await editHabit(page, 3)).locator('.fq select').first().selectOption('days');
+  await saveHabit(page);
   const saved = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.map(x => x.freq));
   assert.deepEqual(saved, [{ t: 'week', n: 4 }, { t: 'days', d: [1, 3, 5] }, { t: 'week', n: 2 }, { t: 'days', d: [1, 3, 5] }]);
 });
@@ -764,8 +769,7 @@ test('66-day path: finished habits show it, a new habit starts at day 1', async 
   const pw = page.locator('#tasks .task').nth(0).locator('.pw');
   assert.equal(await pw.locator('span').textContent(), '66 ✓');
   assert.match(await pw.getAttribute('class'), /\bfin\b/);
-  await page.click('#openSet'); await page.click('#addTask');
-  await page.locator('#editList input.nm').last().fill('Шинэ дадал'); await page.click('#save');
+  await page.click('#libPlus'); await page.fill('#addIn', 'Шинэ дадал'); await page.press('#addIn', 'Enter');
   assert.equal(await page.locator('#tasks .task').nth(1).locator('.pw span').textContent(), '1/66');
   assert.equal(await page.evaluate(() => cfg.tasks[1].start), '2026-11-18');
 });
@@ -781,22 +785,25 @@ test('rest days: two a month per habit keep the streak; chosen with a button or 
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
   const fire = i => page.evaluate(i => streakOf(cfg.tasks[i], dayKey(new Date())), i);   // BUD-107: the streak is in 📊, not on the row
-  assert.equal(await fire(0), 15); assert.equal(await row(0).locator('.st').textContent(), '');    // 2 missed days covered: no button left
-  assert.equal(await row(0).locator('.rbtn').count(), 0);
+  assert.equal(await fire(0), 15); assert.equal(await row(0).locator('.st').textContent(), '');
+  await editHabit(page, 0); assert.equal(await page.locator('#heDay .rbtn').count(), 0, '2 missed days covered: no rest left'); await page.click('#heClose');
   assert.match(await page.textContent('#streak'), /\b15\b/);                       // whole-day streak survives too (rest days don't add)
-  // journal has both rests left: rest today → out of today's count, streak kept, can be undone
-  assert.equal(await row(1).locator('.rbtn').textContent(), '☾ Амрах 2/2');
+  // journal has both rests left: rest today (from its editor) → out of today's count, streak kept, can be undone
+  await editHabit(page, 1);
+  assert.equal(await page.textContent('#heDay .rbtn'), '☾ Амрах 2/2');
   assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '2');
-  await row(1).locator('.tx').click();
-  await row(1).locator('.rbtn').click();
+  await page.click('#heDay .rbtn');
   assert.match(await row(1).getAttribute('class'), /\brest\b/);
+  assert.equal(await page.textContent('#heDay .rbtn'), 'Амрах өдрийг цуцлах');
+  await page.click('#heClose');
   assert.match(await row(1).locator('.st').textContent(), /^☾ Амрах өдөр/); assert.equal(await fire(1), 17);
   assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).tot)), '1');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_rest)), { '2026-11-18': ['j'] });
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_rest')));          // in backups
   // next day: the rest day didn't break the streak; one rest left this month
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await row(1).locator('.st').textContent(), /^☾ Амрах 1\/2$/); assert.equal(await fire(1), 17);
+  assert.equal(await fire(1), 17);
+  await editHabit(page, 1); assert.equal(await page.textContent('#heDay .rbtn'), '☾ Амрах 1/2'); await page.click('#heClose');
   // a third missed day in the month breaks it: miss the 19th and 20th, look on the 21st
   await page.clock.setFixedTime(new Date(2026, 10, 21, 12, 0)); await page.evaluate(() => tick());
   assert.equal(await fire(1), 0);
@@ -815,12 +822,13 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
   const fire = i => page.evaluate(i => streakOf(cfg.tasks[i], dayKey(new Date())), i);   // BUD-107: the streak is in 📊, not on the row
-  // an open habit offers both: tap the row = full, "⚡ 2 мин" = the smallest version
-  assert.equal(await row(0).locator('.mbtn').textContent(), '⚡ 2 мин');
-  assert.equal(await row(0).locator('.mbtn').getAttribute('title'), 'Ганц хуудас');
-  await row(0).locator('.tx').click();
-  await row(0).locator('.mbtn').click();
+  // a tap on the row = full; its editor (long press) has "⚡ 2 мин" = the smallest version
+  await editHabit(page, 0);
+  assert.equal(await page.textContent('#heDay .mbtn'), '⚡ 2 мин · Ганц хуудас');
+  await page.click('#heDay .mbtn');
   assert.match(await row(0).getAttribute('class'), /\bdone\b.*\bmini\b/);
+  assert.equal(await page.textContent('#heDay .mbtn'), '↑ Бүтэн');
+  await page.click('#heClose');
   assert.match(await row(0).locator('.st').textContent(), /^⚡ Ганц хуудас$/); assert.equal(await fire(0), 18);   // the streak goes on
   assert.equal(String(await page.evaluate(() => scoreFor(dayKey(new Date())).c)), '1');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), { '2026-11-18': { r: 1 } });
@@ -831,40 +839,38 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 нь бүтэн, 1 нь 2 мин/);
   await page.click('#backDay');
   // "↑ Бүтэн" turns it into a full day; untick clears the mark too
-  await row(0).locator('.mbtn').click();
+  await editHabit(page, 0); await page.click('#heDay .mbtn');
   assert.doesNotMatch(await row(0).getAttribute('class'), /\bmini\b/);
   assert.match(await row(0).getAttribute('class'), /\bdone\b/);
-  assert.equal(await row(0).locator('.mbtn').count(), 0);
-  await row(1).locator('.tx').click(); await row(1).locator('.mbtn').click(); await row(1).locator('.box').click();
+  assert.equal(await page.locator('#heDay .mbtn').count(), 0); await page.click('#heClose');
+  await editHabit(page, 1); await page.click('#heDay .mbtn'); await page.click('#heClose'); await row(1).locator('.box').click();
   assert.doesNotMatch(await row(1).getAttribute('class'), /\bdone\b/);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), {});
   // next day without the smallest version marked: a mini day still counts for the streak
-  await row(1).locator('.mbtn').click();
+  await editHabit(page, 1); await page.click('#heDay .mbtn'); await page.click('#heClose');
   await page.clock.setFixedTime(new Date(2026, 10, 19, 12, 0)); await page.evaluate(() => tick());
-  assert.match(await row(1).locator('.st').textContent(), /^☾ Амрах 2\/2$/); assert.equal(await fire(1), 18);
-  // set in Settings, kept in backups
-  await page.click('#openSet');
-  const mi = page.locator('.editbox').nth(1).locator('.fq.mini input');
+  assert.equal(await fire(1), 18);
+  // set in the habit's editor, kept in backups
+  const mi = (await editHabit(page, 1)).locator('.fq.mini input');
   assert.equal(await mi.getAttribute('placeholder'), '2 мин: ганц хуудас унших');
   await mi.fill('  5 минут алхах  ');
-  await page.click('#save');
+  await saveHabit(page);
   assert.equal(await page.evaluate(() => cfg.tasks[1].mini), '5 минут алхах');
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_mini')));
 });
 
-test('when, where, after what (BUD-107: never asked): set in Settings, shown on the card and in the reminder', async t => {
+test('when, where, after what (BUD-107: never asked): set in the habit\'s editor, shown on the card and in the reminder', async t => {
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', v: 2, tasks: [{ id: 'a', name: 'Ном унших' }, { id: 'b', name: 'Гүйх', ask: 1 }] }))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
   const row = i => page.locator('#tasks .task').nth(i);
   assert.equal(await page.locator('#tasks .plan').count(), 0, 'no question, not even for a habit that was waiting for one');
   // a new habit from "+" and one from Settings: no question either
   await page.click('#libPlus'); await page.fill('#addIn', 'Бясалгал'); await page.press('#addIn', 'Enter');
-  await page.click('#openSet'); await page.click('#addTask'); await page.locator('#editList input.nm').last().fill('Иога'); await page.click('#save');
+  await page.click('#libPlus'); await page.fill('#addIn', 'Иога'); await page.press('#addIn', 'Enter');
   assert.equal(await page.locator('#tasks .task').count(), 4); assert.equal(await page.locator('#tasks .plan').count(), 0);
   assert.ok(await page.evaluate(() => cfg.tasks.slice(2).every(t => !('ask' in t))));
-  // "after" and "where" in Settings show on the card and in the reminder
-  await page.click('#openSet');
-  await page.locator('.editbox').nth(1).locator('.fq.where input').fill('Цэцэрлэгт хүрээлэнд'); await page.click('#save');
+  // "after" and "where" in the habit's editor show on the card and in the reminder
+  await (await editHabit(page, 1)).locator('.fq.where input').fill('Цэцэрлэгт хүрээлэнд'); await saveHabit(page);
   assert.match(await row(1).locator('.st').textContent(), /📍 Цэцэрлэгт хүрээлэнд/);
   await page.evaluate(() => { cfg.tasks[1].after = 'Ажлаас ирсний'; renderTasks() });
   assert.match(await row(1).locator('.st').textContent(), /^🔗 Ажлаас ирсний дараа · 📍 Цэцэрлэгт хүрээлэнд/);
@@ -956,34 +962,32 @@ test('start small: 5 → 30 minutes, +5 every 7 days; the timer follows; changin
   // a week later it grows by itself
   await page.clock.setFixedTime(new Date(2026, 10, 22, 12, 0)); await page.evaluate(() => tick());
   assert.equal(await row(0).locator('.tbtn').textContent(), '▶ 20м');
-  // edit in Settings: new plan counts from today; untouched plan keeps its date
-  await page.click('#openSet');
-  const box = page.locator('.editbox').nth(0);
+  // edit (long press): new plan counts from today; untouched plan keeps its date
+  const box = (await editHabit(page, 0)).first();
   assert.equal(await box.locator('input.dn').nth(0).inputValue(), '5');
   await box.locator('input.dn').nth(1).fill('40');
-  await page.click('#save');
+  await saveHabit(page);
   const d = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.map(x => x.dose));
   assert.deepEqual(d[0], { from: 5, to: 40, step: 5, unit: 'мин', since: '2026-11-22' });
   assert.equal(d[1].since, '2026-10-01');
   assert.equal(await row(0).locator('.tbtn').textContent(), '▶ 5м');
   // clearing the fields turns it off
-  await page.click('#openSet');
-  await box.locator('input.dn').nth(0).fill(''); await page.click('#save');
+  await editHabit(page, 0);
+  await box.locator('input.dn').nth(0).fill(''); await saveHabit(page);
   assert.equal(await page.evaluate(() => cfg.tasks[0].dose), null);
 });
 
-test('habit stacking: "after ___" is set in Settings and shown on the habit', async t => {
+test('habit stacking: "after ___" is set in the habit\'s editor and shown on the habit', async t => {
   const { page } = await open(t);
-  await page.click('#openSet');
-  const inp = page.locator('.editbox').nth(4).locator('.after input');
+  const inp = (await editHabit(page, 4)).locator('.after input');
   assert.equal(await inp.getAttribute('list'), 'afterIdeas');
   assert.ok(await page.locator('#afterIdeas option').count() >= 5);
   await inp.fill('  Оройн хоолны ');
-  await page.click('#save');
+  await saveHabit(page);
   assert.match(await page.locator('#tasks .task').nth(4).locator('.st').textContent(), /^🔗 Оройн хоолны дараа/);
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[4].after), 'Оройн хоолны');
   // user text never becomes HTML
-  await page.click('#openSet'); await inp.fill('<b>x</b>'); await page.click('#save');
+  await editHabit(page, 4); await inp.fill('<b>x</b>'); await saveHabit(page);
   assert.equal(await page.locator('#tasks .task').nth(4).locator('.st b').count(), 0);
 });
 
@@ -1247,8 +1251,9 @@ test('every screen in English and Czech: library habits and units follow the lan
     for (const v of ['v-day', 'v-sw', 'v-stat', 'v-food']) { await go(page, v); await noMn(`#${v}`, v); }
     assert.match(await page.textContent('#v-stat'), words);
     await page.click('#openSet'); await noMn('#sheet', 'Settings');
-    assert.equal(await page.locator('#editList input.nm').first().inputValue(), names[0]);
     await page.click('#save');
+    assert.equal(await (await editHabit(page, 0)).locator('input.nm').first().inputValue(), names[0]);
+    await noMn('#hedit', 'habit editor'); await page.click('#heClose');
     // the stored names are untouched (only the template id is added); a renamed habit shows its own name
     const st = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks);
     assert.deepEqual(st.map(x => x.name), ['Шинэ үг цээжлэх', 'Хадмалтай кино үзэх', 'Ном унших', 'Миний өглөөний цай']);
@@ -1554,7 +1559,6 @@ test('iOS app: reminders and a running timer are handed to the system for when t
   assert.match(await page.textContent('#notifNote'), /апп хаалттай үед ч/);
   // a running timer: its end is scheduled; pausing takes it away
   await page.click('#save');
-  await page.locator('#tasks .task').nth(0).locator('.tx').click();
   await page.locator('#tasks .task').nth(0).locator('.tbtn').click();
   await until(() => [...nat.st.pending.values()].some(n => n.extra.key === 'timer-a'), 'timer scheduled');
   const tmr = [...nat.st.pending.values()].find(n => n.extra.key === 'timer-a');
@@ -1706,15 +1710,15 @@ test('iOS Apple Health (BUD-93): a habit ticks itself when Health has it, from S
   await page.evaluate(() => healthSync());
   assert.ok(await page.evaluate(() => !!hist['2026-11-18'].s));
   assert.equal(await page.evaluate(() => hist['2026-11-18'].b), undefined);
-  // Settings: the option is there in the app, picking a kind asks iOS for that one and sets a threshold
-  await page.click('#openSet');
-  const sel = page.locator('#editList .fq.health select');
-  assert.equal(await sel.count(), 4);
-  assert.equal(await sel.nth(3).inputValue(), '');
-  await sel.nth(3).selectOption('mindful');
+  // the habit's editor: the option is there in the app, picking a kind asks iOS for that one and sets a threshold
+  await editHabit(page, 3);
+  const sel = page.locator('#heEdit .fq.health select');
+  assert.equal(await sel.count(), 1);
+  assert.equal(await sel.inputValue(), '');
+  await sel.selectOption('mindful');
   assert.deepEqual(nat.st.asked.at(-1), ['mindful']);
-  assert.equal(await page.locator('#editList .fq.health').nth(3).locator('input').inputValue(), '5');
-  await page.click('#save');
+  assert.equal(await page.locator('#heEdit .fq.health input').inputValue(), '5');
+  await saveHabit(page);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[3].health), { k: 'mindful', n: 5 });
 });
 
@@ -1812,7 +1816,7 @@ test('web: the medical note is there in every language and native.js stays out o
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.match(await page.textContent('#v-food .disclaim'), /not medical advice/);
   assert.ok(await page.isHidden('#otaSec'), 'the web version updates through its service worker, no update section');
-  await page.click('#openSet'); assert.equal(await page.locator('#editList .fq.health').count(), 0, 'Health only in the iOS app');
+  await editHabit(page, 0); assert.equal(await page.locator('#heEdit .fq.health').count(), 0, 'Health only in the iOS app'); await page.click('#heClose');
 });
 
 test('privacy and support pages: one language at a time, the other page keeps it; linked from Settings', async t => {
@@ -2168,6 +2172,47 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn')); await page.click('#libPlus');
   // nothing new is stored by looking around
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), keys0);
+});
+
+test('a habit row (BUD-107 stage 3): a tap ticks, ▶ runs its timer, a long press edits it; Settings has no habit list', async t => {
+  const cfg = { dayStart: '00:00', v: 2, tasks: [{ id: 'a', name: 'Ном унших', min: 20 }, { id: 'b', name: 'Гүйх' }, { id: 'c', name: 'Бясалгал' }] };
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { time: new Date(2026, 10, 18, 12, 0) });
+  const row = i => page.locator('#tasks .task').nth(i);
+  // a tap anywhere on the row ticks it, a second tap unticks
+  await row(1).locator('.t').click();
+  assert.equal(await row(1).locator('.box').getAttribute('aria-checked'), 'true');
+  await row(1).locator('.t').click();
+  assert.equal(await row(1).locator('.box').getAttribute('aria-checked'), 'false');
+  // ▶ is on the row (only for a habit with minutes) and does not tick it
+  assert.equal(await row(0).locator('.tbtn').textContent(), '▶ 20м'); assert.equal(await row(1).locator('.tbtn').count(), 0);
+  await row(0).locator('.tbtn').click();
+  assert.match(await row(0).getAttribute('class'), /\brunning\b/); assert.equal(await row(0).locator('.box').getAttribute('aria-checked'), 'false');
+  await row(0).locator('.tbtn').click();
+  // a real press and hold (600 ms) opens the editor and does not tick
+  const b = await row(2).locator('.t').boundingBox();
+  await page.mouse.move(b.x + 5, b.y + 5); await page.mouse.down(); await page.waitForTimeout(650); await page.mouse.up();
+  assert.ok(await page.isVisible('#hedit'));
+  assert.equal(await page.textContent('#heTitle'), 'Бясалгал');
+  assert.equal(await row(2).locator('.box').getAttribute('aria-checked'), 'false', 'the long press did not tick');
+  // rename, move up, save
+  await page.locator('#heEdit input.nm').fill('Бясалгал 10 мин');
+  await page.click('#heUp');
+  assert.deepEqual(await page.evaluate(() => cfg.tasks.map(t => t.id)), ['a', 'c', 'b']);
+  await page.click('#heSave');
+  assert.ok(await page.isHidden('#hedit'));
+  assert.equal(await row(1).locator('.t').textContent(), 'Бясалгал 10 мин');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.map(t => t.name)), ['Ном унших', 'Бясалгал 10 мин', 'Гүйх']);
+  // closing without saving changes nothing; Back (the phone's back) closes it too
+  await editHabit(page, 2); await page.locator('#heEdit input.nm').fill('xxx'); await page.goBack();
+  assert.ok(await page.isHidden('#hedit')); assert.equal(await row(2).locator('.t').textContent(), 'Гүйх');
+  // an empty name is not saved
+  await editHabit(page, 2); await page.locator('#heEdit input.nm').fill('  '); await page.click('#heSave');
+  assert.ok(await page.isVisible('#hedit')); assert.equal(await page.textContent('#toastMsg'), 'Нэр хоосон байна');
+  await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#hedit'));
+  // Settings: no habit list any more
+  await page.click('#openSet');
+  assert.equal(await page.locator('#sheet #editList, #sheet #addTask, #sheet .editbox').count(), 0);
+  await page.click('#close');
 });
 
 /* ---------- speed budget (BUD-89) ----------

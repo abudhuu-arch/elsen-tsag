@@ -1,10 +1,10 @@
 {
- "version": "f22f15fd0fca",
- "seq": 11,
+ "version": "8194049aab1a",
+ "seq": 12,
  "minNative": 1,
  "files": {
-  "index.html": "e29fa1a3274f52096f6f19a9016836eb4ea62501e6bf82e4d2bacbdc0ae5ea5b",
-  "i18n.js": "78b229219854a2a5f68bec81a2b3d86be6153e7ca9cdf6dc46a1569eaf00f416",
+  "index.html": "680452ede6c7ebc775ac63748e95ba5b9bdabcfaea1d85db2bb07cdd1639b6c3",
+  "i18n.js": "3ef64148e7e60c6abd27e82a0c5af48df5961e7541aef4a0bcac4e927265e393",
   "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
   "native.js": "0ecb4fbe3416f7f89ce6a151e07fe16c79776b13bb68dea743e30d9b46d95293",
   "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",

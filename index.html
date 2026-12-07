@@ -588,7 +588,14 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 .linkbtn{background:none;border:0;padding:6px 0;color:var(--sand);font:inherit;font-size:var(--t-small);cursor:pointer}
 .lesson .quote{margin-top:12px;font-size:var(--t-small)}
 .morning #amWake{margin-top:10px}
-.task:not(.open) .st,.task:not(.open) .pw,.task:not(.open) .mbtn,.task:not(.open) .tqty,.task:not(.open) .treset,.task:not(.open):not(.running):not(.tpart) .tbtn,.task:not(.open):not(.running) .tp{display:none}
+/* BUD-107: a tap ticks, ▶ runs the timer, a long press edits; nothing else on the row */
+#tasks .task{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tasks .task .tx{cursor:pointer}
+#hedit .heday{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#hedit .heday:empty{display:none}
+#hedit .heday .water{flex-basis:100%}
+#hedit .hemv{display:flex;gap:8px;margin:12px 0}#hedit .hemv .btn{flex:1;margin:0}
+#heEdit .edit .del,#heEdit .mv{display:none}
+#heDel{color:#e88;border-color:rgba(232,136,136,.4)}
 .task .th{display:flex;align-items:baseline;gap:8px;min-width:0}
 .task .fl{flex:none;font-size:var(--t-small);color:var(--sand3);font-variant-numeric:tabular-nums}
 .task.open .fl{display:none}
@@ -890,9 +897,6 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
       <div class="row"><label for="shiftFrom">Энэ ээлж эхэлсэн өдөр</label><input type="date" id="shiftFrom"></div>
       <div class="note" id="shiftNote"></div>
     </div>
-    <div class="sub">Дадлууд</div>
-    <div id="editList"></div>
-    <button class="btn" id="addTask">+ Нэмэх</button>
     <div class="sub">Сануулга</div>
     <div class="note" id="notifNote"></div>
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
@@ -950,6 +954,18 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
     <div id="onbBody"></div>
     <div class="pair2 onbnav"><button class="btn" id="onbBack">Буцах</button><button class="btn primary" id="onbNext">Үргэлжлүүлэх</button></div>
     <button class="onbskip" id="onbSkip">Алгасах</button>
+  </div>
+</div>
+
+<div class="sheet" id="hedit">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="heTitle">
+    <h3 id="heTitle" tabindex="-1"></h3>
+    <div class="heday" id="heDay" role="group" aria-label="Өнөөдөр"></div>
+    <div id="heEdit"></div>
+    <div class="hemv"><button class="btn" id="heUp">↑ Дээш</button><button class="btn" id="heDown">↓ Доош</button></div>
+    <button class="btn primary" id="heSave">Хадгалах</button>
+    <button class="btn" id="heDel">🗑 Устгах</button>
+    <button class="btn" id="heClose">Хаах</button>
   </div>
 </div>
 
@@ -1783,26 +1799,17 @@ function markDone(t,k,small){
   if(small||isObj(mini[k])&&mini[k][t.id]) setMini(t.id,k,!!small);
 }
 // BUD-101: a habit row shows ☐, the name and 🔥; a tap on the row opens the rest (2 min, timer, rest, amount, path).
-// Which rows are open lives only in memory: nothing is saved.
-const openRows=new Set();
-let waterRow=false;     // today a habit is linked to water: the cups open inside that row
-function toggleRow(el,on){
-  const id=el.dataset.id; on=on==null?!openRows.has(id):on;
-  if(on) openRows.add(id); else openRows.delete(id);
-  el.classList.toggle("open",on); el.querySelector(".tx").setAttribute("aria-expanded",String(on));
-  placeWater();
-}
+let waterRow=false;     // today a habit is linked to water: its tap adds a cup, the cups are in its editor
 // the cups and −/+ : inside the open water habit, or in the water row of their own
 function placeWater(){
   const body=$("waterBody"), row=waterRow&&$("tasks").querySelector(".task.wlink");
-  if(row&&row.classList.contains("open")){ if(body.parentNode!==row) row.appendChild(body); body.hidden=false; return }
+  if(heT&&heT.link==="water"&&$("hedit").classList.contains("on")){ if(body.parentNode!==$("heDay")) $("heDay").appendChild(body); body.hidden=false; return }
   if(body.parentNode!==$("waterSec")) $("waterSec").appendChild(body);
   body.hidden=!waterOpen;
 }
 let waterOpen=false;
 function renderTasks(){
   const k=dayKey(new Date()), done=todayDone(), box=$("tasks");
-  if($("waterBody").parentNode!==$("waterSec")) $("waterSec").appendChild($("waterBody"));      // keep it out of the rows about to go
   box.innerHTML="";
   const ids=cfg.tasks.filter(t=>countsOn(t,k)).map(t=>t.id);       // today's score: habits due today (+ extras done)
   if((snap[k]||[]).join()!==ids.join()){snap[k]=ids; store.set("elsen_snap",snap)}
@@ -1810,33 +1817,16 @@ function renderTasks(){
   cfg.tasks.forEach(t=>{
     const el=document.createElement("div");
     const small=isMini(t.id,k);
-    const isOpen=openRows.has(t.id);
-    el.className="task"+(done[t.id]?" done":"")+(small?" mini":"")+(isDue(t,k)?"":" off")+(!done[t.id]&&restPicked(t,k)?" rest":"")+(isOpen?" open":""); el.dataset.id=t.id;
+    el.className="task"+(done[t.id]?" done":"")+(small?" mini":"")+(isDue(t,k)?"":" off")+(!done[t.id]&&restPicked(t,k)?" rest":""); el.dataset.id=t.id;
     el.innerHTML=`<div class="box" role="checkbox" tabindex="0"></div><div class="tx" role="button" tabindex="0"><div class="th"><div class="t"></div><span class="fl"></span></div><div class="st"></div><div class="pw"><div class="path"><i></i></div><span></span></div><div class="tp" hidden><i></i></div></div><div class="tm"></div>`;
     const bx=el.querySelector(".box"), tx=el.querySelector(".tx");
     bx.setAttribute("aria-checked",done[t.id]?"true":"false"); bx.setAttribute("aria-label",HN(t));
     bx.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();bx.click()}};
-    tx.setAttribute("aria-expanded",String(isOpen)); tx.setAttribute("aria-label",T("Дэлгэрэнгүй: {name}",{name:HN(t)}));
-    tx.onkeydown=e=>{if(e.target===tx&&(e.key===" "||e.key==="Enter")){e.preventDefault();toggleRow(el)}};
+    tx.setAttribute("aria-label",T("{name}: дарж тэмдэглэнэ, удаан дарж засна",{name:HN(t)}));
+    tx.onkeydown=e=>{if(e.target===tx&&(e.key===" "||e.key==="Enter")){e.preventDefault();bx.click()}};
     el.querySelector(".t").textContent=HN(t);
     const st=habitLine(t,k), stEl=el.querySelector(".st"); stEl.textContent=st;
-    { const picked=!done[t.id]&&restPicked(t,k), used=monthRests(t,k).length;
-      if(picked||(!done[t.id]&&isDue(t,k)&&used<REST_MONTH&&streakOf(t,k)>0)){      // only when there is a streak to keep
-        const rb=document.createElement("button"); rb.className="rbtn"+(picked?" on":"");
-        rb.textContent=picked?T("Буцаах"):`☾ ${T("Амрах")} ${REST_MONTH-used}/${REST_MONTH}`;
-        rb.setAttribute("aria-label",picked?T("Амрах өдрийг цуцлах: {name}",{name:HN(t)}):T("Өнөөдөр амрах: {name}. Энэ сард {n} удаа үлдсэн, дараалал тасрахгүй",{name:HN(t),n:REST_MONTH-used}));
-        rb.onclick=e=>{e.stopPropagation(); setRest(t,k,!picked); buzz(12); renderTasks(); renderWeek()};
-        if(st) stEl.append(" · "); stEl.appendChild(rb);
-      } }
     const wl=t.link==="water"&&cfg.waterGoal>0;
-    let mb=null;
-    if(!wl&&(small||!done[t.id]&&isDue(t,k))){        // the smallest version: done on a busy day, the streak goes on
-      mb=document.createElement("button"); mb.className="mbtn"+(small?" up":"");
-      mb.textContent=small?"↑ "+T("Бүтэн"):"⚡ "+T("2 мин");
-      mb.title=miniText(t);
-      mb.setAttribute("aria-label",small?T("Бүтэн хийсэн гэж засах: {name}",{name:HN(t)}):T("Хамгийн бага хувилбарыг хийлээ: {name} ({x}). Дараалал тасрахгүй",{name:HN(t),x:miniText(t)}));
-      mb.onclick=e=>{e.stopPropagation(); if(small) setMini(t.id,k,false); else markDone(t,k,true); buzz(12); renderTasks(); renderWeek(); if(!small) praiseAfterTick(t,k,true)};
-    }
     stEl.hidden=!stEl.childNodes.length;
     if(small) bx.setAttribute("aria-label",HN(t)+": "+T("хамгийн бага хувилбараар хийсэн"));
     { const d=pathDay(t,k), pw=el.querySelector(".pw"), fin=d>=PATH;
@@ -1846,18 +1836,15 @@ function renderTasks(){
     if(wl){ el.classList.add("wlink"); el.querySelector(".tp").hidden=false;
       const n=water[k]||0; el.querySelector(".tp i").style.width=Math.min(100,n/cfg.waterGoal*100)+"%";
       bx.setAttribute("aria-label",T("{name}: {n}/{g} аяга. Дарж нэг аяга нэмнэ",{name:HN(t),n,g:cfg.waterGoal})) }
-    if(t.unit) el.appendChild(qtyButton(t,k));
-    if(mb) el.appendChild(mb);
-    if(t.min>0&&!done[t.id]){
-      const r=document.createElement("button"); r.className="treset"; r.textContent="↺"; r.hidden=true;
-      r.setAttribute("aria-label",T("Таймерыг дахин эхлүүлэх: {name}",{name:HN(t)}));
-      r.onclick=e=>{e.stopPropagation(); const s=(tm[k]||{})[t.id]; if(s&&!s.run){s.base=s.acc; saveTm(); updateTaskTimers()}};
+    if(t.min>0&&!done[t.id]){                         // ▶: the habit's own timer
       const b=document.createElement("button"); b.className="tbtn";
       b.onclick=e=>{e.stopPropagation(); timerToggle(t)};
-      el.append(r,b);
+      el.append(b);
     }
+    longPress(el,()=>openHabit(t.id));
     el.onclick=e=>{
-      if(!e.target.closest(".box")){ toggleRow(el); return }          // the row opens; only ☐ ticks (BUD-101)
+      if(el._lp){ el._lp=false; return }               // the long press opened the editor: no tick
+      if(e.target.closest("button,input")) return;
       let ticked=false;
       if(wl){ $("wPlus").click(); return }                 // water task: ☐ is one more cup; it ticks itself at the goal
       const d=todayDone();
@@ -1887,7 +1874,97 @@ function renderTasks(){
   if(typeof renderSleep==="function") renderSleep();
   if(typeof renderWeekDay==="function") renderWeekDay();
   if(window.chalReady){renderLesson(); renderChal(); if(window.badgesReady) checkBadges()}            // set once the challenge data below has loaded
+  if($("hedit").classList.contains("on")) renderHeDay();
 }
+/* ---------- long press on a habit: edit it (BUD-107) ----------
+   One habit at a time: today's actions (⚡ 2 min, ☾ rest, the amount, the cups, the timer reset), then every field
+   Settings used to have. "Delete" moves it to the archive with its history, and "Буцаах" brings it back. */
+function longPress(el,fn){
+  let tm0=null, x0=0, y0=0;
+  const stop=()=>{ clearTimeout(tm0); tm0=null };
+  el.addEventListener("pointerdown",e=>{ if(e.button>0||e.target.closest("button,input")) return; x0=e.clientX; y0=e.clientY; stop();
+    tm0=setTimeout(()=>{ tm0=null; el._lp=true; buzz(20); fn() },550) });
+  el.addEventListener("pointermove",e=>{ if(tm0&&Math.hypot(e.clientX-x0,e.clientY-y0)>10) stop() });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,stop));
+  // a right click, the context-menu key, or iOS's own long press
+  el.addEventListener("contextmenu",e=>{ e.preventDefault(); if(el._lp) return; stop(); fn() });
+}
+let heT=null, heDraft=null, heY=0;
+function openHabit(id){
+  const t=cfg.tasks.find(x=>x.id===id); if(!t) return;
+  heT=t; heDraft=[JSON.parse(JSON.stringify(t))];
+  if(!$("hedit").classList.contains("on")){
+    heY=window.scrollY; document.body.style.top=-heY+"px";
+    $("hedit").classList.add("on"); document.body.classList.add("noscroll");
+    histPush({...(history.state||{}),hedit:1});
+  }
+  renderHabitSheet();
+  $("hedit").querySelector(".panel").scrollTop=0;
+  setTimeout(()=>$("heTitle").focus({preventScroll:true}),0);
+}
+function renderHabitSheet(){
+  $("heTitle").textContent=HN(heT);
+  renderHeDay();
+  renderEdit(heDraft,$("heEdit"));
+  const i=cfg.tasks.indexOf(heT); $("heUp").disabled=i<=0; $("heDown").disabled=i<0||i>=cfg.tasks.length-1;
+}
+function renderHeDay(){
+  const t=heT, box=$("heDay"); if(!t) return;
+  const k=dayKey(new Date()), done=todayDone(), small=isMini(t.id,k), wl=t.link==="water"&&cfg.waterGoal>0;
+  const keep=$("waterBody").parentNode===box?$("waterBody"):null; if(keep) $("waterSec").appendChild(keep);
+  box.innerHTML="";
+  const btn=(cls,txt,label,fn)=>{const b=document.createElement("button"); b.className="btn "+cls; b.textContent=txt; b.setAttribute("aria-label",label);
+    b.onclick=()=>{fn(); buzz(12); renderTasks(); renderWeek()}; box.appendChild(b); return b};
+  if(!wl&&(small||!done[t.id]&&isDue(t,k)))          // the smallest version: done on a busy day, the streak goes on
+    btn("mbtn"+(small?" up":""),small?"↑ "+T("Бүтэн"):"⚡ "+T("2 мин")+" · "+miniText(t),
+      small?T("Бүтэн хийсэн гэж засах: {name}",{name:HN(t)}):T("Хамгийн бага хувилбарыг хийлээ: {name} ({x}). Дараалал тасрахгүй",{name:HN(t),x:miniText(t)}),
+      ()=>{ if(small) setMini(t.id,k,false); else { markDone(t,k,true); praiseAfterTick(t,k,true) } });
+  { const picked=!done[t.id]&&restPicked(t,k), used=monthRests(t,k).length;
+    if(picked||(!done[t.id]&&isDue(t,k)&&used<REST_MONTH&&streakOf(t,k)>0))      // only when there is a streak to keep
+      btn("rbtn"+(picked?" on":""),picked?T("Амрах өдрийг цуцлах"):`☾ ${T("Амрах")} ${REST_MONTH-used}/${REST_MONTH}`,
+        picked?T("Амрах өдрийг цуцлах: {name}",{name:HN(t)}):T("Өнөөдөр амрах: {name}. Энэ сард {n} удаа үлдсэн, дараалал тасрахгүй",{name:HN(t),n:REST_MONTH-used}),
+        ()=>setRest(t,k,!picked)); }
+  if(t.unit) box.appendChild(qtyButton(t,k));
+  { const sp=(tm[k]||{})[t.id];
+    if(t.min>0&&sp&&!sp.run&&sp.acc!==sp.base)
+      btn("treset","↺ "+T("Таймерыг дахин эхлүүлэх"),T("Таймерыг дахин эхлүүлэх: {name}",{name:HN(t)}),()=>{sp.base=sp.acc; saveTm(); updateTaskTimers()}); }
+  if(wl) placeWater();
+}
+function closeHabitUI(){
+  if(!$("hedit").classList.contains("on")) return;
+  $("hedit").classList.remove("on"); document.body.classList.remove("noscroll"); document.body.style.top=""; window.scrollTo(0,heY);
+  heT=null; heDraft=null; placeWater();
+}
+function closeHabit(){ closeHabitUI(); if(history.state&&history.state.hedit) histBack() }
+function heApply(){ renderTasks(); renderWeek(); syncWaterTask(); drawBar() }
+$("heSave").onclick=()=>{
+  const d=heDraft[0]; if(!d.name.trim()){ toast(T("Нэр хоосон байна")); return }
+  const t={...d,name:d.name.trim(),min:d.min||0,rem:d.rem||"",unit:(d.unit||"").trim().slice(0,12),link:d.link==="water"?"water":"",freq:normFreq(d.freq),dose:doseSaved(d),
+    after:(d.after||"").trim().slice(0,40),mini:(d.mini||"").trim().slice(0,40),where:(d.where||"").trim().slice(0,40)};
+  const i=cfg.tasks.indexOf(heT); if(i<0){ closeHabit(); return }
+  if(t.link==="water") cfg.tasks.forEach(x=>{ if(x!==heT) x.link="" });
+  cfg.tasks[i]=t; applyDose(); store.set("elsen_cfg",cfg); lastRemCheck=-1;
+  if(window.NATIVE&&t.rem) askNotify();          // a reminder needs the permission to reach a closed app
+  closeHabit(); heApply(); toast(T("Хадгаллаа ✓"));
+};
+$("heDel").onclick=()=>{
+  const t=heT, i=cfg.tasks.indexOf(t); if(i<0) return;
+  const a={...t,archived:dayKey(new Date())};
+  cfg.tasks.splice(i,1); cfg.archive.push(a); store.set("elsen_cfg",cfg);       // to the archive, with its history: never erased
+  closeHabit(); heApply();
+  toast(T("«{name}» устгагдлаа",{name:HN(t)}),T("Буцаах"),()=>{
+    const j=cfg.archive.indexOf(a); if(j>=0) cfg.archive.splice(j,1);
+    if(!cfg.tasks.some(x=>x.id===t.id)) cfg.tasks.splice(Math.min(i,cfg.tasks.length),0,t);
+    store.set("elsen_cfg",cfg); heApply(); toast(T("Буцаалаа ✓")) },10000);
+};
+const heMove=d=>{ const i=cfg.tasks.indexOf(heT), j=i+d; if(i<0||j<0||j>=cfg.tasks.length) return;
+  [cfg.tasks[i],cfg.tasks[j]]=[cfg.tasks[j],cfg.tasks[i]]; store.set("elsen_cfg",cfg); renderTasks(); renderWeek();
+  const i2=cfg.tasks.indexOf(heT); $("heUp").disabled=i2<=0; $("heDown").disabled=i2>=cfg.tasks.length-1 };
+$("heUp").onclick=()=>heMove(-1); $("heDown").onclick=()=>heMove(1);
+$("heClose").onclick=closeHabit;
+$("hedit").onclick=e=>{ if(e.target.id==="hedit") closeHabit() };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("hedit").classList.contains("on")) closeHabit() });
+
 /* ---------- amounts logged on tasks (km run, pages read, reps…) ---------- */
 let qty=store.get("elsen_qty",{});
 if(!isObj(qty)) qty={};
@@ -2594,7 +2671,6 @@ function tick(){
 }
 
 /* ---------- settings ---------- */
-let draft=[];
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
@@ -2608,7 +2684,7 @@ function openSettings(){
   const live=shiftOn(dayKey(new Date()));
   if(live){shDraft.cur=live.i; shDraft.from=addDays(dayKey(new Date()),1-live.day)}
   renderShiftEdit();
-  draft=cfg.tasks.map(t=>({...t})); renderEdit();
+
   if(!$("sheet").classList.contains("on")){
     sheetY=window.scrollY; document.body.style.top=-sheetY+"px";
     $("sheet").classList.add("on"); document.body.classList.add("noscroll");
@@ -2626,15 +2702,15 @@ function closeSheetUI(){
 }
 function closeSettings(){closeSheetUI(); if(history.state&&history.state.sheet) histBack()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("on"))closeSettings()});
-function renderEdit(){
-  const l=$("editList"); l.innerHTML="";
+function renderEdit(list,l){
+  l.innerHTML="";
   if(!$("afterIdeas")){const dl=document.createElement("datalist"); dl.id="afterIdeas";
     AFTER_IDEAS.forEach(x=>{const o=document.createElement("option"); o.value=x; dl.appendChild(o)}); document.body.appendChild(dl)}
-  draft.forEach((t,i)=>{
+  list.forEach((t,i)=>{
     const wrap=document.createElement("div");wrap.className="editbox";
     const r=document.createElement("div");r.className="edit";
     const inp=document.createElement("input");inp.type="text";inp.className="nm";inp.value=HN(t);inp.placeholder=T("Жишээ нь: Ном унших");inp.oninput=e=>t.name=e.target.value;
-    const b=document.createElement("button");b.className="del";b.textContent="×";b.setAttribute("aria-label",T("Устгах"));b.onclick=()=>{draft.splice(i,1);renderEdit()};
+    const b=document.createElement("button");b.className="del";b.textContent="×";b.setAttribute("aria-label",T("Устгах"));b.onclick=()=>{list.splice(i,1);renderEdit(list,l)};
     r.append(inp,b);
     const o=document.createElement("div");o.className="opts";
     const lm=document.createElement("label");lm.innerHTML=`<span>⏱ ${T("Таймер")}</span>`;
@@ -2648,7 +2724,7 @@ function renderEdit(){
     lu.appendChild(ui); o.appendChild(lu);
     const lw=document.createElement("label"); lw.className="wl"; lw.innerHTML=`<input type="checkbox"><span>💧 ${T("Устай холбох")}</span>`;
     const wc=lw.querySelector("input"); wc.checked=t.link==="water"; wc.setAttribute("aria-label",T("Ус тоологчтой холбох: {name}",{name:HN(t)||T("зүйл")}));
-    wc.onchange=()=>{draft.forEach(x=>{if(x!==t&&wc.checked)x.link=""}); t.link=wc.checked?"water":""; renderEdit()};
+    wc.onchange=()=>{list.forEach(x=>{if(x!==t&&wc.checked)x.link=""}); t.link=wc.checked?"water":""; renderEdit(list,l)};
     if(typeof remEditor==="function") o.appendChild(remEditor(t));
     o.appendChild(lw);
     o.appendChild(freqEditor(t));
@@ -2660,8 +2736,8 @@ function renderEdit(){
     const mv=document.createElement("div"); mv.className="mv";
     [["↑",-1,T("Дээш")],["↓",1,T("Доош")]].forEach(([s,d,lab])=>{
       const x=document.createElement("button"); x.textContent=s; x.setAttribute("aria-label",lab+": "+(HN(t)||T("зүйл")));
-      x.disabled=i+d<0||i+d>=draft.length;
-      x.onclick=()=>{[draft[i],draft[i+d]]=[draft[i+d],draft[i]]; renderEdit(); const bs=$("editList").children[i+d].querySelectorAll(".mv button"); const f=bs[d<0?0:1].disabled?bs[d<0?1:0]:bs[d<0?0:1]; f.focus()};
+      x.disabled=i+d<0||i+d>=list.length;
+      x.onclick=()=>{[list[i],list[i+d]]=[list[i+d],list[i]]; renderEdit(list,l); const bs=l.children[i+d].querySelectorAll(".mv button"); const f=bs[d<0?0:1].disabled?bs[d<0?1:0]:bs[d<0?0:1]; f.focus()};
       mv.appendChild(x);
     });
     o.appendChild(mv);
@@ -2790,16 +2866,11 @@ function freqEditor(t){
 $("openSet").onclick=openSettings;
 $("close").onclick=closeSettings;
 $("sheet").onclick=e=>{if(e.target.id==="sheet")closeSettings()};
-$("addTask").onclick=()=>{draft.push({id:"t"+Date.now(),name:"",min:0,rem:"",unit:"",link:"",freq:{t:"daily"},start:dayKey(new Date())});renderEdit();const ins=$("editList").querySelectorAll("input.nm");ins[ins.length-1].focus()};
 $("save").onclick=()=>{
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>{if($(id).value)cfg[id]=$(id).value});
   shDraft.list=shDraft.list.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim()}));
   shDraft.on=shDraft.on&&shDraft.list.length>0; shDraft.cur=Math.min(shDraft.cur,Math.max(0,shDraft.list.length-1));
   cfg.shifts=shDraft;
-  const kept=draft.filter(t=>t.name.trim()).map(t=>({...t,id:t.id,name:t.name.trim(),min:t.min||0,rem:t.rem||"",unit:(t.unit||"").trim().slice(0,12),link:t.link==="water"?"water":"",freq:normFreq(t.freq),dose:doseSaved(t),after:(t.after||"").trim().slice(0,40),mini:(t.mini||"").trim().slice(0,40),where:(t.where||"").trim().slice(0,40)}));
-  // a removed habit goes to the archive with its history; it is never erased
-  cfg.tasks.filter(t=>!kept.some(x=>x.id===t.id)).forEach(t=>cfg.archive.push({...t,archived:dayKey(new Date())}));
-  cfg.tasks=kept; applyDose();
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
@@ -2859,6 +2930,7 @@ addEventListener("popstate",e=>{
   const st=e.state||{};
   if(!st.sheet) closeSheetUI();
   if(!st.lib) closeLibUI();
+  if(!st.hedit) closeHabitUI();
   const v=st.view||"v-day";
   if(!$(v).classList.contains("on")) showView(v,true);
 });
