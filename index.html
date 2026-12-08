@@ -518,7 +518,6 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 @keyframes bspin{0%{transform:scale(.2) rotate(-90deg)}100%{transform:none}}
 .glass.glow{animation:glow 2.4s ease}
 @keyframes glow{0%,100%{filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}35%{filter:drop-shadow(0 0 26px rgba(243,217,166,.85)) brightness(1.18)}}
-/* 🎤 voice commands (BUD-81) */
 .hbtns{display:flex;gap:8px}
 /* BUD-107: one screen; Statistics (and the stopwatch, food when turned on) open from the header, ‹ goes back */
 .htl{display:flex;align-items:center;gap:10px;min-width:0}
@@ -529,26 +528,12 @@ header .hbtns{flex:none;gap:6px}
 header .iconbtn{width:40px;height:40px;font-size:19px}
 @media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:36px;height:36px;font-size:17px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
-header .vbtn.xoff,#micBtn.xoff{display:none}
+header .vbtn.xoff{display:none}
 header.many .hbtns{gap:4px}header.many .iconbtn{width:34px;height:34px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
 /* BUD-107: extras turned off (Settings → Extras) */
 html.no-now .now,html.no-now #dayMap{display:none!important}
 html.no-share #wkShare,html.no-share #bpopShare{display:none!important}
 html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,html.no-lesson #minBtn,html.no-lesson #minute{display:none!important}
-.micbtn{touch-action:none;-webkit-user-select:none;user-select:none}
-.micbtn[hidden]{display:none}
-.micbtn.on{background:var(--sand);color:#2a1d0c;border-color:var(--sand);box-shadow:0 0 0 6px rgba(227,178,107,.18)}
-.voice{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:center;padding:0 12px calc(92px + env(safe-area-inset-bottom))}
-.voice[hidden]{display:none}
-.voice .vp{width:100%;max-width:440px;background:var(--card);border:1px solid var(--sand2);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
-.voice .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:var(--t-small)}
-.voice .vh button{background:none;border:0;color:var(--mute);font-size:var(--t-sub);cursor:pointer;padding:2px 6px}
-.voice .vt{min-height:24px;margin:6px 0;color:var(--ink);font-size:var(--t-body)}
-.voice .vr{color:var(--sand3);font-size:var(--t-body);margin-bottom:8px}
-.voice .vx{color:var(--dim);font-size:var(--t-small);line-height:1.5}
-.voice form{display:flex;gap:8px;margin-top:10px}
-.voice input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.voice form button{flex:none;width:auto;margin:0;padding:8px 14px}
 @media (prefers-reduced-motion:reduce){.bpop.go,.bpop.go .bi{animation:none}}.libbtns .btn{font-size:var(--t-small);padding:11px 8px}
 .tabseg{display:flex;gap:6px;margin-bottom:12px}
 .tabseg button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:9px 6px;font:inherit;font-size:var(--t-small);cursor:pointer}
@@ -656,7 +641,7 @@ html.lite body::after{display:none}
       <h1>Элсэн цаг</h1>
       <div class="date" id="date"></div>
     </div></div>
-    <div class="hbtns"><button class="iconbtn micbtn" id="micBtn" aria-label="Дуугаар тушаах" hidden>🎤</button><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
+    <div class="hbtns"><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
   </header>
 
   <div class="view on" id="v-day">
@@ -899,15 +884,6 @@ html.lite body::after{display:none}
   </div>
 </div>
 
-<div class="voice" id="voice" role="dialog" aria-labelledby="voiceSt" hidden><div class="vp">
-  <div class="vh"><span id="voiceSt" aria-live="polite"></span><button id="voiceX" aria-label="Хаах">×</button></div>
-  <div class="vt" id="voiceT"></div>
-  <div class="vr" id="voiceR" aria-live="polite"></div>
-  <button class="btn" id="voiceDaily" hidden></button>
-  <div class="vx" id="voiceEx"></div>
-  <form id="voiceF"><input id="voiceIn" type="text" enterkeyhint="send" autocomplete="off" placeholder="Эсвэл энд бичээрэй" aria-label="Тушаалаа бичих"><button class="btn primary" type="submit">OK</button></form>
-</div></div>
-
 <div class="sheet" id="sheet">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h3 id="sheetTitle" tabindex="-1">Тохиргоо</h3>
@@ -949,7 +925,6 @@ html.lite body::after{display:none}
     <label class="switch"><span>🧘 Тайван горим <small class="hint">📖 оройн картаас</small></span><input type="checkbox" id="x_calm"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📖 Өдрийн сургамж <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_lesson"><i aria-hidden="true"></i></label>
     <div class="row"><label for="wordSel">🗣 Ямар хэл сурах вэ? <small class="hint">📖 дотор, цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
-    <label class="switch"><span>🎤 Дуугаар тушаах <small class="hint">Дээд талд 🎤: тэмдэглэх, таймер, сануулга</small></span><input type="checkbox" id="x_voice"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📤 Хуваалцах карт</span><input type="checkbox" id="x_share"><i aria-hidden="true"></i></label>
     <div class="row"><label for="waterGoalIn">💧 Өдөрт уух ус <small class="hint">0 бол нуух</small></label><div class="pair"><input type="number" id="waterGoalIn" min="0" max="20" inputmode="numeric" style="width:70px">аяга</div></div>
     <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
@@ -1077,17 +1052,15 @@ const LANGS=["mn","en","cs"];
 if(!LANGS.includes(cfg.lang)) cfg.lang=FIRST_RUN?(()=>{const l=(navigator.language||"").slice(0,2).toLowerCase(); return LANGS.includes(l)?l:"en"})():"mn";
 cfg.onboarded=!FIRST_RUN;
 // BUD-107: extras. A new person starts with every one of them off; anyone with data keeps what they had (all on).
-const XTRA=["sw","food","now","journey","ritual","calm","lesson","share","voice"];
+const XTRA=["sw","food","now","journey","ritual","calm","lesson","share"];
 if(FIRST_RUN&&!isObjT(cfg.x)){ cfg.x=Object.fromEntries(XTRA.map(k=>[k,false]));
   Object.assign(cfg,{emoji:false,space:false,waterGoal:0,rituals:false}) }
-// voice (BUD-107) came after the others: whoever has any extra on keeps the 🎤 they had
-if(isObjT(cfg.x)&&!("voice" in cfg.x)) cfg.x.voice=Object.values(cfg.x).some(v=>v!==false);
 const X=k=>!(isObjT(cfg.x)&&cfg.x[k]===false);
 // a header button shows only when there is something behind it
 const VIEW_OK={"v-sw":()=>X("sw")||X("now"),"v-food":()=>X("food"),"v-read":()=>X("ritual")||X("lesson")||X("calm")||X("journey")||!!cfg.wordLang};
 const viewOK=v=>!VIEW_OK[v]||VIEW_OK[v]();
 function applyX(){ XTRA.forEach(k=>document.documentElement.classList.toggle("no-"+k,!X(k)));
-  document.querySelectorAll("header .vbtn").forEach(b=>b.classList.toggle("xoff",!viewOK(b.dataset.v))); document.getElementById("micBtn").classList.toggle("xoff",!X("voice"));
+  document.querySelectorAll("header .vbtn").forEach(b=>b.classList.toggle("xoff",!viewOK(b.dataset.v)));
   // an old user with every extra on has six buttons: make them a little smaller so the title still fits
   document.querySelector("header").classList.toggle("many",document.querySelectorAll("header .hbtns>button:not(.xoff)").length>4) }
 applyX();
@@ -2996,7 +2969,6 @@ function showView(v){
   if(v==="v-sw") swRender();
   if(typeof startGrains==="function"){ v==="v-day"?startGrains():stopGrains(); sandSoundSync() }
   if(v==="v-stat" && typeof renderStats==="function") renderStats();
-  if(typeof micSync==="function") micSync();
 }
 // the header button of the open view takes you back to the day, like ‹
 document.querySelectorAll("header .vbtn").forEach(b=>b.onclick=()=>{ buzz(6); goView(b.classList.contains("on")?"v-day":b.dataset.v) });
@@ -4282,160 +4254,12 @@ function praiseAfterTick(t,k,small){
   }
   if(msg) toast(msg,null,null,all?3500:2200);
 }
-/* ---------- 🎤 voice commands (BUD-81) ----------
-   The phone's own speech recognition (iOS app: Apple Speech via SpeechPlugin.swift; browser: Web Speech API)
-   gives the words; simple keywords in three languages turn them into a command. No AI, no server of ours.
-     "Гүйлт хийлээ" → tick · "Ном уншиж эхэлье" → its timer · "Маргааш 7 цагт гүйлт сануул" → reminder
-     "Өнөөдөр хэдийг хийсэн бэ?" → the answer is shown and spoken. Typing works too (and where speech does not). */
-// The iPhone neither recognises nor says Mongolian (BUD-92: the 🎤 got "unsupported", and an English voice reading
-// Cyrillic stayed silent). In the app the 🎤 then listens, and answers aloud, in English; the screen stays Mongolian.
-const VOICE_LANG=()=>window.NATIVE&&cfg.lang==="mn"?"en":cfg.lang;
-const VOICE_LOCALE=()=>({mn:"mn-MN",en:"en-GB",cs:"cs-CZ"})[VOICE_LANG()]||"en-GB";
-function inLang(l,fn){ const was=cfg.lang; cfg.lang=l; try{ return fn() }finally{ cfg.lang=was } }
-// Mongolian Cyrillic in Latin letters, so an English voice can read a habit's own name ("Шатар тоглох" → "Shatar togloh")
-const LATIN={а:"a",б:"b",в:"v",г:"g",д:"d",е:"ye",ё:"yo",ж:"j",з:"z",и:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",ө:"u",п:"p",р:"r",с:"s",т:"t",у:"u",ү:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"i",ь:"",э:"e",ю:"yu",я:"ya"};
-const toLatin=s=>String(s).replace(/[а-яёөү]/gi,ch=>{ const lo=ch.toLowerCase(), l=LATIN[lo]; return ch===lo?l:l.charAt(0).toUpperCase()+l.slice(1) });
-const VK={
-  status:/хэдий|хэдэн|юу үлд|үлдсэн|how many|what.?s left|status|kolik|co (mi )?zbývá/,
-  remind:/сануул|remind|připomeň|připomenout|připomínk/,
-  timer:/эхэл|эхлүүл|таймер|start|begin|timer|začn|začít|spusť|časovač/,
-  done:/хийлээ|хийсэн|хийчихлээ|дууслаа|дуусгалаа|гүйцээ|done|did|finished|completed|hotov|splněn|udělal|dokončil/,
-  tomorrow:/маргааш|tomorrow|zítra/,
-  daily:/өдөр бүр|every ?day|daily|každý den|denně|každé ráno/};
-// Number words (recognisers usually write digits, but not always)
-const VNUM={"нэг":1,"хоёр":2,"гурав":3,"гурван":3,"дөрөв":4,"дөрвөн":4,"тав":5,"таван":5,"зургаа":6,"зургаан":6,"долоо":7,"долоон":7,"найм":8,"найман":8,"ес":9,"есөн":9,"арав":10,"арван":10,"хорь":20,"хорин":20,"гуч":30,"гучин":30,
-  "one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12,"fifteen":15,"twenty":20,"thirty":30,"forty":40,"sixty":60,
-  "jedna":1,"jeden":1,"dvě":2,"dva":2,"tři":3,"čtyři":4,"pět":5,"šest":6,"sedm":7,"osm":8,"devět":9,"deset":10,"jedenáct":11,"dvanáct":12,"patnáct":15,"dvacet":20,"třicet":30,"čtyřicet":40,"šedesát":60};
-function voiceNorm(text){
-  let w=String(text||"").toLowerCase().replace(/[.,!?;«»"“”„]/g," ").split(/\s+/).filter(Boolean);
-  // "арван хоёр" → 12: a tens word followed by a ones word adds up
-  const out=[]; w.forEach(x=>{const n=VNUM[x]; const p=out.length?out[out.length-1]:null;
-    if(n!=null&&n<10&&p&&/^\d+$/.test(p)&&+p>=10&&+p%10===0) out[out.length-1]=String(+p+n); else out.push(n!=null?String(n):x)});
-  return out.join(" ");
-}
-// Which habit the words are about: a word of the habit's name (in any of its languages) starts a spoken word.
-// Three letters are enough to match Mongolian endings: гүйх / гүйлт / гүйсэн, унших / уншиж.
-function voiceHabit(t){
-  const words=t.split(" ").filter(x=>!/^\d/.test(x)&&!/^(хийлээ|хийсэн|эхэлье|сануул|done|start|remind|hotovo)$/.test(x));
-  let best=null, score=0;
-  cfg.tasks.forEach(h=>{
-    const it=h.lib&&LIB_BY_ID[h.lib], names=[h.name,HN(h),...(it?it.name:[])];
-    let sc=0; names.forEach(n=>{const parts=String(n).toLowerCase().split(/[^\p{L}]+/u).filter(x=>x.length>=2);
-      const hit=parts.filter(p=>{const st=p.slice(0,Math.min(3,p.length)); return words.some(w=>w.startsWith(st))}).length;
-      if(parts.length) sc=Math.max(sc,hit/parts.length+hit*0.01)});
-    if(sc>score){score=sc; best=h}});
-  return score>=0.3?best:null;
-}
-function voiceTime(t){
-  let m=/(\d{1,2})[:.](\d{2})/.exec(t)||/(\d{1,2})\s*(?:цаг|hod|h\b|o.?clock|am|pm|:)\s*(\d{1,2})?/.exec(t)||/(?:at|v|ve|в)\s+(\d{1,2})\b/.exec(t);
-  if(!m) return "";
-  let h=+m[1], mi=+(m[2]||0); if(/(\d)\s*(?:pm|p\.m)|орой|шөнө|večer|odpoledne/.test(t)&&h<12) h+=12;
-  if(/hodin|hod|h\b/.test(t)&&/půl/.test(t)){h=h-1; mi=30}                     // Czech "v půl osmé" = 7:30
-  return h<24&&mi<60?`${pad(h)}:${pad(mi)}`:"";
-}
-function parseVoice(text){
-  const t=voiceNorm(text);
-  const kind=VK.status.test(t)?"status":VK.remind.test(t)?"remind":VK.timer.test(t)?"timer":VK.done.test(t)?"done":"";
-  const mm=/(\d{1,3})\s*(?:мин|minut|min)/.exec(t);
-  return {kind,t,habit:kind&&kind!=="status"?voiceHabit(t):null,time:kind==="remind"?voiceTime(t):"",min:mm?+mm[1]:0,tomorrow:VK.tomorrow.test(t),daily:VK.daily.test(t)};
-}
-function voiceStatus(){
-  const k=dayKey(new Date()), d=hist[k]||{}, due=cfg.tasks.filter(x=>countsOn(x,k)), done=due.filter(x=>d[x.id]), left=due.filter(x=>!d[x.id]);
-  if(!due.length) return T("Өнөөдөр хийх дадал алга.");
-  if(!left.length) return T("Өнөөдөр бүгдийг хийлээ: {n}.",{n:done.length});
-  return T("Өнөөдөр {a}/{b} хийсэн. Үлдсэн: {list}.",{a:done.length,b:due.length,list:left.slice(0,4).map(HN).join(", ")+(left.length>4?"…":"")});
-}
-function remSaved(){
-  store.set("elsen_cfg",cfg); renderTasks(); lastRemCheck=-1; nativePlan();
-  if(typeof askNotify==="function"&&notifPerm()==="default") askNotify();
-}
-function runVoice(text){
-  $("voiceDaily").hidden=true;
-  const c=parseVoice(text), k=dayKey(new Date()), h=c.habit;
-  let say="";
-  if(!c.kind) say=T("Ойлгосонгүй. Доорх жишээ шиг хэлээрэй.");
-  else if(c.kind==="status"){ say=voiceStatus(); speak(VOICE_LANG()===cfg.lang?say:toLatin(inLang(VOICE_LANG(),voiceStatus))) }
-  else if(!h) say=T("Аль дадал болохыг ойлгосонгүй. Дадлын нэрийг хэлээрэй.");
-  else if(c.kind==="done"){
-    if(h.link==="water"){ $("wPlus").click(); say="💧 "+HN(h)+" +1" }
-    else if((hist[k]||{})[h.id]) say=T("«{name}» аль хэдийн хийгдсэн ✓",{name:HN(h)});
-    else { markDone(h,k,false); renderTasks(); renderWeek(); say="✓ "+HN(h); praiseAfterTick(h,k,false) }
-  }
-  else if(c.kind==="timer"){
-    if(!h.min){ h.min=Math.min(600,c.min||30); store.set("elsen_cfg",cfg) }      // a habit without a timer gets one (30 min unless said)
-    const s=tmGet(k,h.id); if(!s.run) timerToggle(h);
-    say=T("⏱ {name} · {n} минут эхэллээ",{name:HN(h),n:h.min});
-  }
-  else if(c.kind==="remind"){
-    if(!c.time) say=T("Хэдэн цагт сануулахыг хэлээрэй. Жишээ: «7 цагт».");
-    else if(c.daily){ h.rem=c.time; delete h.remOnce; remSaved();
-      say=T(c.tomorrow?"⏰ {name}: маргаашаас өдөр бүр {t}-д сануулна":"⏰ {name}: өдөр бүр {t}-д сануулна",{name:HN(h),t:fmtHM(c.time)}) }
-    else {
-      // only what was said: one reminder, on that day (BUD-81). Every day only if the person says so.
-      const [hh,mm]=c.time.split(":").map(Number), n=new Date();
-      let at=new Date(n.getFullYear(),n.getMonth(),n.getDate(),hh,mm);
-      const tom=c.tomorrow||+at<=+n; if(tom) at=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,hh,mm);
-      h.remOnce={k:dayKey(at),t:c.time}; remSaved();
-      say=T(tom?"⏰ {name}: маргааш {t}-д нэг удаа сануулна":"⏰ {name}: өнөөдөр {t}-д нэг удаа сануулна",{name:HN(h),t:fmtHM(c.time)});
-      if(h.rem!==c.time){ const b=$("voiceDaily"); b.hidden=false; b.textContent=T("Өдөр бүр {t}-д сануулах уу?",{t:fmtHM(c.time)});
-        b.onclick=()=>{ h.rem=c.time; delete h.remOnce; remSaved(); b.hidden=true; $("voiceR").textContent=T("⏰ {name}: өдөр бүр {t}-д сануулна",{name:HN(h),t:fmtHM(c.time)}) } }
-    }
-  }
-  $("voiceR").textContent=say;
-  return {...c,say};
-}
-function speak(text){
-  talk(text.replace(/[^\p{L}\p{N}\s.,:\/]/gu,""),VOICE_LOCALE());
-}
-const VOICE_EX=()=>[T("«Гүйлт хийлээ»"),T("«Ном уншиж эхэлье»"),T("«Маргааш 7 цагт гүйлт сануул»"),T("«Өнөөдөр хэдийг хийсэн бэ?»"),T("«3 сарын дотор 5 км гүймээр байна»")];
-let voiceRec=null, voiceOn=false;
+/* ---------- 🎤 dictation into the "+" field ----------
+   The phone's own speech recognition (iOS app: Apple Speech via SpeechPlugin.swift; browser: Web Speech API).
+   The header 🎤 with spoken commands (BUD-81) was taken away: one 🎤, inside "+", and only where the phone
+   understands the app's language (the iPhone neither recognises nor says Mongolian, BUD-92). */
+const VOICE_LOCALE=()=>({mn:"mn-MN",en:"en-GB",cs:"cs-CZ"})[cfg.lang]||"en-GB";
 const voiceEngine=()=>window.NATIVE?(window.NativeApp&&NativeApp.speech?"native":""):(window.SpeechRecognition||window.webkitSpeechRecognition?"web":"");
-function voiceUI(open){
-  $("voice").hidden=!open;
-  // in the language the 🎤 listens in; when that is not the app's (Mongolian on the iPhone, BUD-92) it says so first
-  if(open){ $("voiceEx").innerHTML=(VOICE_LANG()!==cfg.lang?"<b>"+T("🇬🇧 Англиар хэлнэ үү, жишээ нь: «How many are done?»")+"</b><br>":"")+T("Жишээ:")+"<br>"+inLang(VOICE_LANG(),VOICE_EX).join("<br>"); }
-  else voiceStop();
-}
-function voiceState(on,msg){voiceOn=on; $("micBtn").classList.toggle("on",on); $("voiceSt").textContent=msg||""}
-async function voiceStart(){
-  voiceUI(true); $("voiceT").textContent=""; $("voiceR").textContent="";
-  const eng=voiceEngine();
-  if(!eng){ voiceState(false,T("Энэ төхөөрөмж яриа танихгүй байна. Тушаалаа бичээрэй.")); return }
-  voiceState(true,"🎤 "+T("Сонсож байна…"));
-  const done=text=>{ voiceState(false,""); if(!text){ $("voiceSt").textContent=T("Юу ч сонссонгүй. Дахин дарж хэлээрэй."); return }
-    $("voiceT").textContent="“"+text+"”"; runVoice(text) };
-  const fail=code=>{ voiceState(false, code==="UNSUPPORTED"||code==="language-not-supported"
-      ? T("Таны утас энэ хэлийг танихгүй байна. Англи эсвэл чехээр хэлэх, эсвэл бичих боломжтой.")
-      : code==="DENIED"||code==="not-allowed" ? T("Микрофоны зөвшөөрөл алга. Утасны тохиргооноос зөвшөөрнө үү.") : T("Сонсож чадсангүй. Дахин оролдоно уу.")) };
-  if(eng==="native"){
-    try{ done((await NativeApp.speech.listen(VOICE_LOCALE())).trim()) }catch(e){ fail(e&&(e.code||(/UNSUPPORTED|DENIED/.exec(String(e.message))||[])[0])) }
-    return;
-  }
-  try{
-    const R=window.SpeechRecognition||window.webkitSpeechRecognition; voiceRec=new R();
-    voiceRec.lang=VOICE_LOCALE(); voiceRec.interimResults=true; voiceRec.maxAlternatives=1;
-    let final="";
-    voiceRec.onresult=e=>{ let s=""; for(const r of e.results) s+=r[0].transcript; $("voiceT").textContent=s; if(e.results[e.results.length-1].isFinal) final=s };
-    voiceRec.onerror=e=>{ voiceRec=null; fail(e.error) };
-    voiceRec.onend=()=>{ if(voiceRec){ voiceRec=null; done((final||$("voiceT").textContent).trim()) } };
-    voiceRec.start();
-  }catch(e){ fail("") }
-}
-function voiceStop(){
-  if(!voiceOn) return;
-  if(voiceRec) try{voiceRec.stop()}catch(e){}
-  if(window.NATIVE&&window.NativeApp&&NativeApp.speech) NativeApp.speech.stop();
-}
-// Tap: listen until a pause. Press and hold: listen while held.
-{ let downAt=0;
-  $("micBtn").addEventListener("pointerdown",e=>{e.preventDefault(); downAt=Date.now(); unlockAudio(); if(voiceOn) voiceStop(); else voiceStart()});
-  $("micBtn").addEventListener("pointerup",()=>{ if(voiceOn&&Date.now()-downAt>700) voiceStop() });
-  $("micBtn").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault(); voiceOn?voiceStop():voiceStart()}});
-}
-$("voiceX").onclick=()=>voiceUI(false);
-$("voiceF").onsubmit=e=>{e.preventDefault(); const v=$("voiceIn").value.trim(); if(!v) return; $("voiceT").textContent="“"+v+"”"; runVoice(v); $("voiceIn").value=""};
-function micSync(){ $("micBtn").hidden=!$("v-day").classList.contains("on")||!X("voice"); if($("micBtn").hidden) voiceUI(false) }
-micSync();
 
 /* ---------- one card of the day (BUD-101) ----------
    Each card still decides by itself whether it applies (its own render sets .hidden); of those, only the first one

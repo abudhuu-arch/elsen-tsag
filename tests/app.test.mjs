@@ -96,7 +96,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.deepEqual(off, [], 'every extra off');
   assert.deepEqual(await page.evaluate(() => [cfg.emoji, cfg.space, cfg.waterGoal, cfg.rituals, cfg.sun.mode]), [false, false, 0, false, 'tz']);
   // the Day screen: the hourglass, the habits and one "+"
-  for (const sel of ['.now', '#clock', '#waterSec', '#micBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await page.isHidden(sel), sel);
+  for (const sel of ['.now', '#clock', '#waterSec', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await page.isHidden(sel), sel);
   // one line under the hourglass (BUD-107), no count or progress bar over the habits
   assert.match(await page.textContent('#left'), /^\d+ h \d+ min left today$/);   // a new phone in English
   assert.equal(await page.locator('#cnt, #prog, #tasks .st:not(:empty)').count(), 0);
@@ -124,7 +124,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   // a person with data: nothing they had disappears
   const { page: old } = await open(t, null, { time: new Date(2026, 11, 8, 12, 0) });
   assert.equal(await old.evaluate(() => XTRA.every(k => X(k))), true);
-  for (const sel of ['#moonBtn', '#micBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
+  for (const sel of ['#moonBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
   await old.click('header .vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
   await old.click('header .vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
   await old.click('#backDay');
@@ -1337,61 +1337,6 @@ test('praise: a short warm line after each tick, by habit kind, never the same w
   assert.match(await page.evaluate(() => { cfg.lang = 'cs'; return pickPraise('streak', { n: 3 }); }), /3 dny v řadě/);
 });
 
-test('voice: the mic on the Day tab; keywords in 3 languages tick, start a timer, set a reminder and answer how many are done', async t => {
-  const cfg = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00', v: 2, onboarded: true, tasks: [
-    { id: 'r', name: 'Гүйх', start: '2026-11-01', lib: 'br' }, { id: 'b', name: 'Ном унших', start: '2026-11-01', min: 30 }, { id: 'm', name: 'Бясалгал', start: '2026-11-01' }] };
-  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}';localStorage.elsen_journey='{"done":1}'}`,
-    { time: new Date(2026, 10, 18, 12, 0) });
-  assert.ok(await page.isVisible('#micBtn'));
-  await page.click('header .vbtn[data-v="v-stat"]'); assert.ok(await page.isHidden('#micBtn'));         // only on the Day tab
-  await page.click('#backDay');
-  // the parser alone
-  const p = s => page.evaluate(x => { const c = parseVoice(x); return [c.kind, c.habit && c.habit.id, c.time, c.min, c.tomorrow]; }, s);
-  assert.deepEqual(await p('Гүйлт хийлээ'), ['done', 'r', '', 0, false]);
-  assert.deepEqual(await p('Ном уншиж эхэлье'), ['timer', 'b', '', 0, false]);
-  assert.deepEqual(await p('Маргааш 7 цагт гүйлт сануул'), ['remind', 'r', '07:00', 0, true]);
-  assert.deepEqual(await p('Маргааш долоон цагт гүйлт сануул'), ['remind', 'r', '07:00', 0, true]);
-  assert.deepEqual(await p('Өнөөдөр хэдийг хийсэн бэ?'), ['status', null, '', 0, false]);
-  assert.deepEqual(await p('Remind me to run at 7 pm tomorrow'), ['remind', 'r', '19:00', 0, true]);
-  assert.deepEqual(await p('Start reading for 20 minutes'), ['timer', 'b', '', 20, false]);
-  assert.deepEqual(await p('Běh hotovo'), ['done', 'r', '', 0, false]);
-  assert.deepEqual(await p('Běh hotový'), ['done', 'r', '', 0, false]);   // the example as shown (BUD-102)
-  assert.deepEqual(await p('Kolik mám dnes hotovo?'), ['status', null, '', 0, false]);
-  assert.deepEqual(await p('Zítra v 7:30 připomeň běh'), ['remind', 'r', '07:30', 0, true]);
-  assert.deepEqual(await p('хоол идлээ'), ['', null, '', 0, false]);
-  // a goal said aloud opens nothing and adds nothing (BUD-107: the voice never adds habits)
-  assert.notEqual((await p('3 сарын дотор 5 км гүймээр байна'))[0], 'goal');
-  // typed in the panel (also where speech is not available): the commands act
-  await page.evaluate(() => voiceUI(true));
-  const say = async x => { await page.fill('#voiceIn', x); await page.press('#voiceIn', 'Enter'); return page.textContent('#voiceR'); };
-  assert.equal(await say('Гүйлт хийлээ'), '✓ Гүйх');
-  assert.ok(await page.evaluate(() => !!hist[dayKey(new Date())].r));
-  assert.match(await say('Ном уншиж эхэлье'), /Ном унших · 30 минут/);
-  assert.ok(await page.evaluate(() => !!tm[dayKey(new Date())].b.run));
-  // "tomorrow at 7" is one reminder tomorrow, not every day (BUD-81); every day only when said, or on the button
-  assert.match(await say('Маргааш 7 цагт бясалгал сануул'), /Бясалгал: маргааш 07:00-д нэг удаа сануулна/);
-  let m = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2]);
-  assert.equal(m.rem, ''); assert.deepEqual(m.remOnce, { k: '2026-11-19', t: '07:00' });
-  assert.equal(await page.textContent('#voiceDaily'), 'Өдөр бүр 07:00-д сануулах уу?');
-  assert.match(await say('7 цагт гүйлт сануул'), /Гүйх: маргааш 07:00-д нэг удаа/);       // 7:00 has passed today → tomorrow
-  assert.match(await say('Орой 8 цагт бясалгал сануул'), /Бясалгал: өнөөдөр 20:00-д нэг удаа/);
-  assert.equal(await page.textContent('.task[data-id="m"] .tm'), '⏰ 20:00 ·1×');
-  await page.click('#voiceDaily');
-  m = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2]);
-  assert.equal(m.rem, '20:00'); assert.equal(m.remOnce, undefined);
-  assert.match(await say('Өдөр бүр 7 цагт бясалгал сануул'), /Бясалгал: өдөр бүр 07:00/);
-  m = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[2]);
-  assert.equal(m.rem, '07:00'); assert.equal(m.remOnce, undefined);
-  assert.ok(await page.isHidden('#voiceDaily'));
-  assert.equal(await say('Өнөөдөр хэдийг хийсэн бэ?'), 'Өнөөдөр 1/3 хийсэн. Үлдсэн: Ном унших, Бясалгал.');
-  assert.match(await say('Гүйлт хийлээ'), /аль хэдийн/);
-  assert.match(await say('сайн уу'), /Ойлгосонгүй/);
-  const n0 = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.length);
-  await page.fill('#voiceIn', 'I want to read a book every day'); await page.press('#voiceIn', 'Enter');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks.length), n0);
-  assert.equal(await page.locator('#lib.on').count(), 0);
-});
-
 test('offline in English: translations, lessons and the library come from the cache', async t => {
   const { page, ctx } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en',tasks:[{id:'a',name:'Шинэ үг цээжлэх',lib:'lw'}]})}`);
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -1625,30 +1570,22 @@ test('iOS widget: today is handed to the widget, ticks made on it come back into
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].a), undefined);   // a timer request is not a tick
 });
 
-test('iOS voice: the 🎤 listens through the native plugin in the app language; an unknown language says so and leaves typing', async t => {
+test('iOS voice: the "+" 🎤 dictates through the native plugin in the app language; Mongolian is typing only; no header 🎤', async t => {
   const nat = nativeApp();
-  const cfg = { dayStart: '00:00', v: 2, lang: 'en', onboarded: true, tasks: [{ id: 'r', name: 'Гүйх', lib: 'br', start: '2026-11-01' }] };
+  const cfg = { dayStart: '00:00', v: 2, lang: 'cs', onboarded: true, tasks: [] };
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist='{}'}`, { setup: nat.setup, time: new Date(2026, 10, 18, 12, 0) });
-  nat.st.say = 'Run done';
-  await page.click('#micBtn');
-  await until(async () => (await page.textContent('#voiceR')) === '✓ Run', 'ticked by voice');
-  assert.deepEqual(nat.st.heard, ['en-GB']);
-  assert.equal(await page.textContent('#voiceT'), '“Run done”');
-  assert.doesNotMatch(await page.textContent('#voiceEx'), /English/, 'no hint when the app is in English');
-  // the phone can't recognise or say Mongolian (BUD-92): the 🎤 listens in English and answers aloud in English,
-  // a Mongolian habit name in Latin letters; the screen stays Mongolian
-  await page.evaluate(() => { cfg.lang = 'mn'; cfg.tasks.push({ id: 'b', name: 'Шатар тоглох', start: '2026-11-01' }); });
-  nat.st.say = 'How many are done?';
-  await page.evaluate(() => voiceStart());
-  await until(() => nat.st.said.length === 1, 'answered aloud');
-  assert.deepEqual(nat.st.heard, ['en-GB', 'en-GB']);
-  assert.deepEqual(nat.st.said, [['Today: 1 of 2 done. Left: Shatar togloh.', 'en-GB']]);
-  assert.equal(await page.textContent('#voiceR'), 'Өнөөдөр 1/2 хийсэн. Үлдсэн: Шатар тоглох.');
-  assert.match(await page.textContent('#voiceEx'), /^🇬🇧 Англиар хэлнэ үү, жишээ нь: «How many are done\?»Жишээ:.*Run done/, 'hint with an English example, then English examples');
-  // the hint's example is understood: it is the very sentence said above, answered with today's count
-  assert.ok(await page.isVisible('#voiceIn'));
+  assert.equal(await page.locator('header #micBtn, #voice, #x_voice').count(), 0, 'one 🎤 only: inside "+"');
+  nat.st.say = 'Běhat 3x týdně';
+  await page.click('#libPlus'); await page.click('#addMic');
+  await until(async () => await page.inputValue('#addIn') === 'Běhat 3x týdně', 'dictated into the field');
+  assert.deepEqual(nat.st.heard, ['cs-CZ']);
+  await page.press('#addIn', 'Enter');
+  assert.deepEqual(await page.evaluate(() => cfg.tasks.map(x => x.name)), ['Běhat 3x týdně']);
+  // Mongolian: the iPhone can't recognise it (BUD-92), so the 🎤 stays hidden and it is typing only
+  await page.evaluate(() => { cfg.lang = 'mn'; });
+  await page.click('#libPlus');
+  assert.ok(await page.isVisible('#addIn')); assert.ok(await page.isHidden('#addMic'));
 });
-
 test('iOS over-the-air update (BUD-87): the page says it drew, finds a new version, offers it; Settings checks on request', async t => {
   const nat = nativeApp();
   nat.st.ota.status = 'ready';
@@ -1798,7 +1735,7 @@ test('update.json seq orders the versions: up by one on any change, the same on 
   assert.ok(swift.indexOf('signed(d, sig: sig)') < swift.indexOf('guard newer(seq(m)'), 'seq is read only from a signed list');
 });
 
-test('sound and the silent switch: the iOS app speaks through the phone (BUD-92); the web sets playback only while speaking; 🎤 sits in the header', async t => {
+test('sound and the silent switch: the iOS app speaks through the phone (BUD-92); the web sets playback only while speaking; the only 🎤 is inside "+"', async t => {
   const stub = `Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});
       Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){(window.__said=window.__said||[]).push(u)}}})`;
   const cfg = { dayStart: '00:00', v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] };
@@ -1807,27 +1744,24 @@ test('sound and the silent switch: the iOS app speaks through the phone (BUD-92)
   const nat = nativeApp();
   const { page } = await open(t, seed, { setup: async ctx => { await nat.setup(ctx); await ctx.addInitScript(stub); } });
   await page.evaluate(() => sayWord('hello'));
-  await page.evaluate(() => speak('Two of three'));
+  await page.evaluate(() => sayWord('world'));
   await until(() => nat.st.said.length === 2, 'spoken natively');
-  assert.deepEqual(nat.st.said, [['hello', 'en-GB'], ['Two of three', 'en-GB']]);
+  assert.deepEqual(nat.st.said, [['hello', 'en-GB'], ['world', 'en-GB']]);
   assert.equal(await page.evaluate(() => (window.__said || []).length), 0);
-  // 🎤 is in the header next to ⚙, not floating over the cards and the timeline
-  assert.ok(await page.isVisible('header #micBtn'));
-  assert.notEqual(await page.evaluate(() => getComputedStyle(micBtn).position), 'fixed');
-  await page.click('header .vbtn[data-v="v-stat"]');
-  assert.ok(await page.isHidden('#micBtn'), 'only on the Day tab');
+  // no 🎤 in the header: the only one is inside "+"
+  assert.equal(await page.locator('#micBtn').count(), 0);
 
   // web: "playback" only while speaking, then back to "ambient" (chime and sand respect the switch)
   const { page: w } = await open(t, seed, { setup: ctx => ctx.addInitScript(stub) });
   assert.equal(await w.evaluate(() => navigator.audioSession.type), 'ambient');
   await w.evaluate(() => sayWord('hello'));
   assert.equal(await w.evaluate(() => navigator.audioSession.type), 'playback');
-  await w.evaluate(() => speak('Two of three'));                       // a newer one starts: the first ending changes nothing
+  await w.evaluate(() => sayWord('world'));                            // a newer one starts: the first ending changes nothing
   await w.evaluate(() => window.__said[0].onend());
   assert.equal(await w.evaluate(() => navigator.audioSession.type), 'playback');
   await w.evaluate(() => window.__said[1].onend());
   assert.equal(await w.evaluate(() => navigator.audioSession.type), 'ambient');
-  assert.deepEqual(await w.evaluate(() => window.__said.map(u => [u.text, u.lang])), [['hello', 'en-GB'], ['Two of three', 'mn-MN']]);
+  assert.deepEqual(await w.evaluate(() => window.__said.map(u => [u.text, u.lang])), [['hello', 'en-GB'], ['world', 'en-GB']]);
 });
 
 test('iOS first start shows how to add the widget, folded on the same screen; the web version has none', async t => {
