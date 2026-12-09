@@ -48,7 +48,7 @@ async function open(t, seed, opts = {}) {
   return { page, ctx };
 }
 // One screen (BUD-107): a view opens from its header button; the day comes back with ‹ (already there: nothing to do)
-const go = async (page, v) => { if (v !== 'v-day') return page.click(`header .vbtn[data-v="${v}"]`); if (await page.isVisible('#backDay')) await page.click('#backDay'); };
+const go = async (page, v) => { if (v !== 'v-day') return page.click(`.vbtn[data-v="${v}"]`); if (await page.isVisible('#backDay')) await page.click('#backDay'); };
 // One card of the day shows at a time (BUD-101): close the ones before it, as a person would, until this one shows.
 // BUD-107: a long press on a habit opens its editor (a right click / the context-menu key does the same)
 const editHabit = async (page, i) => {
@@ -59,7 +59,7 @@ const editHabit = async (page, i) => {
 const saveHabit = page => page.click('#heSave');
 async function showCard(page, id) {
   // BUD-107: the cards of the day live in 📖
-  if (!(await page.isVisible('#v-read'))) await page.click('header .vbtn[data-v="v-read"]');
+  if (!(await page.isVisible('#v-read'))) await page.click('.vbtn[data-v="v-read"]');
   assert.ok(await page.isVisible('#' + id), `card in 📖: ${id}`);
 }
 const keyAgo = days => { const d = new Date(); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -76,13 +76,13 @@ test('one screen (BUD-107): no tab bar; Stats, stopwatch and food open from the 
   assert.equal(await page.locator('nav.tabs').count(), 0, 'no tab bar');
   assert.ok(await page.isHidden('#backDay'), 'no ‹ on the day');
   for (const v of ['v-sw', 'v-food', 'v-stat']) {
-    await page.click(`header .vbtn[data-v="${v}"]`);
+    await page.click(`.vbtn[data-v="${v}"]`);
     assert.ok(await page.$eval('#' + v, e => e.offsetHeight > 0), v);
     assert.ok(await page.isVisible('#backDay'), '‹ in ' + v);
     await page.click('#backDay');
     assert.ok(await page.$eval('#v-day', e => e.offsetHeight > 0), 'back from ' + v);
   }
-  await page.click('header .vbtn[data-v="v-stat"]'); await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]'); await page.click('.vbtn[data-v="v-stat"]');
   assert.ok(await page.$eval('#v-day', e => e.offsetHeight > 0), 'the open view\'s button goes back too');
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
   assert.equal(await page.locator('#tasks .task').count(), 6);
@@ -96,12 +96,12 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.deepEqual(off, [], 'every extra off');
   assert.deepEqual(await page.evaluate(() => [cfg.emoji, cfg.space, cfg.waterGoal, cfg.rituals, cfg.sun.mode]), [false, false, 0, false, 'tz']);
   // the Day screen: the hourglass, the habits and one "+"
-  for (const sel of ['.now', '#clock', '#waterSec', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await page.isHidden(sel), sel);
+  for (const sel of ['.now', '#clock', '#waterSec', '.vbtn[data-v="v-sw"]', '.vbtn[data-v="v-food"]', '.vbtn[data-v="v-read"]']) assert.ok(await page.isHidden(sel), sel);
   // one line under the hourglass (BUD-107), no count or progress bar over the habits
   assert.match(await page.textContent('#left'), /^\d+ h \d+ min left today$/);   // a new phone in English
   assert.equal(await page.locator('#cnt, #prog, #tasks .st:not(:empty)').count(), 0);
   // the sky is for everyone (moon, sun from the time zone, the ISS, the day's space picture), no location asked
-  for (const sel of ['#hg', '#moonBtn', '#sunLine', '#issBtn', '#spaceBtn', '#tasks .task', '#libPlus', 'header .vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
+  for (const sel of ['#hg', '#moonBtn', '#sunLine', '#issBtn', '#spaceBtn', '#tasks .task', '#libPlus', '.vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
   assert.equal(await page.evaluate(() => cfg.sun.mode), 'tz');
   assert.deepEqual(await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null)), [], 'no card of the day');
   await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn'), '"+" opens one text field'); assert.ok(await page.isHidden('#lib'));
@@ -111,7 +111,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   for (const k of await page.evaluate(() => XTRA)) assert.equal(await page.isChecked('#x_' + k), false, k);
   await page.click('label:has(#x_now)'); await page.click('label:has(#x_sw)'); await page.click('#save');
   assert.ok(await page.isHidden('.now'), 'time things are not on the Day screen');
-  await page.click('header .vbtn[data-v="v-sw"]');
+  await page.click('.vbtn[data-v="v-sw"]');
   for (const sel of ['#clock', '.now', '#dayMap', '#swGo']) assert.ok(await page.isVisible(sel), sel);   // ⏱: everything about time
   await page.reload();
   assert.ok(await page.isVisible('.now'));
@@ -124,9 +124,15 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   // a person with data: nothing they had disappears
   const { page: old } = await open(t, null, { time: new Date(2026, 11, 8, 12, 0) });
   assert.equal(await old.evaluate(() => XTRA.every(k => X(k))), true);
-  for (const sel of ['#moonBtn', 'header .vbtn[data-v="v-sw"]', 'header .vbtn[data-v="v-food"]', 'header .vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
-  await old.click('header .vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
-  await old.click('header .vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
+  for (const sel of ['#moonBtn', '.vbtn[data-v="v-sw"]', '.vbtn[data-v="v-food"]', '.vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
+  // ⏱ and 🥣 sit in the bottom-right corner, near the thumb; the header keeps 📖 📊 ⚙
+  assert.deepEqual(await old.evaluate(() => [...document.querySelectorAll('header .hbtns>button')].map(b => b.textContent)), ['📖', '📊', '⚙']);
+  const fab = await old.evaluate(() => [...document.querySelectorAll('#fab .vbtn')].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.v, Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom), Math.round(r.width)]; }));
+  assert.deepEqual(fab.map(f => f[0]), ['v-sw', 'v-food']);
+  for (const [v, right, bottom, w] of fab) { assert.ok(right >= 0 && right < 40 && bottom >= 0 && bottom < 120 && w <= 44, v + ' ' + [right, bottom, w]); }
+  await old.click('#libPlus'); assert.ok(await old.isHidden('#fab'), 'out of the way while typing'); await old.keyboard.press('Escape');
+  await old.click('.vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
+  await old.click('.vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
   await old.click('#backDay');
   await old.click('#openSet'); assert.ok(await old.isChecked('#x_lesson'));
 });
@@ -152,7 +158,7 @@ test('corrupted or hand-edited data does not break the app', async t => {
   assert.equal(c.dayStart, '00:00'); assert.equal(c.sleepS, '23:00');
   assert.deepEqual(c.tasks, [{ id: 't1', name: 'Ном 20 мин', min: 20, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '' }, { id: '7', name: 'Гүйх', min: 600, rem: '', unit: '', link: '', freq: { t: 'daily' } , dose: null, after: '', mini: '', where: '', lib: 'br' }]);   // the library's Run: its template id is added
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
-  for (const v of ['v-sw', 'v-food', 'v-stat']) await page.click(`header .vbtn[data-v="${v}"]`);
+  for (const v of ['v-sw', 'v-food', 'v-stat']) await page.click(`.vbtn[data-v="${v}"]`);
 });
 
 test('ticking a task updates count, week and storage; keyboard works', async t => {
@@ -215,7 +221,7 @@ test('reminder fires once, and a missed one is marked late', async t => {
 
 test('stopwatch laps, persists, and credits time to a task', async t => {
   const { page } = await open(t);
-  await page.click('header .vbtn[data-v="v-sw"]');
+  await page.click('.vbtn[data-v="v-sw"]');
   await page.click('#swFor .chip:has-text("Гадаад хэл")');
   await page.click('#swGo'); await page.waitForTimeout(600);
   await page.click('#swLap'); await page.waitForTimeout(300); await page.click('#swGo');
@@ -228,7 +234,7 @@ test('stopwatch laps, persists, and credits time to a task', async t => {
 
 test('food plan works offline (fallbackPlan) and through Claude when available', async t => {
   const { page } = await open(t);
-  await page.click('header .vbtn[data-v="v-food"]');
+  await page.click('.vbtn[data-v="v-food"]');
   await page.click('#quickBtn');                                       // the quick-add chips start folded (BUD-101)
   await page.click('#quick .chip:has-text("Өндөг")');
   await page.fill('#note', 'загас идэхгүй'); await page.dispatchEvent('#note', 'change');
@@ -296,12 +302,12 @@ test('phone: back button, settings scroll lock, reminder clear, keyboard, 16px f
   const view = () => page.evaluate(() => document.querySelector('.view.on').id);
   const sheetOn = () => page.evaluate(() => document.getElementById('sheet').classList.contains('on'));
   // Android back: another tab → Day; Day → (would leave the app)
-  await page.tap('header .vbtn[data-v="v-stat"]');
-  await page.tap('header .vbtn[data-v="v-sw"]');
+  await page.tap('.vbtn[data-v="v-stat"]');
+  await page.tap('.vbtn[data-v="v-sw"]');
   assert.equal(await view(), 'v-sw');
   await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => document.getElementById('v-day').classList.contains('on'));
   // tapping Day in the bar after another tab leaves no extra history entry behind
-  await page.tap('header .vbtn[data-v="v-food"]'); await page.tap('#backDay');
+  await page.tap('.vbtn[data-v="v-food"]'); await page.tap('#backDay');
   assert.equal(await page.evaluate(() => history.state), null);
   // Settings: page behind it is pinned at its scroll position, back closes it and restores the scroll
   await page.evaluate(() => window.scrollTo(0, 300)); const y = await page.evaluate(() => scrollY);
@@ -362,7 +368,7 @@ test('the clock keeps running even if one update throws; hero animates only on t
   await page.waitForFunction(x => document.getElementById('clock').textContent !== x, a, { timeout: 3000 });
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
   assert.ok(await page.evaluate(() => (gRaf || gWait) !== 0));
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.equal(await page.evaluate(() => gRaf || gWait), 0);
   assert.equal(await page.evaluate(() => cfg.sandSound), false);
 });
@@ -426,7 +432,7 @@ test('water: count cups, tap a cup, goal from settings, shown in stats', async t
   assert.equal(await page.evaluate(() => water[dayKey(new Date())]), 4);
   await page.click('#heClose'); await page.click('#openSet'); await page.fill('#waterGoalIn', '0'); await page.click('#save');
   assert.ok(!(await page.isVisible('#waterSec')));
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /💧 4 аяга ус/);
   assert.match(await page.textContent('#moreTiles'), /Ус · өдрийн дундаж\s*4/);
 });
@@ -445,7 +451,7 @@ test('task amounts: log km on a task, shown in day details and month total', asy
   await page.click('#heClose');
   assert.equal(await page.evaluate(() => (qty[dayKey(new Date())] || {}).t4), 5.5);
   assert.equal(await card.locator('.box').getAttribute('aria-checked'), 'false');   // logging an amount does not tick the task
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /5\.5 км/);
   assert.match(await page.textContent('#perTask'), /Нийт 5\.5 км · 1 өдөр/);
   // clearing the field removes it
@@ -470,7 +476,7 @@ test('evening review: from an hour before bed (23:00 → 22:00), one tap, the li
   const r = await page.evaluate(() => review[dayKey(new Date())]);
   assert.deepEqual(r, { r: 4, n: 'Гүйлт сайхан байлаа' });
   assert.equal(await page.getAttribute('#rates button >> nth=3', 'aria-checked'), 'true');
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /4\/5 · «Гүйлт сайхан байлаа»/);
   assert.match(await page.textContent('#moreTiles'), /Өдрийн үнэлгээ\s*4\.0/);
 });
@@ -517,7 +523,7 @@ test('first week: one small new thing a day, day 3 warns about days 3–4; the 7
   await page.clock.setFixedTime(new Date(2026, 10, 24, 12, 0)); await page.evaluate(() => { tick(); renderTasks(); });
   assert.match(await page.textContent('#journey h3'), /7 хоногийн амлалт биелсэн/);
   assert.equal(await page.evaluate(() => journey.pledge.done), '2026-11-24');
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#badges'), /7 хоногийн амлалт/);
   // a missed day breaks it; it can start again
   // (two missed days a month are covered by rest days, as for streaks; the third breaks it)
@@ -563,7 +569,7 @@ test('word of the hour: a new word each hour on the topic of the day; tapping sh
   assert.equal(await page.evaluate(() => words.rev['2026-11-19']), 10);
   assert.ok(await page.evaluate(() => !!hist['2026-11-19'].l));
   // stats and reminders carry it; off when no language is chosen
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#moreTiles'), /Сурсан үг\s*1/);
   assert.match(await page.evaluate(() => wordLine(new Date(2026, 10, 19, 18, 0))), /^🗣 \S/);
   await page.evaluate(() => { cfg.wordLang = ''; renderWord(); });
@@ -589,7 +595,7 @@ test('words: 10 topics × 50 words (500) in English and Czech, every entry compl
 test('sleep log: times give the duration, 7-day average, stats', async t => {
   const prev = { [keyAgo(1)]: { s: '22:00', w: '06:00' }, [keyAgo(2)]: { s: '00:30', w: '07:30' }, [keyAgo(9)]: { s: '20:00', w: '10:00' } };
   const { page } = await open(t, `()=>{localStorage.elsen_sleep=${JSON.stringify(JSON.stringify(prev))}}`);
-  await page.click('header .vbtn[data-v="v-stat"]');              // sleep lives in Statistics (BUD-101)
+  await page.click('.vbtn[data-v="v-stat"]');              // sleep lives in Statistics (BUD-101)
   await page.fill('#slS', '23:30'); await page.dispatchEvent('#slS', 'change');
   assert.equal(await page.textContent('#slDur'), '—');               // only one time so far
   await page.fill('#slW', '06:45'); await page.dispatchEvent('#slW', 'change');
@@ -614,7 +620,7 @@ test('weekly report (BUD-107: in 📊 only): best day, weak task, totals', async
     renderTasks();
   });
   assert.equal(await page.locator('#wkDay, #wkDaySec').count(), 0, 'no week card on the Day screen');
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   const txt = await page.textContent('#wkStat');
   assert.match(txt, /93%/);                                   // 39 of 42
   assert.match(txt, /5 өдөр бүгдийг биелүүлсэн/);
@@ -632,7 +638,7 @@ test('food tab follows the shift schedule: this week\'s shifts, meal times per d
     cfg.shifts = { ...cfg.shifts, on: true, every: 7, cur: 2, from: '2026-11-09' };   // night shift this week
     store.set('elsen_cfg', cfg); drawBar(); renderFoodShift(); renderPlan();
   });
-  await page.click('header .vbtn[data-v="v-food"]');
+  await page.click('.vbtn[data-v="v-food"]');
   assert.ok(!(await page.isVisible('#shiftRow')));
   assert.match(await page.textContent('#shiftAuto'), /Да–Ня Шөнийн ээлж/);
   await page.click('#gen');
@@ -704,7 +710,7 @@ test('data safety: a full copy is kept before the format upgrade; unknown fields
   const copy = await page.evaluate(() => localStorage.elsen_premig_v1);
   assert.equal(JSON.parse(copy).at, pre.at);                                   // made once, never replaced
   if (keyAgo(2).slice(0, 7) === keyAgo(0).slice(0, 7)) {
-    await page.click('header .vbtn[data-v="v-stat"]');
+    await page.click('.vbtn[data-v="v-stat"]');
     assert.match(await page.textContent('#perTask'), /Ном унших 30 минут · архив/);
   }
 });
@@ -834,7 +840,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_mini)), { '2026-11-18': { r: 1 } });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].r), '12:00');   // hist keeps its format
   // stats: the day shows ⚡, the habit tells full from small
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.locator('#dayInfo .di.mini').textContent(), /⚡Ном унших · 2 мин/);
   assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 нь бүтэн, 1 нь 2 мин/);
   await page.click('#backDay');
@@ -888,7 +894,7 @@ test('international: 12 h AM/PM or 24 h clock, the week starts on Monday or Sund
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_hist)['2026-11-18'].a), '07:05');   // data stays 24 h
   assert.match(await page.textContent('#ticks'), /^12 AM6 AM12 PM6 PM12 AM$/);
   // week from Sunday: the calendar starts with Sunday, Saturday shows the week's report
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.equal(await page.locator('#calHead span').first().textContent(), 'Sun');
   assert.equal(await page.locator('#cal span:not([class])').count(), 0);             // 1 Nov 2026 is a Sunday: no blank lead
   assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), '2026-11-15');
@@ -1001,7 +1007,7 @@ test('stats follow habits: per-habit streaks, weekly goals, rest days, days with
   [3, 5, 10].forEach(d => add(d, 's'));                       // week 1: 2/2, week 2: 1/2, week 3: 0 so far
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
     { time: new Date(2026, 10, 18, 12, 0) });
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   const rows = page.locator('#perTask .pt');
   // run: 7 of 8 run days (today not yet) → 7/8; streak 7, path day 17, distance 4 of 5 km
   assert.match(await rows.nth(0).textContent(), /7\/8 · 88%/);
@@ -1153,13 +1159,13 @@ test('existing data never sees the welcome screens and keeps its own list', asyn
 
 test('language: Settings switches mn → en → cs; every text, date and the data stay right', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 17, 12, 0) });
-  assert.equal(await page.getAttribute('header .vbtn[data-v="v-stat"]', 'aria-label'), 'Статистик');
+  assert.equal(await page.getAttribute('.vbtn[data-v="v-stat"]', 'aria-label'), 'Статистик');
   await page.click('#openSet');
   await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.equal(await page.textContent('h1'), 'Sand Clock');
   assert.equal(await page.textContent('#date'), 'Tue, 17 November 2026');
-  assert.equal(await page.getAttribute('header .vbtn[data-v="v-stat"]', 'aria-label'), 'Stats');
+  assert.equal(await page.getAttribute('.vbtn[data-v="v-stat"]', 'aria-label'), 'Stats');
   assert.equal(await page.locator('#tasks .task').count(), 6);                       // the list itself is the person's text
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day · /);
   assert.equal(await page.textContent('#lessonT'), await page.evaluate(() => I18N.lessons[daysBetween('2026-01-01', '2026-11-17')][2]));
@@ -1167,10 +1173,10 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   await page.selectOption('#langSel', 'cs');
   await page.waitForFunction(() => document.documentElement.lang === 'cs');
   assert.equal(await page.textContent('#date'), 'Út 17. listopadu 2026');
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.equal(await page.textContent('#mTitle'), 'Listopad 2026');
   // food tab choices keep their saved (Mongolian) values and show Czech text
-  await page.click('header .vbtn[data-v="v-food"]');
+  await page.click('.vbtn[data-v="v-food"]');
   assert.equal(await page.inputValue('#goal'), 'Эрүүл хооллолт');
   assert.equal(await page.$eval('#goal', s => s.selectedOptions[0].textContent), 'Zdravé stravování');
   assert.equal(await page.inputValue('#shift'), 'Өглөөний ээлж');
@@ -1285,7 +1291,7 @@ test('badges: 7 in a row earns one with a small celebration; old streaks earn qu
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_badges).w['7']), '2026-11-18');
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_badges')));
   // Stats: badge page and the month in words
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.equal(await page.locator('#badges .bh').count(), 2);
   assert.equal(await page.locator('#badges .bh').nth(0).locator('.bdg span.on').count(), 2);
   assert.match(await page.locator('#badges .bh').nth(0).locator('small').textContent(), /Дараагийн тэмдэг: 48\/66/);
@@ -1518,7 +1524,7 @@ test('iOS app: food plan never asks Claude, shows the medical note; backup goes 
   const nat = nativeApp();
   const { page } = await open(t, `()=>{localStorage.elsen_hist=${JSON.stringify(JSON.stringify({ [keyAgo(1)]: { t1: '08:00' } }))};
     window.claude={use:async()=>{throw new Error('Claude must not be asked in the iOS app')}}}`, { setup: nat.setup });
-  await page.click('header .vbtn[data-v="v-food"]');
+  await page.click('.vbtn[data-v="v-food"]');
   assert.match(await page.textContent('#v-food .disclaim'), /эмнэлгийн зөвлөгөө биш/);
   await page.click('#gen');
   await page.waitForSelector('#plan .meal');
@@ -1845,7 +1851,7 @@ test('share card (BUD-94): a milestone or the week as a picture, Story or square
   assert.ok(await page.isHidden('#scard')); assert.ok(await page.isVisible('#bpop'), 'Escape closes only the card');
   await page.click('#bpopOk');
   // the week from Stats: no names unless chosen, never notes
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   await page.click('#wkShare');
   await page.waitForSelector('#scard:not([hidden])');
   assert.ok(!(await page.isChecked('#scardNames')));
@@ -1858,7 +1864,7 @@ test('share card (BUD-94): a milestone or the week as a picture, Story or square
 test('share card (BUD-94) in English and Czech: no Mongolian text left', async t => {
   for (const lang of ['en', 'cs']) {
     const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,tasks:[{id:'a',name:'Run',start:'2026-11-10'}]});localStorage.elsen_hist=JSON.stringify({'2026-11-17':{a:'08:00'}})}`, { time: new Date(2026, 10, 18, 12, 0) });
-    await page.click('header .vbtn[data-v="v-stat"]'); await page.click('#wkShare');
+    await page.click('.vbtn[data-v="v-stat"]'); await page.click('#wkShare');
     const txt = await page.evaluate(() => document.getElementById('scard').innerText + ' ' + document.getElementById('scardImg').alt + ' ' + document.getElementById('wkShare').getAttribute('aria-label'));
     assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, lang + ': ' + txt);
     await page.screenshot({ path: path.join(os.tmpdir(), `elsen-scard-${lang}.png`) });
@@ -1921,7 +1927,7 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   const { page } = await open(t);
   assert.equal(await page.evaluate(() => LITE.on), false);
   // a new tab arrives softly (transform + opacity), only on a real change
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.deepEqual(await page.evaluate(() => document.getElementById('v-stat').getAnimations().map(a => Object.keys(a.effect.getKeyframes()[0]).filter(k => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)).sort().join())), ['opacity,transform']);
   await page.click('#backDay');
   // 3 s of steady 33 ms frames: stays
@@ -1931,7 +1937,7 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 9000; fpsWatch(80, ts); for (let i = 0; i < 45; i++) fpsWatch(80, ts += 80); return LITE.why; }), 'fps');
   assert.equal(await page.evaluate(() => gRaf || gWait), 0);
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lite')));
-  await page.click('header .vbtn[data-v="v-sw"]');
+  await page.click('.vbtn[data-v="v-sw"]');
   assert.equal(await page.evaluate(() => document.getElementById('v-sw').getAnimations().length), 0, 'no tab animation in lite mode');
   await page.click('#backDay');
   assert.equal(await page.evaluate(() => gRaf || gWait), 0, 'stays off');
@@ -1952,12 +1958,12 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   await tilt(45); assert.equal(await page.evaluate(() => tiltX), 0, 'nothing is read while it is off');
   await page.click('#openSet'); await page.click('label:has(#tiltOn)'); assert.ok(await page.isChecked('#tiltOn')); await page.click('#save');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tilt), true);
-  await page.click('header .vbtn[data-v="v-sw"]'); await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-sw"]'); await page.click('#backDay');
   await tilt(45); assert.equal(await page.evaluate(() => tiltX), 1);
   await page.waitForFunction(() => grains.length > 5);
   await page.waitForTimeout(400);
   assert.ok(await page.evaluate(() => grains.reduce((a, g) => a + g.vx, 0) / grains.length > 3), 'grains drift to the low side');
-  await page.click('header .vbtn[data-v="v-stat"]');
+  await page.click('.vbtn[data-v="v-stat"]');
   assert.equal(await page.evaluate(() => tiltLive), false, 'the sensor is let go with the Day tab');
   assert.equal(perm.asked, 1);
   // refused: the setting goes back off and says why
@@ -2124,12 +2130,12 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   for (const sel of ['.now', '#dayMap', '#clock', '#journey', '#morning', '#reviewSec', '#lesson', '#wkStat']) assert.ok(await page.isHidden(sel), sel);
   assert.equal(await page.locator('#v-day #todayX, #v-day #cnt, #v-day #prog, #v-day #remHint').count(), 0);
   // 📖: every card that applies, none to close
-  await page.click('header .vbtn[data-v="v-read"]');
+  await page.click('.vbtn[data-v="v-read"]');
   const shown = await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null));
   assert.ok(shown.includes('morning') && shown.includes('lesson'), shown.join());
   assert.equal(await page.locator('#todayX').count(), 0);
   // ⏱: the clock, now / next and the 24-hour bar, always open
-  await page.click('header .vbtn[data-v="v-sw"]');
+  await page.click('.vbtn[data-v="v-sw"]');
   for (const sel of ['#clock', '.now', '#bar']) assert.ok(await page.isVisible(sel), sel);
   await page.click('#backDay');
   // ☐ is a 44×44 tap target: taps 21px from its centre still tick it

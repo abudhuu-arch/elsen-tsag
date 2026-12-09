@@ -60,7 +60,7 @@ async function once(browser, base, cpu) {
   const tabs = [];
   // BUD-107: no tab bar; the header buttons open a view and "‹" goes back to the day
   for (const v of ['v-stat', 'v-sw', 'v-food', 'v-read']) {
-    const sel = `header .vbtn[data-v="${v}"]:not(.xoff)`;
+    const sel = `.vbtn[data-v="${v}"]:not(.xoff)`;
     if (await page.$(sel)) { tabs.push(await tapAt(sel)); tabs.push(await tapAt('#backDay')); }
   }
   if (!tabs.length) throw new Error('no view switch measured: the header buttons were not found');

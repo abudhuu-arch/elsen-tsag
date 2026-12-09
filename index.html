@@ -528,7 +528,16 @@ header .hbtns{flex:none;gap:6px}
 header .iconbtn{width:40px;height:40px;font-size:19px}
 @media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:36px;height:36px;font-size:17px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
-header .vbtn.xoff{display:none}
+.vbtn.xoff{display:none}
+/* ⏱ and 🥣 sit low on the right, where the thumb is; the header keeps 📖 📊 ⚙ */
+.fab{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:8px}
+.fab .iconbtn{width:40px;height:40px;font-size:18px;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.35)}
+.fab .vbtn.on{border-color:var(--sand)}
+.fab:not(:has(.vbtn:not(.xoff))),body.typing .fab,body.noscroll .fab{display:none}
+html.lite .fab .iconbtn{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 header.many .hbtns{gap:4px}header.many .iconbtn{width:34px;height:34px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
 /* BUD-107: extras turned off (Settings → Extras) */
 html.no-now .now,html.no-now #dayMap{display:none!important}
@@ -641,7 +650,7 @@ html.lite body::after{display:none}
       <h1>Элсэн цаг</h1>
       <div class="date" id="date"></div>
     </div></div>
-    <div class="hbtns"><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
+    <div class="hbtns"><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
   </header>
 
   <div class="view on" id="v-day">
@@ -884,6 +893,8 @@ html.lite body::after{display:none}
   </div>
 </div>
 
+<nav class="fab" id="fab" aria-label="Хэрэгсэл"><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button></nav>
+
 <div class="sheet" id="sheet">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h3 id="sheetTitle" tabindex="-1">Тохиргоо</h3>
@@ -1060,7 +1071,7 @@ const X=k=>!(isObjT(cfg.x)&&cfg.x[k]===false);
 const VIEW_OK={"v-sw":()=>X("sw")||X("now"),"v-food":()=>X("food"),"v-read":()=>X("ritual")||X("lesson")||X("calm")||X("journey")||!!cfg.wordLang};
 const viewOK=v=>!VIEW_OK[v]||VIEW_OK[v]();
 function applyX(){ XTRA.forEach(k=>document.documentElement.classList.toggle("no-"+k,!X(k)));
-  document.querySelectorAll("header .vbtn").forEach(b=>b.classList.toggle("xoff",!viewOK(b.dataset.v)));
+  document.querySelectorAll(".vbtn").forEach(b=>b.classList.toggle("xoff",!viewOK(b.dataset.v)));
   // an old user with every extra on has six buttons: make them a little smaller so the title still fits
   document.querySelector("header").classList.toggle("many",document.querySelectorAll("header .hbtns>button:not(.xoff)").length>4) }
 applyX();
@@ -2962,7 +2973,7 @@ function showView(v){
   // a soft arrival (BUD-90): fade and rise 8 px in 180 ms, transform and opacity only; not at start, not in lite mode
   if(viewNow&&viewNow!==v&&!REDUCED&&!LITE.on&&$(v).animate) $(v).animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.7,.3,1)"});
   viewNow=v;
-  document.querySelectorAll("header .vbtn").forEach(b=>{const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".vbtn").forEach(b=>{const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
   $("backDay").hidden=v==="v-day";
   try{sessionStorage.setItem("elsen_view",v)}catch(e){}
   window.scrollTo(0,0);
@@ -2971,7 +2982,7 @@ function showView(v){
   if(v==="v-stat" && typeof renderStats==="function") renderStats();
 }
 // the header button of the open view takes you back to the day, like ‹
-document.querySelectorAll("header .vbtn").forEach(b=>b.onclick=()=>{ buzz(6); goView(b.classList.contains("on")?"v-day":b.dataset.v) });
+document.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ buzz(6); goView(b.classList.contains("on")?"v-day":b.dataset.v) });
 $("backDay").onclick=()=>{ buzz(6); goView("v-day") };
 
 /* ---------- stopwatch ---------- */
