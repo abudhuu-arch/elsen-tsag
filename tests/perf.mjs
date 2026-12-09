@@ -35,6 +35,8 @@ async function once(browser, base, cpu) {
   const ctx = await browser.newContext({ locale: 'mn-MN', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await ctx.addInitScript(`if(!sessionStorage.getItem('__s')){localStorage.clear();(${SEED})();sessionStorage.setItem('__s','1')}
     window.__lt=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())__lt.push(e.duration)}).observe({type:'longtask',buffered:true})}catch(e){}`);
+  // weather (BUD-107): rain, the heaviest case (drops fall inside the glass with the grains); never the real network
+  await ctx.route('https://api.open-meteo.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ current: { temperature_2m: 7.4, weather_code: 63, cloud_cover: 95 } }) }));
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });

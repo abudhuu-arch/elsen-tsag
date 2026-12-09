@@ -356,6 +356,8 @@ ui:{
 "ойролцоо":["approximate", "přibližně"],
 "Цагийн бүсээр (ойролцоо)":["By time zone (approximate)", "Podle časového pásma (přibližně)"],
 "📍 Миний байршил":["📍 My location", "📍 Moje poloha"],
+"🌦 Цаг агаар":["🌦 Weather", "🌦 Počasí"],
+"Open-Meteo, нарны байршлаар (ойролцоо)":["Open-Meteo, for the sun's place (approximate)", "Open-Meteo, podle místa pro slunce (přibližně)"],
 "Байршлыг тодорхойлж чадсангүй":["Couldn't find your location", "Polohu se nepodařilo zjistit"],
 "Байршил хадгалагдлаа ✓":["Location saved ✓", "Poloha uložena ✓"],
 // goal planner (BUD-88)

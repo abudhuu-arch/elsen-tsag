@@ -650,10 +650,17 @@ html.lite body::after{display:none}
 .sheet{background:rgba(0,0,0,.38)}
 html.lite .chip,html.lite select,html.lite .panel input,html.lite #v-food input,html.lite #v-food textarea{background:var(--card);box-shadow:none}
 html.lite .sheet{background:rgba(0,0,0,.6)}
+#clouds{display:none;position:fixed;left:0;right:0;top:0;height:46vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(42% 16% at 18% 16%,rgba(205,212,228,.20),transparent 70%),radial-gradient(34% 12% at 72% 9%,rgba(205,212,228,.17),transparent 70%),
+  radial-gradient(52% 18% at 56% 30%,rgba(190,200,218,.13),transparent 72%),radial-gradient(30% 10% at 88% 26%,rgba(205,212,228,.12),transparent 70%)}
+html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
+.sunline .wxt{font-size:.92em;color:var(--mute);white-space:pre;flex:none}
+.sky .sunline{display:flex;justify-content:center}.sky .sunline .st{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #warp{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}#warp[hidden]{display:none}
 </style>
 </head>
 <body>
+<div id="clouds" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <div class="htl"><button class="iconbtn" id="backDay" aria-label="Өдөр рүү буцах" hidden>‹</button><div>
@@ -912,6 +919,7 @@ html.lite .sheet{background:rgba(0,0,0,.6)}
     <div class="sub">Цаг</div>
     <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel"><option value="auto">Утасны тохиргоогоор</option><option value="24">24 цаг</option><option value="12">12 цаг (AM/PM)</option></select></div>
     <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
+    <label class="switch"><span>🌦 Цаг агаар <small class="hint">Open-Meteo, нарны байршлаар (ойролцоо)</small></span><input type="checkbox" id="wxOn"><i aria-hidden="true"></i></label>
     <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel"><option value="auto">Бүс нутгаар</option><option value="1">Даваа</option><option value="0">Ням</option></select></div>
     <div class="row"><label>Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
     <label class="switch"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
@@ -1419,6 +1427,7 @@ function grainFrame(ts){
   for(const g of grains){cx.fillStyle=g.c<.5?SUN_GR[3]:SUN_GR[4]; cx.beginPath(); cx.arc(g.x,g.y,g.r,0,6.283); cx.fill()}
   for(const p of piles){cx.globalAlpha=Math.max(0,p.life); cx.fillStyle="#d9a65e"; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill()}
   cx.globalAlpha=1;
+  if(WX_KIND) wxDraw(dt);
   // the mound shifts a little as grains land on it
   if(flowing&&G.hBot>0){const t=ts/1000, m=$("mound");
     m.setAttribute("cx",100+Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4+tiltX*6);
@@ -1572,11 +1581,73 @@ function renderSun(){
   else if(n<s.set) t="🌇 "+T("Нар жаргахад {d}",{d:left(s.set)})+` · 🌅 ${hm(s.rise)}`;
   else { const tm=new Date(n); tm.setDate(tm.getDate()+1); const p=sunPlace(), s2=sunTimes(tm,p.lat,p.lon);
     t=s2.rise?"🌅 "+T("Маргааш нар {t}-д мандана",{t:hm(s2.rise)}):"🌙 "+T("Нар жаргасан") }
-  line.textContent=t+(s.rough?" · "+T("ойролцоо"):"");
+  // the sun's words give way (…) before the temperature does
+  line.textContent=""; const st=document.createElement("span"); st.className="st"; st.textContent=t+(s.rough?" · "+T("ойролцоо"):""); line.appendChild(st);
+  const w=wxNow(); if(w){ const e=document.createElement("small"); e.className="wxt"; e.textContent=` · ${WX_ICON[WX_KIND]||""}${w.t}°`; line.appendChild(e) }
   // sunrise and sunset on the day line
   const ds=toMin(cfg.dayStart), bar=$("bar");
   if(s.rise&&s.set) [[s.rise,"🌅"],[s.set,"🌇"]].forEach(([d,ic])=>{const m=d.getHours()*60+d.getMinutes(), e=document.createElement("div");
     e.className="sunmk"; e.style.left=`calc(${((m-ds)%1440+1440)%1440/1440*100}% - 1px)`; e.title=`${ic} ${hm(d)}`; bar.appendChild(e)});
+}
+/* ---------- weather (BUD-107) ----------
+   Open-Meteo: free, no key, no account. Asked with the sun's place rounded to 0.1° (about 10 km), never a new
+   permission; not for a rough guess of the place. At most once an hour, after the page has drawn, only when it is
+   on screen and online. Kept in elsen_wx {k: place, at, t: °, code: WMO, cloud: %}; older than 3 hours → not shown.
+   Rain and snow fall inside the hourglass with the grains (no frame of their own); clouds are a still layer. */
+const WX_URL="https://api.open-meteo.com/v1/forecast", WX_ICON={rain:"🌧 ",snow:"🌨 ",cloud:"☁️ "};
+let WX=(()=>{const w=store.get("elsen_wx",null); return isObj(w)&&typeof w.t==="number"&&typeof w.at==="number"?w:null})(), WX_KIND="", wxBusy=false;
+const wxF=()=>/-US$|-LR$|-MM$/.test(navigator.language||"");
+function wxKind(code,cloud){
+  if([71,73,75,77,85,86].includes(code)) return "snow";
+  if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95) return "rain";
+  if([3,45,48].includes(code)||cloud>=70) return "cloud";
+  return "";
+}
+const wxNow=()=>cfg.wx!==false&&WX&&Date.now()-WX.at<3*3600000&&Date.now()>=WX.at-60000?WX:null;
+function wxApply(){
+  const w=wxNow(); WX_KIND=w?wxKind(w.code,w.cloud):"";
+  document.documentElement.classList.toggle("wx-cloud",!!WX_KIND);
+  renderSun();
+}
+async function wxCheck(force){
+  if(!wxReady||cfg.wx===false||wxBusy||document.visibilityState!=="visible"||navigator.onLine===false) return;
+  const p=sunPlace(); if(!p||p.rough) return;
+  const lat=Math.round(p.lat*10)/10, lon=Math.round(p.lon*10)/10, k=lat+","+lon+(wxF()?"F":"");
+  if(!force&&WX&&WX.k===k&&Date.now()-WX.at<3600000&&Date.now()>=WX.at) return;
+  wxBusy=true;
+  try{
+    const r=await fetch(`${WX_URL}?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,cloud_cover${wxF()?"&temperature_unit=fahrenheit":""}`,
+      {cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+    if(!r.ok) throw 0;
+    const c=(await r.json()).current||{};
+    if(typeof c.temperature_2m!=="number"||!isFinite(c.temperature_2m)) throw 0;
+    WX={k,at:Date.now(),t:Math.round(c.temperature_2m),code:Math.round(+c.weather_code||0),cloud:Math.round(+c.cloud_cover||0)};
+    store.set("elsen_wx",WX);
+  }catch(e){}
+  wxBusy=false; wxApply();
+}
+// what was kept shows at once; the first ask waits until the page has drawn (BUD-89), then on every return to the app
+let wxReady=false;
+{ const w=wxNow(); WX_KIND=w?wxKind(w.code,w.cloud):""; document.documentElement.classList.toggle("wx-cloud",!!WX_KIND) }
+setTimeout(()=>{ wxReady=true; wxCheck() },1500);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wxCheck() });
+// rain or snow inside the glass, drawn in the grains' own frame (glass units 200 × 320)
+const GLASS_P=typeof Path2D==="function"?new Path2D("M44,32 L156,32 C156,98 108,132 103,160 C108,188 156,222 156,288 L44,288 C44,222 92,188 97,160 C92,132 44,98 44,32Z"):null;
+let wxP=[];
+function wxDraw(dt){
+  if(WX_KIND!=="rain"&&WX_KIND!=="snow"||!GLASS_P){ wxP.length=0; return }
+  const snow=WX_KIND==="snow", n=snow?22:26;
+  while(wxP.length<n) wxP.push({x:46+Math.random()*108,y:32+Math.random()*256,v:snow?10+Math.random()*10:150+Math.random()*90,s:Math.random(),snow});
+  cx.save(); cx.clip(GLASS_P);
+  cx.fillStyle="rgba(255,255,255,.8)"; cx.strokeStyle="rgba(175,205,240,.6)"; cx.lineWidth=.7;
+  for(const p of wxP){
+    if(p.snow!==snow){ p.snow=snow; p.v=snow?10+Math.random()*10:150+Math.random()*90 }
+    p.y+=p.v*dt; if(snow) p.x+=Math.sin(p.y/12+p.s*6)*.25;
+    if(p.y>288){ p.y=32; p.x=46+Math.random()*108 }
+    cx.beginPath();
+    if(snow){ cx.arc(p.x,p.y,.9+p.s*.9,0,6.283); cx.fill() } else { cx.moveTo(p.x,p.y); cx.lineTo(p.x-.6,p.y+5); cx.stroke() }
+  }
+  cx.restore();
 }
 // Settings: where the sun is worked out
 function sunSelFill(){
@@ -1592,13 +1663,13 @@ function sunLocate(){
   if(!navigator.geolocation){toast(T("Байршлыг тодорхойлж чадсангүй")); return}
   navigator.geolocation.getCurrentPosition(p=>{
     cfg.sun={mode:"gps",lat:Math.round(p.coords.latitude*10)/10,lon:Math.round(p.coords.longitude*10)/10};
-    store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar(); toast(T("Байршил хадгалагдлаа ✓"))
+    store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar(); wxCheck(true); toast(T("Байршил хадгалагдлаа ✓"))
   },()=>{toast(T("Байршлыг тодорхойлж чадсангүй")); sunSelShow()},{maximumAge:86400000,timeout:15000,enableHighAccuracy:false});
 }
 $("sunSel").onchange=e=>{const v=e.target.value;
   if(v==="gps"){sunLocate(); return}
   cfg.sun=v[0]==="c"?{mode:"city",lat:SUN_CITIES[+v.slice(1)][1],lon:SUN_CITIES[+v.slice(1)][2]}:{mode:v};
-  store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar()};
+  store.set("elsen_cfg",cfg); sunMemo.k=""; renderSun(); drawBar(); wxCheck(true)};
 
 /* ---------- the moon (BUD-97) ----------
    Phase, lit share, the next full and new moon, moonrise and moonset, all on the phone (low-precision lunar and
@@ -2672,7 +2743,7 @@ function tick(){
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
   { const left=T("Өнөөдөр {h} ц {m} мин үлдлээ",{h:rh,m:rm}); if(tick.left!==left){ tick.left=left; $("left").textContent=left } }
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
-  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon(); issCheck(); if(cfg.iss&&!(mm%360)) issUpdate()}} }   // morning / evening minute appear on time
+  { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon(); issCheck(); wxCheck(); if(cfg.iss&&!(mm%360)) issUpdate()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
   $("nowBlock").textContent=NAMES[cur];
@@ -2702,7 +2773,7 @@ function tick(){
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; sunSelShow(); renderIss();
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("wxOn").checked=cfg.wx!==false; sunSelShow(); renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
@@ -2908,6 +2979,7 @@ $("save").onclick=()=>{
   cfg.shifts=shDraft;
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
+  if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}

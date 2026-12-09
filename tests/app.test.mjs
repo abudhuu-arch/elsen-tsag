@@ -40,6 +40,8 @@ async function open(t, seed, opts = {}) {
   page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   // No seed: a person who already used the app (history exists, settings never saved) → the early default list.
   // opts.fresh: a brand-new person (empty storage) → welcome screens.
+  // weather (BUD-107): never the real network in a test; clear and 5° unless a test routes its own
+  await ctx.route('https://api.open-meteo.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ current: { temperature_2m: 5, weather_code: 0, cloud_cover: 10 } }) }));
   if (opts.setup) await opts.setup(ctx);
   if (!seed && !opts.fresh) seed = `()=>{localStorage.elsen_hist='{}'}`;
   if (seed) await ctx.addInitScript(`if(!sessionStorage.getItem('__seeded')){localStorage.clear();(${seed})();sessionStorage.setItem('__seeded','1')}`);
@@ -1942,8 +1944,50 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   await page.click('#backDay');
   assert.equal(await page.evaluate(() => gRaf || gWait), 0, 'stays off');
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  await ctx.route('https://api.open-meteo.com/**', r => r.abort());
   const p2 = await ctx.newPage(); await p2.emulateMedia({ reducedMotion: 'reduce' }); await p2.goto(base);
   assert.equal(await p2.evaluate(() => LITE.why), 'motion'); await ctx.close();
+});
+
+test('weather (BUD-107): Open-Meteo with the sun\'s place, no new permission; rain or snow in the hourglass, clouds in the sky, a small ° on the sun line', async t => {
+  const asked = []; let reply = { temperature_2m: -3.6, weather_code: 73, cloud_cover: 100 };
+  const setup = ctx => ctx.route('https://api.open-meteo.com/**', r => { asked.push(r.request().url()); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ current: reply }) }); });
+  const { page } = await open(t, null, { tz: 'Europe/Prague', setup, time: new Date(2026, 11, 9, 12, 0) });
+  assert.equal(asked.length, 0, 'not before the page has drawn');
+  await until(() => asked.length === 1, 'asked once, after the first paint');
+  const u = new URL(asked[0]);
+  assert.deepEqual([u.origin + u.pathname, u.searchParams.get('latitude'), u.searchParams.get('longitude'), u.searchParams.get('current')],
+    ['https://api.open-meteo.com/v1/forecast', '50.1', '14.4', 'temperature_2m,weather_code,cloud_cover']);
+  await until(async () => /🌨 -4°$/.test(await page.textContent('#sunLine')), 'snow and -4° on the sun line');
+  assert.equal(await page.evaluate(() => WX_KIND), 'snow');
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('wx-cloud')), 'clouds in the sky');
+  assert.ok(await page.isVisible('#clouds'));
+  await until(() => page.evaluate(() => wxP.length === 22 && wxP.every(p => p.snow)), 'flakes fall in the glass');
+  // not again within the hour; a new hour asks again
+  await page.evaluate(() => wxCheck()); assert.equal(asked.length, 1);
+  reply = { temperature_2m: 11.2, weather_code: 61, cloud_cover: 90 };
+  await page.clock.setFixedTime(new Date(2026, 11, 9, 13, 5)); await page.evaluate(() => { WX.at = Date.now() - 3600001; return wxCheck(); });
+  await until(async () => /🌧 11°$/.test(await page.textContent('#sunLine')), 'rain');
+  await until(() => page.evaluate(() => wxP.length === 26 && wxP.every(p => !p.snow)), 'drops');
+  // clear sky: no clouds, nothing in the glass, just the temperature
+  reply = { temperature_2m: 20, weather_code: 1, cloud_cover: 20 };
+  await page.evaluate(() => wxCheck(true));
+  await until(async () => / · 20°$/.test(await page.textContent('#sunLine')), 'clear');
+  assert.equal(await page.isVisible('#clouds'), false); assert.equal(await page.evaluate(() => WX_KIND), '');
+  // kept between visits; older than 3 hours → not shown
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_wx).t), 20);
+  await page.evaluate(() => { WX.at = Date.now() - 3 * 3600000 - 1; wxBusy = true; wxApply(); });
+  assert.doesNotMatch(await page.textContent('#sunLine'), /°/);
+  await page.evaluate(() => { wxBusy = false; });
+  // Settings: turned off → no ask, nothing shown
+  await page.click('#openSet'); assert.ok(await page.isChecked('#wxOn')); await page.click('label:has(#wxOn)'); await page.click('#save');
+  const n = asked.length; await page.evaluate(() => wxCheck(true)); assert.equal(asked.length, n);
+  assert.doesNotMatch(await page.textContent('#sunLine'), /°/);
+  // a rough place (unknown time zone) is never sent
+  const { page: p2 } = await open(t, null, { tz: 'Pacific/Galapagos', setup });
+  await p2.evaluate(() => { cfg.wx = true; wxReady = true; return wxCheck(true); });
+  assert.equal(asked.length, n, 'no guess is sent');
+  assert.equal(await p2.evaluate(() => sunPlace().rough), true);
 });
 
 test('swipe between screens (BUD-107): 📖 · Day · ⏱ · 🥣 · 📊 side by side; stars streak for 0.3 s; Reduce Motion just switches', async t => {
@@ -1974,6 +2018,7 @@ test('swipe between screens (BUD-107): 📖 · Day · ⏱ · 🥣 · 📊 side b
   assert.equal(await swipe('#v-day .sh', -120), 'v-food');
   // Reduce Motion: a plain switch, no stars, no slide
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  await ctx.route('https://api.open-meteo.com/**', r => r.abort());
   const p2 = await ctx.newPage(); await p2.goto(base);
   await p2.evaluate(() => { localStorage.elsen_cfg = JSON.stringify({ v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] }); }); await p2.reload();
   await p2.evaluate(() => swipeView(1));
