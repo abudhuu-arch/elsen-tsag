@@ -1946,6 +1946,42 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   assert.equal(await p2.evaluate(() => LITE.why), 'motion'); await ctx.close();
 });
 
+test('swipe between screens (BUD-107): 📖 · Day · ⏱ · 🥣 · 📊 side by side; stars streak for 0.3 s; Reduce Motion just switches', async t => {
+  const { page } = await open(t, null, { time: new Date(2026, 11, 8, 12, 0) });
+  const swipe = (sel, dx, dy = 0) => page.evaluate(([sel, dx, dy]) => {
+    const el = document.querySelector(sel), r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(20, r.height / 2);
+    const T = (cx, cy) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: cy });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [T(x, y)], changedTouches: [T(x, y)] }));
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [T(x + dx, y + dy)] }));
+    return document.querySelector('.view.on').id;
+  }, [sel, dx, dy]);
+  assert.deepEqual(await page.evaluate(() => viewsOn()), ['v-read', 'v-day', 'v-sw', 'v-food', 'v-stat']);
+  assert.equal(await swipe('#v-day .sh', -120), 'v-sw', 'swipe left → the next screen');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('warp')).display), 'block', 'the stars streak');
+  await until(async () => await page.evaluate(() => document.getElementById('warp').hidden), 'warp gone after 0.3 s', 2000);
+  assert.equal(await swipe('#v-sw .clock', -120), 'v-food');
+  assert.equal(await swipe('#v-food h2', -120), 'v-stat');
+  assert.equal(await swipe('#v-stat .mnav h2', -120), 'v-stat', 'the last one stays');
+  assert.equal(await swipe('#v-stat .mnav h2', 120), 'v-food', 'swipe right → back');
+  assert.equal(await swipe('#v-food h2', 30), 'v-food', 'a short move is not a swipe');
+  assert.equal(await swipe('#v-food h2', 90, 120), 'v-food', 'mostly up or down is scrolling');
+  assert.equal(await swipe('#v-food input[type=text]', 120), 'v-food', 'not from a field');
+  await page.click('#backDay');
+  assert.equal(await swipe('#v-day .sh', 120), 'v-read');
+  await page.click('#backDay');
+  // turned-off extras are skipped
+  await page.evaluate(() => { cfg.x = { sw: false, now: false, food: true }; applyX(); });
+  assert.equal(await swipe('#v-day .sh', -120), 'v-food');
+  // Reduce Motion: a plain switch, no stars, no slide
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const p2 = await ctx.newPage(); await p2.goto(base);
+  await p2.evaluate(() => { localStorage.elsen_cfg = JSON.stringify({ v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] }); }); await p2.reload();
+  await p2.evaluate(() => swipeView(1));
+  assert.equal(await p2.evaluate(() => document.querySelector('.view.on').id), 'v-sw');
+  assert.deepEqual(await p2.evaluate(() => { const w = document.getElementById('warp'); return [!!w && !w.hidden, document.getElementById('v-sw').getAnimations().length]; }), [false, 0]);
+  await ctx.close();
+});
+
 test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the grains sideways; stops with the Day tab', async t => {
   // the iPhone asks for the motion sensor when the setting is switched on: granted here, refused below
   const perm = { answer: 'granted', asked: 0 };
@@ -2138,6 +2174,7 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   await page.click('.vbtn[data-v="v-sw"]');
   for (const sel of ['#clock', '.now', '#bar']) assert.ok(await page.isVisible(sel), sel);
   await page.click('#backDay');
+  await page.evaluate(() => Promise.all(document.getElementById('v-day').getAnimations().map(a => a.finished)));   // the 0.3 s arrival
   // ☐ is a 44×44 tap target: taps 21px from its centre still tick it
   const hit = await page.evaluate(() => { const b = document.querySelector('#tasks .task .box'), r = b.getBoundingClientRect(),
     cx = r.left + r.width / 2, cy = r.top + r.height / 2;

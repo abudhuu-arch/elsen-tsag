@@ -650,6 +650,7 @@ html.lite body::after{display:none}
 .sheet{background:rgba(0,0,0,.38)}
 html.lite .chip,html.lite select,html.lite .panel input,html.lite #v-food input,html.lite #v-food textarea{background:var(--card);box-shadow:none}
 html.lite .sheet{background:rgba(0,0,0,.6)}
+#warp{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}#warp[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2979,8 +2980,13 @@ let viewNow="";
 function showView(v){
   if(!$(v)||!viewOK(v)) v="v-day";
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));
-  // a soft arrival (BUD-90): fade and rise 8 px in 180 ms, transform and opacity only; not at start, not in lite mode
-  if(viewNow&&viewNow!==v&&!REDUCED&&!LITE.on&&$(v).animate) $(v).animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:180,easing:"cubic-bezier(.2,.7,.3,1)"});
+  // arrival (BUD-107): the new screen slides in from its side while the stars streak past at light speed, 0.3 s,
+  // transform and opacity only. Not at start; Reduce Motion and lite mode (BUD-90) just switch.
+  if(viewNow&&viewNow!==v&&!REDUCED&&!LITE.on&&$(v).animate){
+    const d=VIEW_ORDER.indexOf(v)>VIEW_ORDER.indexOf(viewNow)?1:-1;
+    $(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.7,.3,1)"});
+    warp(d);
+  }
   viewNow=v;
   document.querySelectorAll(".vbtn").forEach(b=>{const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
   $("backDay").hidden=v==="v-day";
@@ -2989,6 +2995,52 @@ function showView(v){
   if(v==="v-sw") swRender();
   if(typeof startGrains==="function"){ v==="v-day"?startGrains():stopGrains(); sandSoundSync() }
   if(v==="v-stat" && typeof renderStats==="function") renderStats();
+}
+/* ---------- swipe between screens, stars at light speed (BUD-107) ----------
+   The screens lie side by side: 📖 · Day · ⏱ · 🥣 · 📊 (those turned on). A swipe to the left goes right.
+   Touch events are passive: scrolling stays the browser's. Not from fields, sliders, sheets, or a strip that
+   scrolls sideways itself. */
+const VIEW_ORDER=["v-read","v-day","v-sw","v-food","v-stat"];
+const viewsOn=()=>VIEW_ORDER.filter(v=>v==="v-day"||viewOK(v));
+function swipeView(d){
+  const vs=viewsOn(), i=vs.indexOf(viewNow||"v-day"), v=vs[i+d];
+  if(v){ buzz(6); goView(v); return v } return "";
+}
+{ let x0=0,y0=0,t0=0,ok=false;
+  const sideScroller=el=>{ for(;el&&el!==document.body;el=el.parentElement){ if(el.scrollWidth>el.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true } return false };
+  document.addEventListener("touchstart",e=>{
+    const t=e.touches[0], el=e.target;
+    ok=e.touches.length===1&&!document.body.classList.contains("noscroll")&&!document.body.classList.contains("typing")
+      &&!!el.closest(".view")&&!el.closest("input,textarea,select,[type=range],.sheet,.calm,#hedit")&&!sideScroller(el);
+    x0=t.clientX; y0=t.clientY; t0=Date.now();
+  },{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(!ok) return; ok=false;
+    const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
+    if(Date.now()-t0<700&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6) swipeView(dx<0?1:-1);
+  },{passive:true});
+}
+// The warp: about 70 stars drawn as streaks on one canvas for 300 ms, then the canvas is cleared and hidden.
+let warpRaf=0;
+function warp(d){
+  let c=$("warp");
+  if(!c){ c=document.createElement("canvas"); c.id="warp"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c) }
+  const dpr=Math.min(2,devicePixelRatio||1), W=innerWidth, H=innerHeight;
+  c.width=W*dpr; c.height=H*dpr; c.hidden=false;
+  const g=c.getContext("2d"); if(!g) return; g.setTransform(dpr,0,0,dpr,0,0);
+  const stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,v:.6+Math.random()*1.4,a:.35+Math.random()*.65}));
+  const t0=performance.now(); cancelAnimationFrame(warpRaf);
+  const frame=now=>{
+    const p=Math.min(1,(now-t0)/300), sp=Math.sin(p*Math.PI);          // speeds up, then lets go
+    g.clearRect(0,0,W,H); g.lineCap="round";
+    for(const s of stars){
+      const len=6+sp*W*.22*s.v, x=((s.x-d*p*W*.9*s.v)%W+W)%W;
+      g.strokeStyle=`rgba(235,240,255,${s.a*sp})`; g.lineWidth=s.v>1.4?1.6:1;
+      g.beginPath(); g.moveTo(x,s.y); g.lineTo(x+d*len,s.y); g.stroke();
+    }
+    if(p<1) warpRaf=requestAnimationFrame(frame); else { g.clearRect(0,0,W,H); c.hidden=true; warpRaf=0 }
+  };
+  warpRaf=requestAnimationFrame(frame);
 }
 // the header button of the open view takes you back to the day, like ‹
 document.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ buzz(6); goView(b.classList.contains("on")?"v-day":b.dataset.v) });
