@@ -133,6 +133,13 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.deepEqual(fab.map(f => f[0]), ['v-sw', 'v-food']);
   for (const [v, right, bottom, w] of fab) { assert.ok(right >= 0 && right < 40 && bottom >= 0 && bottom < 120 && w <= 44, v + ' ' + [right, bottom, w]); }
   await old.click('#libPlus'); assert.ok(await old.isHidden('#fab'), 'out of the way while typing'); await old.keyboard.press('Escape');
+  // while the page scrolls they step aside (no ▶ under them), and come back once it stops
+  await old.evaluate(() => scrollTo(0, 200));
+  await old.waitForFunction(() => document.body.classList.contains('scrolling'));
+  assert.equal(await old.evaluate(() => getComputedStyle(document.getElementById('fab')).pointerEvents), 'none', 'cannot be hit while scrolling');
+  await old.waitForFunction(() => !document.body.classList.contains('scrolling'), null, { timeout: 2000 });
+  await old.waitForFunction(() => getComputedStyle(document.getElementById('fab')).opacity === '1');
+  await old.evaluate(() => scrollTo(0, 0));
   await old.click('.vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
   await old.click('.vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
   await old.click('#backDay');

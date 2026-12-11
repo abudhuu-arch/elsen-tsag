@@ -536,6 +536,9 @@ header .iconbtn{width:40px;height:40px;font-size:19px}
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.35)}
 .fab .vbtn.on{border-color:var(--sand)}
 .fab:not(:has(.vbtn:not(.xoff))),body.typing .fab,body.noscroll .fab{display:none}
+.fab{transition:opacity .2s,transform .2s}
+body.scrolling .fab{opacity:0;transform:translateY(14px);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fab{transition:opacity .15s}body.scrolling .fab{transform:none}}
 html.lite .fab .iconbtn{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 header.many .hbtns{gap:4px}header.many .iconbtn{width:34px;height:34px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
@@ -3091,6 +3094,10 @@ function swipeView(d){
     const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
     if(Date.now()-t0<700&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6) swipeView(dx<0?1:-1);
   },{passive:true});
+}
+// ⏱ 🥣 step aside while the page scrolls, so they never sit on a ▶ the thumb is reaching for; back 350 ms after it stops.
+{ let t=0; const B=document.body.classList;
+  addEventListener("scroll",()=>{ if(!t) B.add("scrolling"); clearTimeout(t); t=setTimeout(()=>{ t=0; B.remove("scrolling") },350) },{passive:true});
 }
 // The warp: about 70 stars drawn as streaks on one canvas for 300 ms, then the canvas is cleared and hidden.
 let warpRaf=0;
