@@ -519,7 +519,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .glass.glow{animation:glow 2.4s ease}
 @keyframes glow{0%,100%{filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}35%{filter:drop-shadow(0 0 26px rgba(243,217,166,.85)) brightness(1.18)}}
 .hbtns{display:flex;gap:8px}
-/* BUD-107: one screen; Statistics (and the stopwatch, food when turned on) open from the header, ‹ goes back */
+/* BUD-107 header; BUD-127: the views moved to the tab bar at the bottom */
 .htl{display:flex;align-items:center;gap:10px;min-width:0}
 .htl>div{min-width:0}
 header h1{white-space:nowrap;font-size:clamp(22px,6.6vw,30px)}
@@ -529,17 +529,6 @@ header .iconbtn{width:40px;height:40px;font-size:19px}
 @media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:36px;height:36px;font-size:17px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
 .vbtn.xoff{display:none}
-/* ⏱ and 🥣 sit low on the right, where the thumb is; the header keeps 📖 📊 ⚙ */
-.fab{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:8px}
-.fab .iconbtn{width:40px;height:40px;font-size:18px;border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);
-  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.35)}
-.fab .vbtn.on{border-color:var(--sand)}
-.fab:not(:has(.vbtn:not(.xoff))),body.typing .fab,body.noscroll .fab{display:none}
-.fab{transition:opacity .2s,transform .2s}
-body.scrolling .fab{opacity:0;transform:translateY(14px);pointer-events:none}
-@media (prefers-reduced-motion:reduce){.fab{transition:opacity .15s}body.scrolling .fab{transform:none}}
-html.lite .fab .iconbtn{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 header.many .hbtns{gap:4px}header.many .iconbtn{width:34px;height:34px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
 /* BUD-107: extras turned off (Settings → Extras) */
@@ -660,17 +649,75 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
 .sunline .wxt{font-size:.92em;color:var(--mute);white-space:pre;flex:none}
 .sky .sunline{display:flex;justify-content:center}.sky .sunline .st{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #warp{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}#warp[hidden]{display:none}
+/* ---------- BUD-127: the floating glass tab bar ----------
+   Day · Stats · Profile (⏱ 🥣 join when turned on). It floats above the bottom edge and stays while the page
+   scrolls. Glass (blur) only here and on small chips (BUD-89 budget); lite mode and Reduce Transparency: solid. */
+.tabs{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:2px;padding:5px;
+  width:min(calc(100% - 24px),436px);transform:translateX(-50%);border-radius:30px;
+  background:linear-gradient(180deg,rgba(44,48,66,.55),rgba(18,19,26,.66));border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.45)}
+.tab{flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;
+  border:0;border-radius:24px;background:none;color:var(--mute);font:inherit;font-size:var(--t-cap);font-weight:600;cursor:pointer;
+  transition:background-color .25s,color .25s}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab .tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.on{color:var(--sand3);background:rgba(227,178,107,.17)}
+.tab.on svg{stroke:var(--sand)}
+.tab:focus-visible{outline:2px solid var(--sand);outline-offset:-2px}
+.tab.xoff{display:none}
+body.typing .tabs,body.noscroll .tabs{display:none}
+.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b1a1f}
+@media (prefers-reduced-transparency:reduce){.tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b1a1f}}
+/* the avatar: the first letter of the name, or an emoji */
+.av{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,var(--sand3),var(--sand2));
+  color:#2a1d0c;font-weight:700;font-size:var(--t-small);line-height:1;overflow:hidden}
+.av.emo{background:rgba(255,255,255,.12);font-size:16px}
+.tab.on .av{box-shadow:0 0 0 2px var(--sand)}
+.av.big{width:64px;height:64px;font-size:28px}.av.big.emo{font-size:34px}
+/* Profile (was ⚙): who you are on top, then the settings in rounded group cards */
+#sheet .panel{max-height:94vh;max-height:94dvh}
+.me{display:flex;align-items:center;gap:14px;margin:2px 0 10px}
+.mei{min-width:0}
+.men{font-size:var(--t-title);font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.melink{background:none;border:0;padding:0;min-height:44px;color:var(--sand);font:inherit;font-size:var(--t-small);cursor:pointer}
+.mebox{margin:0 0 6px;padding:12px 14px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.mel{display:block;font-size:var(--t-small);color:var(--mute);margin:4px 0 6px}
+#meName{width:100%;font:inherit;font-size:var(--t-body);color:var(--ink);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.05);margin-bottom:6px}
+.emos{display:flex;flex-wrap:wrap;gap:6px}
+.emos button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font:inherit;font-size:20px;font-weight:700;color:var(--sand3);cursor:pointer}
+.emos button.on{border-color:var(--sand);background:rgba(227,178,107,.2)}
+.gh{font-size:var(--t-cap);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:20px 6px 8px}
+.grp{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:4px 14px 10px}
+.grp>.row,.grp>.switch,.grp #fixedSch>.row{min-height:48px;margin:0;padding:8px 0}
+.grp>.row+.switch,.grp>.switch+.switch,.grp>.switch+.row,.grp>.row+.row,.grp>.segc+.row,.grp>.segc+.switch{border-top:1px solid rgba(255,255,255,.07)}
+.grp>.row label,.grp>.switch>span{font-size:var(--t-body);color:var(--ink)}
+.grp>.row>label{flex:1 1 auto;min-width:0}.grp>.row>select:not(.vh){max-width:62%;min-height:44px}
+.grp>.note:first-child,.grp>.abt:first-child{margin-top:8px}
+.grp .sub{margin:12px 0 6px}
+.grp .note{background:none;border:0;padding:8px 0;margin:0}
+.abt{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:var(--t-body);color:var(--ink)}.abt .small{margin:0}
+.grp .legal{margin:8px 0 0}
+.vh{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden}
+/* segmented control (language, clock, first day of the week): the select stays underneath and holds the value */
+.segc{display:flex;padding:3px;gap:2px;border-radius:13px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);margin:0 0 8px}
+.segc button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;font-size:var(--t-small);font-weight:600;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .2s,color .2s}
+.segc button.on{background:rgba(227,178,107,.22);color:var(--sand3);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.segc button:focus-visible{outline:2px solid var(--sand);outline-offset:-2px}
+.grp>.row:has(+.segc){min-height:40px;padding-bottom:2px}
 </style>
 </head>
 <body>
 <div id="clouds" aria-hidden="true"></div>
 <div class="wrap">
   <header>
-    <div class="htl"><button class="iconbtn" id="backDay" aria-label="Өдөр рүү буцах" hidden>‹</button><div>
+    <div class="htl"><div>
       <h1>Элсэн цаг</h1>
       <div class="date" id="date"></div>
     </div></div>
-    <div class="hbtns"><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button><button class="iconbtn vbtn" data-v="v-stat" aria-label="Статистик">📊</button><button class="iconbtn" id="openSet" aria-label="Тохиргоо">⚙</button></div>
+    <div class="hbtns"><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button></div>
   </header>
 
   <div class="view on" id="v-day">
@@ -913,18 +960,44 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
   </div>
 </div>
 
-<nav class="fab" id="fab" aria-label="Хэрэгсэл"><button class="iconbtn vbtn" data-v="v-sw" aria-label="Секундомер">⏱</button><button class="iconbtn vbtn" data-v="v-food" aria-label="Хоол ба фитнес">🥣</button></nav>
+<!-- BUD-127: the floating glass tab bar. Day · Stats · Profile; ⏱ and 🥣 join it when turned on in Profile → Extras -->
+<nav class="tabs" id="tabs" aria-label="Цэс">
+  <button class="tab vbtn" data-v="v-day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg><span class="tl">Өдөр</span></button>
+  <button class="tab vbtn" data-v="v-sw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><span class="tl">Цаг</span></button>
+  <button class="tab vbtn" data-v="v-food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0zM9 21h6M14 7.5l5-5"/></svg><span class="tl">Хоол</span></button>
+  <button class="tab vbtn" data-v="v-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V5M19 20v-9"/></svg><span class="tl">Статистик</span></button>
+  <button class="tab" id="openSet"><span class="av" id="tabAv" aria-hidden="true"></span><span class="tl">Профайл</span></button>
+</nav>
 
 <div class="sheet" id="sheet">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <h3 id="sheetTitle" tabindex="-1">Тохиргоо</h3>
-    <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
-    <div class="sub">Цаг</div>
-    <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel"><option value="auto">Утасны тохиргоогоор</option><option value="24">24 цаг</option><option value="12">12 цаг (AM/PM)</option></select></div>
+    <h3 id="sheetTitle" tabindex="-1">Профайл</h3>
+    <!-- BUD-127: Profile (was ⚙): who you are on top, then the settings in grouped cards -->
+    <div class="me">
+      <span class="av big" id="meAv" aria-hidden="true"></span>
+      <div class="mei"><div class="men" id="meShow"></div>
+        <button type="button" class="melink" id="meEdit" aria-expanded="false" aria-controls="meBox">Хувийн мэдээлэл засах ›</button></div>
+    </div>
+    <div class="mebox" id="meBox" hidden>
+      <label class="mel" for="meName">Нэр</label>
+      <input type="text" id="meName" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Таны нэр">
+      <div class="mel">Аватар</div>
+      <div class="emos" id="meEmo" role="radiogroup" aria-label="Аватар"></div>
+    </div>
+    <div class="gh">Тохиргоо</div>
+    <div class="grp">
+    <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel" class="vh" tabindex="-1" aria-hidden="true"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
+    <div class="segc" data-for="langSel" role="radiogroup" aria-label="🌐 Хэл"></div>
     <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
     <label class="switch"><span>🌦 Цаг агаар <small class="hint">Open-Meteo, нарны байршлаар (ойролцоо)</small></span><input type="checkbox" id="wxOn"><i aria-hidden="true"></i></label>
-    <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel"><option value="auto">Бүс нутгаар</option><option value="1">Даваа</option><option value="0">Ням</option></select></div>
+    <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Бүс нутгаар</option><option value="1" data-s="Да">Даваа</option><option value="0" data-s="Ня">Ням</option></select></div>
+    <div class="segc" data-for="weekSel" role="radiogroup" aria-label="📅 7 хоног эхлэх өдөр"></div>
     <div class="row"><label>Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
+    </div>
+    <div class="gh">Цаг</div>
+    <div class="grp">
+    <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Утасны тохиргоогоор</option><option value="24" data-s="24">24 цаг</option><option value="12" data-s="12">12 цаг (AM/PM)</option></select></div>
+    <div class="segc" data-for="clockSel" role="radiogroup" aria-label="🕐 Цагийн хэлбэр"></div>
     <label class="switch"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
     <div id="fixedSch">
       <div class="row"><label>Унтах</label><div class="pair"><input type="time" id="sleepS">–<input type="time" id="sleepE"></div></div>
@@ -938,7 +1011,9 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
       <div class="row"><label for="shiftFrom">Энэ ээлж эхэлсэн өдөр</label><input type="date" id="shiftFrom"></div>
       <div class="note" id="shiftNote"></div>
     </div>
-    <div class="sub">Сануулга</div>
+    </div>
+    <div class="gh">Мэдэгдэл</div>
+    <div class="grp">
     <div class="note" id="notifNote"></div>
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
@@ -947,10 +1022,12 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
-    <div class="sub">Нэмэлт</div>
+    </div>
+    <div class="gh">Нэмэлт</div>
+    <div class="grp">
     <div class="note">Анхнаасаа унтраалттай. Хэрэгтэйгээ асаагаарай.</div>
-    <label class="switch"><span>⏱ Секундомер <small class="hint">⏱ дотор</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🥣 Хоол ба фитнес <small class="hint">Дээд талд товч гарна</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>⏱ Секундомер <small class="hint">Доод цэсэнд ⏱ таб нэмэгдэнэ</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🥣 Хоол ба фитнес <small class="hint">Доод цэсэнд таб нэмэгдэнэ</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🕐 Цаг, «Одоо», «Дараа нь», өдрийн зураглал <small class="hint">⏱ дотор</small></span><input type="checkbox" id="x_now"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🌱 Эхний 7 хоногийн зөвлөгөө</span><input type="checkbox" id="x_journey"><i aria-hidden="true"></i></label>
     <label class="switch"><span>☀️ Өглөө, оройн 1 минут <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_ritual"><i aria-hidden="true"></i></label>
@@ -962,7 +1039,9 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
     <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
-    <div class="sub">Нөөц</div>
+    </div>
+    <div class="gh">Нөөц</div>
+    <div class="grp">
     <div class="note" id="backupNote"></div>
     <button class="btn" id="exportBtn">💾 Нөөц хуулбар хадгалах</button>
     <button class="btn" id="importBtn">📂 Нөөцөөс сэргээх</button>
@@ -972,6 +1051,10 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
       <button class="btn primary" id="pasteGo">Сэргээх</button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="gh">Тусламж</div>
+    <div class="grp about">
+      <div class="abt">ℹ️ Апп тухай <span class="small">Элсэн цаг</span></div>
     <div id="appSec" hidden>
       <div class="sub">Апп</div>
       <div class="note" id="installNote"></div>
@@ -983,6 +1066,7 @@ html.wx-cloud #clouds{display:block}html.wx-cloud body::after{opacity:.35}
       <button class="btn" id="otaBtn">🔄 Шинэчлэлт шалгах</button>
     </div>
     <p class="legal"><a id="privLink" href="https://abudhuu-arch.github.io/elsen-tsag/privacy.html" target="_blank" rel="noopener">🔒 Нууцлалын бодлого</a> · <a id="helpLink" href="https://abudhuu-arch.github.io/elsen-tsag/support.html" target="_blank" rel="noopener">💬 Тусламж</a></p>
+    </div>
     <button class="btn primary" id="save">Хадгалах</button>
     <button class="btn" id="close">Хаах</button>
   </div>
@@ -2701,8 +2785,11 @@ addEventListener("pageshow",e=>{if(e.persisted)tick()});
 addEventListener("focus",()=>tick());
 // Keyboard open on a phone → hide the bottom tab bar so it doesn't cover the field.
 const KB_INPUT=el=>el&&(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&/^(text|number|search|email|url|tel)$/.test(el.type)));
-document.addEventListener("focusin",e=>{if(KB_INPUT(e.target))document.body.classList.add("typing")});
-document.addEventListener("focusout",()=>setTimeout(()=>{if(!KB_INPUT(document.activeElement))document.body.classList.remove("typing")},50));
+// BUD-127: the bar comes back 300 ms after typing ends, so a tap that closes the keyboard lands where it was aimed.
+// focusin also ends it: a field removed while focused sends no focusout.
+{ let typT=0; const B=document.body.classList, end=()=>{ clearTimeout(typT); typT=setTimeout(()=>{ if(!KB_INPUT(document.activeElement)) B.remove("typing") },300) };
+  document.addEventListener("focusin",e=>{ if(KB_INPUT(e.target)){ clearTimeout(typT); B.add("typing") } else end() });
+  document.addEventListener("focusout",end); }
 function renderWeek(){
   const w=$("week"); w.innerHTML="";
   const base=dayDate(dayKey(new Date()));
@@ -2780,6 +2867,7 @@ function openSettings(){
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
+  segSync(); meDraft=meOf(cfg); $("meName").value=meDraft.name; $("meBox").hidden=true; $("meEdit").setAttribute("aria-expanded","false"); meRender();
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
   // show the shift that is running today, counted from today
@@ -2987,12 +3075,40 @@ $("save").onclick=()=>{
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   cfg.x=Object.fromEntries(XTRA.map(k=>[k,$("x_"+k).checked])); applyX();
+  if(meDraft){ const m=meOf({me:meDraft}); if(m.name||m.emo||isObjT(cfg.me)) cfg.me=m; paintMe() }
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
   closeSettings(); drawBar(); renderTasks(); renderWeek(); tick(); sandSoundSync(); renderFoodShift(); renderPlan(); syncWaterTask();
   renderCalmOffer(); renderIss(); arrangeToday(); if(!viewOK(viewNow)) goView("v-day");
   toast(T("Хадгаллаа ✓"));
 };
+
+/* ---------- Profile (BUD-127) ----------
+   cfg.me = {name, emo}: the one new field, inside elsen_cfg. The avatar is the emoji, else the name's first letter. */
+const ME_EMO=["","🙂","🌞","🌙","⭐","🦊","🐎","🏔","🌵","🔥"];
+function meOf(c){ const m=isObjT(c&&c.me)?c.me:{}; return {name:typeof m.name==="string"?m.name.trim().slice(0,24):"",emo:ME_EMO.includes(m.emo)?m.emo:""} }
+const meInitial=m=>([...m.name][0]||"").toLocaleUpperCase();
+function avPaint(el,m){ const e=m.emo||(meInitial(m)?"":"🙂"); el.classList.toggle("emo",!!e); el.textContent=e||meInitial(m) }
+function paintMe(){ avPaint($("tabAv"),meOf(cfg)); if(typeof renderGreet==="function") renderGreet() }
+let meDraft=null;
+function meRender(){
+  const m=meDraft; avPaint($("meAv"),m); $("meShow").textContent=m.name||T("Нэрээ оруулаарай");
+  const g=$("meEmo"); g.innerHTML="";
+  ME_EMO.forEach(e=>{ const b=document.createElement("button"), on=m.emo===e; b.type="button"; b.className=on?"on":"";
+    b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(on)); b.textContent=e||meInitial(m)||"Aa";
+    if(!e) b.setAttribute("aria-label",T("Нэрийн эхний үсэг"));
+    b.onclick=()=>{ buzz(6); m.emo=e; meRender() }; g.appendChild(b) });
+}
+$("meEdit").onclick=()=>{ const open=$("meBox").hidden; $("meBox").hidden=!open; $("meEdit").setAttribute("aria-expanded",String(open)); if(open) $("meName").focus() };
+$("meName").oninput=e=>{ meDraft.name=e.target.value.trim().slice(0,24); meRender() };
+$("meName").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur() } };
+paintMe();
+// segmented controls: one button per <option>; the select underneath keeps the value (and its change handler)
+function segSync(){ document.querySelectorAll(".segc[data-for]").forEach(g=>{ const s=$(g.dataset.for);
+  if(!g.childElementCount) [...s.options].forEach(o=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("role","radio"); b.dataset.val=o.value;
+    b.textContent=o.dataset.s?T(o.dataset.s):o.textContent; if(o.dataset.s) b.setAttribute("aria-label",o.textContent);
+    b.onclick=()=>{ if(s.value===o.value) return; buzz(6); s.value=o.value; s.dispatchEvent(new Event("change")); segSync() }; g.appendChild(b) });
+  g.querySelectorAll("button").forEach(b=>{ const on=b.dataset.val===s.value; b.classList.toggle("on",on); b.setAttribute("aria-checked",String(on)) }) }) }
 
 /* ---------- shift editor ---------- */
 let shDraft=null;
@@ -3064,7 +3180,6 @@ function showView(v){
   }
   viewNow=v;
   document.querySelectorAll(".vbtn").forEach(b=>{const on=b.dataset.v===v; b.classList.toggle("on",on); if(on)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
-  $("backDay").hidden=v==="v-day";
   try{sessionStorage.setItem("elsen_view",v)}catch(e){}
   window.scrollTo(0,0);
   if(v==="v-sw") swRender();
@@ -3095,10 +3210,6 @@ function swipeView(d){
     if(Date.now()-t0<700&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6) swipeView(dx<0?1:-1);
   },{passive:true});
 }
-// ⏱ 🥣 step aside while the page scrolls, so they never sit on a ▶ the thumb is reaching for; back 350 ms after it stops.
-{ let t=0; const B=document.body.classList;
-  addEventListener("scroll",()=>{ if(!t) B.add("scrolling"); clearTimeout(t); t=setTimeout(()=>{ t=0; B.remove("scrolling") },350) },{passive:true});
-}
 // The warp: about 70 stars drawn as streaks on one canvas for 300 ms, then the canvas is cleared and hidden.
 let warpRaf=0;
 function warp(d){
@@ -3121,9 +3232,10 @@ function warp(d){
   };
   warpRaf=requestAnimationFrame(frame);
 }
-// the header button of the open view takes you back to the day, like ‹
-document.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ buzz(6); goView(b.classList.contains("on")?"v-day":b.dataset.v) });
-$("backDay").onclick=()=>{ buzz(6); goView("v-day") };
+// BUD-127: a tab opens its view (the open one scrolls back to the top); 📖 in the header goes back to the day when open
+document.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{ buzz(6);
+  if(b.classList.contains("tab")){ if(b.classList.contains("on")) window.scrollTo({top:0,behavior:REDUCED?"auto":"smooth"}); else goView(b.dataset.v); return }
+  goView(b.classList.contains("on")?"v-day":b.dataset.v) });
 
 /* ---------- stopwatch ---------- */
 let sw=Object.assign({acc:0,run:null,laps:[]},store.get("elsen_sw",{}));

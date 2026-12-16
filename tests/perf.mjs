@@ -60,12 +60,12 @@ async function once(browser, base, cpu) {
   const tap = await tapAt('#tasks .task');
   await tapAt('#tasks .task'); // back to how it was
   const tabs = [];
-  // BUD-107: no tab bar; the header buttons open a view and "‹" goes back to the day
+  // BUD-127: the tab bar (and 📖 in the header) open a view; the Day tab goes back
   for (const v of ['v-stat', 'v-sw', 'v-food', 'v-read']) {
     const sel = `.vbtn[data-v="${v}"]:not(.xoff)`;
-    if (await page.$(sel)) { tabs.push(await tapAt(sel)); tabs.push(await tapAt('#backDay')); }
+    if (await page.$(sel)) { tabs.push(await tapAt(sel)); tabs.push(await tapAt('.vbtn[data-v="v-day"]')); }
   }
-  if (!tabs.length) throw new Error('no view switch measured: the header buttons were not found');
+  if (!tabs.length) throw new Error('no view switch measured: the tab bar was not found');
   // idle on the Day tab: main-thread busy time over 3 s
   await page.waitForTimeout(500);
   const m0 = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));

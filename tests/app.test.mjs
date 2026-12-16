@@ -50,7 +50,7 @@ async function open(t, seed, opts = {}) {
   return { page, ctx };
 }
 // One screen (BUD-107): a view opens from its header button; the day comes back with ‹ (already there: nothing to do)
-const go = async (page, v) => { if (v !== 'v-day') return page.click(`.vbtn[data-v="${v}"]`); if (await page.isVisible('#backDay')) await page.click('#backDay'); };
+const go = async (page, v) => page.click(`.vbtn[data-v="${v}"]`);   // BUD-127: every view is a tab
 // One card of the day shows at a time (BUD-101): close the ones before it, as a person would, until this one shows.
 // BUD-107: a long press on a habit opens its editor (a right click / the context-menu key does the same)
 const editHabit = async (page, i) => {
@@ -73,21 +73,49 @@ test('index.html is well-formed: no script text leaks into the page', () => {
   assert.doesNotMatch(outside, /\b(const|let|function)\s+\w+\s*[=(]/);
 });
 
-test('one screen (BUD-107): no tab bar; Stats, stopwatch and food open from the header, ‹ or the same button goes back', async t => {
+test('tab bar (BUD-127): Day · Stats · Profile float at the bottom; ⏱ 🥣 join when on; the open tab scrolls to the top', async t => {
   const { page } = await open(t);
-  assert.equal(await page.locator('nav.tabs').count(), 0, 'no tab bar');
-  assert.ok(await page.isHidden('#backDay'), 'no ‹ on the day');
+  assert.equal(await page.locator('#backDay').count(), 0, 'no ‹: the Day tab goes back');
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('#tabs .tab')].filter(b => b.offsetParent).map(b => b.dataset.v || b.id));
+  assert.deepEqual(tabs, ['v-day', 'v-sw', 'v-food', 'v-stat', 'openSet'], 'someone with data: every view');
+  assert.equal(await page.getAttribute('.tab[data-v="v-day"]', 'aria-current'), 'page');
+  // floating: away from the bottom edge, as wide as the screen less its margins, every tab ≥ 44 pt
+  const box = await page.evaluate(() => { const r = document.getElementById('tabs').getBoundingClientRect(); return [r.left, innerWidth - r.right, innerHeight - r.bottom, Math.min(...[...document.querySelectorAll('#tabs .tab')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().height))]; });
+  assert.ok(box[0] >= 8 && box[1] >= 8 && box[2] >= 8 && box[2] < 40 && box[3] >= 44, String(box));
   for (const v of ['v-sw', 'v-food', 'v-stat']) {
     await page.click(`.vbtn[data-v="${v}"]`);
     assert.ok(await page.$eval('#' + v, e => e.offsetHeight > 0), v);
-    assert.ok(await page.isVisible('#backDay'), '‹ in ' + v);
-    await page.click('#backDay');
+    assert.equal(await page.getAttribute(`.tab[data-v="${v}"]`, 'aria-current'), 'page');
+    await page.click('.vbtn[data-v="v-day"]');
     assert.ok(await page.$eval('#v-day', e => e.offsetHeight > 0), 'back from ' + v);
   }
-  await page.click('.vbtn[data-v="v-stat"]'); await page.click('.vbtn[data-v="v-stat"]');
-  assert.ok(await page.$eval('#v-day', e => e.offsetHeight > 0), 'the open view\'s button goes back too');
+  // the bar stays while the page scrolls; a tap on the open tab brings its top back
+  await page.evaluate(() => scrollTo(0, 400)); await page.waitForTimeout(100);
+  assert.ok(await page.isVisible('#tabs'), 'stays while scrolling');
+  await page.click('.vbtn[data-v="v-day"]'); await page.waitForFunction(() => scrollY === 0);
+  assert.ok(await page.isVisible('#v-day'));
   assert.match(await page.textContent('#clock'), /^\d\d:\d\d:\d\d$/);
   assert.equal(await page.locator('#tasks .task').count(), 6);
+  // out of the way while typing
+  await page.click('#libPlus'); assert.ok(await page.isHidden('#tabs'), 'hidden while typing'); await page.keyboard.press('Escape');
+  await page.waitForSelector('#tabs', { state: 'visible' });   // back 300 ms after typing ends
+  // Profile: the avatar tab opens it; a name gives the avatar its first letter, an emoji replaces it
+  await page.click('#openSet'); assert.match(await page.textContent('#sheetTitle'), /Профайл/);
+  assert.ok(await page.isHidden('#tabs'), 'Profile covers the bar');
+  await page.click('#meEdit'); await page.fill('#meName', 'budhuu'); await page.click('#save');
+  assert.equal(await page.textContent('#tabAv'), 'B');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).me), { name: 'budhuu', emo: '' });
+  await page.click('#openSet'); await page.click('#meEdit'); await page.click('#meEmo button:has-text("🦊")'); await page.click('#save');
+  assert.equal(await page.textContent('#tabAv'), '🦊');
+  // groups in rounded cards; language, clock and week start as segmented controls
+  await page.click('#openSet');
+  assert.deepEqual(await page.$$eval('#sheet .gh', e => e.map(x => getComputedStyle(x).textTransform)).then(a => [...new Set(a)]), ['uppercase']);
+  assert.ok((await page.locator('#sheet .gh').count()) >= 5);
+  for (const id of ['langSel', 'clockSel', 'weekSel']) assert.equal(await page.locator(`.segc[data-for="${id}"] button`).count(), 3, id);
+  await page.click('.segc[data-for="clockSel"] button[data-val="12"]');
+  assert.equal(await page.inputValue('#clockSel'), '12');
+  assert.equal(await page.getAttribute('.segc[data-for="clockSel"] button[data-val="12"]', 'aria-checked'), 'true');
+  await page.click('#save'); assert.equal(await page.evaluate(() => cfg.clock), '12');
 });
 
 test('extras (BUD-107): a new person starts with every extra off; Settings → Extras turns one on; anyone with data keeps them all', async t => {
@@ -99,6 +127,8 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.deepEqual(await page.evaluate(() => [cfg.emoji, cfg.space, cfg.waterGoal, cfg.rituals, cfg.sun.mode]), [false, false, 0, false, 'tz']);
   // the Day screen: the hourglass, the habits and one "+"
   for (const sel of ['.now', '#clock', '#waterSec', '.vbtn[data-v="v-sw"]', '.vbtn[data-v="v-food"]', '.vbtn[data-v="v-read"]']) assert.ok(await page.isHidden(sel), sel);
+  // BUD-127: three tabs to start with
+  await page.waitForFunction(() => [...document.querySelectorAll('#tabs .tab')].filter(b => b.offsetParent).map(b => b.dataset.v || b.id).join() === 'v-day,v-stat,openSet');
   // one line under the hourglass (BUD-107), no count or progress bar over the habits
   assert.match(await page.textContent('#left'), /^\d+ h \d+ min left today$/);   // a new phone in English
   assert.equal(await page.locator('#cnt, #prog, #tasks .st:not(:empty)').count(), 0);
@@ -127,22 +157,11 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   const { page: old } = await open(t, null, { time: new Date(2026, 11, 8, 12, 0) });
   assert.equal(await old.evaluate(() => XTRA.every(k => X(k))), true);
   for (const sel of ['#moonBtn', '.vbtn[data-v="v-sw"]', '.vbtn[data-v="v-food"]', '.vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
-  // ⏱ and 🥣 sit in the bottom-right corner, near the thumb; the header keeps 📖 📊 ⚙
-  assert.deepEqual(await old.evaluate(() => [...document.querySelectorAll('header .hbtns>button')].map(b => b.textContent)), ['📖', '📊', '⚙']);
-  const fab = await old.evaluate(() => [...document.querySelectorAll('#fab .vbtn')].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.v, Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom), Math.round(r.width)]; }));
-  assert.deepEqual(fab.map(f => f[0]), ['v-sw', 'v-food']);
-  for (const [v, right, bottom, w] of fab) { assert.ok(right >= 0 && right < 40 && bottom >= 0 && bottom < 120 && w <= 44, v + ' ' + [right, bottom, w]); }
-  await old.click('#libPlus'); assert.ok(await old.isHidden('#fab'), 'out of the way while typing'); await old.keyboard.press('Escape');
-  // while the page scrolls they step aside (no ▶ under them), and come back once it stops
-  await old.evaluate(() => scrollTo(0, 200));
-  await old.waitForFunction(() => document.body.classList.contains('scrolling'));
-  assert.equal(await old.evaluate(() => getComputedStyle(document.getElementById('fab')).pointerEvents), 'none', 'cannot be hit while scrolling');
-  await old.waitForFunction(() => !document.body.classList.contains('scrolling'), null, { timeout: 2000 });
-  await old.waitForFunction(() => getComputedStyle(document.getElementById('fab')).opacity === '1');
-  await old.evaluate(() => scrollTo(0, 0));
+  // BUD-127: ⏱ and 🥣 are tabs; the header keeps 📖 only
+  assert.deepEqual(await old.evaluate(() => [...document.querySelectorAll('header .hbtns>button')].map(b => b.textContent)), ['📖']);
   await old.click('.vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
   await old.click('.vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
-  await old.click('#backDay');
+  await old.click('.vbtn[data-v="v-day"]');
   await old.click('#openSet'); assert.ok(await old.isChecked('#x_lesson'));
 });
 
@@ -316,7 +335,7 @@ test('phone: back button, settings scroll lock, reminder clear, keyboard, 16px f
   assert.equal(await view(), 'v-sw');
   await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => document.getElementById('v-day').classList.contains('on'));
   // tapping Day in the bar after another tab leaves no extra history entry behind
-  await page.tap('.vbtn[data-v="v-food"]'); await page.tap('#backDay');
+  await page.tap('.vbtn[data-v="v-food"]'); await page.tap('.vbtn[data-v="v-day"]');
   assert.equal(await page.evaluate(() => history.state), null);
   // Settings: page behind it is pinned at its scroll position, back closes it and restores the scroll
   await page.evaluate(() => window.scrollTo(0, 300)); const y = await page.evaluate(() => scrollY);
@@ -464,7 +483,7 @@ test('task amounts: log km on a task, shown in day details and month total', asy
   assert.match(await page.textContent('#dayInfo'), /5\.5 км/);
   assert.match(await page.textContent('#perTask'), /Нийт 5\.5 км · 1 өдөр/);
   // clearing the field removes it
-  await page.click('#backDay'); await editHabit(page, 3);
+  await page.click('.vbtn[data-v="v-day"]'); await editHabit(page, 3);
   await day.locator('.tqty').click(); await day.locator('.tqin').fill(''); await day.locator('.tqin').press('Enter');
   assert.equal(await day.locator('.tqty').textContent(), '+ км');
 });
@@ -852,7 +871,7 @@ test('2-minute version: a busy day keeps the streak; full and small are told apa
   await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.locator('#dayInfo .di.mini').textContent(), /⚡Ном унших · 2 мин/);
   assert.match(await page.locator('#perTask .pt').first().textContent(), /⚡ 17 нь бүтэн, 1 нь 2 мин/);
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   // "↑ Бүтэн" turns it into a full day; untick clears the mark too
   await editHabit(page, 0); await page.click('#heDay .mbtn');
   assert.doesNotMatch(await row(0).getAttribute('class'), /\bmini\b/);
@@ -908,7 +927,7 @@ test('international: 12 h AM/PM or 24 h clock, the week starts on Monday or Sund
   assert.equal(await page.locator('#cal span:not([class])').count(), 0);             // 1 Nov 2026 is a Sunday: no blank lead
   assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), '2026-11-15');
   // 24 h and Monday
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   await page.click('#openSet'); await page.selectOption('#clockSel', '24'); await page.selectOption('#weekSel', '1'); await page.click('#save');
   assert.equal((await page.textContent('#clock')).replace(/\s/g, ''), '19:04:09');
   assert.equal(await page.locator('#tasks .task .tm').first().textContent(), '07:05');
@@ -1168,13 +1187,13 @@ test('existing data never sees the welcome screens and keeps its own list', asyn
 
 test('language: Settings switches mn → en → cs; every text, date and the data stay right', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 17, 12, 0) });
-  assert.equal(await page.getAttribute('.vbtn[data-v="v-stat"]', 'aria-label'), 'Статистик');
+  assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Статистик');
   await page.click('#openSet');
   await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.equal(await page.textContent('h1'), 'Sand Clock');
   assert.equal(await page.textContent('#date'), 'Tue, 17 November 2026');
-  assert.equal(await page.getAttribute('.vbtn[data-v="v-stat"]', 'aria-label'), 'Stats');
+  assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Stats');
   assert.equal(await page.locator('#tasks .task').count(), 6);                       // the list itself is the person's text
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day · /);
   assert.equal(await page.textContent('#lessonT'), await page.evaluate(() => I18N.lessons[daysBetween('2026-01-01', '2026-11-17')][2]));
@@ -1938,7 +1957,7 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   // a new tab arrives softly (transform + opacity), only on a real change
   await page.click('.vbtn[data-v="v-stat"]');
   assert.deepEqual(await page.evaluate(() => document.getElementById('v-stat').getAnimations().map(a => Object.keys(a.effect.getKeyframes()[0]).filter(k => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)).sort().join())), ['opacity,transform']);
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   // 3 s of steady 33 ms frames: stays
   assert.equal(await page.evaluate(() => { LITE.t0 = 0; let ts = 1000; fpsWatch(33, ts); for (let i = 0; i < 100; i++) fpsWatch(33, ts += 33); return LITE.on; }), false);
   // 3 s of 80 ms frames: lite, the grains stop, the dashed stream shows
@@ -1948,7 +1967,7 @@ test('lite mode (BUD-90): reduce transparency or frames missed for 3 s turn the 
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lite')));
   await page.click('.vbtn[data-v="v-sw"]');
   assert.equal(await page.evaluate(() => document.getElementById('v-sw').getAnimations().length), 0, 'no tab animation in lite mode');
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   assert.equal(await page.evaluate(() => gRaf || gWait), 0, 'stays off');
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   await ctx.route('https://api.open-meteo.com/**', r => r.abort());
@@ -2017,9 +2036,9 @@ test('swipe between screens (BUD-107): 📖 · Day · ⏱ · 🥣 · 📊 side b
   assert.equal(await swipe('#v-food h2', 30), 'v-food', 'a short move is not a swipe');
   assert.equal(await swipe('#v-food h2', 90, 120), 'v-food', 'mostly up or down is scrolling');
   assert.equal(await swipe('#v-food input[type=text]', 120), 'v-food', 'not from a field');
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   assert.equal(await swipe('#v-day .sh', 120), 'v-read');
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   // turned-off extras are skipped
   await page.evaluate(() => { cfg.x = { sw: false, now: false, food: true }; applyX(); });
   assert.equal(await swipe('#v-day .sh', -120), 'v-food');
@@ -2046,7 +2065,7 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   await tilt(45); assert.equal(await page.evaluate(() => tiltX), 0, 'nothing is read while it is off');
   await page.click('#openSet'); await page.click('label:has(#tiltOn)'); assert.ok(await page.isChecked('#tiltOn')); await page.click('#save');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tilt), true);
-  await page.click('.vbtn[data-v="v-sw"]'); await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-sw"]'); await page.click('.vbtn[data-v="v-day"]');
   await tilt(45); assert.equal(await page.evaluate(() => tiltX), 1);
   await page.waitForFunction(() => grains.length > 5);
   await page.waitForTimeout(400);
@@ -2055,7 +2074,7 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   assert.equal(await page.evaluate(() => tiltLive), false, 'the sensor is let go with the Day tab');
   assert.equal(perm.asked, 1);
   // refused: the setting goes back off and says why
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   await page.click('#openSet'); await page.click('label:has(#tiltOn)'); await page.click('#save');
   perm.answer = 'denied';
   await page.click('#openSet'); await page.click('label:has(#tiltOn)'); await page.click('#save');
@@ -2225,7 +2244,7 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   // ⏱: the clock, now / next and the 24-hour bar, always open
   await page.click('.vbtn[data-v="v-sw"]');
   for (const sel of ['#clock', '.now', '#bar']) assert.ok(await page.isVisible(sel), sel);
-  await page.click('#backDay');
+  await page.click('.vbtn[data-v="v-day"]');
   await page.evaluate(() => Promise.all(document.getElementById('v-day').getAnimations().map(a => a.finished)));   // the 0.3 s arrival
   // ☐ is a 44×44 tap target: taps 21px from its centre still tick it
   const hit = await page.evaluate(() => { const b = document.querySelector('#tasks .task .box'), r = b.getBoundingClientRect(),
