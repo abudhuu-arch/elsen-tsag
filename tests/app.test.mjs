@@ -1199,13 +1199,13 @@ test('existing data never sees the welcome screens and keeps its own list', asyn
 
 test('language: Settings switches mn → en → cs; every text, date and the data stay right', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 17, 12, 0) });
-  assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Статистик');
+  assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Өдрүүд');
   await page.click('#openSet');
   await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.equal(await page.textContent('h1'), 'Sand Clock');
   assert.equal(await page.textContent('#date'), 'Tue, 17 November 2026');
-  assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Stats');
+  assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Days');          // BUD-140: Today · Days · Profile
   assert.equal(await page.locator('#tasks .task').count(), 6);                       // the list itself is the person's text
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day · /);
   assert.equal(await page.textContent('#lessonT'), await page.evaluate(() => I18N.lessons[daysBetween('2026-01-01', '2026-11-17')][2]));
@@ -2247,7 +2247,7 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   const keys0 = await page.evaluate(() => Object.keys(localStorage).sort());
   // a 390×844 phone: the hourglass and the time left show without scrolling (BUD-137: the habits come right under them)
   const fold = await page.evaluate(() => { const nav = innerHeight;
-    return ['#hg', '#left', '#tasks .task:nth-child(1)'].map(sel => document.querySelector(sel).getBoundingClientRect().top < nav); });
+    return ['#hg', '#left', '#nextC'].map(sel => document.querySelector(sel).getBoundingClientRect().top < nav); });   // BUD-127: the next habit, big
   assert.deepEqual(fold, [true, true, true]);
   // the Day screen holds nothing else
   for (const sel of ['.now', '#dayMap', '#clock', '#journey', '#morning', '#reviewSec', '#lesson', '#wkStat']) assert.ok(await page.isHidden(sel), sel);
@@ -2512,6 +2512,48 @@ test('big hourglass (BUD-137): half the screen, the time left in big type; a tap
   await page.evaluate(() => { for (let i = 0; i < 12; i++) cfg.tasks.push({ id: 'z' + i, name: 'Z' + i }); renderTasks(); scrollTo(0, 900); });
   await page.waitForFunction(() => !document.getElementById('miniHg').hidden);
   await page.click('#miniHg'); await page.waitForFunction(() => scrollY < 50 && document.getElementById('miniHg').hidden);
+});
+
+test('structure (BUD-127, BUD-140): Today · Days · Profile; «‹» on Profile and Days (and a swipe from the left edge); a greeting; the next habit, big; segments', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en',me:{name:'Saran'},tasks:[{id:'a',name:'Read',rem:'20:00'},{id:'b',name:'Run',min:20,rem:'09:30'},{id:'c',name:'Stretch'}],xv:2,x:{sw:false,now:false,food:false}})}`, { time: new Date(2026, 11, 1, 8, 0) });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tabs .tab .tl')].filter(e => e.offsetParent).map(e => e.textContent)), ['Today', 'Days', 'Profile']);
+  assert.equal(await page.textContent('#greet'), 'Good morning, Saran');
+  // next: the habit with the nearest reminder (09:30 Run, a timer)
+  assert.equal(await page.textContent('#nextN'), 'Run'); assert.equal(await page.textContent('#nextGo'), '▶ 20 min');
+  assert.equal(await page.locator('#segs i').count(), 3); assert.equal(await page.locator('#segs i.on').count(), 0);
+  await page.click('#tasks .task[data-id="b"] .box');
+  assert.equal(await page.textContent('#nextN'), 'Read'); assert.equal(await page.textContent('#nextGo'), '✓ Done');
+  assert.equal(await page.locator('#segs i.on').count(), 1);
+  await page.click('#nextGo'); assert.equal(await page.locator('#segs i.on').count(), 2);
+  await page.click('#nextGo'); assert.ok(await page.isHidden('#nextC'), 'all done: no next card');
+  // Profile: «‹ Today» (44 pt, "Back") closes it
+  await page.click('#openSet');
+  assert.equal(await page.textContent('#setBack .bl'), 'Today'); assert.equal(await page.getAttribute('#setBack', 'aria-label'), 'Back');
+  const bb = await page.locator('#setBack').boundingBox(); assert.ok(bb.height >= 44 && bb.width >= 44);
+  await page.click('#setBack'); await page.waitForFunction(() => !document.getElementById('sheet').classList.contains('on'));
+  // a swipe from the left edge closes it too
+  await page.click('#openSet');
+  const edge = () => page.evaluate(() => { const T = (x, y) => new Touch({ identifier: 1, target: document.body, clientX: x, clientY: y });
+    document.body.dispatchEvent(new TouchEvent('touchstart', { touches: [T(8, 400)], changedTouches: [T(8, 400)], bubbles: true }));
+    document.body.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [T(150, 410)], bubbles: true })); });
+  await edge(); await page.waitForFunction(() => !document.getElementById('sheet').classList.contains('on'));
+  // Days: «‹ Today» goes back where it came from; so does the edge swipe
+  await page.click('.tab[data-v="v-stat"]'); assert.equal(await page.textContent('#statBack .bl'), 'Today');
+  await page.click('#statBack'); assert.ok(await page.evaluate(() => document.getElementById('v-day').classList.contains('on')));
+  await page.click('.tab[data-v="v-stat"]'); await edge();
+  assert.ok(await page.evaluate(() => document.getElementById('v-day').classList.contains('on')));
+  // four type sizes
+  assert.deepEqual(await page.evaluate(() => { const c = getComputedStyle(document.documentElement); return ['--t-num', '--t-title', '--t-body', '--t-small', '--t-cap'].map(v => c.getPropertyValue(v).trim()); }), ['34px', '20px', '16px', '13px', '13px']);
+});
+
+test('the word list (84 KB) loads only for someone learning a language (BUD-89 size); choosing one in Profile loads it', async t => {
+  const got = [];
+  const { page } = await open(t, null, { time: new Date(2026, 11, 1, 10), setup: ctx => ctx.on('request', r => { if (/words\.js/.test(r.url())) got.push(r.url()); }) });
+  assert.equal(got.length, 0); assert.equal(await page.evaluate(() => typeof WORDS), 'undefined');
+  await page.click('#openSet'); await page.selectOption('#wordSel', 'cs'); await page.click('#save');
+  await page.waitForFunction(() => typeof WORDS !== 'undefined' && TOPICS.length > 0);
+  assert.ok(await page.evaluate(() => !!wordAt(new Date())));
+  await page.reload(); assert.equal(await page.evaluate(() => typeof WORDS), 'object', 'from then on it loads at start');
 });
 
 /* ---------- speed budget (BUD-89) ----------

@@ -35,7 +35,7 @@
 <style>
 :root{
   /* Type scale (BUD-84): caption (chart labels, tags), small, body, subtitle, title, and numbers. Serif only for the app name and the big clocks. */
-  --t-cap:11px; --t-small:13px; --t-body:16px; --t-sub:18px; --t-title:24px; --t-num:32px;
+  --t-cap:13px; --t-small:13px; --t-body:16px; --t-sub:16px; --t-title:20px; --t-num:34px;   /* BUD-127: four sizes, 34 · 20 · 16 · 13 */
   --bg:#0f0d0b; --bg2:#1a1612; --card:#1f1a15; --line:#3a3027;
   --sand:#e3b26b; --sand2:#c98f45; --sand3:#f3d9a6;
   --ink:#f4ead9; --mute:#a99a85; --dim:#8f806d;
@@ -68,6 +68,18 @@ body.watch .hero .hg{--gh:min(76svh,calc((100vw - 32px)*1.6))}
 body.watch .hero .sky{display:none}
 @media (orientation:landscape){body.watch .hero{flex-direction:row;gap:5vw}body.watch .hero .hg{--gh:86svh;max-width:none;width:calc(var(--gh)*.7)}body.watch .left b{font-size:9vh}}
 .glass .shine{pointer-events:none}
+/* BUD-127 / BUD-140: one back button for Profile and Days; the greeting; the next thing; the day as segments */
+.backbtn{display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0 14px 0 10px;margin:0 0 6px -4px;border-radius:22px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--sand3,#f3d9a6);font:inherit;font-size:var(--t-body);cursor:pointer}
+.backbtn span[aria-hidden]{font-size:22px;line-height:1;margin-top:-2px}
+html.lite .backbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
+.greet{font-size:var(--t-body);color:var(--ink);margin-top:2px}.greet:empty{display:none}
+.nextc{margin:6px 0 14px;padding:16px;border-radius:20px;border:1px solid rgba(227,178,107,.35);background:linear-gradient(160deg,rgba(227,178,107,.16),rgba(255,255,255,.04));display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.nextc .nk{grid-column:1;font-size:var(--t-small);color:var(--mute)}
+.nextc .nn{grid-column:1;font-size:20px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.nextc .ns{grid-column:1;font-size:var(--t-small);color:var(--mute)}.nextc .ns:empty{display:none}
+.nextc .nb{grid-column:2;grid-row:1/4}.nextc .nb .btn{min-height:44px;min-width:88px;margin:0}
+.segs{display:flex;gap:4px;margin:0 0 12px}.segs i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.segs i.on{background:var(--sand,#e3b26b)}
 /* scrolled past the hourglass: a small one stays at the top (collapsing header, BUD-137); a tap scrolls back */
 .minihg{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:30;min-height:44px;padding:0 16px;border-radius:22px;
   border:1px solid var(--line);background:rgba(20,18,16,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sand3,#f3d9a6);font:inherit;font-size:var(--t-body);cursor:pointer;animation:miniIn .25s ease both}
@@ -558,9 +570,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 header h1{white-space:nowrap;font-size:clamp(22px,6.6vw,30px)}
 header .date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .hbtns{flex:none;gap:6px}
-header .iconbtn{width:44px;height:44px;font-size:19px}
-header .iconbtn.rbtn:not(.xoff){width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:17px}header .rbtn span{font:600 13px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
-@media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:44px;height:44px;font-size:17px} }
+header .iconbtn{width:44px;height:44px;font-size:20px}
+header .iconbtn.rbtn:not(.xoff){width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:16px}header .rbtn span{font:600 13px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
+@media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:44px;height:44px;font-size:16px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
 .vbtn.xoff{display:none}
 .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -598,7 +610,7 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 .sky{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:32px}
 .sky .sunline{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:12px 0}
 .hero .sky .sunline{margin:-12px 0}   /* 44 pt to tap, the row keeps its height (BUD-136) */
-.skybtn{flex:none;width:44px;height:44px;margin:-12px -6px;background:none;border:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;opacity:.7;padding:0}
+.skybtn{flex:none;width:44px;height:44px;margin:-12px -6px;background:none;border:0;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;opacity:.7;padding:0}
 .skybtn.on{opacity:1}
 .hmeta .left,.hmeta .sunline{margin-top:0}
 .hg{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -609,7 +621,7 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 .plusbtn.on{background:var(--sand);color:#2a1d0c}
 form.onbadd{margin:20px 0 8px}#onbBody .langs{display:flex;flex-direction:row;gap:8px}#onbBody .langs .btn{flex:1;margin:0;padding-left:6px;padding-right:6px;text-align:center}.onbwidget{margin-top:14px;text-align:left}.onbwidget>summary{cursor:pointer;color:var(--sand)}.onbwidget p{margin:8px 0}
 .addf{display:flex;gap:8px;margin:0 0 12px}.addf input{flex:1;min-width:0;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--sand2);border-radius:12px;padding:11px 12px}
-.addmic{flex:none;width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer}.addmic.on{background:var(--sand)}
+.addmic{flex:none;width:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;cursor:pointer}.addmic.on{background:var(--sand)}
 .linkbtn{background:none;border:0;padding:6px 0;color:var(--sand);font:inherit;font-size:var(--t-small);cursor:pointer}
 .lesson .quote{margin-top:12px;font-size:var(--t-small)}
 .morning #amWake{margin-top:10px}
@@ -633,7 +645,7 @@ form.onbadd{margin:20px 0 8px}#onbBody .langs{display:flex;flex-direction:row;ga
 .wrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .wrow .wh{display:flex;align-items:center;gap:12px;cursor:pointer}
 .wrow .wh .t{flex:1;font-size:var(--t-body)}
-.wrow .wi{width:24px;text-align:center;font-size:18px}
+.wrow .wi{width:24px;text-align:center;font-size:16px}
 .wrow .water{margin-top:12px}
 #today{margin-top:18px}          /* by id: .today is also the calendar's today cell */
 #today .tc-off{display:none!important}
@@ -750,6 +762,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
   <header>
     <div class="htl"><div>
       <h1>Элсэн цаг</h1>
+      <div class="greet" id="greet"></div>
       <div class="date" id="date"></div>
     </div></div>
     <div class="hbtns"><button class="iconbtn vbtn rbtn" data-v="v-read" aria-label="Өдрийн карт">📖 <span>Өдрийн карт</span></button></div>
@@ -822,6 +835,10 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 
 
   <section>
+    <!-- BUD-127: the one thing to do next, big; under it the day's habits as segments -->
+    <div class="nextc" id="nextC" hidden><div class="nk">Дараах</div><div class="nn" id="nextN"></div><div class="ns" id="nextS"></div>
+      <div class="nb"><button class="btn primary" id="nextGo"></button></div></div>
+    <div class="segs" id="segs" role="img" hidden></div>
     <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="shr"><button class="plusbtn" id="libPlus" aria-expanded="false" aria-controls="addF" aria-label="Дадал нэмэх">+</button></div></div>
     <form class="addf" id="addF" hidden autocomplete="off"><input type="text" id="addIn" maxlength="60" enterkeyhint="done" placeholder="Дадлаа бичээд Enter дар" aria-label="Шинэ дадал"><button type="button" class="addmic" id="addMic" aria-label="Хэлж бичих" hidden>🎤</button></form>
     <div class="alldone" id="alldone">Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.</div>
@@ -924,6 +941,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 
   <!-- MONTHLY STATS -->
   <div class="view" id="v-stat">
+    <button type="button" class="backbtn" id="statBack" aria-label="Буцах"><span aria-hidden="true">‹</span> <span class="bl">Өдөр</span></button>
     <div class="mnav">
       <button class="iconbtn" id="mPrev" aria-label="Өмнөх сар">‹</button>
       <h2 id="mTitle"></h2>
@@ -1008,15 +1026,16 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 
 <!-- BUD-127: the floating glass tab bar. Day · Stats · Profile; ⏱ and 🥣 join it when turned on in Profile → Extras -->
 <nav class="tabs" id="tabs" aria-label="Цэс">
-  <button class="tab vbtn" data-v="v-day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg><span class="tl">Өдөр</span></button>
+  <button class="tab vbtn" data-v="v-day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg><span class="tl">Өнөөдөр</span></button>
   <button class="tab vbtn" data-v="v-sw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><span class="tl">Цаг</span></button>
   <button class="tab vbtn" data-v="v-food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0zM9 21h6M14 7.5l5-5"/></svg><span class="tl">Хоол</span></button>
-  <button class="tab vbtn" data-v="v-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V5M19 20v-9"/></svg><span class="tl">Статистик</span></button>
+  <button class="tab vbtn" data-v="v-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V5M19 20v-9"/></svg><span class="tl">Өдрүүд</span></button>
   <button class="tab" id="openSet"><span class="av" id="tabAv" aria-hidden="true"></span><span class="tl">Профайл</span></button>
 </nav>
 
 <div class="sheet" id="sheet">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button type="button" class="backbtn" id="setBack" aria-label="Буцах"><span aria-hidden="true">‹</span> <span class="bl">Өдөр</span></button>
     <h3 id="sheetTitle" tabindex="-1">Профайл</h3>
     <!-- BUD-127: Profile (was ⚙): who you are on top, then the settings in grouped cards -->
     <div class="me">
@@ -1179,7 +1198,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 
 <script src="native.js"></script>
 <script src="i18n.js"></script>
-<script src="words.js"></script>
+<!-- words.js (84 KB, BUD-77) only for someone learning a language; turned on later it loads then (wordsLoad, BUD-89 size budget) -->
+<script>try{if((JSON.parse(localStorage.getItem("elsen_cfg")||"{}")||{}).wordLang)document.write('<script src="words.js"><\/script>')}catch(e){}</script>
 <script>
 // A first start has no habits: the welcome screens help pick them. LEGACY_TASKS is the list early versions
 // started with; a saved setup from then that never stored its list keeps seeing (and keeps the history of) these.
@@ -2145,6 +2165,30 @@ function placeWater(){
   body.hidden=!waterOpen;
 }
 let waterOpen=false;
+/* BUD-127 «Дараах»: of today's habits not done yet, the one with the next reminder time (else the first); one big button.
+   Segments: one per habit due today, lit when done. */
+function nextHabit(k,done){
+  const nowM=new Date().getHours()*60+new Date().getMinutes();
+  const open=cfg.tasks.filter(t=>isDue(t,k)&&!done[t.id]&&!(t.link==="water"&&cfg.waterGoal>0));
+  const timed=open.filter(t=>t.rem).sort((a,b)=>((toMin(a.rem)-nowM+1440)%1440)-((toMin(b.rem)-nowM+1440)%1440));
+  return timed[0]||open[0]||null;
+}
+function renderNext(k,done,ids){
+  const t=nextHabit(k,done), c=$("nextC");
+  c.hidden=!t;
+  if(t){ $("nextN").textContent=HN(t); $("nextS").textContent=t.rem?"⏰ "+fmtHM(t.rem):"";
+    const go=$("nextGo"); go.textContent=t.min>0?"▶ "+T("{n} мин",{n:t.min}):"✓ "+T("Хийлээ");
+    go.onclick=()=>{ if(t.min>0) timerToggle(t); else { const row=$("tasks").querySelector(`[data-id="${t.id}"]`); if(row) row.click() } } }
+  const sg=$("segs"); sg.hidden=ids.length<2;
+  if(!sg.hidden){ sg.innerHTML=ids.map(id=>`<i class="${done[id]?"on":""}"></i>`).join("");
+    const n=ids.filter(id=>done[id]).length; sg.setAttribute("aria-label",T("{c}/{t} дадал хийсэн",{c:n,t:ids.length})) }
+}
+// a greeting by the time of day and the name from Profile
+function renderGreet(){
+  const h=new Date().getHours(), nm=meOf(cfg).name;
+  const g=h>=5&&h<11?T("Өглөөний мэнд"):h<17&&h>=11?T("Өдрийн мэнд"):h>=17&&h<22?T("Оройн мэнд"):T("Сайхан амраарай");
+  const txt=nm?g+", "+nm:g; if($("greet").textContent!==txt) $("greet").textContent=txt;
+}
 function renderTasks(){
   const k=dayKey(new Date()), done=todayDone(), box=$("tasks");
   box.innerHTML="";
@@ -2196,6 +2240,7 @@ function renderTasks(){
   waterRow=!!box.querySelector(".task.wlink"); placeWater();
   const c=ids.filter(id=>done[id]).length, tot=ids.length;
   $("alldone").classList.toggle("on", tot>0 && c===tot);
+  renderNext(k,done,ids);
   // Number of things left today on the installed app icon (where supported)
   try{if(navigator.setAppBadge){const left=tot-c; (left>0?navigator.setAppBadge(left):navigator.clearAppBadge()).catch(()=>{})}}catch(e){}
   // Celebrate the moment the last task of the day gets done (not on load, not on a new day)
@@ -2369,8 +2414,16 @@ function renderReview(){
 }
 
 /* ---------- word of the hour (BUD-77) and spaced review (BUD-78) ---------- */
-const WD_=typeof WORDS!=="undefined"?WORDS:{topics:{},en:{},cs:{}};
-const TOPICS=Object.keys(WD_.topics), REV_DAYS=[1,3,7,14,30];
+let WD_=typeof WORDS!=="undefined"?WORDS:{topics:{},en:{},cs:{}};
+let TOPICS=Object.keys(WD_.topics); const REV_DAYS=[1,3,7,14,30];
+// the word list arrives when a language is chosen (Profile, first start) or when storage came back late (iOS)
+function wordsLoad(){
+  if(typeof WORDS!=="undefined"||wordsLoad.on) return; wordsLoad.on=true;
+  const s=document.createElement("script"); s.src="words.js";
+  s.onload=()=>{ WD_=WORDS; TOPICS=Object.keys(WD_.topics); wordShown=""; renderWord(); if(typeof renderReview==="function") renderReview(); if(typeof applyX==="function") applyX() };
+  s.onerror=()=>{ wordsLoad.on=false };
+  document.head.appendChild(s);
+}
 let words=store.get("elsen_words",{});
 if(!isObj(words)) words={};
 for(const l of ["en","cs"]){ if(!isObj(words[l])) words[l]={}; for(const w in words[l]){const v=words[l][w]; if(!isObj(v)||!isKey(v.d)||!(v.s>=0)) delete words[l][w]} }
@@ -2410,6 +2463,7 @@ function webTalk(text,lang){
 function sayWord(w){ talk(w,cfg.wordLang==="cs"?"cs-CZ":"en-GB") }
 let wordOpen=false, wordShown="", revQ=null;
 function renderWord(){
+  if(cfg.wordLang&&!TOPICS.length) wordsLoad();
   const box=$("word"), cur=wordAt(new Date()); box.hidden=!cur; if(!cur) return;
   if(cur.w!==wordShown){wordShown=cur.w; wordOpen=false}
   $("wordK").textContent=`🗣 ${T("Цагийн үг")} · ${tx(WD_.topics[cur.topic])}`;
@@ -3017,7 +3071,7 @@ function tick(){
   if(nx){const t=(Math.floor(m)+nx.at)%1440;$("nextSub").textContent=T("{t} цагт",{t:fmtHM(`${pad(Math.floor(t/60))}:${pad(t%60)}`)})}
 
   if(n.getMinutes()!==lastMin){lastMin=n.getMinutes(); if(typeof renderReview==="function"){renderReview(); renderWeekDay()}}
-  $("date").textContent=fmtLong(n);
+  $("date").textContent=fmtLong(n); renderGreet();
   const k=dayKey(n);
   if(k!==lastKey){ // new day: hourglass flips, list resets
     lastKey=k; applyDose(); drawBar(); renderTasks(); renderWeek(); flipGlass(); store.set("elsen_seen",k);
@@ -3028,6 +3082,7 @@ function tick(){
 
 /* ---------- settings ---------- */
 function openSettings(){
+  $("setBack").querySelector(".bl").textContent=backLabel();
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
   $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; $("wxOn").checked=cfg.wx!==false; sunSelShow(); renderIss();
@@ -3058,6 +3113,24 @@ function closeSheetUI(){
   window.scrollTo(0,sheetY); $("openSet").focus({preventScroll:true});
 }
 function closeSettings(){closeSheetUI(); if(history.state&&history.state.sheet) histBack()}
+/* «‹» (BUD-127): Profile slides out to the right (250 ms; Reduce Motion: a fade), Days goes back to the screen it came from.
+   A swipe from the left edge does the same. One button, one label: the screen you go back to. */
+function backLabel(v=viewNow||"v-day"){ return v==="v-day"?T("Өнөөдөр"):v==="v-stat"?T("Өдрүүд"):v==="v-sw"?T("Цаг"):v==="v-food"?T("Хоол"):v==="v-read"?T("Өдрийн карт"):T("Өнөөдөр") }
+function setBack(){
+  const p=$("sheet").querySelector(".panel");
+  if(LITE.on||!p.animate){ closeSettings(); return }
+  p.animate(REDUCED?[{opacity:1},{opacity:0}]:[{transform:"none"},{transform:"translateX(100%)"}],{duration:250,easing:"cubic-bezier(.3,0,.7,1)"}).finished.then(closeSettings,closeSettings);
+}
+$("setBack").onclick=setBack;
+let viewPrev="v-day";
+$("statBack").onclick=()=>goView(viewPrev&&viewPrev!=="v-stat"&&viewOK(viewPrev)?viewPrev:"v-day");
+// from the left edge, to the right: back (Profile or Days)
+{ let ex=-1, ey=0;
+  document.addEventListener("touchstart",e=>{ const t=e.touches[0]; ex=e.touches.length===1&&t.clientX<24?t.clientX:-1; ey=t.clientY },{passive:true,capture:true});
+  document.addEventListener("touchend",e=>{ if(ex<0) return; const t=e.changedTouches[0], dx=t.clientX-ex, dy=Math.abs(t.clientY-ey); ex=-1;
+    if(dx<70||dy>dx) return;
+    if($("sheet").classList.contains("on")){ e.stopImmediatePropagation(); setBack() }
+    else if(viewNow==="v-stat"){ e.stopImmediatePropagation(); $("statBack").click() } },{passive:true,capture:true}) }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("on"))closeSettings()});
 function renderEdit(list,l){
   l.innerHTML="";
@@ -3377,6 +3450,8 @@ function goView(v){
 let viewNow="";
 function showView(v){
   if(!$(v)||!viewOK(v)) v="v-day";
+  if(viewNow&&viewNow!==v) viewPrev=viewNow;
+  if(v==="v-stat") $("statBack").querySelector(".bl").textContent=backLabel(viewPrev&&viewPrev!=="v-stat"&&viewOK(viewPrev)?viewPrev:"v-day");
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));
   if(v!=="v-day") document.body.classList.remove("watch"); if(typeof miniSync==="function") miniSync();
   // arrival (BUD-107): the new screen slides in from its side while the stars streak past at light speed, 0.3 s,
