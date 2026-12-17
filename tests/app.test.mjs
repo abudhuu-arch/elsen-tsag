@@ -62,6 +62,8 @@ const editHabit = async (page, i) => {
   return page.locator('#heEdit .editbox');
 };
 const saveHabit = page => page.click('#heSave');
+// BUD-136 Б4: after "Start" come 3 skippable questions; skip whatever is left
+const onbRest = async page => { while (await page.isVisible('#onb')) await page.click('#onbSkip'); };
 async function showCard(page, id) {
   // BUD-107: the cards of the day live in 📖
   if (!(await page.isVisible('#v-read'))) await page.click('.vbtn[data-v="v-read"]');
@@ -123,7 +125,7 @@ test('tab bar (BUD-127): Day · Stats · Profile float at the bottom; ⏱ 🥣 j
 
 test('extras (BUD-107): a new person starts with every extra off; Settings → Extras turns one on; anyone with data keeps them all', async t => {
   const { page } = await open(t, null, { fresh: true, time: new Date(2026, 11, 8, 12, 0) });
-  await page.fill('#onbIn', 'Read a book'); await page.click('#onbNext');           // first start: one screen (BUD-107)
+  await page.fill('#onbIn', 'Read a book'); await page.click('#onbNext'); await onbRest(page);   // first start (BUD-107, BUD-136 Б4)
   assert.ok(await page.isHidden('#onb'));
   const off = await page.evaluate(() => XTRA.filter(k => X(k)));
   assert.deepEqual(off, [], 'every extra off');
@@ -1150,7 +1152,7 @@ test('first start (BUD-107): one screen: the language, one field for the first h
   const { page } = await open(t, null, { fresh: true, time: new Date(2026, 10, 18, 12, 0) });
   assert.ok(await page.isVisible('#onb'));
   assert.equal(await page.evaluate(() => cfg.tasks.length), 0);                      // nobody else's list
-  assert.deepEqual(await page.evaluate(() => ONB_STEPS()), ['one']);
+  assert.deepEqual(await page.evaluate(() => ONB_STEPS()), ['one', 'day', 'lang', 'city']);   // BUD-136 Б4
   assert.ok(await page.isHidden('#onbBack'));
   // what was typed survives a language change: English → the page reloads and stays on the welcome screen
   await page.fill('#onbIn', '20 min run');
@@ -1161,7 +1163,9 @@ test('first start (BUD-107): one screen: the language, one field for the first h
   assert.equal(await page.inputValue('#onbIn'), '20 min run');
   assert.equal(await page.textContent('#onbNext'), 'Start');
   const before = await page.evaluate(() => [cfg.sleepS, cfg.workS]);
-  await page.press('#onbIn', 'Enter');                                               // Enter starts
+  await page.press('#onbIn', 'Enter');                                               // Enter starts: the questions follow
+  assert.equal(await page.textContent('#onbTitle'), 'What are your days like?');
+  await onbRest(page);
   assert.ok(await page.isHidden('#onb'));
   const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
   assert.equal(c.onboarded, true); assert.equal(c.lang, 'en');
@@ -1173,7 +1177,7 @@ test('first start (BUD-107): one screen: the language, one field for the first h
   assert.ok(await page.isHidden('#onb'));                                             // only once
   // "Start" with nothing typed: an empty list, like "Skip"
   const { page: p2 } = await open(t, null, { fresh: true });
-  await p2.click('#onbNext');
+  await p2.click('#onbNext'); await onbRest(p2);
   assert.ok(await p2.isHidden('#onb')); assert.equal(await p2.locator('#tasks .task').count(), 0);
 });
 
@@ -1255,8 +1259,9 @@ test('translations: Czech and English everywhere (Settings, library, first start
     const noMn = async (sel, why) => { const txt = (await page.evaluate(s => document.querySelector(s).innerText, sel)).replace(/Монгол/g, ''); assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яӨөҮү][^\n]*/) || [''])[0]}`); };
     await page.locator('#onbBody .langs button').nth(lang === 'cs' ? 2 : 1).click();
     await page.waitForFunction(l => document.documentElement.lang === l, lang);
-    await noMn('#onb', 'first start');                                       // the one welcome screen (BUD-107)
+    await noMn('#onb', 'first start');                                       // the welcome screen (BUD-107)
     await page.click('#onbNext');
+    for (let i = 0; i < 3; i++) { await noMn('#onb', 'question ' + (i + 1)); await page.click('#onbSkip'); }   // BUD-136 Б4
     await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#save');
     // "+" (BUD-107): one field
     await page.click('#libPlus'); await noMn('#addF', '"+"'); await page.click('#libPlus');
@@ -1807,12 +1812,12 @@ test('sound and the silent switch: the iOS app speaks through the phone (BUD-92)
 test('iOS first start shows how to add the widget, folded on the same screen; the web version has none', async t => {
   const nat = nativeApp();
   const { page } = await open(t, null, { setup: nat.setup, fresh: true, time: new Date(2026, 10, 18, 12, 0) });
-  assert.deepEqual(await page.evaluate(() => ONB_STEPS()), ['one']);
+  assert.deepEqual(await page.evaluate(() => ONB_STEPS()), ['one', 'day', 'lang', 'city']);   // BUD-136 Б4
   assert.equal(await page.textContent('#onbBody .onbwidget summary'), '🧩 Add a widget to your Home Screen');   // a new phone in English
   assert.ok(await page.isHidden('#onbBody .onbsteps'));
   await page.click('#onbBody .onbwidget summary');
   assert.equal(await page.locator('#onbBody .onbsteps li').count(), 4);
-  await page.click('#onbNext');
+  await page.click('#onbNext'); await onbRest(page);
   assert.ok(await page.isHidden('#onb'));
   const { page: web } = await open(t, null, { fresh: true });
   assert.equal(await web.locator('#onbBody .onbwidget').count(), 0);
@@ -2444,6 +2449,36 @@ test('My schedule (BUD-138): work becomes a block; own blocks by weekday, over m
     { id: 's3', name: 'Шөнө', workS: '22:00', workE: '06:00', sleepS: '08:00', sleepE: '15:00' }] } };
   const { page: ps } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(sh))}}`);
   assert.equal(await ps.evaluate(() => Array.from({ length: 16 }, (_, i) => shiftOn(addDays('2026-12-01', i)).shift.id.slice(1)).join('')), '1111122222333331');
+});
+
+test('first start (BUD-136 Б4): 3 questions — the days set My schedule, the language the word of the hour, the city the sky; each skippable', async t => {
+  // regular work, Czech, Prague
+  const { page } = await open(t, null, { fresh: true, locale: 'en-GB' });
+  await page.fill('#onbIn', 'Read 10 pages'); await page.click('#onbNext');
+  assert.equal(await page.locator('#onbBody .onbpick button').count(), 4);
+  assert.ok(await page.isVisible('#onbBack')); assert.ok(await page.isHidden('#onbNext'));
+  await page.click('#onbBody button[data-k="fixed"]');
+  assert.equal(await page.textContent('#onbTitle'), 'Which language are you learning?');
+  assert.equal(await page.locator('#onbBody button[data-k="en"]').count(), 0, 'not the language the app is in');
+  await page.click('#onbBack'); assert.equal(await page.textContent('#onbTitle'), 'What are your days like?');
+  assert.equal(await page.getAttribute('#onbBody button[data-k="fixed"]', 'aria-checked'), 'true', 'the answer is remembered');
+  await page.click('#onbBody button[data-k="fixed"]'); await page.click('#onbBody button[data-k="cs"]');
+  assert.equal(await page.textContent('#onbTitle'), 'Where do you live?');
+  await page.click('#onbBody button:has-text("Prague")');
+  assert.ok(await page.isHidden('#onb'));
+  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
+  assert.deepEqual([c.blocks.map(b => b.id), c.wordLang, c.sun.mode, c.sun.lat, c.tasks.length, c.shifts.on], [['work'], 'cs', 'city', 50.08, 1, false]);
+  // shifts: the 3 shifts start today; the rest skipped
+  const { page: sh } = await open(t, null, { fresh: true });
+  await sh.click('#onbNext'); await sh.click('#onbBody button[data-k="shift"]'); await onbRest(sh);
+  const c2 = await sh.evaluate(() => JSON.parse(localStorage.elsen_cfg));
+  assert.deepEqual([c2.blocks.map(b => b.id), c2.shifts.on, c2.shifts.list.length, c2.wordLang, c2.sun.mode], [['work'], true, 3, '', 'tz']);
+  // at home: no work anywhere; the language question in Mongolian offers both
+  const { page: hm } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'mn',onboarded:false})}`);
+  await hm.click('#onbNext'); await hm.click('#onbBody button[data-k="home"]');
+  assert.equal(await hm.locator('#onbBody button[data-k="en"], #onbBody button[data-k="cs"]').count(), 2);
+  await onbRest(hm);
+  assert.deepEqual(await hm.evaluate(() => [cfg.blocks.length, blockAt(600)]), [0, 'free']);
 });
 
 /* ---------- speed budget (BUD-89) ----------

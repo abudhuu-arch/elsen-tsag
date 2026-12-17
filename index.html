@@ -476,6 +476,8 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 .onbpick .li[aria-checked=true] .box::after{content:"";width:7px;height:12px;border:solid #2a1d0c;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .onbpick .li[aria-disabled=true]{opacity:.45}
 .onbnav{margin-top:18px;position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(180deg,rgba(15,13,11,0),var(--bg) 35%)}
+.onbpick{display:grid!important;grid-template-columns:1fr;gap:8px;margin:18px 0 4px}.onbpick .btn{text-align:left!important;min-height:52px}
+.onbpick.cities{grid-template-columns:1fr 1fr;max-height:46vh;overflow:auto}.onbpick.cities .btn{min-height:44px}
 .onbskip{background:none;border:none;color:var(--dim);font:inherit;font-size:var(--t-small);margin-top:12px;padding:8px;cursor:pointer;text-decoration:underline}
 .libbtns{margin-top:10px}
 .msum{font-size:var(--t-small);line-height:1.6;color:var(--ink)}
@@ -4743,20 +4745,40 @@ function renderMonthStory(y,m,counted,full,best,avg,prev){
   lines.forEach(l=>{const p=document.createElement("p"); p.textContent=l; box.appendChild(p)});
 }
 
-/* ---------- first start (BUD-107: one screen) ----------
-   Welcome, the language, one field for the first habit (Enter starts), "Skip". No questions: sleep and work hours
-   keep their defaults (Settings changes them). On iOS the widget how-to is folded on the same screen.
-   The typed text lives in sessionStorage so a language change (page reload) keeps it. */
-let onb={text:""};
+/* ---------- first start (BUD-107: one screen; BUD-136 Б4: then at most 3 questions) ----------
+   Welcome, the language, one field for the first habit, "Start". Then three taps, each one skippable: what the days
+   are like (it sets My schedule: work, shifts, or nothing), which language is being learned (the word of the hour),
+   and the city (sun and weather, no location asked). "Skip" on the welcome screen skips all of it. Nothing is saved
+   until the end. The answers live in sessionStorage so a language change (page reload) keeps them. */
+let onb={text:"",step:0};
 try{const o=JSON.parse(sessionStorage.getItem("elsen_onb")||"null"); if(isObj(o)) onb={...onb,...o}}catch(e){}
 const saveOnb=()=>{try{sessionStorage.setItem("elsen_onb",JSON.stringify(onb))}catch(e){}};
-const ONB_STEPS=()=>["one"];
+const ONB_STEPS=()=>["one","day","lang","city"];
+const ONB_DAY=[["fixed","💼 Тогтмол ажил эсвэл сургууль"],["shift","🔁 Ээлжээр"],["home","🏡 Гэртээ / хүүхэдтэй"],["free","🌤 Чөлөөтэй / тодорхойгүй"]];
 function showOnb(){$("onb").hidden=false; document.body.classList.add("noscroll"); renderOnb()}
+function onbGo(n){ onb.step=n; saveOnb(); if(n>=ONB_STEPS().length) endOnb(true); else renderOnb() }
 function renderOnb(){
-  const body=$("onbBody");
-  $("onbDots").innerHTML=""; $("onbBack").hidden=true; $("onbNext").disabled=false; $("onbNext").textContent=T("Эхлэх");
+  const body=$("onbBody"), st=Math.max(0,Math.min(3,+onb.step||0));
+  $("onbDots").innerHTML=ONB_STEPS().map((x,i)=>`<i class="${i===st?"on":""}"></i>`).join("");
+  $("onbBack").hidden=st===0; $("onbNext").hidden=st>0; $("onbNext").disabled=false; $("onbNext").textContent=T("Эхлэх");
   body.innerHTML="";
   const h=(tag,text,id)=>{const e=document.createElement(tag); e.textContent=text; if(id) e.id=id; body.appendChild(e); return e};
+  if(st>0){
+    // one question: a tap answers and moves on; "Skip" moves on without an answer
+    const pick=(list,cur,on)=>{ const g=document.createElement("div"); g.className="langs onbpick"; g.setAttribute("role","radiogroup");
+      list.forEach(([k,label])=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"+(cur===k?" on":""); b.dataset.k=k; b.textContent=label;
+        b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(cur===k)); b.onclick=()=>{ buzz(6); on(k); onbGo(st+1) }; g.appendChild(b) });
+      body.appendChild(g); return g };
+    if(st===1){ h("h2",T("Таны өдөр ямар вэ?"),"onbTitle"); h("p",T("Хуваарь дараа нь Профайлаас засна."));
+      pick(ONB_DAY.map(([k,l])=>[k,T(l)]),onb.day,k=>{onb.day=k}) }
+    if(st===2){ h("h2",T("Ямар хэл сурч байна?"),"onbTitle"); h("p",T("Цаг тутам нэг шинэ үг «Өдрийн карт»-д гарна."));
+      pick([["en","🇬🇧 English"],["cs","🇨🇿 Čeština"],["","🗣 "+T("Сурахгүй")]].filter(([k])=>!k||k!==cfg.lang),onb.wl,k=>{onb.wl=k}) }
+    if(st===3){ h("h2",T("Хаана амьдардаг вэ?"),"onbTitle"); h("p",T("Тэнгэр ба цаг агаар таны хотынх болно. Байршил асуухгүй."));
+      const g=pick([...SUN_CITIES.map((c,i)=>["c"+i,tx(c[0])]),["gps",T("📍 Миний байршил")]],onb.city,k=>{onb.city=k}); g.classList.add("cities") }
+    $("onbSkip").textContent=T("Алгасах");
+    setTimeout(()=>{const t=$("onbTitle"); if(t){t.tabIndex=-1; t.focus({preventScroll:true})}},0);
+    return;
+  }
   h("div","⏳").className="onbglass";
   h("h2",T("Тавтай морил"),"onbTitle");
   h("p",T("Өдөр бүр шинэ зүйл сурч, түүнийгээ дадал болгоход Элсэн цаг тусална. Жижгээс эхэлж, өдрөөс өдөрт урагшилна."));
@@ -4786,16 +4808,29 @@ function renderOnb(){
 }
 function endOnb(apply){
   // the first habit, read the same way as "+" ("20 мин гүйх" → a 20-minute timer)
-  const first=apply&&$("onbIn")?habitFromText($("onbIn").value):null;
+  const first=apply?habitFromText(onb.text||""):null;
   if(first) cfg.tasks.push(first);
+  // the answers (BUD-136 Б4): My schedule, the language being learned, the city
+  if(apply){
+    if(onb.day==="fixed"||onb.day==="shift") cfg.blocks=normBlocks([{id:"work",p:"work"}]);
+    if(onb.day==="shift") cfg.shifts={...SHIFT_DEFAULT(),on:true,from:dayKey(new Date())};
+    if(typeof onb.wl==="string"&&["","en","cs"].includes(onb.wl)) cfg.wordLang=onb.wl;
+    const c=/^c(\d+)$/.exec(onb.city||""); if(c&&SUN_CITIES[+c[1]]) cfg.sun={mode:"city",lat:SUN_CITIES[+c[1]][1],lon:SUN_CITIES[+c[1]][2]};
+    dbMemo={}; schMemo={}; applyX();
+  }
+  const gps=apply&&onb.city==="gps";
   cfg.onboarded=true; applyDose(); store.set("elsen_cfg",cfg);
   try{sessionStorage.removeItem("elsen_onb")}catch(e){}
   $("onb").hidden=true; document.body.classList.remove("noscroll");
   drawBar(); renderTasks(); renderWeek(); tick();
   if(first){ syncWaterTask(); toast(T("Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳")) }
+  renderSun(); if(cfg.sun.mode==="city") wxCheck(true); if(gps) sunLocate();
+  onb={text:"",step:0};
 }
-$("onbNext").onclick=()=>endOnb(true);
-$("onbSkip").onclick=()=>endOnb(false);
+// "Start" keeps the typed habit and asks the 3 questions; "Skip" on the welcome screen skips everything (an empty list)
+$("onbNext").onclick=()=>{ if(!(+onb.step>0)){ if($("onbIn")) onb.text=$("onbIn").value; onbGo(1) } };
+$("onbSkip").onclick=()=>{ if(+onb.step>0) onbGo(+onb.step+1); else endOnb(false) };
+$("onbBack").onclick=()=>onbGo(Math.max(0,(+onb.step||0)-1));
 // Settings: language. The page reloads so every text, date and name switches at once.
 $("langSel").value=cfg.lang;
 $("langSel").onchange=e=>{if(!LANGS.includes(e.target.value)) return; cfg.lang=e.target.value; store.set("elsen_cfg",cfg); location.reload()};
