@@ -53,9 +53,26 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 
 .hero{display:flex;flex-direction:column;align-items:center;margin:8px 0 6px}
 /* hourglass inside a seconds ring (one turn per minute) */
-.hg{position:relative;--hs:300px;--hs:clamp(220px,calc(100svh - 720px),300px);width:var(--hs);height:var(--hs);max-width:100%}   /* BUD-101: smaller on a phone, so the first habits show without scrolling */
-.hg .ring{position:absolute;inset:0;width:100%;height:100%}
-.gwrap{position:absolute;left:50%;top:50%;width:calc(var(--hs)*140/300);height:calc(var(--hs)*224/300);margin:calc(var(--hs)*-112/300) 0 0 calc(var(--hs)*-70/300)}
+/* BUD-137: the hourglass is the app — about half the Day screen (≈ 455 px tall on a 390 × 844 phone); the second ring stands behind it */
+.hg{position:relative;--gh:clamp(300px,54svh,470px);--hs:min(330px,calc(100vw - 48px));width:100%;max-width:400px;height:var(--gh)}
+.hg .ring{position:absolute;left:50%;top:50%;width:var(--hs);height:var(--hs);margin:calc(var(--hs)/-2) 0 0 calc(var(--hs)/-2);opacity:.75}
+.gwrap{position:absolute;left:50%;top:0;height:100%;width:calc(var(--gh)*200/320);margin-left:calc(var(--gh)*-100/320)}
+.gwrap.flip.fast{animation-duration:.8s}
+.left{display:flex;flex-direction:column;align-items:center;gap:2px}
+.left b{font-size:34px;line-height:1.1;font-weight:700;color:var(--sand3,#f3d9a6);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.left span{font-size:var(--t-small);color:var(--mute)}
+/* «Цаг харах» (BUD-137): only the hourglass, the time left and the sky; a tap goes back */
+body.watch{overflow:hidden}
+body.watch .hero{position:fixed;inset:0;z-index:60;margin:0;justify-content:center;background:var(--sky,#0b0c13);background-color:#0b0c13;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body.watch .hero .hg{--gh:min(76svh,calc((100vw - 32px)*1.6))}
+body.watch .hero .sky{display:none}
+@media (orientation:landscape){body.watch .hero{flex-direction:row;gap:5vw}body.watch .hero .hg{--gh:86svh;max-width:none;width:calc(var(--gh)*.7)}body.watch .left b{font-size:9vh}}
+.glass .shine{pointer-events:none}
+/* scrolled past the hourglass: a small one stays at the top (collapsing header, BUD-137); a tap scrolls back */
+.minihg{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:30;min-height:44px;padding:0 16px;border-radius:22px;
+  border:1px solid var(--line);background:rgba(20,18,16,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sand3,#f3d9a6);font:inherit;font-size:var(--t-body);cursor:pointer;animation:miniIn .25s ease both}
+@keyframes miniIn{from{opacity:0;transform:translate(-50%,-8px)}}
+html.lite .minihg{-webkit-backdrop-filter:none;backdrop-filter:none;background:#161412;animation:none}
 .gwrap.flip{animation:flip 1.6s cubic-bezier(.6,0,.3,1) both}
 @keyframes flip{0%{transform:rotate(0)}15%{transform:rotate(-8deg)}100%{transform:rotate(180deg)}}
 .glass{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}
@@ -739,8 +756,9 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
   </header>
 
   <div class="view on" id="v-day">
+  <button class="minihg" id="miniHg" hidden aria-label="Элсэн цаг"><span aria-hidden="true">⏳</span> <b id="miniLeft"></b></button>
   <div class="hero">
-    <div class="hg" id="hg" role="img" aria-label="Элсэн цаг">
+    <div class="hg" id="hg" role="button" tabindex="0" aria-label="Цаг харах">
     <svg class="ring" viewBox="0 0 300 300">
       <g id="ringTicks"></g>
       <circle cx="150" cy="150" r="140" fill="none" stroke="var(--line)" stroke-width="1.5"/>
@@ -761,6 +779,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
           <stop offset="0" stop-color="rgba(255,240,220,.10)"/><stop offset=".25" stop-color="rgba(255,240,220,.02)"/>
           <stop offset=".8" stop-color="rgba(255,240,220,.02)"/><stop offset="1" stop-color="rgba(255,240,220,.08)"/>
         </linearGradient>
+        <radialGradient id="neckG"><stop offset="0" style="stop-color:var(--sg1,#f3d9a6);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sg1,#f3d9a6);stop-opacity:0"/></radialGradient>
         <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#4a2f1b"/>
         </linearGradient>
@@ -768,10 +787,10 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <!-- glass body -->
       <path d="M44,32 L156,32 C156,98 108,132 103,160 C108,188 156,222 156,288 L44,288 C44,222 92,188 97,160 C92,132 44,98 44,32Z" fill="url(#glassG)" stroke="rgba(243,217,166,.35)" stroke-width="1.5"/>
       <!-- sand -->
-      <g clip-path="url(#topC)"><rect id="sTop" x="0" y="160" width="200" height="0" fill="url(#sandG)"/></g>
+      <g clip-path="url(#topC)"><path id="sTop" d="M0,160Z" fill="url(#sandG)"/></g>
       <g clip-path="url(#botC)">
         <rect id="sBot" x="0" y="288" width="200" height="0" fill="url(#sandG)"/>
-        <ellipse id="mound" cx="100" cy="288" rx="40" ry="6" style="fill:var(--sgm,#e3b26b)"/>
+        <path id="mound" d="M100,288Z" style="fill:var(--sgm,#e3b26b)"/>
       </g>
       <line id="stream" x1="100" y1="160" x2="100" y2="288" style="stroke:var(--sg1,#f3d9a6)" stroke-width="1.6" stroke-dasharray="2 4">
         <animate attributeName="stroke-dashoffset" from="0" to="-12" dur=".4s" repeatCount="indefinite"/>
@@ -781,7 +800,15 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <rect x="28" y="288" width="144" height="18" rx="5" fill="url(#woodG)"/>
       <rect x="32" y="32" width="6" height="256" rx="3" fill="#5c3c24"/>
       <rect x="162" y="32" width="6" height="256" rx="3" fill="#5c3c24"/>
-      <path d="M60,40 C60,80 80,110 92,130" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- BUD-137: two reflections (a thin bright one on the left, a faint one on the right) and light at the neck -->
+      <g class="shine">
+      <path d="M58,40 C58,82 80,112 93,132" stroke="rgba(255,255,255,.30)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M64,44 C66,74 78,98 88,114" stroke="rgba(255,255,255,.10)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M93,190 C80,208 58,236 58,280" stroke="rgba(255,255,255,.22)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M146,44 C146,84 124,114 110,134" stroke="rgba(255,255,255,.08)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M110,186 C124,206 146,236 146,280" stroke="rgba(255,255,255,.07)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <circle cx="100" cy="160" r="5" fill="url(#neckG)"/>
+      </g>
     </svg>
     <canvas id="grains"></canvas>
     </div>
@@ -1007,6 +1034,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="grp">
     <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel" class="vh" tabindex="-1" aria-hidden="true"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
     <div class="segc" data-for="langSel" role="radiogroup" aria-label="🌐 Хэл"></div>
+    <div class="row"><label for="glassSel">⏳ Элсэн цаг <small class="hint">Блок солигдоход эргэнэ</small></label><select id="glassSel"><option value="day">Бүтэн өдөр</option><option value="block">Одоогийн блок</option></select></div>
     <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
     <label class="switch"><span>🌦 Цаг агаар <small class="hint">Open-Meteo, нарны байршлаар (ойролцоо)</small></span><input type="checkbox" id="wxOn"><i aria-hidden="true"></i></label>
     <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Бүс нутгаар</option><option value="1" data-s="Да">Даваа</option><option value="0" data-s="Ня">Ням</option></select></div>
@@ -1282,7 +1310,8 @@ function normDose(d){
 ["dayStart","sleepS","sleepE","workS","workE"].forEach(k=>{if(!isHM(cfg[k]))cfg[k]=DEFAULT[k]});
 if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
-cfg.tilt=cfg.tilt===true;                    // tilting sand (BUD-90): off unless turned on
+cfg.tilt=cfg.tilt===true;
+cfg.glass=cfg.glass==="block"?"block":"day";   // BUD-137: the whole day (default) or the current block                    // tilting sand (BUD-90): off unless turned on
 if(!["","en","cs"].includes(cfg.wordLang)) cfg.wordLang="";                // word of the hour: language being learned
 cfg.rituals=cfg.rituals!==false;             // morning and evening minute reminders: on unless turned off
 if(!["auto","24","12"].includes(cfg.clock)) cfg.clock="auto";            // 24 h / 12 h AM-PM / as the phone does
@@ -1473,12 +1502,14 @@ function drawGlass(elapsed){
   const H=128, rem=1-elapsed;
   const hTop=H*Math.sqrt(rem);
   const hBot=H*(1-Math.sqrt(Math.max(0,1-elapsed)));
-  $("sTop").setAttribute("y",160-hTop); $("sTop").setAttribute("height",hTop);
+  // the top surface dips in the middle where the sand runs out (a funnel); the bottom is a cone (BUD-137)
+  const ty=160-hTop, dip=rem>0.002?Math.min(9,hTop*.18):0;
+  $("sTop").setAttribute("d",hTop<=0.05?"M0,160Z":`M0,${ty} L${100-34-dip*2},${ty} Q100,${ty+dip*2.4} ${100+34+dip*2},${ty} L200,${ty} L200,160 L0,160Z`);
   $("sBot").setAttribute("y",288-hBot); $("sBot").setAttribute("height",hBot);
-  const topY=288-hBot;
-  $("mound").setAttribute("cy",topY);
-  $("mound").setAttribute("rx",Math.min(46,10+hBot*.5));
-  $("mound").setAttribute("ry",Math.min(7,1+hBot*.08));
+  const topY=288-hBot, rx=Math.min(56,12+hBot*.55), ry=Math.min(12,1+hBot*.14);
+  G.rx=rx; G.ry=ry;
+  $("mound").setAttribute("d",hBot<=0.05?"M100,288Z":`M${100-rx},${topY+1} Q100,${topY-ry*2} ${100+rx},${topY+1}Z`);
+  $("mound").removeAttribute("transform");
   $("stream").setAttribute("y2",topY);
   // the dashed SVG stream is the still picture; while grains are animating on the canvas they replace it
   $("stream").style.opacity = rem>0.002&&!grainsOn ? 1 : 0;
@@ -1557,7 +1588,7 @@ function setClock(n){
 const cv=$("grains"), cx=cv.getContext&&cv.getContext("2d");
 let grains=[], piles=[], gRaf=0, gWait=0, gLast=0, gAcc=0;   // gRaf: the frame asked for; gWait: the timer before it
 function sizeCanvas(){
-  const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  const r=cv.getBoundingClientRect(), dpr=Math.min(1.5,window.devicePixelRatio||1);   // grains are tiny: 1.5× is sharp enough on the bigger glass (BUD-137) and costs half of 2×
   if(!r.width) return false;
   const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -1576,17 +1607,19 @@ function grainFrame(ts){
   if(!cx||flipping||!sizeCanvas()) return;
   const k=cv.width/200, flowing=G.rem>0.002;
   // spawn: a thin, steady trickle from the neck
-  if(flowing){gAcc+=dt*55; while(gAcc>=1){gAcc--; grains.push({x:100+(Math.random()-.5)*1.6,y:162,vx:(Math.random()-.5)*4,vy:20+Math.random()*15,r:.7+Math.random()*.7,c:Math.random()})}}
-  const floor=G.topY-Math.min(6,1+G.hBot*.08)+1;
+  if(flowing){gAcc+=dt*55; while(gAcc>=1){gAcc--; if(grains.length<150) grains.push({x:100+(Math.random()-.5)*1.6,y:162,vx:(Math.random()-.5)*4,vy:20+Math.random()*15,r:.7+Math.random()*.7,c:Math.random()})}}
+  const floor=G.topY-(G.ry||1)*.9+1;   // the cone's peak
   const ax=tiltX*300;                            // tilting the phone: sideways pull (glass units / s²)
   grains=grains.filter(g=>{
     g.vy+=520*dt; g.vx+=ax*dt; g.x+=g.vx*dt; g.y+=g.vy*dt;
-    if(g.y>=floor-Math.abs(g.x-100)*0.12){         // lands on the mound: a few roll down its sides
-      if(Math.random()<.35) piles.push({x:g.x,y:floor-Math.abs(g.x-100)*0.12,vx:(Math.random()<.5?-1:1)*(8+Math.random()*14),life:1,r:g.r});
+    const slope=(G.ry||1)*1.8/Math.max(8,G.rx||8);
+    if(g.y>=floor+Math.abs(g.x-100)*slope){        // lands on the cone: a few slide down its sides
+      if(Math.random()<.35) piles.push({x:g.x,y:floor+Math.abs(g.x-100)*slope,vx:(Math.random()<.5?-1:1)*(8+Math.random()*14),life:1,r:g.r});
       return false}
     return g.y<300;
   });
-  piles=piles.filter(p=>{p.x+=p.vx*dt; p.y+=Math.abs(p.vx)*dt*.18; p.vx*=.93; p.life-=dt*1.6; return p.life>0});
+  if(piles.length>60) piles.splice(0,piles.length-60);   // ≤ 150 grains and 60 rolling ones on screen (BUD-137)
+  piles=piles.filter(p=>{p.x+=p.vx*dt; p.y+=Math.abs(p.vx)*dt*Math.min(.9,(G.ry||1)*1.8/Math.max(8,G.rx||8)); p.vx*=.93; p.life-=dt*1.6; return p.life>0});
   cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.setTransform(k,0,0,k,0,0);
   if(flowing){                                   // faint glow of the falling column
     const gr=cx.createLinearGradient(0,160,0,G.topY); gr.addColorStop(0,"rgba(243,217,166,.35)"); gr.addColorStop(1,"rgba(243,217,166,.05)");
@@ -1596,10 +1629,9 @@ function grainFrame(ts){
   for(const p of piles){cx.globalAlpha=Math.max(0,p.life); cx.fillStyle="#d9a65e"; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill()}
   cx.globalAlpha=1;
   if(WX_KIND) wxDraw(dt);
-  // the mound shifts a little as grains land on it
+  // the cone shifts a little as grains land on it (and leans with the tilt)
   if(flowing&&G.hBot>0){const t=ts/1000, m=$("mound");
-    m.setAttribute("cx",100+Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4+tiltX*6);
-    m.setAttribute("ry",Math.min(7,1+G.hBot*.08)+Math.sin(t*2.9)*.35)}
+    m.setAttribute("transform",`translate(${(Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4+tiltX*6).toFixed(2)} ${(Math.sin(t*2.9)*.35).toFixed(2)})`)}
 }
 const grainsWanted=()=>!REDUCED&&!LITE.on&&document.visibilityState==="visible"&&$("v-day").classList.contains("on");
 /* Tilting sand (BUD-90): with the setting on, the phone's left-right tilt pulls the falling grains and leans the mound.
@@ -1623,18 +1655,36 @@ function stopGrains(){
 document.addEventListener("visibilitychange",()=>{grainsWanted()?startGrains():stopGrains(); sandSoundSync()});
 
 // A new day: the hourglass turns over (bottom full → becomes the full top).
-function flipGlass(){
+// A block changes (work → free, BUD-137): the same turn in 0.8 s with a soft buzz — the hourglass's signature moment.
+function flipGlass(fast){
+  flipGlass.n=(flipGlass.n||0)+1;
   if(REDUCED||flipping) return;
   const w=$("gwrap"); flipping=true; drawGlass(1);
   if(cx){cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height)} grains=[]; piles=[];
-  w.classList.remove("flip"); void w.offsetWidth; w.classList.add("flip");
-  const done=()=>{w.classList.remove("flip"); flipping=false; drawGlass(dayFrac)};
+  w.classList.remove("flip","fast"); void w.offsetWidth; w.classList.add("flip"); if(fast) w.classList.add("fast");
+  const done=()=>{w.classList.remove("flip","fast"); flipping=false; drawGlass(dayFrac)};
   w.addEventListener("animationend",done,{once:true});
   setTimeout(()=>{if(flipping)done()},2500);       // if animationend never comes (tab hidden)
 }
 
 // Optional quiet sand sound: looping filtered noise made of tiny random grains. Off by default.
 let sandSrc=null, sandGain=null;
+/* «Цаг харах» (BUD-137): a tap on the hourglass fills the screen with it, the time left and the sky (sideways: like StandBy);
+   another tap, Esc or Back returns. Nothing new is drawn: the same glass and grains, larger. */
+function watchSet(on){
+  if(document.body.classList.contains("watch")===on) return;
+  document.body.classList.toggle("watch",on); $("hg").setAttribute("aria-pressed",String(on));
+  if(on&&$("v-day").classList.contains("on")===false) return;
+  requestAnimationFrame(()=>{ sizeCanvas(); drawGlass(dayFrac) });
+}
+// the small hourglass at the top while the big one is scrolled away (an observer: no work on scroll)
+const miniSync=()=>{ $("miniHg").hidden=!(miniSync.out&&$("v-day").classList.contains("on")&&!document.body.classList.contains("watch")) };
+try{ new IntersectionObserver(es=>{ miniSync.out=!es[es.length-1].isIntersecting; miniSync() },{threshold:0,rootMargin:"-120px 0px 0px 0px"}).observe($("gwrap")) }catch(e){}
+$("miniHg").onclick=()=>scrollTo({top:0,behavior:REDUCED?"auto":"smooth"});
+$("hg").addEventListener("click",()=>{ buzz(6); watchSet(!document.body.classList.contains("watch")) });
+$("hg").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("hg").click() } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") watchSet(false) });
+document.querySelector(".hero").addEventListener("click",e=>{ if(document.body.classList.contains("watch")&&!e.target.closest("#hg")) watchSet(false) });
 function sandBuffer(ctx){
   const len=ctx.sampleRate*3, b=ctx.createBuffer(1,len,ctx.sampleRate), d=b.getChannelData(0);
   let env=0;
@@ -2920,19 +2970,34 @@ function renderWeek(){
 
 /* ---------- tick ---------- */
 let lastKey=dayKey(new Date()), lastMin=-1;
+// a block's name as people see it (My schedule; the plain "Work" for an unnamed work block)
+const blkLabel=b=>b==="sleep"||b==="free"?NAMES[b]:b==="work"&&!(blkById("work")||{}).name?NAMES.work:blkName(b);
 function tick(){
+  const k0=dayKey(new Date());
   checkTimers();
   if(typeof checkReminders==="function") checkReminders();
   const n=new Date();
   const m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
   const {start,end}=dayBounds(n);
-  const elapsed=Math.min(1,Math.max(0,(n-start)/(end-start)));   // real time, so 23 h / 25 h days are right
+  let elapsed=Math.min(1,Math.max(0,(n-start)/(end-start)));   // real time, so 23 h / 25 h days are right
+  // BUD-137: the hourglass shows the whole day, or (Profile) only the block you are in; a new block turns it over
+  const bm=Math.floor(m), bcur=blockAt(bm), bnx=nextChange(bm);
+  const bEnd0=bnx?atWall(n,bm+bnx.at):end, bStart0=bnx?atWall(n,bm-prevChange(bm)+1):start;
+  const blockMode=cfg.glass==="block"&&bnx;
+  if(blockMode) elapsed=Math.min(1,Math.max(0,(n-bStart0)/Math.max(1,bEnd0-bStart0)));
+  if(tick.blk&&tick.blk!==bcur&&k0===lastKey){ flipGlass(true); buzz(12) }
+  tick.blk=bcur;
   dayFrac=elapsed;
   if(!flipping) drawGlass(elapsed);
   setClock(n);
-  const remSec=Math.max(0,Math.round((end-n)/1000));
+  const remSec=Math.max(0,Math.round(((blockMode?bEnd0:end)-n)/1000));
   const rh=Math.floor(remSec/3600), rm=Math.floor(remSec%3600/60), rs=remSec%60;
-  { const left=T("Өнөөдөр {h} ц {m} мин үлдлээ",{h:rh,m:rm}); if(tick.left!==left){ tick.left=left; $("left").textContent=left } }
+  { const bt=bnx?(bm+bnx.at)%1440:0, until=bnx?fmtHM(`${pad(Math.floor(bt/60))}:${pad(bt%60)}`):"";
+    const big=T("{h} ц {m} мин",{h:rh,m:rm}), sub=blockMode?T("{b} · {t} хүртэл",{b:blkLabel(bcur),t:until}):T("өнөөдөр үлдлээ")+(bnx?" · "+T("{b} · {t} хүртэл",{b:blkLabel(bcur),t:until}):"");
+    const left=big+"|"+sub;
+    if(tick.left!==left){ tick.left=left; const l=$("left"); $("miniLeft").textContent=big; l.textContent=""; const b=document.createElement("b"), s=document.createElement("span");
+      b.textContent=big; s.textContent=sub; l.append(b,s);
+      l.setAttribute("aria-label",blockMode?big+" · "+sub:T("Өнөөдөр {h} ц {m} мин үлдлээ",{h:rh,m:rm})) } }
   const mk=$("marker"); if(mk) mk.style.left=`calc(${elapsed*100}% - 1px)`;
   { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon(); issCheck(); wxCheck(); if(cfg.iss&&!(mm%360)) issUpdate()}} }   // morning / evening minute appear on time
 
@@ -2965,7 +3030,7 @@ function tick(){
 function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("wxOn").checked=cfg.wx!==false; sunSelShow(); renderIss();
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; $("wxOn").checked=cfg.wx!==false; sunSelShow(); renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
@@ -3174,6 +3239,7 @@ $("save").onclick=()=>{
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
+  cfg.glass=$("glassSel").value==="block"?"block":"day"; tick.left="";
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
@@ -3312,6 +3378,7 @@ let viewNow="";
 function showView(v){
   if(!$(v)||!viewOK(v)) v="v-day";
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));
+  if(v!=="v-day") document.body.classList.remove("watch"); if(typeof miniSync==="function") miniSync();
   // arrival (BUD-107): the new screen slides in from its side while the stars streak past at light speed, 0.3 s,
   // transform and opacity only. Not at start; Reduce Motion and lite mode (BUD-90) just switch.
   if(viewNow&&viewNow!==v&&!REDUCED&&!LITE.on&&$(v).animate){

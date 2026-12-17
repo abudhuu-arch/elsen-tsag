@@ -135,7 +135,8 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   // BUD-127: three tabs to start with
   await page.waitForFunction(() => [...document.querySelectorAll('#tabs .tab')].filter(b => b.offsetParent).map(b => b.dataset.v || b.id).join() === 'v-day,v-stat,openSet');
   // one line under the hourglass (BUD-107), no count or progress bar over the habits
-  assert.match(await page.textContent('#left'), /^\d+ h \d+ min left today$/);   // a new phone in English
+  assert.match(await page.textContent('#left b'), /^\d+ h \d+ min$/);            // a new phone in English (BUD-137: big)
+  assert.match(await page.getAttribute('#left', 'aria-label'), /^\d+ h \d+ min left today$/);
   assert.equal(await page.locator('#cnt, #prog, #tasks .st:not(:empty)').count(), 0);
   // the sky is for everyone (moon, sun from the time zone, 🌌 the sky page), no location asked; 🛰 is hidden (BUD-136 A2)
   for (const sel of ['#hg', '#moonBtn', '#sunLine', '#spaceBtn', '#tasks .task', '#libPlus', '.vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
@@ -2244,10 +2245,10 @@ test('space picture (BUD-99, BUD-107): only behind 🌌; the pictures are small 
 test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards of the day in 📖; time in ⏱; stats in 📊', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 10, 18, 8, 0) });
   const keys0 = await page.evaluate(() => Object.keys(localStorage).sort());
-  // a 390×844 phone: the hourglass and the first habits show without scrolling
+  // a 390×844 phone: the hourglass and the time left show without scrolling (BUD-137: the habits come right under them)
   const fold = await page.evaluate(() => { const nav = innerHeight;
-    return ['#hg', '#tasks .task:nth-child(2)'].map(sel => document.querySelector(sel).getBoundingClientRect().bottom <= nav); });
-  assert.deepEqual(fold, [true, true]);
+    return ['#hg', '#left', '#tasks .task:nth-child(1)'].map(sel => document.querySelector(sel).getBoundingClientRect().top < nav); });
+  assert.deepEqual(fold, [true, true, true]);
   // the Day screen holds nothing else
   for (const sel of ['.now', '#dayMap', '#clock', '#journey', '#morning', '#reviewSec', '#lesson', '#wkStat']) assert.ok(await page.isHidden(sel), sel);
   assert.equal(await page.locator('#v-day #todayX, #v-day #cnt, #v-day #prog, #v-day #remHint').count(), 0);
@@ -2262,7 +2263,7 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   await page.click('.vbtn[data-v="v-day"]');
   await page.evaluate(() => Promise.all(document.getElementById('v-day').getAnimations().map(a => a.finished)));   // the 0.3 s arrival
   // ☐ is a 44×44 tap target: taps 21px from its centre still tick it
-  const hit = await page.evaluate(() => { const b = document.querySelector('#tasks .task .box'), r = b.getBoundingClientRect(),
+  const hit = await page.evaluate(() => { const b = document.querySelector('#tasks .task .box'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(),
     cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     return [[-21, 0], [21, 0], [0, -21], [0, 21]].map(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy) === b); });
   assert.deepEqual(hit, [true, true, true, true]);
@@ -2479,6 +2480,38 @@ test('first start (BUD-136 Б4): 3 questions — the days set My schedule, the l
   assert.equal(await hm.locator('#onbBody button[data-k="en"], #onbBody button[data-k="cs"]').count(), 2);
   await onbRest(hm);
   assert.deepEqual(await hm.evaluate(() => [cfg.blocks.length, blockAt(600)]), [0, 'free']);
+});
+
+test('big hourglass (BUD-137): half the screen, the time left in big type; a tap fills the screen; "current block" mode; a new block turns it over', async t => {
+  const { page } = await open(t, null, { time: new Date(2026, 11, 1, 17, 59, 50) });
+  const g = await page.evaluate(() => { const r = document.getElementById('gwrap').getBoundingClientRect(), l = document.getElementById('left').getBoundingClientRect(); return [r.height, l.bottom, innerHeight]; });
+  assert.ok(g[0] >= 420, 'hourglass ' + g[0] + ' px'); assert.ok(g[1] <= g[2], 'the time left shows without scrolling');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#left b')).fontSize), '34px');
+  assert.match(await page.textContent('#left span'), /Ажл|Work/);
+  // the whole day by default; Profile → "Current block": the work block's 10 s are left
+  assert.equal(await page.evaluate(() => cfg.glass), 'day');
+  await page.click('#openSet'); await page.selectOption('#glassSel', 'block'); await page.click('#save');
+  await page.evaluate(() => tick());
+  assert.equal(await page.textContent('#left b'), '0 ц 0 мин');
+  assert.ok(await page.evaluate(() => G.rem < 0.01), 'the block is nearly over');
+  // 18:00: work → free, the hourglass turns over (0.8 s)
+  const n0 = await page.evaluate(() => flipGlass.n || 0);
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 18, 0, 5)); await page.evaluate(() => tick());
+  assert.equal(await page.evaluate(n0 => (flipGlass.n || 0) - n0, n0), 1);
+  assert.match(await page.textContent('#left span'), /Чөлөөт/);
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.elsen_cfg)).glass, 'block');
+  // «Цаг харах»: a tap fills the screen with the glass; another tap returns
+  await page.click('#hg');
+  assert.ok(await page.evaluate(() => document.body.classList.contains('watch')));
+  const big = await page.evaluate(() => [document.querySelector('.hero').getBoundingClientRect().height, innerHeight]);
+  assert.equal(big[0], big[1]);
+  await page.click('#hg'); assert.equal(await page.evaluate(() => document.body.classList.contains('watch')), false);
+  // grains: never more than 150
+  assert.ok(await page.evaluate(() => grains.length <= 150));
+  // scrolled away: a small one stays at the top; a tap scrolls back
+  await page.evaluate(() => { for (let i = 0; i < 12; i++) cfg.tasks.push({ id: 'z' + i, name: 'Z' + i }); renderTasks(); scrollTo(0, 900); });
+  await page.waitForFunction(() => !document.getElementById('miniHg').hidden);
+  await page.click('#miniHg'); await page.waitForFunction(() => scrollY < 50 && document.getElementById('miniHg').hidden);
 });
 
 /* ---------- speed budget (BUD-89) ----------
