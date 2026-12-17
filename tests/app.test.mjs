@@ -44,7 +44,10 @@ async function open(t, seed, opts = {}) {
   await ctx.route('https://api.open-meteo.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ current: { temperature_2m: 5, weather_code: 0, cloud_cover: 10 } }) }));
   if (opts.setup) await opts.setup(ctx);
   if (!seed && !opts.fresh) seed = `()=>{localStorage.elsen_hist='{}'}`;
-  if (seed) await ctx.addInitScript(`if(!sessionStorage.getItem('__seeded')){localStorage.clear();(${seed})();sessionStorage.setItem('__seeded','1')}`);
+  // BUD-136 A2: ⏱ (with "Now") and 🥣 start off for everyone, once (cfg.xv). Tests from before see someone who kept
+  // them on; opts.moveX is the first start after that update.
+  const keepX = !opts.fresh && !opts.moveX ? `;(()=>{const c=JSON.parse(localStorage.elsen_cfg||'null')||{};if(c.xv==null){c.xv=2;localStorage.elsen_cfg=JSON.stringify(c)}})()` : '';
+  if (seed) await ctx.addInitScript(`if(!sessionStorage.getItem('__seeded')){localStorage.clear();(${seed})()${keepX};sessionStorage.setItem('__seeded','1')}`);
   await page.goto(base + (opts.query || ''));
   t.after(async () => { assert.deepEqual(errors, [], 'page errors'); await ctx.close(); });
   return { page, ctx };
@@ -132,8 +135,9 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   // one line under the hourglass (BUD-107), no count or progress bar over the habits
   assert.match(await page.textContent('#left'), /^\d+ h \d+ min left today$/);   // a new phone in English
   assert.equal(await page.locator('#cnt, #prog, #tasks .st:not(:empty)').count(), 0);
-  // the sky is for everyone (moon, sun from the time zone, the ISS, the day's space picture), no location asked
-  for (const sel of ['#hg', '#moonBtn', '#sunLine', '#issBtn', '#spaceBtn', '#tasks .task', '#libPlus', '.vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
+  // the sky is for everyone (moon, sun from the time zone, 🌌 the sky page), no location asked; 🛰 is hidden (BUD-136 A2)
+  for (const sel of ['#hg', '#moonBtn', '#sunLine', '#spaceBtn', '#tasks .task', '#libPlus', '.vbtn[data-v="v-stat"]']) assert.ok(await page.isVisible(sel), sel);
+  assert.ok(await page.isHidden('#issBtn'));
   assert.equal(await page.evaluate(() => cfg.sun.mode), 'tz');
   assert.deepEqual(await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null)), [], 'no card of the day');
   await page.click('#libPlus'); assert.ok(await page.isVisible('#addIn'), '"+" opens one text field'); assert.ok(await page.isHidden('#lib'));
@@ -158,7 +162,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   assert.equal(await old.evaluate(() => XTRA.every(k => X(k))), true);
   for (const sel of ['#moonBtn', '.vbtn[data-v="v-sw"]', '.vbtn[data-v="v-food"]', '.vbtn[data-v="v-read"]']) assert.ok(await old.isVisible(sel), sel);
   // BUD-127: ⏱ and 🥣 are tabs; the header keeps 📖 only
-  assert.deepEqual(await old.evaluate(() => [...document.querySelectorAll('header .hbtns>button')].map(b => b.textContent)), ['📖']);
+  assert.deepEqual(await old.evaluate(() => [...document.querySelectorAll('header .hbtns>button')].map(b => b.textContent.trim())), ['📖 Өдрийн карт'], '📖 says what it is (BUD-136 A2)');
   await old.click('.vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
   await old.click('.vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
   await old.click('.vbtn[data-v="v-day"]');
@@ -260,7 +264,7 @@ test('stopwatch laps, persists, and credits time to a task', async t => {
   assert.equal(await page.locator('.lap').count(), 1);
 });
 
-test('food plan works offline (fallbackPlan) and through Claude when available', async t => {
+test('food plan works offline (fallbackPlan); Claude is not asked while the AI plan is off (BUD-136 A2)', async t => {
   const { page } = await open(t);
   await page.click('.vbtn[data-v="v-food"]');
   await page.click('#quickBtn');                                       // the quick-add chips start folded (BUD-101)
@@ -272,7 +276,8 @@ test('food plan works offline (fallbackPlan) and through Claude when available',
   assert.ok(!JSON.stringify(p.days).toLowerCase().includes('загас'));
   await page.evaluate(() => { window.claude = { use: async n => { if (n !== 'sample') return null; const f = async () => ({ text: '' }); f.json = async () => ({ days: [{ day: 'Даваа', breakfast: 'A', lunch: 'B', dinner: 'C', snack: 'D', workout: ['W'] }], uses: [], tips: [] }); return f; } }; });
   await page.click('#gen'); await page.waitForTimeout(200);
-  assert.equal(await page.evaluate(() => plan.src), 'claude');
+  assert.equal(await page.evaluate(() => plan.src), 'local', 'the AI plan is off');
+  assert.equal(await page.locator('#plan .ex').count(), 0, 'no workouts while fitness is hidden');
 });
 
 test('backup downloads, restores, and can be undone', async t => {
@@ -641,6 +646,7 @@ test('weekly report (BUD-107: in 📊 only): best day, weak task, totals', async
   const { page } = await open(t, null, { time: sun });
   await page.evaluate(() => {
     const mon = '2026-11-09', all = { t1: '1', t2: '1', t3: '1', t4: '1', t5: '1', t6: '1' };
+    hist['2026-10-20'] = { t1: '1' };                                    // past the first 7 days (BUD-136 A2)
     for (let i = 0; i < 7; i++) { const k = addDays(mon, i); snap[k] = cfg.tasks.map(x => x.id); hist[k] = { ...all }; }
     delete hist['2026-11-11'].t5; delete hist['2026-11-12'].t5; delete hist['2026-11-12'].t2;   // Wed, Thu miss some
     cfg.tasks[3].unit = 'км'; qty['2026-11-10'] = { t4: 4 }; qty['2026-11-13'] = { t4: 6.5 };
@@ -674,7 +680,8 @@ test('food tab follows the shift schedule: this week\'s shifts, meal times per d
   const labels = await page.$$eval('#plan .meal .k', ks => ks.map(k => k.textContent));
   // night shift: wake 15:00, work 22:00–06:00
   assert.deepEqual(labels.slice(0, 3), ['Сэрээд · 15:30', 'Ажлын өмнө · 21:00', 'Ажил дээр · 02:00']);
-  assert.match(await page.textContent('#plan'), /Шөнийн ээлжинд хүнд хоолноос/);
+  assert.doesNotMatch(await page.textContent('#plan'), /Шөнийн ээлжинд хүнд хоолноос/, 'tips hidden (BUD-136 A2)');
+  assert.ok(await page.evaluate(() => plan.tips.some(x => /Шөнийн ээлжинд хүнд хоолноос/.test(x))), 'the plan still has them');
   assert.match(await page.evaluate(() => { const f = foodShiftInfo(); return planPrompt({ ...foodCfg, ...f, shiftDetail: f.detail, pantry: [] }); }),
     /Да–Ня: Шөнийн ээлж \(ажил 22:00–06:00, унтах 08:00–15:00\)/);
   // a morning schedule gives breakfast, at work, evening
@@ -714,7 +721,7 @@ test('data safety: a full copy is kept before the format upgrade; unknown fields
   const old = { dayStart: '00:00', sleepS: '23:00', sleepE: '07:00', workS: '09:00', workE: '18:00',
     tasks: [{ id: 't1', name: 'Гадаад хэл', future: { x: 1 } }, { id: 't5', name: 'Ном унших 30 минут' }] };
   const hist = { [keyAgo(2)]: { t1: '08:00', t5: '21:00' }, [keyAgo(1)]: { t5: '20:00' } };
-  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(old))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_undo='"keep me out"'}`);
+  const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(old))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_undo='"keep me out"'}`, { moveX: true });
   // untouched copy of the old data, made once, before anything was rewritten
   const pre = await page.evaluate(() => JSON.parse(localStorage.elsen_premig_v1));
   assert.deepEqual(JSON.parse(pre.data.elsen_cfg), old);
@@ -1393,7 +1400,7 @@ test('old phone data: every saved key survives the upgrade and language changes 
     elsen_water: { [k(1)]: 6 }, elsen_qty: { [k(1)]: { t5: 24 } }, elsen_sleep: { [k(1)]: { s: '23:40', w: '06:30' } },
     elsen_review: { [k(1)]: { r: 4, n: 'Сайн өдөр' } }, elsen_pantry: ['Өндөг'], elsen_plan: null
   };
-  const { page } = await open(t, `()=>{const o=${JSON.stringify(old)};for(const k in o) if(o[k]!=null) localStorage.setItem(k,JSON.stringify(o[k]))}`);
+  const { page } = await open(t, `()=>{const o=${JSON.stringify(old)};for(const k in o) if(o[k]!=null) localStorage.setItem(k,JSON.stringify(o[k]))}`, { moveX: true });
   const keep = ['elsen_hist', 'elsen_tm', 'elsen_snap', 'elsen_water', 'elsen_qty', 'elsen_sleep', 'elsen_review', 'elsen_pantry'];
   // every old entry is still there, unchanged (today's new entries may be added)
   const same = async (why) => { const now = await page.evaluate(ks => ks.map(k => JSON.parse(localStorage.getItem(k))), keep);
@@ -1674,16 +1681,15 @@ test('iOS Apple Health (BUD-93): a habit ticks itself when Health has it, from S
   await page.evaluate(() => healthSync());
   assert.ok(await page.evaluate(() => !!hist['2026-11-18'].s));
   assert.equal(await page.evaluate(() => hist['2026-11-18'].b), undefined);
-  // the habit's editor: the option is there in the app, picking a kind asks iOS for that one and sets a threshold
+  // BUD-136 A2: Health is hidden for now. A habit without it shows no option; a linked one keeps its row (to unlink)
   await editHabit(page, 3);
+  assert.equal(await page.locator('#heEdit .fq.health select').count(), 0, 'no new Health link while hidden');
+  await page.click('#heClose');
+  await editHabit(page, 0);
   const sel = page.locator('#heEdit .fq.health select');
-  assert.equal(await sel.count(), 1);
-  assert.equal(await sel.inputValue(), '');
-  await sel.selectOption('mindful');
-  assert.deepEqual(nat.st.asked.at(-1), ['mindful']);
-  assert.equal(await page.locator('#heEdit .fq.health input').inputValue(), '5');
-  await saveHabit(page);
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[3].health), { k: 'mindful', n: 5 });
+  assert.equal(await sel.count(), 1); assert.equal(await sel.inputValue(), 'run');
+  await sel.selectOption(''); await saveHabit(page);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[0].health), null);
 });
 
 test('store build takes only text and fonts over the air (BUD-103 B): a code change waits for the App Store', async t => {
@@ -2046,7 +2052,7 @@ test('swipe between screens (BUD-107): 📖 · Day · ⏱ · 🥣 · 📊 side b
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   await ctx.route('https://api.open-meteo.com/**', r => r.abort());
   const p2 = await ctx.newPage(); await p2.goto(base);
-  await p2.evaluate(() => { localStorage.elsen_cfg = JSON.stringify({ v: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] }); }); await p2.reload();
+  await p2.evaluate(() => { localStorage.elsen_cfg = JSON.stringify({ v: 2, xv: 2, lang: 'mn', onboarded: true, tasks: [{ id: 'a', name: 'Ном унших', start: '2026-11-01' }] }); }); await p2.reload();
   await p2.evaluate(() => swipeView(1));
   assert.equal(await p2.evaluate(() => document.querySelector('.view.on').id), 'v-sw');
   assert.deepEqual(await p2.evaluate(() => { const w = document.getElementById('warp'); return [!!w && !w.hidden, document.getElementById('v-sw').getAnimations().length]; }), [false, 0]);
@@ -2152,7 +2158,9 @@ test('ISS (BUD-98): off by default (nothing fetched); on: one orbit file a day, 
   await page.waitForTimeout(2000);
   assert.equal(asked.length, 0, 'nothing is fetched while it is off');
   assert.equal(await page.evaluate(() => !!window.satellite), false, 'the orbit library is not even loaded');
-  await page.click('#issBtn'); await page.click('#toastBtn');                  // BUD-107: 🛰 is the only switch
+  // BUD-136 A2: 🛰 is hidden and BUD-98 paused; someone who already had it on keeps it
+  assert.ok(await page.isHidden('#issBtn'));
+  await page.evaluate(() => { cfg.iss = true; store.set('elsen_cfg', cfg); issUpdate(); });
   await until(() => page.evaluate(() => issPasses.length > 0), 'passes worked out', 8000).catch(async e => { throw new Error(e.message + ' ' + await page.evaluate(() => JSON.stringify([issErr, issBusy, cfg.iss, !!window.satellite, iss.at]))); });
   assert.equal(asked.length, 1); assert.doesNotMatch(asked[0], /50\.|14\.|lat|lon/i, 'no location in the request');
   const ps = await page.evaluate(() => issPasses.map(p => [p.start.toTimeString().slice(0, 5), p.max]));
@@ -2178,33 +2186,34 @@ test('ISS (BUD-98): offline for more than 3 days or no real place → it says so
   await until(() => page.evaluate(() => issErr === 'place'), 'place');
 });
 
-test('the sky under the hourglass (BUD-107): 🛰 asks once and only a yes fetches the orbit and sends notices; 🌌 opens the day\'s picture', async t => {
+test('the sky page (BUD-136 A2): 🌙 ☀️ 🌌 under the hourglass; 🌌 opens one «Sky» page: moon, sun, the ISS for those who had it, the day\'s picture', async t => {
   const tle = fs.readFileSync(path.join(ROOT, 'tests/iss-2026-12-01.tle'), 'utf8');
   const asked = [], got = [];
   const setup = async ctx => { await ctx.route('https://celestrak.org/**', r => { asked.push(r.request().url()); r.fulfill({ status: 200, contentType: 'text/plain', body: tle, headers: { 'access-control-allow-origin': '*' } }); });
     ctx.on('request', r => { if (/\/space\//.test(r.url())) got.push(r.url()); }); };
   const seed = `()=>{localStorage.elsen_cfg=JSON.stringify({v:2,tasks:[],sun:{mode:'city',lat:50.08,lon:14.42}});localStorage.elsen_hist='{}'}`;
   const { page } = await open(t, seed, { tz: 'Europe/Prague', time: new Date(Date.UTC(2026, 11, 1, 11)), setup });
-  assert.deepEqual(await page.evaluate(() => [...document.querySelector('.sky').children].map(e => e.id)), ['moonBtn', 'sunLine', 'issBtn', 'spaceBtn'], 'one row: 🌙 ☀️ 🛰 🌌');
-  const row = await page.evaluate(() => [...document.querySelector('.sky').children].map(e => Math.round(e.getBoundingClientRect().top + e.offsetHeight / 2)));
+  assert.deepEqual(await page.evaluate(() => [...document.querySelector('.sky').children].filter(e => !e.hidden).map(e => e.id)), ['moonBtn', 'sunLine', 'spaceBtn'], 'one row: 🌙 ☀️ 🌌');
+  const row = await page.evaluate(() => [...document.querySelector('.sky').children].filter(e => !e.hidden).map(e => Math.round(e.getBoundingClientRect().top + e.offsetHeight / 2)));
   assert.ok(Math.max(...row) - Math.min(...row) <= 2, 'on one line: ' + row);
   await page.waitForTimeout(1500);
-  assert.equal(asked.length, 0, 'nothing fetched before a yes'); assert.equal(got.length, 0);
-  // 🛰: one question; "×" says no and nothing happens
-  await page.click('#issBtn');
-  assert.match(await page.textContent('#toastMsg'), /^🛰 ISS дээгүүр нисэхэд мэдэгдэх үү\?/);
-  await page.click('#toastX'); await page.waitForTimeout(500);
-  assert.equal(asked.length, 0); assert.equal(await page.evaluate(() => cfg.iss), false);
-  // yes: the orbit (no location in the request), the next pass, kept on
-  await page.click('#issBtn'); await page.click('#toastBtn');
+  assert.equal(asked.length, 0, 'nothing fetched'); assert.equal(got.length, 0);
+  // 🌌: the page has the moon and the sun, no ISS line for someone who never had it
+  await page.click('#spaceBtn');
+  assert.equal(await page.textContent('#spaceT'), '🌌 Тэнгэр');
+  assert.match(await page.textContent('#skyInfo'), /🌙 .*гэрэлтэй/);
+  assert.equal(await page.locator('#skyIss, #skyIssOff').count(), 0);
+  await page.keyboard.press('Escape');
+  // someone who had the ISS on: its next pass on the page, and a way to turn it off
+  await page.evaluate(() => { cfg.iss = true; store.set('elsen_cfg', cfg); issUpdate(); });
   await until(() => page.evaluate(() => issPasses.length > 0), 'passes', 8000);
   assert.equal(asked.length, 1); assert.doesNotMatch(asked[0], /50\.|14\.|lat|lon/i);
-  await until(async () => /^🛰 Дараагийн нислэг: .*17:06/.test(await page.textContent('#toastMsg')), 'the next pass is shown');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).iss), true);
-  assert.ok(await page.evaluate(() => issBtn.classList.contains('on')));
-  // a tap now offers to turn it off
-  await page.click('#issBtn'); assert.equal(await page.textContent('#toastBtn'), 'Унтраах');
-  await page.click('#toastBtn'); assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).iss), false);
+  await page.click('#spaceBtn');
+  assert.match(await page.textContent('#skyIss'), /^🛰 Дараагийн нислэг: .*17:06/);
+  await page.click('#skyIssOff');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).iss), false);
+  assert.equal(await page.locator('#skyIss').count(), 0);
+  await page.keyboard.press('Escape');
   // 🌌: the day's picture from the app's own site, with the NASA credit; Escape closes it
   const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'space/list.json'), 'utf8')), want = list.items[334 % list.items.length];
   await page.click('#spaceBtn');
@@ -2352,6 +2361,42 @@ test('clean-up (BUD-136 A1): early habits in every language, Czech "ty", 24 h in
   await d1.click('.vbtn[data-v="v-stat"]');
   assert.equal(await d1.textContent('#slDur'), '');
   assert.doesNotMatch(await d1.textContent('#wkStat'), /Needs attention|0\/1/);
+});
+
+test('hide (BUD-136 A2): ⏱ and 🥣 move to Extras once, data kept; a running stopwatch keeps ⏱; 📖 has a name; no fitness, AI or Health link', async t => {
+  // someone from before: both go off once, with one note; the pantry and laps are still there
+  const seed = `()=>{localStorage.elsen_hist='{}';localStorage.elsen_pantry='["Өндөг"]';localStorage.elsen_sw=JSON.stringify({acc:5000,run:null,laps:[3000]})}`;
+  const { page } = await open(t, seed, { moveX: true });
+  await page.waitForFunction(() => /Профайл › Нэмэлт/.test(document.getElementById('toastMsg').textContent));
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('#tabs .tab')].filter(b => b.offsetParent).map(b => b.dataset.v || b.id));
+  assert.deepEqual(tabs, ['v-day', 'v-stat', 'openSet']);
+  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
+  assert.equal(c.xv, 2); assert.deepEqual([c.x.sw, c.x.now, c.x.food, c.x.lesson], [false, false, false, true]);
+  assert.equal(await page.evaluate(() => localStorage.elsen_pantry), '["Өндөг"]');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_sw).laps.length), 1);
+  // "Show" opens Profile, where they come back with one switch
+  await page.click('#toastBtn'); await page.click('label:has(#x_food)'); await page.click('#save');
+  assert.ok(await page.isVisible('.tab[data-v="v-food"]'));
+  // only once: a reload keeps the choice and says nothing
+  await page.reload(); await page.waitForTimeout(1500);
+  assert.ok(await page.isVisible('.tab[data-v="v-food"]')); assert.doesNotMatch(await page.textContent('#toastMsg'), /Нэмэлт/);
+  // the stopwatch is running: ⏱ stays
+  const { page: run } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_sw=JSON.stringify({acc:0,run:Date.now()-5000,laps:[]})}`, { moveX: true });
+  assert.ok(await run.isVisible('.tab[data-v="v-sw"]')); assert.ok(await run.isHidden('.tab[data-v="v-food"]'));
+  // 📖 says what it is, in every language
+  for (const [locale, lang, name] of [['en-GB', 'en', "Today's cards"], ['cs-CZ', 'cs', 'Karty dne']]) {
+    const { page: p } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'${lang}'})}`, { locale });
+    assert.equal((await p.textContent('.vbtn[data-v="v-read"]')).trim(), '📖 ' + name);
+    assert.equal(await p.getAttribute('.vbtn[data-v="v-read"]', 'aria-label'), name);
+  }
+  // a first week: no "needs attention" even with missed days
+  const k = i => { const d = new Date(2026, 11, 7 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const hist = { [k(0)]: {}, [k(1)]: {}, [k(2)]: {}, [k(3)]: { a: '1' } };
+  const { page: wk } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'en',v:2,onboarded:true,tasks:[{id:'a',name:'Run'}]});localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))}}`,
+    { time: new Date(2026, 11, 11, 20) });
+  await wk.click('.vbtn[data-v="v-stat"]');
+  assert.doesNotMatch(await wk.textContent('#wkStat'), /Needs attention/);
+  assert.deepEqual(await wk.evaluate(() => HIDE), { fit: true, health: true, ai: true });
 });
 
 /* ---------- speed budget (BUD-89) ----------

@@ -91,6 +91,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
 .sunmk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f6c97a;opacity:.9;border-radius:1px}
 .hero{position:relative}
+.skyinfo{margin:0 0 12px}.skyinfo p{margin:0 0 6px;font-size:var(--t-small);color:var(--ink);white-space:pre-line}.skyinfo .btn{margin-top:4px}
 .moonbtn{flex:none;width:44px;height:44px;margin:-12px -6px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;opacity:.75;cursor:pointer;padding:0}
 .hg[data-sun=night]~.moonbtn,.hero:has(.hg[data-sun=night]) .moonbtn{opacity:1;filter:drop-shadow(0 0 6px rgba(236,231,218,.45))}
 .moonfact{margin-top:8px;font-size:var(--t-small);color:var(--mute);line-height:1.45}
@@ -531,6 +532,7 @@ header h1{white-space:nowrap;font-size:clamp(22px,6.6vw,30px)}
 header .date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .hbtns{flex:none;gap:6px}
 header .iconbtn{width:44px;height:44px;font-size:19px}
+header .iconbtn.rbtn:not(.xoff){width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:17px}header .rbtn span{font:600 13px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
 @media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:44px;height:44px;font-size:17px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
 .vbtn.xoff{display:none}
@@ -723,7 +725,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <h1>Элсэн цаг</h1>
       <div class="date" id="date"></div>
     </div></div>
-    <div class="hbtns"><button class="iconbtn vbtn" data-v="v-read" aria-label="Өдрийн минут">📖</button></div>
+    <div class="hbtns"><button class="iconbtn vbtn rbtn" data-v="v-read" aria-label="Өдрийн карт">📖 <span>Өдрийн карт</span></button></div>
   </header>
 
   <div class="view on" id="v-day">
@@ -777,7 +779,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     
     <div class="hmeta"><div class="left" id="left"></div>
       <!-- BUD-107: the sky, for everyone: moon, sun, the ISS, the day's space picture -->
-      <div class="sky"><button class="moonbtn" id="moonBtn" aria-label="Сар"></button><div class="sunline" id="sunLine" role="button" tabindex="0" hidden></div><button class="skybtn" id="issBtn" aria-label="ISS">🛰</button><button class="skybtn" id="spaceBtn" aria-label="Өдрийн сансрын зураг">🌌</button></div></div>
+      <div class="sky"><button class="moonbtn" id="moonBtn" aria-label="Сар"></button><div class="sunline" id="sunLine" role="button" tabindex="0" hidden></div><button class="skybtn" id="issBtn" aria-label="ISS" hidden>🛰</button><button class="skybtn" id="spaceBtn" aria-label="Тэнгэр">🌌</button></div></div>
   </div>
 
 
@@ -1032,8 +1034,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="gh">Нэмэлт</div>
     <div class="grp">
     <div class="note">Анхнаасаа унтраалттай. Хэрэгтэйгээ асаагаарай.</div>
-    <label class="switch"><span>⏱ Секундомер <small class="hint">Доод цэсэнд ⏱ таб нэмэгдэнэ</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🥣 Хоол ба фитнес <small class="hint">Доод цэсэнд таб нэмэгдэнэ</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>⏱ Секундомер <small class="hint">Доод цэсэнд ⏱ таб нэмэгдэнэ. Өгөгдөл хадгалагдсан</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🥣 Хоол <small class="hint">Доод цэсэнд таб нэмэгдэнэ</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🕐 Цаг, «Одоо», «Дараа нь», өдрийн зураглал <small class="hint">⏱ дотор</small></span><input type="checkbox" id="x_now"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🌱 Эхний 7 хоногийн зөвлөгөө</span><input type="checkbox" id="x_journey"><i aria-hidden="true"></i></label>
     <label class="switch"><span>☀️ Өглөө, оройн 1 минут <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_ritual"><i aria-hidden="true"></i></label>
@@ -1177,6 +1179,14 @@ cfg.onboarded=!FIRST_RUN;
 const XTRA=["sw","food","now","journey","ritual","calm","lesson","share"];
 if(FIRST_RUN&&!isObjT(cfg.x)){ cfg.x=Object.fromEntries(XTRA.map(k=>[k,false]));
   Object.assign(cfg,{emoji:false,space:false,waterGoal:0,rituals:false}) }
+// BUD-136 A2: ⏱ (with "Now") and 🥣 become extras that start off, for everyone, once (cfg.xv). Their data stays and
+// Profile › Extras brings them back; a stopwatch that is running keeps ⏱.
+let XMOVED=false;
+if(!FIRST_RUN&&!(+cfg.xv>=2)){ const x=isObjT(cfg.x)?cfg.x:Object.fromEntries(XTRA.map(k=>[k,true]));
+  const swRun=(()=>{try{const o=JSON.parse(localStorage.getItem("elsen_sw")||"null"); return !!(o&&o.run)}catch(e){return false}})();
+  XMOVED=x.food!==false||(!swRun&&(x.sw!==false||x.now!==false));
+  if(!swRun){ x.sw=false; x.now=false } x.food=false; cfg.x=x }
+cfg.xv=2;
 const X=k=>!(isObjT(cfg.x)&&cfg.x[k]===false);
 // a header button shows only when there is something behind it
 const VIEW_OK={"v-sw":()=>X("sw")||X("now"),"v-food":()=>X("food"),"v-read":()=>X("ritual")||X("lesson")||X("calm")||X("journey")||!!cfg.wordLang};
@@ -1851,7 +1861,7 @@ function renderMoon(){
 }
 // days from today to a date, by calendar day
 const daysTo=d=>daysBetween(keyOfDate(new Date()),keyOfDate(d));
-function moonInfo(){
+function moonLines(){
   const m=moonToday(new Date()), hm=d=>d?fmtHM(`${pad(d.getHours())}:${pad(d.getMinutes())}`):"—";
   const when=(d,a,b0,b1)=>{const n=daysTo(d); return n<=0?T(b0):n===1?T(b1):T(a,{n})};
   const lines=[`${T(m.name)} · ${T("{p} гэрэлтэй",{p:PCT(Math.round(m.frac*100))})}`];
@@ -1859,8 +1869,9 @@ function moonInfo(){
   if(m.nw) lines.push("🌑 "+when(m.nw,"Шинэ сар {n} хоногийн дараа","Өнөөдөр шинэ сар","Маргааш шинэ сар"));
   lines.push(`↑ ${T("Сар мандах")} ${hm(m.rise)} · ↓ ${T("шингэх")} ${hm(m.set)}`);
   const f=m.full&&daysTo(m.full)===0?"full":m.nw&&daysTo(m.nw)===0?"new":""; if(f) lines.push(T(MOON_FACTS[f]));
-  toast(lines.join("\n"),null,null,f?12000:7000);
+  return {lines,f};
 }
+function moonInfo(){ const {lines,f}=moonLines(); toast(lines.join("\n"),null,null,f?12000:7000) }
 // on the day of a full or new moon, 🌙 tells a short fact
 const MOON_FACTS={full:"🌕 Өнөөдөр тэргэл сар. Тэргэл сарын үеэр хүмүүс дунджаар 20 минут бага унтаж байсан гэсэн судалгаа бий (Cajochen, 2013). Өнөө орой унтахдаа өрөөгөө харанхуй болгоорой.",
   new:"🌑 Өнөөдөр шинэ сар: шөнийн тэнгэр хамгийн харанхуй, од харахад хамгийн тохиромжтой. Сар 29.5 хоног тутам шинээр эхэлдэг шиг дадал ч хэзээ ч шинээр эхэлж болно."};
@@ -1941,6 +1952,19 @@ $("issBtn").onclick=async()=>{
       await issUpdate(); toast("🛰 "+issStatus(),null,null,7000) },0); return }
   toast("🛰 "+issStatus(),T("Унтраах"),()=>{ cfg.iss=false; issPasses=[]; store.set("elsen_cfg",cfg); renderIss(); nativePlan() },7000);
 };
+/* BUD-136 A2: one «🌌 Тэнгэр» page behind 🌌: the moon, the sun, the ISS and the day's picture. 🛰 is hidden and the
+   ISS notice is paused (BUD-98): only someone who already had it on sees its line here, with a way to turn it off. */
+function renderSkyPage(){
+  $("spaceT").textContent="🌌 "+T("Тэнгэр");
+  let b=$("skyInfo"); if(!b){ b=document.createElement("div"); b.id="skyInfo"; b.className="skyinfo"; $("spaceImg").before(b) }
+  b.innerHTML="";
+  const line=(t,id)=>{ const p=document.createElement("p"); p.textContent=t; if(id) p.id=id; b.appendChild(p) };
+  moonLines().lines.forEach((t,i)=>line((i?"":"🌙 ")+t)); if($("sunLine").textContent) line($("sunLine").textContent);
+  if(cfg.iss){ line("🛰 "+issStatus(),"skyIss");
+    const x=document.createElement("button"); x.className="btn"; x.id="skyIssOff"; x.textContent=T("ISS мэдэгдэл унтраах");
+    x.onclick=()=>{ cfg.iss=false; issPasses=[]; store.set("elsen_cfg",cfg); renderIss(); nativePlan(); renderSkyPage() }; b.appendChild(x) }
+}
+$("spaceBtn").addEventListener("click",renderSkyPage);
 // the app is open: say it 2 minutes before (the iOS app has it scheduled already)
 let issSaid="";
 function issCheck(){
@@ -2951,7 +2975,7 @@ function renderEdit(list,l){
     mo.appendChild(afterEditor(t));
     mo.appendChild(whereEditor(t));
     mo.appendChild(miniEditor(t));
-    if(healthOK) mo.appendChild(healthEditor(t));
+    if(healthOK&&(!HIDE.health||t.health)) mo.appendChild(healthEditor(t));   // a habit already linked can still be unlinked
     o.appendChild(more);
     const mv=document.createElement("div"); mv.className="mv";
     [["↑",-1,T("Дээш")],["↓",1,T("Доош")]].forEach(([s,d,lab])=>{
@@ -3695,9 +3719,9 @@ function renderWeekReport(box,mon){
   cfg.tasks.filter(t=>(t.freq||{}).t==="week").forEach(t=>{const days=W.on.filter(d=>d.k>=startOf(t)); if(!days.length) return;
     const n=Math.min(t.freq.n,days.length); per[t.id]={n,d:days.length,c:Math.min(n,days.filter(d=>doneOn(t,d.k)).length)}});
   const nameOf=id=>{const t=taskById(id);return t?HN(t):null};
-  // a habit is "needs attention" only after 3 days on the list: never "0/1 day" on someone's first day (BUD-136)
+  // a habit is "needs attention" only after 3 days on the list, and never in the first 7 days (BUD-136 A1, A2)
   const missed=Object.entries(per).filter(([id,p])=>nameOf(id)&&p.c<p.n);
-  const weak=missed.filter(([,p])=>(p.d??p.n)>=3).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n)[0];
+  const weak=journeyDay()<=7?null:missed.filter(([,p])=>(p.d??p.n)>=3).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n)[0];
   if(weak) lines.push(["🌱",`${T("Анхаарах дадал")}: <b class="nm" data-id="${weak[0]}"></b> <em>${weak[1].c}/${weak[1].n} ${T(((taskById(weak[0])||{}).freq||{}).t==="week"?"удаа":"өдөр")}</em>`]);
   else if(!missed.length) lines.push(["🎉",T("Бүх дадлыг өдөр бүр биелүүлсэн")]);
   // amounts logged
@@ -3885,7 +3909,11 @@ function normalizePlan(p){
     tips:Array.isArray(p.tips)?p.tips.map(str):[]
   };
 }
+// BUD-136 A2: hidden for now, code kept. fit: workouts and tips in the food plan; health: the Apple Health link in a
+// habit's editor (habits already linked keep ticking); ai: the plan never asks Claude (BUD-88 waits).
+const HIDE={fit:true,health:true,ai:true};
 async function getSample(){
+  if(HIDE.ai) return null;
   // claude.ai artifact: window.claude.use("sample") resolves; standalone PWA: no window.claude -> null.
   // The iOS app never asks Claude: its plan is always the built-in offline one.
   if(window.NATIVE) return null;
@@ -3975,7 +4003,7 @@ function renderPlan(){
   if(dsh){const h=document.createElement("div"); h.className="small"; h.style.margin="0 0 6px"; h.textContent=`🔁 ${dsh.shift.name} · ${T("ажил")} ${dsh.shift.workS}–${dsh.shift.workE}`; card.appendChild(h)}
   MEAL_KEYS.forEach((k,i)=>{ if(!day[k])return; const m=document.createElement("div"); m.className="meal";
     m.innerHTML=`<div class="k"></div><div class="v"></div>`; m.querySelector(".k").textContent=labels[i]; m.querySelector(".v").textContent=day[k]; card.appendChild(m); });
-  if(day.workout&&day.workout.length){
+  if(!HIDE.fit&&day.workout&&day.workout.length){
     const m=document.createElement("div"); m.className="meal"; m.innerHTML=`<div class="k">${T("Дасгал")}</div><ul class="ex v"></ul>`;
     day.workout.forEach(w=>{const li=document.createElement("li");li.textContent=w;m.querySelector("ul").appendChild(li)});
     card.appendChild(m);
@@ -3986,7 +4014,7 @@ function renderPlan(){
     plan.uses.forEach(u=>{const r=document.createElement("div");r.className="use";const b=document.createElement("b");b.textContent=u.item;const s=document.createElement("span");s.textContent=u.how;r.append(b,s);c.appendChild(r)});
     box.appendChild(c);
   }
-  if(plan.tips&&plan.tips.length){
+  if(!HIDE.fit&&plan.tips&&plan.tips.length){
     const c=document.createElement("div"); c.className="card"; c.innerHTML=`<div class="sub" style="margin-top:0">${T("Зөвлөмж")}</div>`;
     plan.tips.forEach(t=>{const r=document.createElement("div");r.className="tip";r.textContent=t;c.appendChild(r)});
     box.appendChild(c);
@@ -4703,6 +4731,8 @@ if(store.get("elsen_seen",null)!==lastKey){ if(store.get("elsen_seen",null)) set
 try{performance.mark("elsen-ready")}catch(e){}
 // ISS: worked out after the first screen is up (it loads its own library), not during the start
 if(cfg.iss) setTimeout(issUpdate,1500);
+if(XMOVED){ store.set("elsen_cfg",cfg);
+  setTimeout(()=>toast(T("⏱ ба 🥣 одоо Профайл › Нэмэлт дотор. Өгөгдөл хадгалагдсан."),T("Харах"),()=>$("openSet").click(),9000),1200) }
 </script>
 </body>
 </html>
