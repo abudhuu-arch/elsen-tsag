@@ -87,7 +87,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .bar{position:relative;height:16px;border-radius:8px;overflow:hidden;background:var(--free);margin-top:18px;border:1px solid var(--line)}
 .seg{position:absolute;top:0;bottom:0}
 .legend i.lgdot{background:var(--ink);opacity:.75;border-radius:50%;width:7px;height:7px}
-.legend [hidden]{display:none}
+.legend [hidden]{display:none}.lgblk{display:contents}
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
 .sunmk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f6c97a;opacity:.9;border-radius:1px}
 .hero{position:relative}
@@ -321,6 +321,14 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;font-size:var(--t-small);color:var(--mute);cursor:pointer}
 .shiftinfo{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:var(--t-small);color:var(--mute);margin-top:8px}
 .shiftinfo b{color:var(--sand);font-weight:600}
+.blkbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.blkbox .edit{display:flex;gap:6px;align-items:center;margin-bottom:8px}.blkbox .edit .nm{flex:1;min-width:0}
+.blkbox select.emo{width:56px;min-height:44px;padding:4px;font-size:20px}
+.blkdel{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.wdays{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.wdays button{flex:1;min-width:38px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:var(--t-small);cursor:pointer}
+.wdays button[aria-pressed=true]{background:var(--sand);color:#2a1d0c;border-color:var(--sand)}
+.blkpre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.blkpre .chip{min-height:44px}
+#blkAdd{margin-top:4px}
 .shbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .shbox .edit{display:flex;gap:8px;margin-bottom:8px}
 .shbox .row{margin-bottom:6px}
@@ -861,7 +869,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
   <div class="ticks" id="ticks"></div>
   <div class="legend">
     <span><i style="background:var(--sleep)"></i>Унтах</span>
-    <span><i style="background:var(--work)"></i>Ажил</span>
+    <span id="lgWork"><i style="background:var(--work)"></i>Ажил</span>
+    <span id="lgBlk" class="lgblk"></span>
     <span><i style="background:var(--free)"></i>Чөлөөт</span>
     <span id="lgRem" hidden><i class="lgdot"></i>Сануулга</span>
   </div>
@@ -1006,10 +1015,10 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="grp">
     <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Утасны тохиргоогоор</option><option value="24" data-s="24">24 цаг</option><option value="12" data-s="12">12 цаг (AM/PM)</option></select></div>
     <div class="segc" data-for="clockSel" role="radiogroup" aria-label="🕐 Цагийн хэлбэр"></div>
-    <label class="switch"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
+    <label class="switch" id="shiftSw"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
     <div id="fixedSch">
       <div class="row"><label>Унтах</label><div class="pair"><input type="time" id="sleepS">–<input type="time" id="sleepE"></div></div>
-      <div class="row"><label>Ажил</label><div class="pair"><input type="time" id="workS">–<input type="time" id="workE"></div></div>
+      <div class="row" id="workRow"><label id="workLbl">💼 Ажил</label><div class="pair"><input type="time" id="workS">–<input type="time" id="workE"><button type="button" class="blkdel" id="workDel" aria-label="Ажил хасах">×</button></div></div>
     </div>
     <div id="shiftSec" hidden>
       <div id="shiftList"></div>
@@ -1018,6 +1027,12 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <div class="row"><label for="shiftCur">Одоо явж буй ээлж</label><select id="shiftCur"></select></div>
       <div class="row"><label for="shiftFrom">Энэ ээлж эхэлсэн өдөр</label><input type="date" id="shiftFrom"></div>
       <div class="note" id="shiftNote"></div>
+    </div>
+    <div id="blkSec">
+      <div id="blkList"></div>
+      <button type="button" class="btn" id="blkAdd" aria-expanded="false" aria-controls="blkPre">+ Блок нэмэх</button>
+      <div class="blkpre" id="blkPre" hidden></div>
+      <div class="note">Сургууль, хүүхэд, дасгал, зам… Өөрийн нэрээр. Блокгүй цаг бол чөлөөт.</div>
     </div>
     </div>
     <div class="gh">Мэдэгдэл</div>
@@ -1281,6 +1296,36 @@ const SHIFT_DEFAULT=()=>({on:false,every:7,cur:0,from:"",list:[
     workS:isHM(x.workS)?x.workS:"08:00",workE:isHM(x.workE)?x.workE:"17:00",sleepS:isHM(x.sleepS)?x.sleepS:"23:00",sleepE:isHM(x.sleepE)?x.sleepE:"07:00"})):d.list;
   cfg.shifts={on:sh.on===true&&list.length>0,every:Math.max(1,Math.min(60,Math.round(+sh.every)||7)),list,
     cur:Math.max(0,Math.min(list.length-1,Math.round(+sh.cur)||0)),from:/^\d{4}-\d\d-\d\d$/.test(sh.from)?sh.from:""}; }
+/* ---------- My schedule (BUD-138): blocks the person names ----------
+   cfg.blocks: [{id, p?: preset, name?, emo?, s, e, days?: [0–6], once?: day key}]. id "work" is the old work time:
+   its hours stay in cfg.workS/workE (or the running shift), so nothing saved changes; someone without it never sees
+   the word "work". Sleep keeps its own hours (cfg.sleepS/E). Time in no block is free. A preset's name follows the
+   language; a name the person typed is kept as typed. */
+const BLK_PRESETS={work:["💼","Ажил"],school:["🎓","Сургууль"],kids:["👶","Хүүхэдтэй"],sport:["🏋️","Дасгал"],course:["🗣","Хэлний курс"],commute:["🚌","Зам"],project:["✍️","Төсөл"],own:["⭐",""]};
+const BLK_COLS=["#7a6bb8","#3f8a8a","#a85b7a","#6b8a3f","#4f6fa8","#a8873f","#8a5b3f"];
+const normBlocks=a=>(Array.isArray(a)?a:[]).filter(b=>isObj(b)&&typeof b.id==="string"&&b.id).slice(0,20).map(b=>{
+  const days=Array.isArray(b.days)?[...new Set(b.days.map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))].sort((x,y)=>x-y):[];
+  const o={...b,days,name:typeof b.name==="string"?b.name.trim().slice(0,30):"",p:BLK_PRESETS[b.p]?b.p:(b.id==="work"?"work":"own")};
+  if(b.id!=="work"){ o.s=isHM(b.s)?b.s:"09:00"; o.e=isHM(b.e)?b.e:"10:00" }
+  if(!isKey(o.once)) delete o.once;
+  return o });
+// before My schedule everyone had a work time: it becomes the "💼 Work" block. A new person starts with none.
+if(!Array.isArray(cfg.blocks)) cfg.blocks=FIRST_RUN?[]:[{id:"work",p:"work"}];
+cfg.blocks=normBlocks(cfg.blocks);
+const hasWork=()=>cfg.blocks.some(b=>b.id==="work");
+const blkById=id=>cfg.blocks.find(b=>b.id===id)||null;
+const blkOn=(b,k)=>b.once?b.once===k:(!b.days.length||b.days.includes(dayDate(k).getDay()));
+let dbMemo={};
+function dayBlocks(k){ k=k||dayKey(new Date());
+  if(dbMemo.k===k&&dbMemo.ref===cfg.blocks) return dbMemo.v;
+  const v=cfg.blocks.filter(b=>b.id!=="work"&&blkOn(b,k)).map(b=>({id:b.id,s:toMin(b.s),e:toMin(b.e)}));
+  dbMemo={k,ref:cfg.blocks,v}; return v }
+function blkName(id,short){ if(id==="sleep") return short?T("Унтах"):T("Унтах цаг"); if(id==="free") return short?T("Чөлөөт"):T("Чөлөөт цаг");
+  const b=blkById(id); if(!b) return T("Чөлөөт цаг");
+  const pr=BLK_PRESETS[b.p]||BLK_PRESETS.own, nm=b.name||(pr[1]?T(pr[1]):T("Блок"));
+  return `${b.emo||pr[0]} ${nm}` }
+function blkCol(id){ if(id==="sleep") return "var(--sleep)"; if(id==="work") return "var(--work)"; if(id==="free") return "var(--free)";
+  const i=cfg.blocks.findIndex(b=>b.id===id); const b=cfg.blocks[i]; return b&&/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:BLK_COLS[Math.max(0,i)%BLK_COLS.length] }
 cfg.tasks=cfg.tasks.filter(t=>isObj(t)&&t.id!=null&&typeof t.name==="string").map(t=>{
   const m=/(\d+)\s*(минут|мин)/i.exec(t.name);
   const min=typeof t.min==="number"&&isFinite(t.min)?Math.max(0,Math.min(600,Math.round(t.min))):(m?Math.min(600,+m[1]):0);
@@ -1395,7 +1440,8 @@ function sch(k){
 function blockAt(m){
   const s=sch();
   if(inRange(m,s.sleepS,s.sleepE)) return "sleep";
-  if(inRange(m,s.workS,s.workE)) return "work";
+  for(const b of dayBlocks()) if(inRange(m,b.s,b.e)) return b.id;   // the person's own blocks first
+  if(inRange(m,s.workS,s.workE)&&hasWork()) return "work";
   return "free";
 }
 function renderShiftInfo(){
@@ -1406,7 +1452,7 @@ function renderShiftInfo(){
   const bs=el.querySelectorAll("b"); bs[0].textContent=sh.shift.name; bs[1].textContent=sh.next.name;
   if(sh.next===sh.shift) el.lastChild.hidden=true;
 }
-const NAMES={sleep:T("Унтах цаг"),work:T("Ажлын цаг"),free:T("Чөлөөт цаг")};
+const NAMES={sleep:T("Унтах цаг"),work:T("Ажлын цаг"),free:T("Чөлөөт цаг")};   // kept for old callers; blkName() knows every block
 
 // minutes since the current block began (1 = it began this minute)
 function prevChange(m){
@@ -1975,6 +2021,12 @@ function issCheck(){
   toast("🛰 "+issText(p),null,null,15000); chime();
 }
 
+// the legend lists the blocks of today: sleep, work (only for someone who has it), their own, free
+function renderLegend(){ $("lgWork").hidden=!hasWork();
+  const l=$("lgBlk"), k=dayKey(new Date()); l.innerHTML="";
+  cfg.blocks.filter(b=>b.id!=="work"&&blkOn(b,k)).forEach(b=>{ const sp=document.createElement("span"), i=document.createElement("i");
+    i.style.background=blkCol(b.id); sp.append(i,document.createTextNode(blkName(b.id))); l.appendChild(sp) });
+  l.hidden=!l.childElementCount }
 function drawBar(){
   renderShiftInfo();
   const bar=$("bar"); bar.innerHTML="";
@@ -1985,7 +2037,7 @@ function drawBar(){
     if(b!==cur){
       if(cur!=="free"){const s=document.createElement("div");s.className="seg";
         s.style.left=(start/1440*100)+"%";s.style.width=((i-start)/1440*100)+"%";
-        s.style.background=cur==="sleep"?"var(--sleep)":"var(--work)";bar.appendChild(s);}
+        s.style.background=blkCol(cur);s.dataset.b=cur;bar.appendChild(s);}
       start=i;cur=b;
     }
   }
@@ -1994,7 +2046,7 @@ function drawBar(){
   cfg.tasks.forEach(t=>{if(!t.rem)return; const r=document.createElement("div"); r.className="rmk";
     r.style.left=`calc(${((toMin(t.rem)-ds)%1440+1440)%1440/1440*100}% - 3px)`; r.title=`⏰ ${fmtHM(t.rem)} · ${HN(t)}`; bar.appendChild(r)});
   const mk=document.createElement("div");mk.className="marker";mk.id="marker";bar.appendChild(mk);
-  renderSun();
+  renderSun(); renderLegend();
   const t=$("ticks");t.innerHTML="";
   for(let i=0;i<=4;i++){const m=(ds+i*360)%1440;const sp=document.createElement("span");sp.textContent=fmtHM(`${pad(Math.floor(m/60))}:${pad(m%60)}`).replace(":00 "," ");t.appendChild(sp)}
 }
@@ -2883,8 +2935,9 @@ function tick(){
   { const mm=n.getHours()*60+n.getMinutes(); if(mm!==tick.mm){tick.mm=mm; if(typeof renderMorning==="function"){renderMorning(); renderReview(); renderWord(); renderCalmOffer(); renderSun(); renderMoon(); issCheck(); wxCheck(); if(cfg.iss&&!(mm%360)) issUpdate()}} }   // morning / evening minute appear on time
 
   const cur=blockAt(Math.floor(m)), nx=nextChange(Math.floor(m));
-  $("nowBlock").textContent=NAMES[cur];
-  $("nowBlock").dataset.b=cur;
+  { const nm=cur==="work"?(blkById("work")&&blkById("work").name?blkName("work"):NAMES.work):cur==="sleep"||cur==="free"?NAMES[cur]:blkName(cur);
+    if($("nowBlock").textContent!==nm) $("nowBlock").textContent=nm }
+  $("nowBlock").dataset.b=cur; $("nowProg").style.background=cur==="sleep"||cur==="work"||cur==="free"?"":blkCol(cur);
   if(nx){
     // real instants of this block's start and end (wall clock → Date handles daylight saving)
     const bEnd=atWall(n,Math.floor(m)+nx.at), pv=prevChange(Math.floor(m)), bStart=atWall(n,Math.floor(m)-pv+1);
@@ -2893,7 +2946,7 @@ function tick(){
     $("nowProg").style.transform=`scaleX(${Math.max(0,Math.min(1,(n-bStart)/tot)).toFixed(4)})`;
     $("nowProg").parentNode.hidden=false;
   } else { $("nowSub").textContent=""; $("nowProg").parentNode.hidden=true; }
-  $("nextBlock").textContent=nx?NAMES[nx.b]:"—";
+  $("nextBlock").textContent=nx?(nx.b==="sleep"||nx.b==="free"?NAMES[nx.b]:nx.b==="work"&&!(blkById("work")||{}).name?NAMES.work:blkName(nx.b)):"—";
   if(nx){const t=(Math.floor(m)+nx.at)%1440;$("nextSub").textContent=T("{t} цагт",{t:fmtHM(`${pad(Math.floor(t/60))}:${pad(t%60)}`)})}
 
   if(n.getMinutes()!==lastMin){lastMin=n.getMinutes(); if(typeof renderReview==="function"){renderReview(); renderWeekDay()}}
@@ -2920,7 +2973,7 @@ function openSettings(){
   // show the shift that is running today, counted from today
   const live=shiftOn(dayKey(new Date()));
   if(live){shDraft.cur=live.i; shDraft.from=addDays(dayKey(new Date()),1-live.day)}
-  renderShiftEdit();
+  renderShiftEdit(); blkDraft=JSON.parse(JSON.stringify(cfg.blocks)); renderBlkEdit();
 
   if(!$("sheet").classList.contains("on")){
     sheetY=window.scrollY; document.body.style.top=-sheetY+"px";
@@ -3115,6 +3168,7 @@ $("save").onclick=()=>{
   shDraft.list=shDraft.list.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim()}));
   shDraft.on=shDraft.on&&shDraft.list.length>0; shDraft.cur=Math.min(shDraft.cur,Math.max(0,shDraft.list.length-1));
   cfg.shifts=shDraft;
+  cfg.blocks=normBlocks(blkDraft.map(b=>({...b,name:(b.name||"").trim()}))); dbMemo={};
   cfg.sound=$("soundOn").checked; cfg.vibrate=$("vibrateOn").checked; cfg.emoji=$("emojiOn").checked;
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
@@ -3156,6 +3210,44 @@ function segSync(){ document.querySelectorAll(".segc[data-for]").forEach(g=>{ co
     b.textContent=o.dataset.s?T(o.dataset.s):o.textContent; if(o.dataset.s) b.setAttribute("aria-label",o.textContent);
     b.onclick=()=>{ if(s.value===o.value) return; buzz(6); s.value=o.value; s.dispatchEvent(new Event("change")); segSync() }; g.appendChild(b) });
   g.querySelectorAll("button").forEach(b=>{ const on=b.dataset.val===s.value; b.classList.toggle("on",on); b.setAttribute("aria-checked",String(on)) }) }) }
+
+/* ---------- My schedule editor (BUD-138) ----------
+   A draft copy, saved with the rest of Profile. "💼 Work" keeps the old work row (its hours are cfg.workS/E or the
+   shift's); "×" takes it away and nothing says "work" any more. Other blocks: emoji, name, hours, weekdays (none = daily). */
+let blkDraft=[];
+const BLK_EMO=["⭐","💼","🎓","👶","🏋️","🗣","🚌","✍️","📚","🎨","🎵","🧘","🛒","🏥","🐕","🍳"];
+function renderBlkEdit(){
+  const w=blkDraft.find(b=>b.id==="work"); $("workRow").hidden=!w;
+  $("shiftSw").hidden=!w&&!shDraft.on;                       // shifts are about work: no work, no switch (unless on)
+  if(w) $("workLbl").textContent=`${w.emo||"💼"} ${w.name||T("Ажил")}`;
+  const l=$("blkList"); l.innerHTML=""; const WDn=wdNames("short");
+  blkDraft.forEach((b,i)=>{ if(b.id==="work") return;
+    const pr=BLK_PRESETS[b.p]||BLK_PRESETS.own, box=document.createElement("div"); box.className="blkbox";
+    box.innerHTML=`<div class="edit"><select class="emo" aria-label="${T("Тэмдэг")}">${BLK_EMO.map(e=>`<option>${e}</option>`).join("")}</select>
+      <input type="text" class="nm" maxlength="30" aria-label="${T("Блокийн нэр")}"><button type="button" class="blkdel" aria-label="${T("Блок хасах")}">×</button></div>
+      <div class="pair"><input type="time" data-f="s" aria-label="${T("Эхлэх")}">–<input type="time" data-f="e" aria-label="${T("Дуусах")}"></div>
+      <div class="wdays" role="group" aria-label="${T("Аль гарагт")}"></div>`;
+    const se=box.querySelector("select.emo"); se.value=b.emo||pr[0]; se.onchange=e=>{b.emo=e.target.value};
+    const nm=box.querySelector(".nm"); nm.value=b.name; nm.placeholder=pr[1]?T(pr[1]):T("Блокийн нэр"); nm.oninput=e=>{b.name=e.target.value};
+    box.querySelectorAll("input[type=time]").forEach(t=>{ tfmt(t); t.value=b[t.dataset.f]; t.onchange=t.oninput=e=>{ if(isHM(e.target.value)) b[t.dataset.f]=e.target.value } });
+    box.querySelector(".blkdel").onclick=()=>{ blkDraft.splice(i,1); renderBlkEdit() };
+    const wd=box.querySelector(".wdays"), w0=WEEK0();
+    for(let j=0;j<7;j++){ const d=(w0+j)%7, bt=document.createElement("button"); bt.type="button"; bt.textContent=WDn[d];
+      bt.setAttribute("aria-pressed",String(b.days.includes(d)));
+      bt.onclick=()=>{ b.days=b.days.includes(d)?b.days.filter(x=>x!==d):[...b.days,d].sort((x,y)=>x-y); bt.setAttribute("aria-pressed",String(b.days.includes(d))) };
+      wd.appendChild(bt) }
+    l.appendChild(box) });
+  const pre=$("blkPre"); pre.innerHTML="";
+  Object.entries(BLK_PRESETS).forEach(([p,[e,n]])=>{ if(p==="work"&&w) return;
+    const c=document.createElement("button"); c.type="button"; c.className="chip"; c.textContent=`${e} ${n?T(n):T("Өөрийн")}`;
+    c.onclick=()=>{ if(p==="work") blkDraft.unshift({id:"work",p:"work",days:[],name:""});
+      else blkDraft.push({id:"b"+Date.now().toString(36)+blkDraft.length,p,emo:e,name:"",s:p==="school"?"08:00":"18:00",e:p==="school"?"14:00":"19:00",days:p==="school"?[1,2,3,4,5]:[]});
+      pre.hidden=true; $("blkAdd").setAttribute("aria-expanded","false"); renderBlkEdit();
+      const last=$("blkList").lastElementChild; if(p!=="work"&&last) last.querySelector(".nm").focus() };
+    pre.appendChild(c) });
+}
+$("blkAdd").onclick=()=>{ const o=$("blkPre").hidden; $("blkPre").hidden=!o; $("blkAdd").setAttribute("aria-expanded",String(o)) };
+$("workDel").onclick=()=>{ blkDraft=blkDraft.filter(b=>b.id!=="work"); renderBlkEdit() };
 
 /* ---------- shift editor ---------- */
 let shDraft=null;

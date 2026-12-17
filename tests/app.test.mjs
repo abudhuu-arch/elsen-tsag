@@ -2399,6 +2399,53 @@ test('hide (BUD-136 A2): ⏱ and 🥣 move to Extras once, data kept; a running 
   assert.deepEqual(await wk.evaluate(() => HIDE), { fit: true, health: true, ai: true });
 });
 
+test('My schedule (BUD-138): work becomes a block; own blocks by weekday, over midnight, in every language; no work → the word never shows', async t => {
+  // someone from before: their work time is the "💼 Work" block, same hours as before
+  const { page } = await open(t, null, { time: new Date(2026, 11, 14, 10, 0) });            // Monday 10:00
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg || '{}').workS ?? cfg.workS), '09:00');
+  assert.deepEqual(await page.evaluate(() => cfg.blocks.map(b => b.id)), ['work']);
+  assert.equal(await page.evaluate(() => blockAt(600)), 'work');
+  // Profile: add "🎓 School" (weekdays 08–14), rename it, and a late "✍️ Project" every day 22:00–02:00
+  await page.click('#openSet'); await page.click('#blkAdd');
+  await page.click('#blkPre .chip:has-text("🎓")');
+  const box = page.locator('#blkList .blkbox').last();
+  await box.locator('.nm').fill('Их сургууль');
+  await page.click('#blkAdd'); await page.click('#blkPre .chip:has-text("✍️")');
+  const pj = page.locator('#blkList .blkbox').last();
+  await pj.locator('input[data-f="s"]').fill('22:00'); await pj.locator('input[data-f="e"]').fill('02:00');
+  await page.click('#save');
+  const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).blocks);
+  assert.deepEqual(c.map(b => [b.id === 'work' ? 'work' : b.p, b.s || '', b.e || '', b.days.join(''), b.name]),
+    [['work', '', '', '', ''], ['school', '08:00', '14:00', '12345', 'Их сургууль'], ['project', '22:00', '02:00', '', '']]);
+  const ids = await page.evaluate(() => cfg.blocks.map(b => b.id));
+  assert.deepEqual(await page.evaluate(() => [blockAt(600), blockAt(15 * 60), blockAt(22 * 60 + 30), blockAt(60), blkName(cfg.blocks[1].id)]),
+    [ids[1], 'work', ids[2], 'sleep', '🎓 Их сургууль'], 'school at 10, work at 15, the project at 22:30; at 1 a.m. sleep comes first');
+  // the day line and the legend show it in its own colour
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('#bar .seg')].some(s => s.dataset.b === cfg.blocks[1].id)));
+  assert.match(await page.textContent('#lgBlk'), /Их сургууль/);
+  // Saturday: no school
+  assert.equal(await page.evaluate(() => { const b = cfg.blocks[1]; return blkOn(b, '2026-12-19') }), false);
+  // English: a preset name follows the language, the typed name stays as typed
+  const en = { v: 2, xv: 2, lang: 'en', onboarded: true, tasks: [], blocks: [{ id: 'k', p: 'kids', s: '16:00', e: '18:00', days: [] }, { id: 'm', p: 'own', name: 'Hudba', s: '19:00', e: '20:00', days: [] }] };
+  const { page: pe } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(en))}}`, { time: new Date(2026, 11, 14, 17, 0) });
+  assert.deepEqual(await pe.evaluate(() => [blkName('k'), blkName('m'), blockAt(17 * 60)]), ['👶 With the kids', '⭐ Hudba', 'k']);
+  // no work block: the word "work" (Ажил, ажлын — not the verb ажиллана) is nowhere to be seen (Day, ⏱, 📊, Profile)
+  const nw = { v: 2, xv: 2, lang: 'mn', onboarded: true, x: { sw: true, now: true }, tasks: [{ id: 'a', name: 'Read' }], blocks: [{ id: 'k', p: 'kids', s: '16:00', e: '18:00', days: [] }] };
+  const { page: pn } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(nw))}}`, { time: new Date(2026, 11, 14, 10, 0) });
+  assert.equal(await pn.evaluate(() => blockAt(600)), 'free');
+  const seen = async () => pn.evaluate(() => document.body.innerText);
+  const WORD = /(^|[^А-Яа-яӨөҮү])(ажил|ажлын)(?![А-Яа-яӨөҮү])/i;
+  for (const v of ['v-day', 'v-sw', 'v-stat']) { await pn.click(`.vbtn[data-v="${v}"]`); assert.doesNotMatch(await seen(), WORD, v); }
+  await pn.click('#openSet'); assert.doesNotMatch(await seen(), WORD, 'Profile');
+  // three shifts, 5 days each: 15 days come round in order
+  const sh = { v: 2, xv: 2, lang: 'mn', onboarded: true, tasks: [], shifts: { on: true, every: 5, cur: 0, from: '2026-12-01', list: [
+    { id: 's1', name: 'Өглөө', workS: '06:00', workE: '14:00', sleepS: '22:00', sleepE: '05:00' },
+    { id: 's2', name: 'Орой', workS: '14:00', workE: '22:00', sleepS: '00:00', sleepE: '08:00' },
+    { id: 's3', name: 'Шөнө', workS: '22:00', workE: '06:00', sleepS: '08:00', sleepE: '15:00' }] } };
+  const { page: ps } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(sh))}}`);
+  assert.equal(await ps.evaluate(() => Array.from({ length: 16 }, (_, i) => shiftOn(addDays('2026-12-01', i)).shift.id.slice(1)).join('')), '1111122222333331');
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
