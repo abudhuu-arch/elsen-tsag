@@ -625,7 +625,7 @@ test('sleep log: times give the duration, 7-day average, stats', async t => {
   const { page } = await open(t, `()=>{localStorage.elsen_sleep=${JSON.stringify(JSON.stringify(prev))}}`);
   await page.click('.vbtn[data-v="v-stat"]');              // sleep lives in Statistics (BUD-101)
   await page.fill('#slS', '23:30'); await page.dispatchEvent('#slS', 'change');
-  assert.equal(await page.textContent('#slDur'), '—');               // only one time so far
+  assert.equal(await page.textContent('#slDur'), '');                // only one time so far: no lone dash (BUD-136)
   await page.fill('#slW', '06:45'); await page.dispatchEvent('#slW', 'change');
   assert.equal(await page.textContent('#slDur'), '7ц 15м');           // across midnight
   // 7 h 15 m, 8 h, 7 h → 7 h 25 m; the night 9 days ago is outside the week
@@ -2056,7 +2056,8 @@ test('swipe between screens (BUD-107): 📖 · Day · ⏱ · 🥣 · 📊 side b
 test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the grains sideways; stops with the Day tab', async t => {
   // the iPhone asks for the motion sensor when the setting is switched on: granted here, refused below
   const perm = { answer: 'granted', asked: 0 };
-  const { page } = await open(t, null, { setup: async ctx => {
+  // noon: a full top bulb drops grains (near midnight almost no sand is left and the grains never come, BUD-136)
+  const { page } = await open(t, null, { time: new Date(2026, 11, 1, 12, 0), setup: async ctx => {
     await ctx.exposeFunction('__motion', () => (perm.asked++, perm.answer));
     await ctx.addInitScript(() => { DeviceOrientationEvent.requestPermission = () => window.__motion(); });
   } });
@@ -2304,6 +2305,53 @@ test('a habit row (BUD-107 stage 3): a tap ticks, ▶ runs its timer, a long pre
   await page.click('#openSet');
   assert.equal(await page.locator('#sheet #editList, #sheet #addTask, #sheet .editbox').count(), 0);
   await page.click('#close');
+});
+
+test('clean-up (BUD-136 A1): early habits in every language, Czech "ty", 24 h in Mongolian and Czech, buttons ≥ 44 pt, no "0/1 day"', async t => {
+  // the early default list (no saved list) in English and Czech: no Mongolian name left; a renamed one keeps its name
+  for (const [lang, want] of [['en', 'Drink 8 glasses of water'], ['cs', 'Vypij 8 sklenic vody']]) {
+    const { page } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'${lang}'})}`);
+    const names = await page.locator('#tasks .task .t').allTextContents();
+    assert.equal(names.length, 6, lang); assert.ok(names.includes(want), names.join());
+    assert.ok(names.every(n => !/[А-Яа-яӨөҮү]/.test(n)), names.join());
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[1].name), 'Ус уух 8 аяга', 'saved name unchanged');
+  }
+  const { page: own } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'en',v:2,tasks:[{id:'t2',name:'Ус уух 2 литр'}]})}`);
+  assert.equal(await own.locator('#tasks .task .t').first().textContent(), 'Ус уух 2 литр');
+  // Czech welcome: "ty" and "Začít"
+  const { page: cs } = await open(t, null, { fresh: true, locale: 'cs-CZ' });
+  assert.equal(await cs.textContent('#onbNext'), 'Začít');
+  assert.equal(await cs.getAttribute('#onbIn', 'placeholder'), 'Napiš svůj první návyk');
+  assert.doesNotMatch(await cs.textContent('#onb'), /nastavíte|Napište/);
+  // a Czech or Mongolian app on a 12-hour (en-US) phone reads 24 h, in the time fields too; English follows the phone
+  for (const [lang, re] of [['cs', /^19:04:09$/], ['mn', /^19:04:09$/], ['en', /^7:04:09PM$/]]) {
+    const { page } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'${lang}',v:2,onboarded:true,dayStart:'00:00',sleepS:'23:00',tasks:[]})}`,
+      { locale: 'en-US', time: new Date(2026, 10, 18, 19, 4, 9) });
+    assert.match((await page.textContent('#clock')).replace(/\s/g, ''), re, lang);
+    await page.click('#openSet');
+    assert.equal(await page.textContent('#dayStart + .tv'), lang === 'en' ? '12:00 AM' : '00:00', lang);
+    assert.equal(await page.inputValue('#dayStart'), '00:00');
+    if (lang === 'cs') {                                                 // the label follows typing and the 12 h choice
+      await page.fill('#sleepS', '22:30'); assert.equal(await page.textContent('#sleepS + .tv'), '22:30');
+      await page.click('.segc[data-for="clockSel"] button[data-val="12"]'); await page.click('#save'); await page.click('#openSet');
+      assert.equal(await page.textContent('#sleepS + .tv'), '10:30 PM');
+      // the sun's place fits its field
+      assert.ok(await page.$eval('#sunSel', e => e.scrollWidth <= e.clientWidth + 1 || e.options[e.selectedIndex].text.length < 26));
+    }
+  }
+  // every button on the Day screen is at least 44 × 44; the last habit scrolls out from under the tab bar
+  const { page } = await open(t);
+  const small = await page.evaluate(() => [...document.querySelectorAll('#v-day button, header button, #tabs button')].filter(b => b.offsetParent)
+    .map(b => [b.id || b.className, b.getBoundingClientRect()]).filter(([, r]) => r.width < 44 || r.height < 44).map(([n, r]) => `${n} ${r.width}×${r.height}`));
+  assert.deepEqual(small, []);
+  await page.evaluate(() => scrollTo(0, 1e5)); await page.waitForTimeout(100);
+  const [last, bar] = await page.evaluate(() => [[...document.querySelectorAll('#v-day .task, #v-day .wrow')].filter(e => e.offsetParent).at(-1).getBoundingClientRect().bottom, document.getElementById('tabs').getBoundingClientRect().top]);
+  assert.ok(last <= bar, `${last} > ${bar}`);
+  // first day: no lone "—" for sleep, no "needs attention 0/1 day"
+  const { page: d1 } = await open(t, `()=>{localStorage.elsen_cfg=JSON.stringify({lang:'en',v:2,onboarded:true,tasks:[{id:'a',name:'Run 20 min'}]})}`);
+  await d1.click('.vbtn[data-v="v-stat"]');
+  assert.equal(await d1.textContent('#slDur'), '');
+  assert.doesNotMatch(await d1.textContent('#wkStat'), /Needs attention|0\/1/);
 });
 
 /* ---------- speed budget (BUD-89) ----------

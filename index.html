@@ -91,7 +91,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .rmk{position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);opacity:.75;box-shadow:0 0 0 1.5px rgba(15,13,11,.6)}
 .sunmk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f6c97a;opacity:.9;border-radius:1px}
 .hero{position:relative}
-.moonbtn{flex:none;width:32px;height:32px;margin:-6px 0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;opacity:.75;cursor:pointer;padding:0}
+.moonbtn{flex:none;width:44px;height:44px;margin:-12px -6px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;opacity:.75;cursor:pointer;padding:0}
 .hg[data-sun=night]~.moonbtn,.hero:has(.hg[data-sun=night]) .moonbtn{opacity:1;filter:drop-shadow(0 0 6px rgba(236,231,218,.45))}
 .moonfact{margin-top:8px;font-size:var(--t-small);color:var(--mute);line-height:1.45}
 #toastMsg{white-space:pre-line}
@@ -150,7 +150,7 @@ h2{font-size:var(--t-title);font-weight:600;color:var(--sand3)}
 .fq .wdb.on{background:var(--sand);border-color:var(--sand);color:#2a1d0c}
 .tp{height:3px;background:var(--bg2);border-radius:2px;overflow:hidden;margin-top:7px}
 .tp i{display:block;height:100%;background:var(--sand);border-radius:2px;transition:width .9s linear}
-.tbtn{flex:none;min-width:74px;background:var(--bg2);border:1px solid var(--line);color:var(--sand);border-radius:10px;padding:8px 10px;font:inherit;font-size:var(--t-small);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.tbtn{flex:none;min-width:74px;min-height:44px;margin:-4px 0;background:var(--bg2);border:1px solid var(--line);color:var(--sand);border-radius:10px;padding:8px 10px;font:inherit;font-size:var(--t-small);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
 .task.running{border-color:var(--sand2);box-shadow:0 0 0 1px rgba(227,178,107,.15) inset}
 .task.running .tbtn{background:var(--sand);color:#2a1d0c;border-color:var(--sand)}
 .tm.late{color:#e08a7a}
@@ -250,7 +250,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 .use{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--t-small);line-height:1.45}
 .use b{color:var(--sand3);flex:none;min-width:80px}
 .status{font-size:var(--t-small);color:var(--mute);text-align:center;margin:10px 0}
-.legal{text-align:center;font-size:var(--t-small);color:var(--mute);margin:18px 0 6px}.legal a{color:var(--sand);display:inline-block;padding:8px 4px}
+.legal{text-align:center;font-size:var(--t-small);color:var(--mute);margin:18px 0 6px}.legal a{color:var(--sand);display:inline-block;padding:13px 4px;min-height:44px;box-sizing:border-box}
 .disclaim{font-size:var(--t-small);line-height:1.5;color:var(--mute);margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .tip{font-size:var(--t-small);line-height:1.5;padding:6px 0;color:var(--mute)}
 .tip::before{content:"• ";color:var(--sand)}
@@ -395,6 +395,11 @@ button,.task,.chip,.day,.cal button,label.switch{touch-action:manipulation;-webk
 /* iPhone: empty time fields collapse to nothing and the value hugs the right edge */
 input[type=time]{min-width:92px;min-height:38px;-webkit-appearance:none;appearance:none;text-align:left}
 input[type=time]::-webkit-date-and-time-value{text-align:left}
+.tw{position:relative;display:inline-flex;align-items:center;max-width:100%}
+.tw>input[type=time]{color:transparent;-webkit-text-fill-color:transparent}
+.tw>input[type=time]:focus{color:var(--ink);-webkit-text-fill-color:currentColor}
+.tw>.tv{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink);font-size:var(--t-small);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw>input[type=time]:focus+.tv{visibility:hidden}
 .remclr{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mute);font-size:16px;cursor:pointer}
 @media (pointer:coarse){
   /* iPhone zooms the whole page into any field with text smaller than 16px */
@@ -525,12 +530,12 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 header h1{white-space:nowrap;font-size:clamp(22px,6.6vw,30px)}
 header .date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .hbtns{flex:none;gap:6px}
-header .iconbtn{width:40px;height:40px;font-size:19px}
-@media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:36px;height:36px;font-size:17px} }
+header .iconbtn{width:44px;height:44px;font-size:19px}
+@media (max-width:340px){ .wrap{padding-left:12px;padding-right:12px} header .hbtns{gap:4px} header .iconbtn{width:44px;height:44px;font-size:17px} }
 .vbtn.on{border-color:var(--sand);background:var(--card2,var(--card))}
 .vbtn.xoff{display:none}
 .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-header.many .hbtns{gap:4px}header.many .iconbtn{width:34px;height:34px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
+header.many .hbtns{gap:4px}header.many .iconbtn{width:44px;height:44px;font-size:16px}header.many h1{font-size:clamp(19px,5.4vw,26px)}
 /* BUD-107: extras turned off (Settings → Extras) */
 html.no-now .now,html.no-now #dayMap{display:none!important}
 html.no-share #wkShare,html.no-share #bpopShare{display:none!important}
@@ -562,15 +567,16 @@ html.no-lesson #lessonK,html.no-lesson #lessonT,html.no-lesson #lesson .quote,ht
 /* BUD-101: a calmer Day tab */
 .hmeta{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px;width:100%;min-width:0}
 .sky{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:32px}
-.sky .sunline{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.skybtn{flex:none;width:32px;height:32px;margin:-6px 0;background:none;border:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;opacity:.7;padding:0}
+.sky .sunline{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:12px 0}
+.hero .sky .sunline{margin:-12px 0}   /* 44 pt to tap, the row keeps its height (BUD-136) */
+.skybtn{flex:none;width:44px;height:44px;margin:-12px -6px;background:none;border:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;opacity:.7;padding:0}
 .skybtn.on{opacity:1}
 .hmeta .left,.hmeta .sunline{margin-top:0}
 .hg{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hg:focus-visible{outline:2px solid var(--sand2);outline-offset:4px;border-radius:50%}
 .daymap{margin-top:4px}
 .shr{display:flex;align-items:center;gap:10px}
-.plusbtn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--sand2);background:var(--card);color:var(--sand);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0}
+.plusbtn{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--sand2);background:var(--card);color:var(--sand);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0}
 .plusbtn.on{background:var(--sand);color:#2a1d0c}
 form.onbadd{margin:20px 0 8px}#onbBody .langs{display:flex;flex-direction:row;gap:8px}#onbBody .langs .btn{flex:1;margin:0;padding-left:6px;padding-right:6px;text-align:center}.onbwidget{margin-top:14px;text-align:left}.onbwidget>summary{cursor:pointer;color:var(--sand)}.onbwidget p{margin:8px 0}
 .addf{display:flex;gap:8px;margin:0 0 12px}.addf input{flex:1;min-width:0;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--sand2);border-radius:12px;padding:11px 12px}
@@ -897,7 +903,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
         <div class="slrow">
           <label><span>😴 Унтсан</span><input type="time" id="slS"></label>
           <label><span>☀️ Боссон</span><input type="time" id="slW"></label>
-          <div class="sldur" id="slDur">—</div>
+          <div class="sldur" id="slDur"></div>
         </div>
         <button class="btn" id="slNow">☀️ Одоо бослоо</button>
       </div>
@@ -1201,7 +1207,10 @@ function T(s,v){
 // names (in any language), it is shown in the current language. A renamed habit shows the user's own name.
 const LIB_BY_ID=Object.fromEntries((I18.library||[]).map(it=>[it.id,it]));
 const sameTxt=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
-function HN(t){ if(!t) return ""; const it=t.lib&&LIB_BY_ID[t.lib]; return it&&it.name.some(n=>sameTxt(n,t.name))?tx(it.name):t.name }
+// The early default habits (LEGACY_TASKS) have no t.lib: I18.legacy gives their names by id (BUD-136).
+const LEGACY_N=I18.legacy||{};
+function HN(t){ if(!t) return ""; const it=t.lib&&LIB_BY_ID[t.lib]; if(it&&it.name.some(n=>sameTxt(n,t.name))) return tx(it.name);
+  const lg=LEGACY_N[t.id]; return lg&&lg.some(n=>sameTxt(n,t.name))?tx(lg):t.name }
 // A stored unit ("мин", "words", "slov"…) is shown in the current language and with the right form for n
 // (Czech: 1 slovo, 2 slova, 5 slov). Units the table doesn't know (typed by the user) stay as typed.
 const UNITS=I18.units||[];
@@ -1308,12 +1317,26 @@ const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
 const intl=o=>{try{return new Intl.DateTimeFormat(LOCALE,o)}catch(e){return new Intl.DateTimeFormat("en-GB",o)}};
 /* ---------- international standards: 12/24 h clock and the first day of the week follow the phone's region ---------- */
 const REGION=(()=>{try{return navigator.languages&&navigator.languages[0]||navigator.language||"en-GB"}catch(e){return "en-GB"}})();
-const H12=()=>cfg.clock==="12"||cfg.clock==="auto"&&(()=>{try{return /h1[12]/.test(new Intl.DateTimeFormat(REGION,{hour:"numeric"}).resolvedOptions().hourCycle||"")}catch(e){return false}})();
+// "as on the phone": Mongolia and Czechia read 24 h, so Mongolian and Czech do too (BUD-136); English follows the region
+const H12=()=>cfg.clock==="12"||cfg.clock==="auto"&&cfg.lang==="en"&&(()=>{try{return /h1[12]/.test(new Intl.DateTimeFormat(REGION,{hour:"numeric"}).resolvedOptions().hourCycle||"")}catch(e){return false}})();
 const WEEK0=()=>{ if(cfg.weekStart===0||cfg.weekStart===1) return cfg.weekStart;
   try{const l=new Intl.Locale(REGION), w=(l.getWeekInfo?l.getWeekInfo():l.weekInfo); if(w&&w.firstDay) return w.firstDay%7}catch(e){}
   return 1 };                                                              // no data: Monday (ISO 8601)
 // "18:30" (always saved as 24 h) as the person wants to read it: "18:30" or "6:30 PM"
 const fmtHM=s=>{ if(!isHM(s)||!H12()) return s; const [h,m]=s.split(":").map(Number); return `${(h+11)%12+1}:${pad(m)} ${h<12?"AM":"PM"}` };
+/* <input type=time> draws its value the phone's way, not the app's: "12:00 AM" in Czech (BUD-136). The field works
+   as before (value stays "HH:MM", the phone's picker opens); only its own text is hidden under a label in fmtHM(). */
+const TV_DESC=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+const tvText=i=>{ const v=TV_DESC.get.call(i); return v?fmtHM(v):"--:--" };
+function tfmt(i){ if(!i||i._tv||!i.parentNode) return;
+  const w=document.createElement("span"), l=document.createElement("span"); w.className="tw"; l.className="tv"; l.setAttribute("aria-hidden","true");
+  i.parentNode.insertBefore(w,i); w.append(i,l); i._tv=l;
+  const up=()=>{ l.textContent=tvText(i) };
+  Object.defineProperty(i,"value",{configurable:true,get(){return TV_DESC.get.call(i)},set(v){TV_DESC.set.call(i,v); up()}});
+  i.addEventListener("input",up); i.addEventListener("change",up); up() }
+const tfAll=(r=document)=>r.querySelectorAll("input[type=time]").forEach(tfmt);
+const tfRefresh=()=>document.querySelectorAll("input[type=time]").forEach(i=>{ if(i._tv) i._tv.textContent=tvText(i) });
+tfAll();
 const wdNames=w=>Array.from({length:7},(_,i)=>cap(intl({weekday:w}).format(new Date(2026,10,15+i))));
 const MONTHS=LI()?Array.from({length:12},(_,m)=>cap(intl({month:"long"}).format(new Date(2026,m,1)))):["1-р сар","2-р сар","3-р сар","4-р сар","5-р сар","6-р сар","7-р сар","8-р сар","9-р сар","10-р сар","11-р сар","12-р сар"];
 const WD=LI()?wdNames("short"):["Ням","Дав","Мяг","Лха","Пүр","Баа","Бям"];
@@ -2506,7 +2529,7 @@ function renderSleep(){
   const k=dayKey(new Date()), v=sleepLog[k];
   if(document.activeElement!==$("slS")) $("slS").value=v?v.s:(slDraft.k===k&&slDraft.s)||"";
   if(document.activeElement!==$("slW")) $("slW").value=v?v.w:(slDraft.k===k&&slDraft.w)||"";
-  $("slDur").textContent=v?fmtDur(sleepMin(v)):"—";
+  $("slDur").textContent=v?fmtDur(sleepMin(v)):"";   // nothing logged: no lone dash (BUD-136)
   const a=sleepAvg(k,7);
   $("slAvg").textContent=a?T("7 хоногт дунджаар {d}",{d:fmtDur(a.min)}):"";
   $("slNow").hidden=!!(v&&v.w); $("amWake").hidden=$("slNow").hidden;      // the same button on the morning card (BUD-101)
@@ -3072,7 +3095,7 @@ $("save").onclick=()=>{
   cfg.sandSound=$("sandOn").checked; if(cfg.sandSound) unlockAudio();
   if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
-  cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
+  cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   cfg.x=Object.fromEntries(XTRA.map(k=>[k,$("x_"+k).checked])); applyX();
   if(meDraft){ const m=meOf({me:meDraft}); if(m.name||m.emo||isObjT(cfg.me)) cfg.me=m; paintMe() }
@@ -3123,7 +3146,7 @@ function renderShiftEdit(){
       <div class="row"><label>${T("Ажил")}</label><div class="pair"><input type="time" data-f="workS" aria-label="${T("Ажил эхлэх")}">–<input type="time" data-f="workE" aria-label="${T("Ажил дуусах")}"></div></div>
       <div class="row"><label>${T("Унтах")}</label><div class="pair"><input type="time" data-f="sleepS" aria-label="${T("Унтах")}">–<input type="time" data-f="sleepE" aria-label="${T("Босох")}"></div></div>`;
     const nm=b.querySelector(".nm"); nm.value=x.name; nm.oninput=e=>{x.name=e.target.value; renderShiftCur()};
-    b.querySelectorAll("input[type=time]").forEach(t=>{t.value=x[t.dataset.f]; t.onchange=t.oninput=e=>{if(isHM(e.target.value))x[t.dataset.f]=e.target.value}});
+    b.querySelectorAll("input[type=time]").forEach(t=>{tfmt(t); t.value=x[t.dataset.f]; t.onchange=t.oninput=e=>{if(isHM(e.target.value))x[t.dataset.f]=e.target.value}});
     b.querySelector(".del").onclick=()=>{S.list.splice(i,1); if(S.cur>=S.list.length)S.cur=Math.max(0,S.list.length-1); renderShiftEdit()};
     l.appendChild(b);
   });
@@ -3444,7 +3467,7 @@ function remEditor(t){
   const sync=()=>{x.hidden=!i.value};
   i.oninput=i.onchange=e=>{t.rem=e.target.value; sync()};
   x.onclick=e=>{e.preventDefault(); i.value=""; t.rem=""; sync(); i.focus()};
-  sync(); l.append(i,x); return l;
+  sync(); l.append(i,x); tfmt(i); return l;
 }
 /* A one-time reminder (said by voice: "remind me tomorrow at 7"): {k: day key, t: "HH:MM"} on the habit.
    It rings once on that day, then is gone; the daily one (t.rem) is not touched. */
@@ -3670,11 +3693,13 @@ function renderWeekReport(box,mon){
   const per={}; W.on.forEach(d=>{idsOn(d.k).forEach(id=>{const p=per[id]||(per[id]={n:0,c:0}); p.n++; if((hist[d.k]||{})[id])p.c++})});
   // "N a week" habits: measured against N, not against the days they happened to be done
   cfg.tasks.filter(t=>(t.freq||{}).t==="week").forEach(t=>{const days=W.on.filter(d=>d.k>=startOf(t)); if(!days.length) return;
-    const n=Math.min(t.freq.n,days.length); per[t.id]={n,c:Math.min(n,days.filter(d=>doneOn(t,d.k)).length)}});
+    const n=Math.min(t.freq.n,days.length); per[t.id]={n,d:days.length,c:Math.min(n,days.filter(d=>doneOn(t,d.k)).length)}});
   const nameOf=id=>{const t=taskById(id);return t?HN(t):null};
-  const weak=Object.entries(per).filter(([id,p])=>nameOf(id)&&p.c<p.n).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n)[0];
+  // a habit is "needs attention" only after 3 days on the list: never "0/1 day" on someone's first day (BUD-136)
+  const missed=Object.entries(per).filter(([id,p])=>nameOf(id)&&p.c<p.n);
+  const weak=missed.filter(([,p])=>(p.d??p.n)>=3).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n)[0];
   if(weak) lines.push(["🌱",`${T("Анхаарах дадал")}: <b class="nm" data-id="${weak[0]}"></b> <em>${weak[1].c}/${weak[1].n} ${T(((taskById(weak[0])||{}).freq||{}).t==="week"?"удаа":"өдөр")}</em>`]);
-  else lines.push(["🎉",T("Бүх дадлыг өдөр бүр биелүүлсэн")]);
+  else if(!missed.length) lines.push(["🎉",T("Бүх дадлыг өдөр бүр биелүүлсэн")]);
   // amounts logged
   [...cfg.tasks,...cfg.archive].filter(t=>t.unit).forEach(t=>{const sum=W.on.reduce((a,d)=>a+((qty[d.k]||{})[t.id]||0),0);
     if(sum) lines.push(["📏",`<b class="nm" data-id="${t.id}"></b>: ${fmtQ(sum)} <span class="u" data-id="${t.id}" data-n="${sum}"></span>`])});
