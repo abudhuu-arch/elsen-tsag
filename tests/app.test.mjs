@@ -2602,6 +2602,34 @@ test('privacy (BUD-110): the short version says where the weather place goes, in
   assert.equal((h.match(/90 (хоног|days|dní)/g) || []).length, 3);
 });
 
+test('waking up (BUD-140, BUD-136 Е9): at the end of sleep (a shift\'s too) one sky note with ✓ · 📸 · Later; in the app «✓ Харлаа»; then "Good morning · 5° · …"; no blame', async t => {
+  const { page } = await open(t, null, { time: new Date(2026, 11, 1, 7, 5) });
+  assert.equal(await page.evaluate(() => cfg.skyAm), false, 'off unless turned on');
+  assert.ok(await page.isVisible('#skyAsk')); assert.ok(await page.isVisible('#skyAmOffer'));
+  await page.click('#skySeenBtn');
+  const k = await page.evaluate(() => dayKey(new Date()));
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.elsen_sky))[k].seen, '07:05');
+  assert.ok(await page.isHidden('#skyAsk'));
+  assert.match(await page.textContent('#greet'), /^Өглөөний мэнд/);
+  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /алгасл|Чи .*алгас/);
+  // later in the day: no ask
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 14, 0)); await page.evaluate(() => tick());
+  assert.ok(await page.isHidden('#skyAsk'));
+  // shifts: the note comes when *this* shift's sleep ends, once
+  const { page: sh } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({skyAm:true,rituals:true,shifts:{on:true,every:5,cur:2,from:'2026-12-01',list:[
+    {id:'s1',name:'A',workS:'06:00',workE:'14:00',sleepS:'22:00',sleepE:'05:00'},{id:'s2',name:'B',workS:'14:00',workE:'22:00',sleepS:'00:00',sleepE:'08:00'},{id:'s3',name:'C',workS:'22:00',workE:'06:00',sleepS:'08:00',sleepE:'15:00'}]}})}`,
+    { time: new Date(2026, 11, 2, 15, 3) });
+  const end = await sh.evaluate(() => sch(dayKey(new Date())).sleepE);
+  assert.equal(end, 15 * 60, 'the night shift sleeps until 15:00');
+  assert.deepEqual(await sh.evaluate(() => notified[dayKey(new Date())]), { sky: 1, am: 1 }, 'the app sent it by itself at 15:00');
+  await sh.evaluate(() => { window.__sky = []; skyNotifyWeb = k => window.__sky.push(k); notified = {}; lastRemCheck = -1; checkReminders(); lastRemCheck = -1; checkReminders(); });
+  assert.deepEqual(await sh.evaluate(() => window.__sky), ['2026-12-02'], 'one note, not two; the morning-minute note is folded into it');
+  // ✓ from the notification (or a link) marks the day without any screen
+  const { page: q } = await open(t, null, { time: new Date(2026, 11, 3, 7, 30), query: '?sky=seen&k=2026-12-03' });
+  await q.waitForFunction(() => JSON.parse(localStorage.elsen_sky || '{}')['2026-12-03']);
+  assert.equal(await q.evaluate(() => location.search), '');
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

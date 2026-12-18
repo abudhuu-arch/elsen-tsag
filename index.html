@@ -76,6 +76,11 @@ body.watch .hero .sky{display:none}
 .backbtn span[aria-hidden]{font-size:22px;line-height:1;margin-top:-2px}
 html.lite .backbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
 .greet{font-size:var(--t-body);color:var(--ink);margin-top:2px}.greet:empty{display:none}
+.skyask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:var(--t-small);color:var(--mute)}.skyask[hidden]{display:none}
+.skyask .btn{min-height:44px;margin:0;padding:0 14px}.linkbtn{background:none;border:0;color:var(--sand);font:inherit;font-size:var(--t-small);min-height:44px;cursor:pointer;padding:0 4px;text-decoration:underline}
+body.skyglow::before{animation:skyGlow 1.6s ease}
+@keyframes skyGlow{30%{filter:brightness(1.6) saturate(1.3)}}
+@media (prefers-reduced-motion:reduce){body.skyglow::before{animation:none}}
 .nextc{margin:6px 0 14px;padding:16px;border-radius:20px;border:1px solid rgba(227,178,107,.35);background:linear-gradient(160deg,rgba(227,178,107,.16),rgba(255,255,255,.04));display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
 .nextc .nk{grid-column:1;font-size:var(--t-small);color:var(--mute)}
 .nextc .nn{grid-column:1;font-size:20px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
@@ -782,6 +787,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="htl"><div>
       <h1>Элсэн цаг</h1>
       <div class="greet" id="greet"></div>
+      <div class="skyask" id="skyAsk" hidden><span>☁️ <span id="skyAskT">Тэнгэр рүү 10 секунд харсан уу?</span></span>
+        <button type="button" class="btn" id="skySeenBtn">✓ Харлаа</button><button type="button" class="linkbtn" id="skyAmOffer" hidden>🔔 Өглөө бүр сануулах уу?</button></div>
       <div class="date" id="date"></div>
     </div></div>
     <div class="hbtns"><button class="iconbtn vbtn rbtn" data-v="v-read" aria-label="Өдрийн карт">📖 <span>Өдрийн карт</span></button></div>
@@ -1114,6 +1121,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>☀️🌙 Өглөө, оройн сануулга <small class="hint">Сэрэх цагт ба унтахаас 1 цагийн өмнө</small></span><input type="checkbox" id="ritualOn" checked><i aria-hidden="true"></i></label>
+    <label class="switch"><span>☁️ Сэрээд тэнгэр рүү 10 секунд <small class="hint">Унтах блок дуусахад нэг мэдэгдэл: ✓ Харлаа · 📸 Зураг · Дараа</small></span><input type="checkbox" id="skyAmOn"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🔊 Дуу</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
@@ -1356,7 +1364,8 @@ if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
 cfg.tilt=cfg.tilt===true;
 cfg.glass=cfg.glass==="block"?"block":"day";
-cfg.wxRain=cfg.wxRain===true;                 // BUD-128: rain at the end of a block, off unless turned on
+cfg.wxRain=cfg.wxRain===true;
+cfg.skyAm=cfg.skyAm===true;                   // BUD-140: one morning note at the end of sleep, off unless turned on                 // BUD-128: rain at the end of a block, off unless turned on
 if(!["city","forest","steppe","mountain"].includes(cfg.horizon)) cfg.horizon="";   // a still silhouette under the sky   // BUD-137: the whole day (default) or the current block                    // tilting sand (BUD-90): off unless turned on
 if(!["","en","cs"].includes(cfg.wordLang)) cfg.wordLang="";                // word of the hour: language being learned
 cfg.rituals=cfg.rituals!==false;             // morning and evening minute reminders: on unless turned off
@@ -2326,11 +2335,54 @@ function renderNext(k,done,ids){
   if(!sg.hidden){ sg.innerHTML=ids.map(id=>`<i class="${done[id]?"on":""}"></i>`).join("");
     const n=ids.filter(id=>done[id]).length; sg.setAttribute("aria-label",T("{c}/{t} дадал хийсэн",{c:n,t:ids.length})) }
 }
-// a greeting by the time of day and the name from Profile
+/* ---------- «Сэрээд 10 секунд» (BUD-140, BUD-136 Е9) ----------
+   At the end of the sleep block (a shift's too: sch() knows it), one note: "☁️ Open the curtain and look at the sky —
+   10 seconds", with ✓ (marks it without opening the app), 📸 and "Later" (once more in 30 min: at most 2 a day). No
+   blame, no streak. Opening the app in the morning: "Good morning · Prague 3° · today's word". Kept in elsen_sky
+   {day: {seen: "HH:MM"}} (a new key; the sky photo, BUD-139, adds its colours there). */
+let skyLog=store.get("elsen_sky",{}); if(!isObj(skyLog)) skyLog={};
+const skySeen=k=>isObj(skyLog[k])&&!!skyLog[k].seen;
+function wakeWindow(n=new Date()){ const k=dayKey(n), s=sch(k), m=n.getHours()*60+n.getMinutes(); return inRange(m,s.sleepE,(s.sleepE+180)%1440) }
+function placeName(){ const c=cfg.sun&&cfg.sun.mode==="city"?SUN_CITIES.find(x=>x[1]===cfg.sun.lat&&x[2]===cfg.sun.lon):null; return c?tx(c[0]):"" }
+function morningLine(){
+  const w=wxNow(), cur=typeof wordAt==="function"?wordAt(new Date()):null, pl=placeName();
+  const parts=[T("Өглөөний мэнд")];
+  if(w) parts.push(((pl?pl+" ":"")+w.t+"°").trim()); else if(pl) parts.push(pl);
+  if(cur) parts.push(T("өнөөдрийн үг: {w}",{w:cur.e[0]})+` (${meaningOf(cur.e)})`);
+  return parts.join(" · ");
+}
+function skyMark(k,how){
+  k=isKey(k)?k:dayKey(new Date()); if(skySeen(k)) return false;
+  const n=new Date(); skyLog[k]={...(isObj(skyLog[k])?skyLog[k]:{}),seen:`${pad(n.getHours())}:${pad(n.getMinutes())}`};
+  store.set("elsen_sky",skyLog); nativePlan(); renderGreet();
+  if(how!=="bg"){ buzz(8); document.body.classList.remove("skyglow"); void document.body.offsetWidth; document.body.classList.add("skyglow");
+    setTimeout(()=>document.body.classList.remove("skyglow"),1700); toast(morningLine()) }
+  return true;
+}
+const SKY_ACTS=()=>[{id:"seen",title:"✓ "+T("Харлаа")},{id:"photo",title:"📸 "+T("Зураг"),open:true},{id:"later",title:T("Дараа")}];
+const skyNote=()=>({title:T("☁️ Хөшгөө нээгээд тэнгэр рүү хар — 10 секунд"),body:T("Нэг гүнзгий амьсгал. Зураг заавал биш.")});
+async function skyNotifyWeb(k){
+  if(!("Notification" in window)||Notification.permission!=="granted") return;
+  const {title,body}=skyNote(), opt={body,tag:"sky",data:{k},icon:"icons/icon-192.png",badge:"icons/badge-96.png",lang:"mn",
+    actions:SKY_ACTS().filter(a=>a.id!=="later").map(a=>({action:a.id,title:a.title}))};
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(reg){await reg.showNotification(title,opt); return}}catch(e){}
+  notify(title,body,"sky");
+}
+function skyAction(key,action){
+  const k=(/^sky2?-(\d{4}-\d\d-\d\d)$/.exec(key||"")||[])[1]||dayKey(new Date());
+  if(action==="seen") skyMark(k,"bg");
+  else if(action==="photo"){ skyMark(k); if(typeof skyPhotoPick==="function") skyPhotoPick() }
+  else if(action==="later"&&!/^sky2-/.test(key||"")&&window.NATIVE&&!skySeen(k)){ const {title,body}=skyNote(); NativeApp.notifyAct(title,body,"sky2-"+k,30*60000,"SKY") }
+}
+if(window.NATIVE){ try{ NativeApp.actions("SKY",SKY_ACTS()) }catch(e){} window.addEventListener("nativeaction",e=>{ const d=e.detail||{}; if(/^sky/.test(d.key||"")) skyAction(d.key,d.action) }) }
+try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{ const d=e.data||{}; if(d.sky) skyAction("sky-"+(d.k||""),d.sky) }) }catch(e){}
+{ const q=new URLSearchParams(location.search), a=q.get("sky"); if(a==="seen"||a==="photo"){ setTimeout(()=>skyAction("sky-"+(q.get("k")||""),a),300); history.replaceState(null,"",location.pathname) } }
+// a greeting by the time of day and the name from Profile; in the morning after sleep: the sky line
 function renderGreet(){
-  const h=new Date().getHours(), nm=meOf(cfg).name;
+  const h=new Date().getHours(), nm=meOf(cfg).name, k=dayKey(new Date()), wake=wakeWindow();
   const g=h>=5&&h<11?T("Өглөөний мэнд"):h<17&&h>=11?T("Өдрийн мэнд"):h>=17&&h<22?T("Оройн мэнд"):T("Сайхан амраарай");
-  const txt=nm?g+", "+nm:g; if($("greet").textContent!==txt) $("greet").textContent=txt;
+  const txt=wake&&(skySeen(k)||wxNow())?morningLine():nm?g+", "+nm:g; if($("greet").textContent!==txt) $("greet").textContent=txt;
+  const ask=$("skyAsk"); if(ask){ ask.hidden=!(wake&&!skySeen(k)); $("skyAmOffer").hidden=ask.hidden||cfg.skyAm||!(window.NATIVE||"Notification" in window) }
 }
 function renderTasks(){
   const k=dayKey(new Date()), done=todayDone(), box=$("tasks");
@@ -3229,7 +3281,7 @@ function openSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
   $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; $("wxOn").checked=cfg.wx!==false; $("wxRainOn").checked=cfg.wxRain===true; $("horSel").value=cfg.horizon||""; sunSelShow(); renderIss();
-  $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
+  $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("skyAmOn").checked=cfg.skyAm; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
   segSync(); meDraft=meOf(cfg); $("meName").value=meDraft.name; $("meBox").hidden=true; $("meEdit").setAttribute("aria-expanded","false"); meRender();
@@ -3266,6 +3318,8 @@ function setBack(){
 }
 $("setBack").onclick=setBack;
 let viewPrev="v-day";
+$("skySeenBtn").onclick=()=>skyMark(dayKey(new Date()));
+$("skyAmOffer").onclick=()=>{ cfg.skyAm=true; store.set("elsen_cfg",cfg); askNotify(true); nativePlan(); renderGreet(); toast(T("Өглөө бүр нэг удаа сануулна ☁️")) };
 $("statBack").onclick=()=>goView(viewPrev&&viewPrev!=="v-stat"&&viewOK(viewPrev)?viewPrev:"v-day");
 // from the left edge, to the right: back (Profile or Days)
 { let ex=-1, ey=0;
@@ -3458,7 +3512,7 @@ $("save").onclick=()=>{
   if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
   cfg.glass=$("glassSel").value==="block"?"block":"day"; tick.left="";
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
-  cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
+  cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; { const on=$("skyAmOn").checked; if(on&&!cfg.skyAm) askNotify(true); cfg.skyAm=on } cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   cfg.x=Object.fromEntries(XTRA.map(k=>[k,$("x_"+k).checked])); applyX();
   if(meDraft){ const m=meOf({me:meDraft}); if(m.name||m.emo||isObjT(cfg.me)) cfg.me=m; paintMe() }
@@ -3816,8 +3870,10 @@ function nativePlan(){
       out.push({key:"once-"+t.id+"-"+o.k,at:+at,title:"⏰ "+HN(t),body:[remBody(t),wordLine(at)].filter(Boolean).join("\n")}) });
     if(cfg.rituals) for(let i=0;i<7;i++){ const day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i), k=dayKey(new Date(day.getTime()+12*3600000)), s=sch(k);
       const am=atWall(day,s.sleepE), pm=atWall(day,(s.sleepS-60+1440)%1440);
-      if(+am>now&&!focus[k]) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:[T("Өнөөдрийн ганц чухал зүйл юу вэ?"),wordLine(am)].filter(Boolean).join("\n")});
+      if(+am>now&&!focus[k]&&!cfg.skyAm) out.push({key:"am-"+k,at:+am,title:T("☀️ Өглөөний 1 минут"),body:[T("Өнөөдрийн ганц чухал зүйл юу вэ?"),wordLine(am)].filter(Boolean).join("\n")});
       if(+pm>now&&!review[k]) out.push({key:"pm-"+k,at:+pm,title:T("🌙 Оройн 1 минут"),body:T("Өнөөдөр ямар өдөр байв?")}) }
+    if(cfg.skyAm) for(let i=0;i<7;i++){ const day=new Date(b.getFullYear(),b.getMonth(),b.getDate()+i), k=dayKey(new Date(day.getTime()+12*3600000)), at=atWall(day,sch(k).sleepE);
+      if(+at>now&&!skySeen(k)){ const nt=skyNote(); out.push({key:"sky-"+k,at:+at,title:nt.title,body:nt.body,act:"SKY"}) } }
     if(cfg.iss) issPasses.forEach(p=>{const at=+p.start-120000; if(at>now) out.push({key:"iss-"+(+p.start),at,title:"🛰 ISS",body:issText(p)})});
     out.sort((x,y)=>x.at-y.at);
     NativeApp.plan(out);
@@ -3899,6 +3955,8 @@ function checkReminders(){
     const rs=sinceStart(toMin(r)); if(ns<rs) return;
     sent[t.id]=1; (ns-rs<=15?due:missed).push(t);     // >15 min late = app was closed: just mark it
   });
+  if(cfg.skyAm&&!window.NATIVE){ const n=new Date(), s=sch(k), m=n.getHours()*60+n.getMinutes();
+    if(!sent.sky&&!skySeen(k)&&inRange(m,s.sleepE,(s.sleepE+15)%1440)){ sent.sky=1; sent.am=1; store.set("elsen_notified",notified); skyNotifyWeb(k) } }
   if(cfg.rituals&&!window.NATIVE){ const n=new Date(), s=sch(k), m=n.getHours()*60+n.getMinutes();
     if(!sent.am&&!focus[k]&&inRange(m,s.sleepE,(s.sleepE+15)%1440)){sent.am=1; store.set("elsen_notified",notified); notify(T("☀️ Өглөөний 1 минут"),T("Өнөөдрийн ганц чухал зүйл юу вэ?"),"am")}
     const pm=(s.sleepS-60+1440)%1440;

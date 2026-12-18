@@ -133,10 +133,29 @@
       const pending = (await LN.getPending()).notifications || [];
       if (pending.length) await LN.cancel({ notifications: pending.map(n => ({ id: n.id })) });
       const items = list.slice(0, 60).map(x => ({ id: nid(x.key), title: x.title, body: x.body,
-        schedule: { at: new Date(x.at), allowWhileIdle: true }, extra: { key: x.key } }));
+        schedule: { at: new Date(x.at), allowWhileIdle: true }, extra: { key: x.key }, ...(x.act ? { actionTypeId: x.act } : {}) }));
       if (items.length) await LN.schedule({ notifications: items });
     } catch (e) { console.warn("native plan", e); }
   }));
+
+  /* ---------- buttons on a notification (BUD-136 Е9): «✓ Харлаа» · «📸 Зураг» · «Дараа» ----------
+   The page names the buttons in its language (NativeApp.actions); a press comes back as a "nativeaction" event
+   {key, action}. "✓" does not open the app (iOS runs it in the background); "📸" opens it. */
+  NativeApp.actions = (id, list) => {
+    try { if (LN && typeof LN.registerActionTypes === "function")
+      LN.registerActionTypes({ types: [{ id, actions: list.map(a => ({ id: a.id, title: a.title, foreground: !!a.open })) }] }).catch(() => {}); } catch (e) {}
+  };
+  try { if (LN && typeof LN.addListener === "function")
+    LN.addListener("localNotificationActionPerformed", e => {
+      const n = (e && e.notification) || {}, key = (n.extra && n.extra.key) || "";
+      window.dispatchEvent(new CustomEvent("nativeaction", { detail: { key, action: (e && e.actionId) || "tap" } }));
+    }); } catch (e) {}
+  // one notification soon (inMs) with buttons, e.g. "later" → again in 30 minutes
+  NativeApp.notifyAct = async (title, body, key, inMs, act) => {
+    if (perm !== "granted") return false;
+    try { await LN.schedule({ notifications: [{ id: nid(key), title, body, extra: { key }, actionTypeId: act,
+      schedule: { at: new Date(Date.now() + (inMs || 1000)), allowWhileIdle: true } }] }); return true; } catch (e) { return false; }
+  };
 
   /* ---------- widgets: today's snapshot out, ticks made on the widget back in ---------- */
   // A plugin of this app (not an npm package): the bridge may not have made a proxy for it, so call it directly.

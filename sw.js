@@ -92,11 +92,15 @@ self.addEventListener("fetch", e => {
 });
 
 // Tapping a notification opens (or focuses) the app.
+// The morning sky (BUD-136 Е9): "✓" is told to an open app, or opens it with ?sky=seen; "📸" opens it with ?sky=photo.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const act = e.action || "", k = (e.notification.data && e.notification.data.k) || "";
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of all) { if ("focus" in c) return c.focus(); }
-    return self.clients.openWindow("./");
+    if (act === "seen") { if (all.length) { all.forEach(c => c.postMessage({ sky: "seen", k })); return; } return self.clients.openWindow("./?sky=seen&k=" + encodeURIComponent(k)); }
+    if (act === "later") return;
+    for (const c of all) { if ("focus" in c) { if (act === "photo") c.postMessage({ sky: "photo", k }); return c.focus(); } }
+    return self.clients.openWindow(act === "photo" ? "./?sky=photo" : "./");
   })());
 });
