@@ -2594,6 +2594,14 @@ test('weather sky (BUD-128): 8 states × 6 times of day, all WCAG AA; data-wx, t
   assert.deepEqual(await page.evaluate(() => [cfg.wxRain, cfg.horizon]), [true, 'steppe']);
 });
 
+test('privacy (BUD-110): the short version says where the weather place goes, in 3 languages; "we do not keep it", Open-Meteo may for 90 days', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
+  const leads = [...h.matchAll(/<p class="lead">([\s\S]*?)<\/p>/g)].map(m => m[1]);
+  assert.equal(leads.length, 3);
+  for (const l of leads) { assert.match(l, /Open-Meteo/); assert.match(l, /10 km|10 км/); assert.doesNotMatch(l, /sends nothing anywhere|хаашаа ч илгээдэггүй|nikam nic neposílají/); }
+  assert.equal((h.match(/90 (хоног|days|dní)/g) || []).length, 3);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
