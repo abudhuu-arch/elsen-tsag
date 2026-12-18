@@ -1097,6 +1097,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="grp">
     <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel" class="vh" tabindex="-1" aria-hidden="true"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
     <div class="segc" data-for="langSel" role="radiogroup" aria-label="🌐 Хэл"></div>
+    <div class="row"><label for="themeSel">🎨 Элсний өнгө <small class="hint" id="themeHint">Амжилтаар нээгдэнэ</small></label><select id="themeSel"><option value="">Анхны</option><option value="gold">Алтан элс</option><option value="night">Шөнийн тэнгэр</option></select></div>
     <div class="row"><label for="glassSel">⏳ Элсэн цаг <small class="hint">Блок солигдоход эргэнэ</small></label><select id="glassSel"><option value="day">Бүтэн өдөр</option><option value="block">Одоогийн блок</option></select></div>
     <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
     <label class="switch"><span>🌦 Цаг агаар <small class="hint">Тэнгэрийн өнгө таны байгаа газрын цаг агаарыг дагана. Open-Meteo, хот эсвэл ~10 км бөөрөнхий байршил</small></span><input type="checkbox" id="wxOn"><i aria-hidden="true"></i></label>
@@ -1379,6 +1380,7 @@ if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
 cfg.tilt=cfg.tilt===true;
 cfg.glass=cfg.glass==="block"?"block":"day";
+if(!["gold","night"].includes(cfg.theme)) cfg.theme="";   // BUD-133: an earned sand colour
 cfg.wxRain=cfg.wxRain===true;
 cfg.skyAm=cfg.skyAm===true;                   // BUD-140: one morning note at the end of sleep, off unless turned on                 // BUD-128: rain at the end of a block, off unless turned on
 if(!["city","forest","steppe","mountain"].includes(cfg.horizon)) cfg.horizon="";   // a still silhouette under the sky   // BUD-137: the whole day (default) or the current block                    // tilting sand (BUD-90): off unless turned on
@@ -1848,6 +1850,10 @@ function sunPhase(n,s){
   return t<s.noon?"morning":"day";
 }
 let sunMemo={k:"",s:null}, SUN_GR=SUN_PAL.day;
+// earned sand colours (BUD-133): [top, bottom, mound, grain 1, grain 2] like SUN_PAL
+const THEME_PAL={gold:["#f9dc8a","#c9932f","#e6b552","#fbe7a6","#e0a83e"],night:["#dfe6f5","#5d6f99","#a9b6d3","#eef2fb","#8a9cc4"]};
+let unlock=store.get("elsen_unlock",{}); if(!isObj(unlock)) unlock={};      // BUD-133, see checkUnlocks
+const unlockedTheme=()=>cfg.theme==="gold"&&unlock.gold||cfg.theme==="night"&&unlock.night?cfg.theme:"";
 function sunToday(n){
   const p=sunPlace(); if(!p) return null;
   const k=keyOfDate(n)+p.lat+","+p.lon;
@@ -1857,7 +1863,7 @@ function sunToday(n){
 function renderSun(){
   const n=new Date(), s=sunToday(n), line=$("sunLine"), hg=$("hg");
   document.querySelectorAll("#bar .sunmk").forEach(e=>e.remove());
-  const ph=sunPhase(n,s), pal=s?SUN_PAL[ph]:SUN_PAL.day; SUN_GR=pal;
+  const ph=sunPhase(n,s), pal=THEME_PAL[unlockedTheme()]||(s?SUN_PAL[ph]:SUN_PAL.day); SUN_GR=pal;
   if(hg){ ["--sg1","--sg2","--sgm"].forEach((v,i)=>hg.style.setProperty(v,pal[i])); hg.dataset.sun=s?ph:"" }
   if(s&&document.documentElement.dataset.sky!==ph) document.documentElement.dataset.sky=ph;      // the sky behind the page (BUD-107)
   { const fr=s&&s.rise&&s.set?(n-s.rise)/(s.set-s.rise):.5; skyApply(s?ph:(document.documentElement.dataset.sky||"day"),15+70*Math.max(0,Math.min(1,fr))) }   // BUD-128
@@ -3382,7 +3388,7 @@ function openSettings(){
   $("setBack").querySelector(".bl").textContent=backLabel();
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; $("wxOn").checked=cfg.wx!==false; $("wxRainOn").checked=cfg.wxRain===true; $("horSel").value=cfg.horizon||""; sunSelShow(); renderIss();
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; themeShow(); $("wxOn").checked=cfg.wx!==false; $("wxRainOn").checked=cfg.wxRain===true; $("horSel").value=cfg.horizon||""; sunSelShow(); renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("skyAmOn").checked=cfg.skyAm; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
@@ -3614,6 +3620,7 @@ $("save").onclick=()=>{
   cfg.wxRain=$("wxRainOn").checked; cfg.horizon=["city","forest","steppe","mountain"].includes($("horSel").value)?$("horSel").value:""; renderHorizon();
   if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
   cfg.glass=$("glassSel").value==="block"?"block":"day"; tick.left="";
+  { const v=$("themeSel").value; cfg.theme=(v==="gold"&&unlock.gold)||(v==="night"&&unlock.night)?v:"" }
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; { const on=$("skyAmOn").checked; if(on&&!cfg.skyAm) askNotify(true); cfg.skyAm=on } cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
@@ -4932,6 +4939,18 @@ function renderChal(){
 }
 window.chalReady=true;
 
+/* ---------- unlocks (BUD-133, on the phone, no account) ----------
+   The first 100 ticks → 💯; any habit 21 days in a row → «Алтан элс» (golden sand), 66 → «Шөнийн тэнгэр» (night-sky
+   sand). Earned for good, kept in elsen_unlock {total100, gold, night: "YYYY-MM-DD"}; Profile › 🎨 picks among them. */
+const ticksAll=()=>{ let n=0; for(const k in hist) if(isObj(hist[k])) n+=Object.keys(hist[k]).length; return n };
+function checkUnlocks(quiet){
+  const k=dayKey(new Date()), best=Math.max(0,...[...cfg.tasks,...cfg.archive].map(t=>bestStreakOf(t))), got=[];
+  if(!unlock.total100&&ticksAll()>=100){ unlock.total100=k; got.push("💯 "+T("Анхны 100 дадал")) }
+  if(!unlock.gold&&best>=21){ unlock.gold=k; got.push("🎨 "+T("«Алтан элс» нээгдлээ")) }
+  if(!unlock.night&&best>=66){ unlock.night=k; got.push("🎨 "+T("«Шөнийн тэнгэр» нээгдлээ")) }
+  if(!got.length) return; store.set("elsen_unlock",unlock);
+  if(!quiet) toast(got.join(" · ")+(unlock.gold||unlock.night?" · "+T("Профайл › 🎨 Элсний өнгө"):""),null,null,8000);
+}
 /* ---------- badges: 7, 21, 66, 100 in a row, per habit; once earned, kept for good ---------- */
 const BADGES=[[7,"🌱"],[21,"🔥"],[66,"🏅"],[100,"🏆"]];
 let badges=store.get("elsen_badges",{});                    // {habitId:{7:"YYYY-MM-DD",…}}
@@ -4947,6 +4966,7 @@ if(!store.get("elsen_badges_init",false)){
 const badgeName=n=>T("{n} хоногийн тэмдэг",{n});
 let bpopQ=[], bpopOn=false;
 function checkBadges(){
+  checkUnlocks(Date.now()-lastTickAt>5000);
   const k=dayKey(new Date()), fresh=[];
   cfg.tasks.forEach(t=>{const s=streakOf(t,k); BADGES.forEach(([n,ic])=>{
     if(s>=n&&!(badges[t.id]||{})[n]){(badges[t.id]=badges[t.id]||{})[n]=k; fresh.push({t,n,ic})}})});
@@ -5143,6 +5163,12 @@ function glowGlass(){
   const g=document.querySelector(".hero .glass"); if(!g||REDUCED) return;
   g.classList.remove("glow"); void g.getBoundingClientRect(); g.classList.add("glow"); setTimeout(()=>g.classList.remove("glow"),2600);
 }
+// Profile › 🎨: locked ones show what opens them
+function themeShow(){
+  const sel=$("themeSel"); [["gold",21,unlock.gold],["night",66,unlock.night]].forEach(([v,n,ok])=>{ const o=sel.querySelector(`option[value="${v}"]`);
+    o.disabled=!ok; o.textContent=(v==="gold"?T("Алтан элс"):T("Шөнийн тэнгэр"))+(ok?"":" 🔒 "+T("{n} хоног дараалан",{n})) });
+  sel.value=unlockedTheme();
+}
 function renderBadges(){
   const list=[...cfg.tasks,...cfg.archive.filter(a=>badges[a.id])], box=$("badges"); box.innerHTML="";
   $("badgeSec").hidden=!list.length;
@@ -5166,7 +5192,11 @@ function renderBadges(){
     r.innerHTML=`<div class="nm"><span></span><small></small></div><div class="bdg"><span class="on" role="img">🤝</span></div>`;
     r.querySelector(".nm span").textContent=T("7 хоногийн амлалт"); r.querySelector(".nm small").textContent=T("авсан {d}",{d:pl});
     r.querySelector(".bdg span").setAttribute("aria-label",T("7 хоногийн амлалт")+": "+T("авсан {d}",{d:pl})); box.prepend(r)}
-  $("badgeCnt").textContent=`${got+(pl?1:0)} / ${list.length*BADGES.length+(pl?1:0)}`;
+  if(unlock.total100){ $("badgeSec").hidden=false; const r=document.createElement("div"); r.className="bh";
+    r.innerHTML=`<div class="nm"><span></span><small></small></div><div class="bdg"><span class="on" role="img">💯</span></div>`;
+    r.querySelector(".nm span").textContent=T("Анхны 100 дадал"); r.querySelector(".nm small").textContent=T("авсан {d}",{d:unlock.total100});
+    r.querySelector(".bdg span").setAttribute("aria-label",T("Анхны 100 дадал")+": "+T("авсан {d}",{d:unlock.total100})); box.prepend(r) }
+  $("badgeCnt").textContent=`${got+(pl?1:0)+(unlock.total100?1:0)} / ${list.length*BADGES.length+(pl?1:0)+(unlock.total100?1:0)}`;
 }
 
 window.badgesReady=true;

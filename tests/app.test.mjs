@@ -2691,6 +2691,24 @@ test('never miss twice (BUD-136 З12): missed yesterday → one soft line and it
   assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /streak lost|you missed|failed/i);
 });
 
+test('unlocks (BUD-133, no account): 💯 at 100 ticks; 21 days in a row → «Golden sand», 66 → «Night sky»; locked ones say what opens them', async t => {
+  const seed = `()=>{const h={},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    for(let i=1;i<=25;i++){const d=new Date(2026,11,10-i);h[key(d)]={a:'08:00',b:'08:00',c:'08:00',d:'08:00',e:'08:00'}}
+    localStorage.elsen_hist=JSON.stringify(h);localStorage.elsen_cfg=JSON.stringify({lang:'en',tasks:['a','b','c','d','e'].map(id=>({id,name:'H'+id,start:'2026-11-01'}))})}`;
+  const { page } = await open(t, seed, { time: new Date(2026, 11, 10, 9, 0) });
+  await page.evaluate(() => { lastTickAt = Date.now(); checkBadges(); });
+  const u = await page.evaluate(() => JSON.parse(localStorage.elsen_unlock));
+  assert.ok(u.total100 && u.gold); assert.equal(u.night, undefined);
+  await page.click('#openSet');
+  assert.equal(await page.evaluate(() => document.querySelector('#themeSel option[value=gold]').disabled), false);
+  assert.match(await page.textContent('#themeSel option[value=night]'), /🔒 66 days in a row/);
+  await page.selectOption('#themeSel', 'gold'); await page.click('#save');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#f9dc8a');
+  // a locked colour cannot be set by hand
+  await page.evaluate(() => { cfg.theme = 'night'; }); assert.equal(await page.evaluate(() => unlockedTheme()), '');
+  await page.click('.tab[data-v="v-stat"]'); assert.match(await page.textContent('#badges'), /First 100 habits/);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
