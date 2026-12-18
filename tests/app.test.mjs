@@ -2630,6 +2630,37 @@ test('waking up (BUD-140, BUD-136 Е9): at the end of sleep (a shift\'s too) one
   assert.equal(await q.evaluate(() => location.search), '');
 });
 
+test('my sky (BUD-139 A): after 7 days a photo a day → 5 colours paint the app; ≤ 1600 px, no EXIF; Days = the sky journal: coloured days, the photo, ⭐, a year ago today', async t => {
+  const seed = `()=>{const h={};for(let i=1;i<=10;i++){const d=new Date(2026,11,1-i);h[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')]={t1:'08:00'}}
+    localStorage.elsen_hist=JSON.stringify(h);localStorage.elsen_sky=JSON.stringify({'2025-12-01':{seen:'07:10',c:['#101820','#203040','#405870','#6080a0','#90b0d0'],w:[-3,'snow']}})}`;
+  const { page } = await open(t, seed, { time: new Date(2026, 11, 1, 9, 0) });
+  assert.ok(await page.evaluate(() => skyOffer()), 'day 11: the photo is offered');
+  // a 3000 × 2000 "photo": blue sky over dark ground
+  const k = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 3000; c.height = 2000; const g = c.getContext('2d');
+    g.fillStyle = '#5983c7'; g.fillRect(0, 0, 3000, 700); g.fillStyle = '#84b4f0'; g.fillRect(0, 700, 3000, 400); g.fillStyle = '#e0d7b7'; g.fillRect(0, 1100, 3000, 100); g.fillStyle = '#3a3020'; g.fillRect(0, 1200, 3000, 800);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+    await skySavePhoto(new File([b], 'sky.jpg', { type: 'image/jpeg' })); return dayKey(new Date()); });
+  const e = await page.evaluate(k => JSON.parse(localStorage.elsen_sky)[k], k);
+  assert.equal(e.c.length, 5); assert.ok(e.c.every(x => /^#[0-9a-f]{6}$/.test(x))); assert.equal(e.ph, 1); assert.ok(e.seen);
+  assert.ok(await page.evaluate(() => document.documentElement.style.getPropertyValue('--sky').includes(skyPhoto()[0])), 'the sky is today\'s photo');
+  const img = await page.evaluate(async k => { const b = await PH.get(k); const bm = await createImageBitmap(b); const u = new Uint8Array(await b.arrayBuffer());
+    let exif = false; for (let i = 2; i < Math.min(u.length, 64); i++) if (u[i] === 0xff && u[i + 1] === 0xe1) exif = true; return [bm.width, bm.height, b.type, exif]; }, k);
+  assert.deepEqual(img, [1600, 1067, 'image/jpeg', false]);
+  // Days: the calendar wears the sky, the photo opens with the day, ⭐ collects it; a year ago today
+  await page.click('.tab[data-v="v-stat"]');
+  assert.ok(await page.isVisible('#skyShot'));
+  assert.equal(await page.locator('#cal button.sky').count(), 1);
+  await page.waitForSelector('#dayInfo img.dayphoto');
+  await page.click('#dayInfo .dstar'); assert.equal(await page.evaluate(k => JSON.parse(localStorage.elsen_sky)[k].star, k), true);
+  await page.click('#skyStars'); assert.equal(await page.locator('#skyStarList button').count(), 1);
+  assert.match(await page.textContent('#skyYear'), /2025|12/);
+  assert.match(await page.textContent('#skyYear'), /🌨 -3°/);
+  // a new person (day 1): no photo offered anywhere
+  const { page: p2 } = await open(t, null, { fresh: true, time: new Date(2026, 11, 1, 7, 10) });
+  assert.equal(await p2.evaluate(() => skyOffer()), false);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

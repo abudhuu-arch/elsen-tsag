@@ -46,7 +46,8 @@ enum OTAPolicy {
 enum LiveUpdate {
     static let site = "https://abudhuu-arch.github.io/elsen-tsag/"
     /// What this build's Swift side offers; update.json "minNative" above it waits for a new app install.
-    static let nativeLevel = 1
+    /// 2: Info.plist has NSCameraUsageDescription, so the page may offer the camera for the day's sky photo (BUD-139).
+    static let nativeLevel = 2
     /// Ed25519 public key (raw, base64) that update.sig must verify with; the same as OTA_PUBLIC_KEY in scripts/build-web.mjs.
     static let publicKey = "t2dMpdXk8XeLA/bysA19IITPFxUlEaR6dFuqCi9Mrns="
 

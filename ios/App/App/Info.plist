@@ -28,6 +28,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Only when you tap 📸: one photo of today's sky. Its colours paint the app for the day. It stays on this phone. / Зөвхөн 📸 дарахад: өнөөдрийн тэнгэрийн нэг зураг. Түүний өнгөөр апп будагдана. Зөвхөн энэ утсанд хадгалагдана.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Элсэн цаг reads your runs, workouts, steps, mindful minutes and sleep from Apple Health to tick those habits by itself. Nothing leaves your phone. / Элсэн цаг Apple Health-ээс гүйлт, дасгал, алхам, бясалгал, нойрыг уншиж тэр дадлыг өөрөө ✓ болгоно. Мэдээлэл утаснаас гарахгүй.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

@@ -75,6 +75,12 @@ body.watch .hero .sky{display:none}
   background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--sand3,#f3d9a6);font:inherit;font-size:var(--t-body);cursor:pointer}
 .backbtn span[aria-hidden]{font-size:22px;line-height:1;margin-top:-2px}
 html.lite .backbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
+.skyacts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.skyacts .btn{flex:1;min-height:44px;margin:0}.skyacts .btn[hidden]{display:none}
+.skyj{display:flex;gap:12px;align-items:center}.skyj img{width:72px;height:72px;object-fit:cover;border-radius:14px;flex:none}.skyj .sw{width:72px;height:72px;border-radius:14px;flex:none}
+.skystars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.skystars button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);min-height:44px;font:inherit;font-size:var(--t-small);color:#fff;text-shadow:0 1px 2px #000;cursor:pointer}
+.cal button.sky{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.dayphoto{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:8px 0}
+.dstar{min-height:44px;min-width:44px;border:0;background:none;font-size:20px;cursor:pointer;opacity:.45}.dstar[aria-pressed=true]{opacity:1}
 .greet{font-size:var(--t-body);color:var(--ink);margin-top:2px}.greet:empty{display:none}
 .skyask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:var(--t-small);color:var(--mute)}.skyask[hidden]{display:none}
 .skyask .btn{min-height:44px;margin:0;padding:0 14px}.linkbtn{background:none;border:0;color:var(--sand);font:inherit;font-size:var(--t-small);min-height:44px;cursor:pointer;padding:0 4px;text-decoration:underline}
@@ -788,7 +794,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <h1>Элсэн цаг</h1>
       <div class="greet" id="greet"></div>
       <div class="skyask" id="skyAsk" hidden><span>☁️ <span id="skyAskT">Тэнгэр рүү 10 секунд харсан уу?</span></span>
-        <button type="button" class="btn" id="skySeenBtn">✓ Харлаа</button><button type="button" class="linkbtn" id="skyAmOffer" hidden>🔔 Өглөө бүр сануулах уу?</button></div>
+        <button type="button" class="btn" id="skySeenBtn">✓ Харлаа</button><button type="button" class="btn" id="skyAskPh" hidden aria-label="Өнөөдрийн тэнгэр">📸</button><button type="button" class="linkbtn" id="skyAmOffer" hidden>🔔 Өглөө бүр сануулах уу?</button></div>
       <div class="date" id="date"></div>
     </div></div>
     <div class="hbtns"><button class="iconbtn vbtn rbtn" data-v="v-read" aria-label="Өдрийн карт">📖 <span>Өдрийн карт</span></button></div>
@@ -1000,6 +1006,11 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <div class="week" id="week"></div>
       <div class="streak" id="streak"></div>
     </section>
+    <!-- BUD-139: the sky journal — a year ago today, ⭐ skies, today's photo; the calendar below wears each day's sky -->
+    <div class="card skyj" id="skyYear" hidden></div>
+    <div class="skyacts"><button type="button" class="btn" id="skyShot" hidden>📸 Өнөөдрийн тэнгэр</button><button type="button" class="btn" id="skyStars" aria-pressed="false" hidden>⭐ Хамгийн гоё тэнгэрүүд</button></div>
+    <div class="skystars" id="skyStarList" hidden></div>
+    <input type="file" id="skyFile" accept="image/*" hidden>
     <section>
       <div class="sh"><h2>Сарын хуанли</h2></div>
       <div class="card">
@@ -2359,7 +2370,73 @@ function skyMark(k,how){
     setTimeout(()=>document.body.classList.remove("skyglow"),1700); toast(morningLine()) }
   return true;
 }
-const SKY_ACTS=()=>[{id:"seen",title:"✓ "+T("Харлаа")},{id:"photo",title:"📸 "+T("Зураг"),open:true},{id:"later",title:T("Дараа")}];
+/* ---------- «Миний тэнгэр» (BUD-139 A) ----------
+   One photo of the sky a day (offered after the first 7 days). On the phone: shrunk to ≤ 1600 px and re-drawn (the
+   re-drawn JPEG carries no EXIF or GPS), 5 colours by k-means from its top part; those paint the app for that day
+   (skyPalette's photo, still AA). The photo: iOS app → its data folder, browser → IndexedDB; never sent anywhere. */
+const skyOffer=()=>journeyDay()>7;
+let camOK=!window.NATIVE;
+if(window.NATIVE){ try{ NativeApp.update&&NativeApp.update.info().then(i=>{ camOK=(i&&+i.native||1)>=2&&!!NativeApp.photo; try{ NativeApp.actions("SKY",SKY_ACTS()) }catch(e){} if(typeof renderSkyJ==="function") renderSkyJ() }) }catch(e){} }
+function kmeans5(px){
+  const pts=[]; for(let i=0;i<px.length;i+=4) if(px[i+3]>200) pts.push([px[i],px[i+1],px[i+2]]);
+  if(pts.length<5) return null;
+  const L=p=>.2126*p[0]+.7152*p[1]+.0722*p[2]; pts.sort((a,b)=>L(a)-L(b));
+  let c=[.1,.3,.5,.7,.9].map(q=>pts[Math.floor(q*(pts.length-1))].slice()), n=[];
+  for(let it=0;it<10;it++){ const sum=c.map(()=>[0,0,0]); n=c.map(()=>0);
+    for(const p of pts){ let bi=0,bd=1e9; for(let j=0;j<5;j++){ const d=(p[0]-c[j][0])**2+(p[1]-c[j][1])**2+(p[2]-c[j][2])**2; if(d<bd){bd=d;bi=j} } n[bi]++; sum[bi][0]+=p[0]; sum[bi][1]+=p[1]; sum[bi][2]+=p[2] }
+    c=c.map((v,j)=>n[j]?sum[j].map(x=>x/n[j]):v) }
+  return c.sort((a,b)=>L(a)-L(b)).map(rgbHex);
+}
+const skyPhoto=()=>{ const e=skyLog[dayKey(new Date())]; return isObj(e)&&Array.isArray(e.c)&&e.c.length===5?[e.c[3],e.c[1]]:null };
+const PHDB=()=>new Promise((res,rej)=>{ const q=indexedDB.open("elsen_photos",1); q.onupgradeneeded=()=>q.result.createObjectStore("sky"); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error) });
+const b64ToBlob=b=>{ const s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return new Blob([a],{type:"image/jpeg"}) };
+const blobTo64=b=>new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(String(f.result).split(",")[1]||""); f.readAsDataURL(b) });
+const PH={
+  async put(k,blob){ if(window.NATIVE) return NativeApp.photo&&NativeApp.photo.put(k+".jpg",await blobTo64(blob));
+    const db=await PHDB(); return new Promise(r=>{ const t=db.transaction("sky","readwrite"); t.objectStore("sky").put(blob,k); t.oncomplete=()=>r(true); t.onerror=()=>r(false) }) },
+  async get(k){ try{ if(window.NATIVE){ const b=NativeApp.photo&&await NativeApp.photo.get(k+".jpg"); return b?b64ToBlob(b):null }
+    const db=await PHDB(); return await new Promise(r=>{ const q=db.transaction("sky").objectStore("sky").get(k); q.onsuccess=()=>r(q.result||null); q.onerror=()=>r(null) }) }catch(e){ return null } },
+  async keys(){ try{ if(window.NATIVE) return ((NativeApp.photo&&await NativeApp.photo.list())||[]).map(f=>f.replace(/\.jpg$/,""));
+    const db=await PHDB(); return await new Promise(r=>{ const q=db.transaction("sky").objectStore("sky").getAllKeys(); q.onsuccess=()=>r(q.result||[]); q.onerror=()=>r([]) }) }catch(e){ return [] } }
+};
+function skyPhotoPick(){ if(!camOK||!skyOffer()) return; $("skyFile").value=""; $("skyFile").click() }
+async function skySavePhoto(file,k=dayKey(new Date())){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url });
+    const sc=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), w=Math.max(1,Math.round(img.naturalWidth*sc)), h=Math.max(1,Math.round(img.naturalHeight*sc));
+    const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));             // a new file: no EXIF, no GPS
+    const s=document.createElement("canvas"); s.width=40; s.height=24; s.getContext("2d").drawImage(img,0,0,img.naturalWidth,img.naturalHeight*.55,0,0,40,24);
+    const cols=kmeans5(s.getContext("2d").getImageData(0,0,40,24).data); if(!cols) return false;
+    const w0=wxNow(); skyLog[k]={...(isObj(skyLog[k])?skyLog[k]:{}),c:cols,ph:1,...(w0?{w:[w0.t,wxState(w0.code,w0.cloud,true)]}:{})};
+    if(!skyLog[k].seen){ const n=new Date(); skyLog[k].seen=`${pad(n.getHours())}:${pad(n.getMinutes())}` }
+    store.set("elsen_sky",skyLog); await PH.put(k,blob);
+    skyKey=""; renderSun(); renderGreet(); if($("v-stat").classList.contains("on")) renderStats();
+    buzz(10); toast(T("Өнөөдрийн апп таны тэнгэрийн өнгөтэй 🎨")); return true;
+  }catch(e){ toast(T("Зургийг уншиж чадсангүй")); return false }
+  finally{ URL.revokeObjectURL(url) }
+}
+$("skyFile").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) skySavePhoto(f) };
+$("skyShot").onclick=skyPhotoPick;
+let skyStarsOn=false;
+$("skyStars").onclick=()=>{ skyStarsOn=!skyStarsOn; $("skyStars").setAttribute("aria-pressed",String(skyStarsOn)); renderSkyJ() };
+const skyBg=c=>`linear-gradient(160deg,${c[3]},${c[1]})`;
+// a year ago today, the ⭐ skies, the 📸 button (in Days)
+function renderSkyJ(){
+  const k=dayKey(new Date()), ago=addDays(k,-365), e=skyLog[ago], y=$("skyYear");
+  $("skyShot").hidden=!(camOK&&skyOffer()); $("skyShot").textContent=isObj(skyLog[k])&&skyLog[k].ph?"📸 "+T("Өнөөдрийн тэнгэрийг солих"):"📸 "+T("Өнөөдрийн тэнгэр");
+  const stars=Object.keys(skyLog).filter(d=>isObj(skyLog[d])&&skyLog[d].star).sort().reverse();
+  $("skyStars").hidden=!stars.length; $("skyStarList").hidden=!(skyStarsOn&&stars.length);
+  if(skyStarsOn){ const L=$("skyStarList"); L.innerHTML=""; stars.forEach(d=>{ const b=document.createElement("button"), c=skyLog[d].c;
+    b.style.background=Array.isArray(c)?skyBg(c):"var(--card)"; b.textContent=fmtMD(dayDate(d)); b.onclick=()=>{ const [yy,mm]=d.split("-").map(Number); statY=yy; statM=mm-1; statSel=d; renderStats() }; L.appendChild(b) }) }
+  y.hidden=!(isObj(e)&&(e.seen||e.c)); if(y.hidden) return;
+  y.innerHTML=""; const sw=document.createElement("div"); sw.className="sw"; sw.style.background=Array.isArray(e.c)?skyBg(e.c):"var(--card)"; y.appendChild(sw);
+  const t=document.createElement("div"); t.innerHTML=`<b></b><div class="note"></div>`; t.querySelector("b").textContent=T("Жилийн өмнө өнөөдөр");
+  t.querySelector(".note").textContent=[fmtMD(dayDate(ago)),Array.isArray(e.w)?`${WX_EMO[e.w[1]]||""} ${e.w[0]}°`:"",e.seen?"☁️ "+e.seen:""].filter(Boolean).join(" · "); y.appendChild(t);
+  if(e.ph) PH.get(ago).then(b=>{ if(!b) return; const im=document.createElement("img"); im.alt=T("Жилийн өмнө өнөөдөр"); im.src=URL.createObjectURL(b); sw.replaceWith(im) });
+}
+const SKY_ACTS=()=>[{id:"seen",title:"✓ "+T("Харлаа")},{id:"photo",title:"📸 "+T("Зураг"),open:true},{id:"later",title:T("Дараа")}].filter(a=>a.id!=="photo"||camOK&&skyOffer());
 const skyNote=()=>({title:T("☁️ Хөшгөө нээгээд тэнгэр рүү хар — 10 секунд"),body:T("Нэг гүнзгий амьсгал. Зураг заавал биш.")});
 async function skyNotifyWeb(k){
   if(!("Notification" in window)||Notification.permission!=="granted") return;
@@ -2382,7 +2459,7 @@ function renderGreet(){
   const h=new Date().getHours(), nm=meOf(cfg).name, k=dayKey(new Date()), wake=wakeWindow();
   const g=h>=5&&h<11?T("Өглөөний мэнд"):h<17&&h>=11?T("Өдрийн мэнд"):h>=17&&h<22?T("Оройн мэнд"):T("Сайхан амраарай");
   const txt=wake&&(skySeen(k)||wxNow())?morningLine():nm?g+", "+nm:g; if($("greet").textContent!==txt) $("greet").textContent=txt;
-  const ask=$("skyAsk"); if(ask){ ask.hidden=!(wake&&!skySeen(k)); $("skyAmOffer").hidden=ask.hidden||cfg.skyAm||!(window.NATIVE||"Notification" in window) }
+  const ask=$("skyAsk"); if(ask){ ask.hidden=!(wake&&!skySeen(k)); $("skyAskPh").hidden=!(camOK&&skyOffer()); $("skyAmOffer").hidden=ask.hidden||cfg.skyAm||!(window.NATIVE||"Notification" in window) }
 }
 function renderTasks(){
   const k=dayKey(new Date()), done=todayDone(), box=$("tasks");
@@ -3319,6 +3396,7 @@ function setBack(){
 $("setBack").onclick=setBack;
 let viewPrev="v-day";
 $("skySeenBtn").onclick=()=>skyMark(dayKey(new Date()));
+$("skyAskPh").onclick=()=>skyPhotoPick();
 $("skyAmOffer").onclick=()=>{ cfg.skyAm=true; store.set("elsen_cfg",cfg); askNotify(true); nativePlan(); renderGreet(); toast(T("Өглөө бүр нэг удаа сануулна ☁️")) };
 $("statBack").onclick=()=>goView(viewPrev&&viewPrev!=="v-stat"&&viewOK(viewPrev)?viewPrev:"v-day");
 // from the left edge, to the right: back (Profile or Days)
@@ -4020,7 +4098,7 @@ function renderStats(){
   if(statY===null){statY=ty;statM=tmo-1}
   const y=statY, m=statM, nDays=new Date(y,m+1,0).getDate();
   const [fy,fm]=first.split("-").map(Number);
-  $("mTitle").textContent=fmtYM(y,m);
+  $("mTitle").textContent=fmtYM(y,m); renderSkyJ();
   $("mPrev").disabled=y*12+m<=fy*12+fm-1;
   $("mNext").disabled=y*12+m>=ty*12+tmo-1;
 
@@ -4064,6 +4142,7 @@ function renderStats(){
     if(!x.on){b.className="off"; b.disabled=true; b.setAttribute("aria-label",`${x.d}: ${T("мэдээлэл байхгүй")}`)}
     else{
       const s=x.s; b.className="l"+levelOf(s.c,s.tot)+(x.k===today?" today":"");
+      { const e=skyLog[x.k]; if(isObj(e)&&Array.isArray(e.c)){ b.classList.add("sky"); b.style.background=skyBg(e.c) } }   // the day's own sky (BUD-139)
       const lab=`${fmtMD(new Date(y,m,x.d))}: ${T("{c}/{t} биелсэн",{c:s.c,t:s.tot})}`; b.title=lab; b.setAttribute("aria-label",lab);
       b.onclick=()=>{statSel=x.k; renderStats()};
     }
@@ -4078,6 +4157,12 @@ function renderStats(){
     const s=scoreFor(statSel), done=hist[statSel]||{}, ids=idsOn(statSel), dmin=dayMinutes(statSel);
     const nameOf=id=>{const t=taskById(id);return t?HN(t):T("(устгасан зүйл)")};
     info.innerHTML=`<div class="dh"><b>${fmtMD(new Date(sy,sm-1,sd))}, ${WD_FULL[wd]}</b><span>${s.c}/${s.tot}${dmin>=1?` · ⏱ ${fmtDur(dmin)}`:""}</span></div><div class="dx"></div>`;
+    { const e=skyLog[statSel], sk=statSel, st=document.createElement("button"); st.type="button"; st.className="dstar"; st.textContent="⭐";
+      st.setAttribute("aria-label",T("Хамгийн гоё тэнгэр")); st.setAttribute("aria-pressed",String(!!(isObj(e)&&e.star)));
+      st.onclick=()=>{ const v=!(isObj(skyLog[sk])&&skyLog[sk].star); skyLog[sk]={...(isObj(skyLog[sk])?skyLog[sk]:{}),star:v}; if(!v) delete skyLog[sk].star; store.set("elsen_sky",skyLog); renderStats() };
+      info.querySelector(".dh").appendChild(st);
+      if(isObj(e)&&(e.seen||e.w)){ const ln=document.createElement("div"); ln.className="note"; ln.textContent=[e.seen?"☁️ "+T("Тэнгэр харсан")+" "+fmtHM(e.seen):"",Array.isArray(e.w)?`${WX_EMO[e.w[1]]||""} ${e.w[0]}°`:""].filter(Boolean).join(" · "); info.appendChild(ln) }
+      if(isObj(e)&&e.ph) PH.get(sk).then(b=>{ if(!b||statSel!==sk) return; const im=document.createElement("img"); im.className="dayphoto"; im.alt=T("Тэр өдрийн тэнгэр"); im.src=URL.createObjectURL(b); info.insertBefore(im,info.children[1]||null) }) }
     const dx=info.querySelector(".dx"); dayExtras(statSel).forEach(x=>{const e=document.createElement("span"); e.textContent=x; dx.appendChild(e)});
     ids.forEach(id=>{
       const sm=isMini(id,statSel), r=document.createElement("div"); r.className="di "+(done[id]?"ok":"no")+(sm?" mini":"");

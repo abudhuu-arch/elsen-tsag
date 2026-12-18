@@ -157,6 +157,13 @@
       schedule: { at: new Date(Date.now() + (inMs || 1000)), allowWhileIdle: true } }] }); return true; } catch (e) { return false; }
   };
 
+  /* ---------- the day's sky photo (BUD-139): app data folder sky/<day>.jpg, never in the photo library ---------- */
+  NativeApp.photo = FS ? {
+    put: async (name, base64) => { try { await FS.writeFile({ path: "sky/" + name, data: base64, directory: "DATA", recursive: true }); return true; } catch (e) { return false; } },
+    get: async name => { try { const r = await FS.readFile({ path: "sky/" + name, directory: "DATA" }); return r && r.data ? String(r.data) : null; } catch (e) { return null; } },
+    list: async () => { try { const r = await FS.readdir({ path: "sky", directory: "DATA" }); return (r.files || []).map(f => typeof f === "string" ? f : f.name); } catch (e) { return []; } }
+  } : null;
+
   /* ---------- widgets: today's snapshot out, ticks made on the widget back in ---------- */
   // A plugin of this app (not an npm package): the bridge may not have made a proxy for it, so call it directly.
   const W = Plug.WidgetBridge || (typeof C.nativePromise === "function" ? {
