@@ -2661,6 +2661,21 @@ test('my sky (BUD-139 A): after 7 days a photo a day → 5 colours paint the app
   assert.equal(await p2.evaluate(() => skyOffer()), false);
 });
 
+test('word of the hour on the Day screen (BUD-136 З11): in the language being learned; a tap shows the meaning and adds it to the review; none without a language', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({wordLang:'cs'})}`, { time: new Date(2026, 11, 1, 10, 0) });
+  await page.waitForFunction(() => !document.getElementById('dayWord').hidden);
+  const w = await page.evaluate(() => wordAt(new Date()).e);
+  assert.equal(await page.textContent('#dayWordW'), w[0]); assert.ok(await page.isHidden('#dayWordM'));
+  await page.click('#dayWord');
+  assert.match(await page.textContent('#dayWordM'), new RegExp(w[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.ok(await page.evaluate(w => !!JSON.parse(localStorage.elsen_words).cs[w], w[0]), 'joins the review');
+  // the next hour: a new word
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 11, 0)); await page.evaluate(() => renderWord());
+  assert.notEqual(await page.textContent('#dayWordW'), w[0]);
+  const { page: none } = await open(t, null, { time: new Date(2026, 11, 1, 10, 0) });
+  assert.ok(await none.isHidden('#dayWord'));
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

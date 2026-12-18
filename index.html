@@ -720,6 +720,8 @@ html[data-wx=blizzard] .glass{opacity:.85}
 .wxline small{color:var(--mute);font-size:var(--t-small)}
 .wxline.big{font-size:var(--t-title);animation:wxIn 1.5s ease both}
 @keyframes wxIn{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:none}}
+.dayword{display:block;max-width:100%;margin:0 auto;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:var(--t-body);cursor:pointer}.dayword[hidden]{display:none}
+.dayword .dk,.dayword .dm{color:var(--mute);font-size:var(--t-small)}.dayword b{font-weight:600;color:var(--sand3,#f3d9a6)}
 .wxhours{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:4px 2px 8px;scrollbar-width:none}
 .wxhours div{flex:none;min-width:44px;text-align:center;font-size:var(--t-small);color:var(--mute);padding:6px 4px;border-radius:12px;background:rgba(255,255,255,.05)}
 .wxhours b{display:block;color:var(--ink);font-weight:500}
@@ -863,6 +865,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="hmeta"><div class="left" id="left"></div>
       <button type="button" class="wxline" id="wxLine" hidden aria-expanded="false" aria-controls="wxHours"></button>
       <div class="wxhours" id="wxHours" hidden></div>
+      <button type="button" class="dayword" id="dayWord" hidden aria-expanded="false"><span class="dk" id="dayWordK"></span> <b id="dayWordW"></b> <span class="dm" id="dayWordM" hidden></span></button>
       <!-- BUD-107: the sky, for everyone: moon, sun, the ISS, the day's space picture -->
       <div class="sky"><button class="moonbtn" id="moonBtn" aria-label="Сар"></button><div class="sunline" id="sunLine" role="button" tabindex="0" hidden></div><button class="skybtn" id="issBtn" aria-label="ISS" hidden>🛰</button><button class="skybtn" id="spaceBtn" aria-label="Тэнгэр">🌌</button></div></div>
   </div>
@@ -2745,8 +2748,18 @@ function renderWord(){
   if(wordOpen){m.textContent=meaningOf(cur.e); const i=document.createElement("i"); i.textContent=cur.e[4]; m.appendChild(i)}
   const k=dayKey(new Date()), due=dueWords(k).length;
   $("revOpen").hidden=!due||!!revQ; $("revOpen").textContent=T("🔁 Давтах үг: {n}",{n:due});
-  renderReviewWords();
+  renderReviewWords(); renderDayWord(cur);
 }
+/* the word of the hour on the Day screen too (BUD-136 З11): "🗣 obloha" — try to recall it, a tap shows the meaning
+   (and adds it to the review, like 📖). Only for someone learning a language (first start or Profile). */
+let dayWordOpen="";
+function renderDayWord(cur){
+  const b=$("dayWord"); b.hidden=!cur; if(!cur) return;
+  $("dayWordK").textContent="🗣 "+T("Цагийн үг"); $("dayWordW").textContent=cur.e[0];
+  const open=dayWordOpen===cur.w; $("dayWordM").hidden=!open; b.setAttribute("aria-expanded",String(open));
+  $("dayWordM").textContent=open?`${cur.e[1]} · ${meaningOf(cur.e)}`:"";
+}
+$("dayWord").onclick=()=>{ const cur=wordAt(new Date()); if(!cur) return; dayWordOpen=dayWordOpen===cur.w?"":cur.w; if(dayWordOpen) learnWord(cur.w); renderDayWord(cur) };
 // Seen a word (opened its meaning) → it joins the review: first again tomorrow.
 function learnWord(w){const L=words[cfg.wordLang]; if(!L[w]){L[w]={s:0,d:addDays(dayKey(new Date()),1)}; saveWords()}}
 $("wordBtn").onclick=()=>{wordOpen=!wordOpen; if(wordOpen) learnWord(wordShown); renderWord()};
