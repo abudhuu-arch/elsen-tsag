@@ -52,3 +52,13 @@ První vydání.
 ## Odkazy
 - Podpora: https://abudhuu-arch.github.io/elsen-tsag/support.html?lang=cs
 - Zásady ochrany soukromí: https://abudhuu-arch.github.io/elsen-tsag/privacy.html?lang=cs
+
+## Screenshots v2 (BUD-134, `screenshots/v2/6.9` 1320×2868, `screenshots/v2/6.5` 1242×2688)
+1. **Tvoje domovská obrazovka — každý den nové nebe**
+2. Přesýpací hodiny přes celou obrazovku
+3. Dnešní návyky, „Další“ a slovo hodiny
+4. Venku teď: počasí po hodinách
+5. Dny: kalendář vybarvený tvým nebem
+6. První spuštění: jedna otázka po druhé
+
+Regenerate: `node tests/shots.mjs` (a made-up person, fixed clock and weather).

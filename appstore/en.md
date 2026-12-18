@@ -67,3 +67,13 @@ First release.
 6. Choosing the language on first start (Монгол, English, Čeština)
 
 The app is shown in Mongolian on purpose (the listing's point); the same screenshots serve the English and Czech pages.
+
+## Screenshots v2 (BUD-134, `screenshots/v2/6.9` 1320×2868, `screenshots/v2/6.5` 1242×2688)
+1. **Your home screen — a new sky every day**
+2. The hourglass full screen
+3. Today's habits, “Next” and the word of the hour
+4. Outside now: the weather hour by hour
+5. Days: the calendar painted with your sky
+6. First start: one question at a time
+
+Regenerate: `node tests/shots.mjs` (a made-up person, fixed clock and weather).
