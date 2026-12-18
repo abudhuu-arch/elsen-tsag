@@ -93,6 +93,9 @@ body.skyglow::before{animation:skyGlow 1.6s ease}
 .nextc .ns{grid-column:1;font-size:var(--t-small);color:var(--mute)}.nextc .ns:empty{display:none}
 .nextc .nb{grid-column:2;grid-row:1/4}.nextc .nb .btn{min-height:44px;min-width:88px;margin:0}
 #tasks .task .againl{font-size:var(--t-small);color:var(--sand3,#f3d9a6);margin-top:2px}
+.trial{counter-reset:tq}.trial label{counter-increment:tq}.trial label::before{content:counter(tq) ". "}
+.trial label{display:block;margin:10px 0 4px;font-size:var(--t-body)}.trial textarea,.trial select{width:100%;box-sizing:border-box;font:inherit;font-size:var(--t-body);min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink)}
+.trial .nb{display:flex;gap:8px;margin-top:12px}
 .segs{display:flex;gap:4px;margin:0 0 12px}.segs i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.segs i.on{background:var(--sand,#e3b26b)}
 /* scrolled past the hourglass: a small one stays at the top (collapsing header, BUD-137); a tap scrolls back */
 .minihg{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:30;min-height:44px;padding:0 16px;border-radius:22px;
@@ -878,6 +881,14 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="nextc" id="nextC" hidden><div class="nk">Дараах</div><div class="nn" id="nextN"></div><div class="ns" id="nextS"></div>
       <div class="nb"><button class="btn primary" id="nextGo"></button></div></div>
     <div class="segs" id="segs" role="img" hidden></div>
+    <section class="card trial" id="trialC" hidden aria-labelledby="trialH">
+      <h3 id="trialH">🌱 14 хоног боллоо · 3 асуулт</h3>
+      <p class="hint">Туршилтын хариугаа нэг товчоор илгээнэ. Хариу зөвхөн таны хуваалцсан газар очно.</p>
+      <label for="trialA1">Энэ 14 хоногт юу өөрчлөгдсөн бэ?</label><textarea id="trialA1" rows="2" maxlength="400"></textarea>
+      <label for="trialA2">Юу хамгийн их саад болсон бэ?</label><textarea id="trialA2" rows="2" maxlength="400"></textarea>
+      <label for="trialN">Найздаа санал болгох уу? (0–10)</label><select id="trialN"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+      <div class="nb"><button class="btn primary" id="trialShare">📤 Хуваалцах</button><button class="btn" id="trialLater">Дараа</button></div>
+    </section>
     <div class="sh"><h2>Өнөөдрийн дадал</h2><div class="shr"><button class="plusbtn" id="libPlus" aria-expanded="false" aria-controls="addF" aria-label="Дадал нэмэх">+</button></div></div>
     <form class="addf" id="addF" hidden autocomplete="off"><input type="text" id="addIn" maxlength="60" enterkeyhint="done" placeholder="Дадлаа бичээд Enter дар" aria-label="Шинэ дадал"><button type="button" class="addmic" id="addMic" aria-label="Хэлж бичих" hidden>🎤</button></form>
     <div class="alldone" id="alldone">Бүгдийг хийлээ. Өнөөдрийн элс дэмий урсаагүй.</div>
@@ -2362,10 +2373,39 @@ function renderNext(k,done,ids){
   if(t){ $("nextN").textContent=HN(t); $("nextS").textContent=missedOnce(t,k)?T("↺ Өчигдөр алгассан. Өнөөдөр 2 минут ч хангалттай."):t.rem?"⏰ "+fmtHM(t.rem):"";
     const go=$("nextGo"); go.textContent=t.min>0?"▶ "+T("{n} мин",{n:t.min}):"✓ "+T("Хийлээ");
     go.onclick=()=>{ if(t.min>0) timerToggle(t); else { const row=$("tasks").querySelector(`[data-id="${t.id}"]`); if(row) row.click() } } }
+  if(typeof trial!=="undefined") renderTrial();
   const sg=$("segs"); sg.hidden=ids.length<2;
   if(!sg.hidden){ sg.innerHTML=ids.map(id=>`<i class="${done[id]?"on":""}"></i>`).join("");
     const n=ids.filter(id=>done[id]).length; sg.setAttribute("aria-label",T("{c}/{t} дадал хийсэн",{c:n,t:ids.length})) }
 }
+/* ---------- 14-day trial (BUD-136 К15): on day 14 (until day 21), 3 questions → one share text ----------
+   For the 20-person trial: answers stay on the phone (elsen_trial) and only go where the person shares them. "Later"
+   hides the card for today. No names, no data beyond the count of days with a tick. */
+let trial=store.get("elsen_trial",{}); if(!isObj(trial)) trial={};
+const saveTrial=()=>store.set("elsen_trial",trial);
+function trialDue(){ const d=journeyDay(); return d>=14&&d<=21&&!trial.sent&&trial.later!==dayKey(new Date()) }
+function renderTrial(){
+  const c=$("trialC"), on=trialDue(); c.hidden=!on; if(!on) return;
+  if(document.activeElement&&c.contains(document.activeElement)) return;
+  $("trialA1").value=trial.a1||""; $("trialA2").value=trial.a2||""; $("trialN").value=trial.n??"";
+}
+function trialText(){
+  const days=Object.keys(hist).filter(k=>isObj(hist[k])&&Object.keys(hist[k]).length).length;
+  return [T("Элсэн цаг · 14 хоногийн туршилт"),
+    "1. "+T("Энэ 14 хоногт юу өөрчлөгдсөн бэ?")+" "+(trial.a1||"—"),
+    "2. "+T("Юу хамгийн их саад болсон бэ?")+" "+(trial.a2||"—"),
+    "3. "+T("Найздаа санал болгох уу? (0–10)")+" "+(trial.n===""||trial.n==null?"—":trial.n+"/10"),
+    T("Дадал хийсэн өдөр: {n}",{n:days})].join("\n");
+}
+["trialA1","trialA2","trialN"].forEach(id=>$(id).addEventListener("input",()=>{ trial.a1=$("trialA1").value.slice(0,400); trial.a2=$("trialA2").value.slice(0,400); trial.n=$("trialN").value; saveTrial() }));
+$("trialLater").onclick=()=>{ trial.later=dayKey(new Date()); saveTrial(); renderTrial() };
+$("trialShare").onclick=async()=>{
+  const text=trialText(); let ok=false;
+  try{ if(navigator.share){ await navigator.share({text}); ok=true } }catch(e){ if(e&&e.name==="AbortError") return }
+  if(!ok){ try{ await navigator.clipboard.writeText(text); ok=true; toast(T("Хариу хуулагдлаа ✓ Мессежэнд буулгана уу")) }catch(e){} }
+  if(!ok){ toast(T("Хуваалцаж чадсангүй")); return }
+  trial.sent=dayKey(new Date()); saveTrial(); renderTrial();
+};
 /* ---------- «Сэрээд 10 секунд» (BUD-140, BUD-136 Е9) ----------
    At the end of the sleep block (a shift's too: sch() knows it), one note: "☁️ Open the curtain and look at the sky —
    10 seconds", with ✓ (marks it without opening the app), 📸 and "Later" (once more in 30 min: at most 2 a day). No

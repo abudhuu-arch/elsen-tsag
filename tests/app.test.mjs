@@ -2725,6 +2725,26 @@ test('backup with photos (BUD-136 И14): the file carries elsen_sky, elsen_unloc
   assert.ok(await p2.evaluate(() => !!localStorage.elsen_sky && !!localStorage.elsen_unlock));
 });
 
+test('14-day trial (BUD-136 К15): on day 14 three questions on Today; answers stay on the phone; Share gives one text; Later hides it for today', async t => {
+  const seed = `()=>{localStorage.elsen_hist=JSON.stringify({'2026-11-18':{a:'08:00'},'2026-11-20':{a:'08:00'}});localStorage.elsen_cfg=JSON.stringify({lang:'en',tasks:[{id:'a',name:'Read',start:'2026-11-18'}]})}`;
+  const { page } = await open(t, seed, { time: new Date(2026, 11, 1, 9, 0) });
+  assert.equal(await page.evaluate(() => journeyDay()), 14);
+  assert.ok(await page.isVisible('#trialC'));
+  assert.equal(await page.textContent('#trialH'), '🌱 14 days in · 3 questions');
+  await page.fill('#trialA1', 'I sleep earlier'); await page.fill('#trialA2', 'Night shifts'); await page.selectOption('#trialN', '8');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_trial).n), '8');
+  const text = await page.evaluate(() => trialText());
+  assert.match(text, /What changed in these 14 days\? I sleep earlier/); assert.match(text, /8\/10/); assert.match(text, /Days with a habit done: 2/);
+  await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d.text } });
+  await page.click('#trialShare');
+  assert.equal(await page.evaluate(() => window.__shared), text);
+  assert.ok(await page.isHidden('#trialC'), 'sent: the card goes');
+  const { page: p2 } = await open(t, seed, { time: new Date(2026, 11, 1, 9, 0) });
+  await p2.click('#trialLater'); assert.ok(await p2.isHidden('#trialC'));
+  const { page: early } = await open(t, seed, { time: new Date(2026, 10, 25, 9, 0) });
+  assert.ok(await early.isHidden('#trialC'), 'day 8: not yet');
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */
