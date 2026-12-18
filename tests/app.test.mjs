@@ -2709,6 +2709,22 @@ test('unlocks (BUD-133, no account): 💯 at 100 ticks; 21 days in a row → «G
   await page.click('.tab[data-v="v-stat"]'); assert.match(await page.textContent('#badges'), /First 100 habits/);
 });
 
+test('backup with photos (BUD-136 И14): the file carries elsen_sky, elsen_unlock and the sky photos; restoring puts them back; an older backup leaves them alone', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_sky=JSON.stringify({'2026-11-30':{c:['#112233','#223344','#334455','#445566','#556677'],ph:1}});localStorage.elsen_unlock=JSON.stringify({gold:'2026-11-20'})}`, { time: new Date(2026, 11, 1, 9, 0) });
+  const full = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 40; c.height = 30; c.getContext('2d').fillRect(0, 0, 40, 30);
+    await PH.put('2026-11-30', await new Promise(r => c.toBlob(r, 'image/jpeg', .8)));
+    const f = backupData(); f.photos = await backupPhotos(); return f; });
+  assert.ok(full.data.elsen_sky['2026-11-30'] && full.data.elsen_unlock.gold);
+  assert.ok(full.photos['2026-11-30'].length > 100, 'the photo is in the file');
+  const { page: p2 } = await open(t, `()=>{localStorage.elsen_hist='{}'}`, { time: new Date(2026, 11, 1, 9, 0) });
+  const back = await p2.evaluate(async f => { applyBackup(f.data); const n = await restorePhotos(f.photos); const b = await PH.get('2026-11-30'); return [n, b && b.size, JSON.parse(localStorage.elsen_sky)['2026-11-30'].ph]; }, full);
+  assert.equal(back[0], 1); assert.ok(back[1] > 100); assert.equal(back[2], 1);
+  // a backup made before these keys existed does not wipe them
+  await p2.evaluate(f => { delete f.data.elsen_sky; delete f.data.elsen_unlock; applyBackup(f.data); }, full);
+  assert.ok(await p2.evaluate(() => !!localStorage.elsen_sky && !!localStorage.elsen_unlock));
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

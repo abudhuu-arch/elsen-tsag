@@ -4622,9 +4622,11 @@ renderInstall();
 
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
 const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words","elsen_praise","elsen_calm"];
+// BUD-136 И14: newer keys travel in the backup too; an older backup without them leaves them as they are
+const DATA_KEYS2=["elsen_sky","elsen_unlock"];
 function backupData(){
   const data={};
-  DATA_KEYS.forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});
+  [...DATA_KEYS,...DATA_KEYS2].forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});
   data.elsen_cfg=cfg;                                 // always include the settings in use, even if never saved
   return {app:"elsen-tsag",version:1,exported:new Date().toISOString(),data};
 }
@@ -4635,12 +4637,13 @@ function renderBackup(){
     (at?T("Сүүлд хадгалсан: {d}.",{d:fmtDate(at)}):days?T("{n} өдрийн түүх нөөцлөгдөөгүй байна.",{n:days}):"");
 }
 async function exportBackup(){
-  const name=`elsen-tsag-${dayKey(new Date())}.json`;
-  const blob=new Blob([JSON.stringify(backupData(),null,1)],{type:"application/json"});
+  const name=`elsen-tsag-${dayKey(new Date())}.json`, full=backupData();
+  try{ const ph=await backupPhotos(); if(Object.keys(ph).length) full.photos=ph }catch(e){}
+  const blob=new Blob([JSON.stringify(full,null,1)],{type:"application/json"});
   let done=false;
   // iOS app: write the file, then the share sheet ("Save to Files", AirDrop, Mail...)
   if(window.NATIVE){
-    try{await NativeApp.shareFile(name,JSON.stringify(backupData(),null,1),T("Элсэн цаг · нөөц")); done=true}
+    try{await NativeApp.shareFile(name,JSON.stringify(full,null,1),T("Элсэн цаг · нөөц")); done=true}
     catch(e){if(/cancel/i.test(e&&e.message||"")) return; toast(T("Нөөц хуулбар хадгалж чадсангүй")); return}
   }
   // Phone: share sheet ("Save to Files", Drive, Telegram...). Works in an installed iPhone app where downloads don't.
@@ -4662,7 +4665,11 @@ async function exportBackup(){
 }
 function applyBackup(data){
   DATA_KEYS.forEach(k=>{try{if(k in data) localStorage.setItem(k,JSON.stringify(data[k])); else localStorage.removeItem(k)}catch(e){}});
+  DATA_KEYS2.forEach(k=>{try{if(k in data) localStorage.setItem(k,JSON.stringify(data[k]))}catch(e){}});
 }
+// the sky photos (BUD-139) go into the backup file as base64 JPEGs; the copy/paste text leaves them out (too long)
+async function backupPhotos(){ const out={}; for(const k of await PH.keys()){ if(!isKey(k)) continue; const b=await PH.get(k); if(b) out[k]=await blobTo64(b) } return out }
+async function restorePhotos(ph){ if(!isObj(ph)) return 0; let n=0; for(const k in ph) if(isKey(k)&&typeof ph[k]==="string"&&ph[k].length<8e6){ try{ await PH.put(k,b64ToBlob(ph[k])); n++ }catch(e){} } return n }
 $("exportBtn").onclick=exportBackup;
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{
@@ -4697,7 +4704,7 @@ function offerRestore(text,badMsg){
     store.set("elsen_undo",backupData());              // one-step undo, offered after the reload
     applyBackup(obj.data);
     try{sessionStorage.setItem("elsen_restored","1")}catch(e){}
-    location.reload();
+    restorePhotos(obj.photos).finally(()=>location.reload());
   },0);
 };
 // After a restore: confirm, and offer to put the previous data back.
