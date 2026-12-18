@@ -2676,6 +2676,21 @@ test('word of the hour on the Day screen (BUD-136 З11): in the language being l
   assert.ok(await none.isHidden('#dayWord'));
 });
 
+test('never miss twice (BUD-136 З12): missed yesterday → one soft line and it comes first in «Next»; missed 2 days → no line (a new start); no blame', async t => {
+  const seed = `()=>{const h={},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    for(let i=2;i<=9;i++){const d=new Date(2026,11,10-i);h[key(d)]={a:'08:00',b:'08:00'}} const d3=new Date(2026,11,7);delete h[key(d3)].b; delete h[key(new Date(2026,11,8))].b;
+    localStorage.elsen_hist=JSON.stringify(h);localStorage.elsen_cfg=JSON.stringify({lang:'en',tasks:[{id:'a',name:'Read',start:'2026-11-30'},{id:'b',name:'Run',start:'2026-11-30'},{id:'w',name:'Swim',start:'2026-11-30',freq:{t:'week',n:2}}]})}`;
+  const { page } = await open(t, seed, { time: new Date(2026, 11, 10, 9, 0) });
+  // yesterday (9th) nothing was done: a missed once (8th done), b missed twice (7th–8th missing as well)
+  assert.deepEqual(await page.evaluate(() => cfg.tasks.map(t => missedOnce(t, dayKey(new Date())))), [true, false, false]);
+  assert.equal(await page.locator('#tasks .task.again').count(), 1);
+  assert.equal(await page.textContent('#tasks .task.again .againl'), '↺ Missed yesterday. Today even 2 minutes is enough.');
+  assert.equal(await page.textContent('#nextN'), 'Read'); assert.match(await page.textContent('#nextS'), /Missed yesterday/);
+  await page.click('#tasks .task[data-id="a"] .box');
+  assert.equal(await page.locator('#tasks .task.again').count(), 0, 'done: the line goes');
+  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /streak lost|you missed|failed/i);
+});
+
 /* ---------- speed budget (BUD-89) ----------
    Chromium with the CPU slowed down 4× (a stand-in for a phone; the real iPhone is the final judge). A design or
    feature change that goes over any of these fails here and is not pushed. Numbers: `node tests/perf.mjs`. */

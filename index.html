@@ -92,6 +92,7 @@ body.skyglow::before{animation:skyGlow 1.6s ease}
 .nextc .nn{grid-column:1;font-size:20px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .nextc .ns{grid-column:1;font-size:var(--t-small);color:var(--mute)}.nextc .ns:empty{display:none}
 .nextc .nb{grid-column:2;grid-row:1/4}.nextc .nb .btn{min-height:44px;min-width:88px;margin:0}
+#tasks .task .againl{font-size:var(--t-small);color:var(--sand3,#f3d9a6);margin-top:2px}
 .segs{display:flex;gap:4px;margin:0 0 12px}.segs i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.segs i.on{background:var(--sand,#e3b26b)}
 /* scrolled past the hourglass: a small one stays at the top (collapsing header, BUD-137); a tap scrolls back */
 .minihg{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:30;min-height:44px;padding:0 16px;border-radius:22px;
@@ -2331,18 +2332,28 @@ function placeWater(){
   body.hidden=!waterOpen;
 }
 let waterOpen=false;
+/* «Хоёр удаа дараалан алгасахгүй» (BUD-136 З12): a habit that was due yesterday and not done, and is due today, gets one
+   soft line — no red, no lost-streak count, no blame; 2 minutes count. Not for "N a week" habits (their days move),
+   not before the habit's first day, not if the day before yesterday was missed too (then it is just a new start). */
+function missedOnce(t,k){
+  if((t.freq||{}).t==="week"||!isDue(t,k)) return false;
+  const y=addDays(k,-1), y2=addDays(k,-2);
+  if(y<startOf(t)||!fixedDue(t,y)||doneOn(t,y)||restPicked(t,y)) return false;
+  return !(y2>=startOf(t)&&fixedDue(t,y2)&&!doneOn(t,y2)&&!restPicked(t,y2));
+}
 /* BUD-127 «Дараах»: of today's habits not done yet, the one with the next reminder time (else the first); one big button.
    Segments: one per habit due today, lit when done. */
 function nextHabit(k,done){
   const nowM=new Date().getHours()*60+new Date().getMinutes();
   const open=cfg.tasks.filter(t=>isDue(t,k)&&!done[t.id]&&!(t.link==="water"&&cfg.waterGoal>0));
+  const again=open.filter(t=>missedOnce(t,k)); if(again.length) return again[0];   // the one not to miss twice comes first
   const timed=open.filter(t=>t.rem).sort((a,b)=>((toMin(a.rem)-nowM+1440)%1440)-((toMin(b.rem)-nowM+1440)%1440));
   return timed[0]||open[0]||null;
 }
 function renderNext(k,done,ids){
   const t=nextHabit(k,done), c=$("nextC");
   c.hidden=!t;
-  if(t){ $("nextN").textContent=HN(t); $("nextS").textContent=t.rem?"⏰ "+fmtHM(t.rem):"";
+  if(t){ $("nextN").textContent=HN(t); $("nextS").textContent=missedOnce(t,k)?T("↺ Өчигдөр алгассан. Өнөөдөр 2 минут ч хангалттай."):t.rem?"⏰ "+fmtHM(t.rem):"";
     const go=$("nextGo"); go.textContent=t.min>0?"▶ "+T("{n} мин",{n:t.min}):"✓ "+T("Хийлээ");
     go.onclick=()=>{ if(t.min>0) timerToggle(t); else { const row=$("tasks").querySelector(`[data-id="${t.id}"]`); if(row) row.click() } } }
   const sg=$("segs"); sg.hidden=ids.length<2;
@@ -2482,6 +2493,7 @@ function renderTasks(){
     tx.onkeydown=e=>{if(e.target===tx&&(e.key===" "||e.key==="Enter")){e.preventDefault();bx.click()}};
     el.querySelector(".t").textContent=HN(t);
     const st=habitLine(t,k), stEl=el.querySelector(".st"); stEl.textContent=st;
+    if(!done[t.id]&&missedOnce(t,k)){ el.classList.add("again"); const a=document.createElement("div"); a.className="againl"; a.textContent=T("↺ Өчигдөр алгассан. Өнөөдөр 2 минут ч хангалттай."); el.querySelector(".tx").appendChild(a) }
     const wl=t.link==="water"&&cfg.waterGoal>0;
     stEl.hidden=!stEl.childNodes.length;
     if(small) bx.setAttribute("aria-label",HN(t)+": "+T("хамгийн бага хувилбараар хийсэн"));

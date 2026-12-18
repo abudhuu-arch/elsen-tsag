@@ -343,6 +343,7 @@ ui:{
 "Тэр өдрийн тэнгэр":["The sky that day", "Obloha toho dne"],
 "Өнөөдрийн апп таны тэнгэрийн өнгөтэй 🎨":["Today the app wears your sky's colours 🎨", "Dnes má aplikace barvy tvé oblohy 🎨"],
 "Зургийг уншиж чадсангүй":["Couldn't read the photo", "Fotku se nepodařilo načíst"],
+"↺ Өчигдөр алгассан. Өнөөдөр 2 минут ч хангалттай.":["↺ Missed yesterday. Today even 2 minutes is enough.", "↺ Včera vynecháno. Dnes stačí i 2 minuty."],
 "Өдрүүд":["Days", "Dny"],
 "{n} мин":["{n} min", "{n} min"],
 "Хийлээ":["Done", "Hotovo"],
