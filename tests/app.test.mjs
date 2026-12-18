@@ -1996,7 +1996,8 @@ test('weather (BUD-107): Open-Meteo with the sun\'s place, no new permission; ra
   const u = new URL(asked[0]);
   assert.deepEqual([u.origin + u.pathname, u.searchParams.get('latitude'), u.searchParams.get('longitude'), u.searchParams.get('current')],
     ['https://api.open-meteo.com/v1/forecast', '50.1', '14.4', 'temperature_2m,weather_code,cloud_cover']);
-  await until(async () => /🌨 -4°$/.test(await page.textContent('#sunLine')), 'snow and -4° on the sun line');
+  assert.deepEqual([u.searchParams.get('daily'), u.searchParams.get('hourly')], ['temperature_2m_max,temperature_2m_min,precipitation_probability_max', 'precipitation_probability,weather_code']);
+  await until(async () => /🌨 -4° цастай$/.test(await page.textContent('#wxLine')), 'snow and -4° under the hourglass (BUD-128)');
   assert.equal(await page.evaluate(() => WX_KIND), 'snow');
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('wx-cloud')), 'clouds in the sky');
   assert.ok(await page.isVisible('#clouds'));
@@ -2005,22 +2006,22 @@ test('weather (BUD-107): Open-Meteo with the sun\'s place, no new permission; ra
   await page.evaluate(() => wxCheck()); assert.equal(asked.length, 1);
   reply = { temperature_2m: 11.2, weather_code: 61, cloud_cover: 90 };
   await page.clock.setFixedTime(new Date(2026, 11, 9, 13, 5)); await page.evaluate(() => { WX.at = Date.now() - 3600001; return wxCheck(); });
-  await until(async () => /🌧 11°$/.test(await page.textContent('#sunLine')), 'rain');
+  await until(async () => /🌧 11° бороотой$/.test(await page.textContent('#wxLine')), 'rain');
   await until(() => page.evaluate(() => wxP.length === 26 && wxP.every(p => !p.snow)), 'drops');
   // clear sky: no clouds, nothing in the glass, just the temperature
   reply = { temperature_2m: 20, weather_code: 1, cloud_cover: 20 };
   await page.evaluate(() => wxCheck(true));
-  await until(async () => / · 20°$/.test(await page.textContent('#sunLine')), 'clear');
+  await until(async () => /☀️ 20° тунгалаг$/.test(await page.textContent('#wxLine')), 'clear');
   assert.equal(await page.isVisible('#clouds'), false); assert.equal(await page.evaluate(() => WX_KIND), '');
   // kept between visits; older than 3 hours → not shown
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_wx).t), 20);
   await page.evaluate(() => { WX.at = Date.now() - 3 * 3600000 - 1; wxBusy = true; wxApply(); });
-  assert.doesNotMatch(await page.textContent('#sunLine'), /°/);
+  assert.ok(await page.isHidden('#wxLine'));
   await page.evaluate(() => { wxBusy = false; });
   // Settings: turned off → no ask, nothing shown
   await page.click('#openSet'); assert.ok(await page.isChecked('#wxOn')); await page.click('label:has(#wxOn)'); await page.click('#save');
   const n = asked.length; await page.evaluate(() => wxCheck(true)); assert.equal(asked.length, n);
-  assert.doesNotMatch(await page.textContent('#sunLine'), /°/);
+  assert.ok(await page.isHidden('#wxLine'));
   // a rough place (unknown time zone) is never sent
   const { page: p2 } = await open(t, null, { tz: 'Pacific/Galapagos', setup });
   await p2.evaluate(() => { cfg.wx = true; wxReady = true; return wxCheck(true); });
@@ -2554,6 +2555,43 @@ test('the word list (84 KB) loads only for someone learning a language (BUD-89 s
   await page.waitForFunction(() => typeof WORDS !== 'undefined' && TOPICS.length > 0);
   assert.ok(await page.evaluate(() => !!wordAt(new Date())));
   await page.reload(); assert.equal(await page.evaluate(() => typeof WORDS), 'object', 'from then on it loads at start');
+});
+
+test('weather sky (BUD-128): 8 states × 6 times of day, all WCAG AA; data-wx, theme-color, a 2 s cross-fade; «Outside now» with high/low/rain and the hours; rain at a block end; a horizon', async t => {
+  const now = Math.floor(new Date(2026, 11, 9, 16, 0).getTime() / 1000);
+  const body = { current: { temperature_2m: 3.2, weather_code: 3, cloud_cover: 95 }, daily: { temperature_2m_max: [5.4], temperature_2m_min: [-1.2], precipitation_probability_max: [70] },
+    hourly: { time: Array.from({ length: 30 }, (_, i) => now + i * 3600), precipitation_probability: Array.from({ length: 30 }, (_, i) => i === 2 ? 80 : 10), weather_code: Array.from({ length: 30 }, (_, i) => i === 2 ? 61 : 3) } };
+  const setup = ctx => ctx.route('https://api.open-meteo.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) }));
+  const { page } = await open(t, null, { tz: 'Europe/Prague', setup, time: new Date(2026, 11, 9, 17, 25) });
+  // the states, from the WMO code and cloud cover
+  assert.deepEqual(await page.evaluate(() => [[0, 10, 1], [2, 40, 1], [3, 95, 1], [45, 100, 1], [61, 90, 1], [73, 100, 1], [75, 100, 1], [95, 100, 1], [3, 70, 1], [3, 70, 0]].map(([c, cl, up]) => wxState(c, cl, !!up))),
+    ['clear', 'partly', 'overcast', 'fog', 'rain', 'snow', 'blizzard', 'storm', 'rays', 'overcast']);
+  // every state at every time of day: the text on the page stays ≥ 4.5 : 1
+  const bad = await page.evaluate(() => { const out = [];
+    for (const ph of ['night', 'dawn', 'morning', 'noon', 'day', 'evening']) for (const wx of ['clear', 'partly', 'overcast', 'fog', 'rain', 'snow', 'blizzard', 'storm', 'rays']) {
+      const p = skyPalette(ph, wx); for (const c of [p.top, p.mid, mixC(p.top, p.glow, p.ga)]) if (contrastC('#f4ead9', c) < 4.5) out.push(ph + '/' + wx + ' ' + c); }
+    return out; });
+  assert.deepEqual(bad, []);
+  assert.notEqual(await page.evaluate(() => JSON.stringify(skyPalette('noon', 'clear'))), await page.evaluate(() => JSON.stringify(skyPalette('noon', 'overcast'))));
+  assert.equal(await page.evaluate(() => skyPalette('noon', 'clear', ['#112233', '#223344']).glow), '#112233', 'a sky photo gives its colours (BUD-139)');
+  // on screen
+  await until(() => page.evaluate(() => document.documentElement.dataset.wx === 'overcast'), 'data-wx');
+  assert.equal(await page.textContent('#wxLine'), 'Гадаа одоо: ☁️ 3° бүрхэг · ↑5° ↓-1° · ☔ 70%');
+  assert.equal(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content), await page.evaluate(() => skyPalette(document.documentElement.dataset.sky, 'overcast').theme));
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('nostars')) || await page.evaluate(() => document.documentElement.dataset.sky !== 'night'));
+  await page.click('#wxLine'); assert.ok(await page.isVisible('#wxHours')); assert.ok((await page.locator('#wxHours div').count()) >= 6);
+  // the weather changes: the old sky fades out over 2 s
+  body.current = { temperature_2m: 4, weather_code: 0, cloud_cover: 5 };
+  await page.evaluate(() => wxCheck(true));
+  await until(() => page.evaluate(() => document.documentElement.dataset.wx === 'clear' && !document.getElementById('skyOld').hidden), 'cross-fade');
+  // rain at the end of work (18:00, 80 % at that hour): once, only when turned on
+  await page.evaluate(() => { wxRainCheck(); });
+  assert.equal(await page.locator('.toast:has-text("дуусахад")').count(), 0, 'off unless turned on');
+  await page.click('#openSet'); await page.click('label:has(#wxRainOn)'); await page.selectOption('#horSel', 'steppe'); await page.click('#save');
+  await page.clock.setFixedTime(new Date(2026, 11, 9, 17, 35)); await page.evaluate(() => wxRainCheck());
+  await until(async () => /18:00-д дуусахад бороо орно ☔/.test(await page.evaluate(() => document.body.innerText)), 'the rain note');
+  assert.ok(await page.isVisible('#horizon'));
+  assert.deepEqual(await page.evaluate(() => [cfg.wxRain, cfg.horizon]), [true, 'steppe']);
 });
 
 /* ---------- speed budget (BUD-89) ----------
