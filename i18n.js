@@ -80,6 +80,15 @@ mile:{"7":["7 хоног! Эхний долоо хоног хамгийн хэц
 "66":["66 хоног! Дадал тогтоход дунджаар 66 хоног шаардлагатай. Чи хүрлээ.","66 days! On average a habit takes 66 days to form. You're there.","66 dní! Vytvoření návyku trvá v průměru 66 dní. Máš to."],
 "100":["100 хоног! Энэ бол жинхэнэ амжилт.","100 days! That's a real achievement.","100 dní! To je skutečný úspěch."]}},
 ui:{
+// BUD-149: share the sky, invite a friend
+"📤 Өнөөдрийн тэнгэрээ хуваалцах":["📤 Share today's sky", "📤 Sdílet dnešní oblohu"],
+"Зураг карт: Story 9:16 эсвэл 1:1":["A picture: Story 9:16 or 1:1", "Obrázek: Story 9:16 nebo 1:1"],
+"💌 Найзаа урих":["💌 Invite a friend", "💌 Pozvat kamaráda"],
+"Апп-ын холбоостой богино текст":["A short text with the app's link", "Krátký text s odkazem na aplikaci"],
+"«N өдөр» харуулах":["Show «N days»", "Zobrazit „N dní“"],
+"Өнөөдрийн тэнгэрийн зураг":["Today's sky photo", "Dnešní fotka oblohy"],
+"Би «{app}»-аар өдөр бүр тэнгэр рүүгээ харж, жижиг дадлаа хэвшүүлж байна. Бүртгэл хэрэггүй. Чи ч оролдоод үз:":["I use «{app}» to look up at the sky every day and keep my small habits. No account needed. Give it a try:", "Přes „{app}“ se každý den podívám na oblohu a držím své malé návyky. Bez registrace. Zkus to taky:"],
+"Холбоостой текст хуулагдлаа ✓":["Text with the link copied ✓", "Text s odkazem zkopírován ✓"],
 // BUD-149: the gold hourglass
 "Шижир алт":["Pure gold", "Ryzí zlato"],
 "📏 Элсэн цагийн хэмжээ":["📏 Hourglass size", "📏 Velikost přesýpacích hodin"],

@@ -1,13 +1,13 @@
 {
- "version": "4f57c3a53de1",
- "seq": 50,
+ "version": "de8c351d13c9",
+ "seq": 51,
  "minNative": 1,
  "files": {
-  "index.html": "3cc38081c7859a90537046a0abdbc1dddbffcd1b898e665b1c0ec37036199a15",
-  "i18n.js": "83076420d1e1ac2c450466be6fb8546c761e5931dcbe6bae41f98874cf5de6f8",
+  "index.html": "c3d8bf836ecb3db4c6dc04024bfb6a0b9d87e3bf353b8cc74a628f79779fd853",
+  "i18n.js": "a7861e77e517833ea09a80a900d3b6ede321e76c6e31d333ca20dd5f9ef172ab",
   "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
   "daily.js": "a191ecc697e1ff358ba3f7775ab38f7d79708ec115b465f9212a90b428c17297",
-  "native.js": "9ed61452f2e3fd7dc172d94ea62099749aa61a9132ac6364510fbaba2e66af31",
+  "native.js": "4126d72ae3270c48b7b38909ce28431fddf0ba991cc1f18a57e24a6753cd1820",
   "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",
   "icons/apple-touch-icon.png": "7984779a11d2263cf28cc8d6a33c0a33109c70465608e1aa6f40f2871623fa37",
   "icons/badge-96.png": "2b2b63df9c7dd42a0c260b2cd1ca2cc2d383dacae62e947c8cbe9db50fff8181",

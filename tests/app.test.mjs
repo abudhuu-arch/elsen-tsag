@@ -2835,3 +2835,26 @@ test('gold hourglass (BUD-149): small · medium · large, no glow, grains from 3
   assert.ok(await page.isHidden('#goldLine'));
   await page.click('#hg'); assert.equal(await page.textContent('#goldLine'), 'Time is gold'); assert.ok(await page.isVisible('#goldLine'));
 });
+
+test('share today\'s sky and invite a friend (BUD-149): a 9:16 or 1:1 picture with the sky, a small hourglass, «N days» if chosen, the link; nothing private; the invite is a short text with the link', async t => {
+  const hist = { '2026-12-01': { a: '08:00' }, '2026-12-02': { a: '08:00' }, '2026-12-03': { a: '08:00' } };
+  const { page } = await open(t, `()=>{localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_cfg=JSON.stringify({lang:'en',xv:2,tasks:[{id:'a',name:'Secret habit'}]});localStorage.elsen_sleep=JSON.stringify({'2026-12-03':{h:6}})}`, { time: new Date(2026, 11, 4, 9, 0) });
+  await page.click('#openSet');
+  assert.deepEqual(await page.locator('#pg-root .nrow b').allTextContents().then(a => a.slice(1, 3)), ['📤 Share today\'s sky', '💌 Invite a friend']);
+  await page.click('#shareSky'); await page.waitForSelector('#scard:not([hidden])');
+  assert.equal(await page.textContent('#scardT'), 'Today\'s sky');
+  assert.ok(await page.isHidden('#scardNamesL'), 'no habit names on the sky card');
+  const card = () => page.evaluate(() => [scard.canvas.width, scard.canvas.height, shareCardData(scard).text]);
+  let [w, h, text] = await card();
+  assert.deepEqual([w, h], [1080, 1920]); assert.match(text, /Today's sky · 3 days · Sand Clock https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\//);
+  assert.doesNotMatch(text, /Secret|sleep|6/i);
+  await page.click('#scardSize button[data-s="square"]'); [w, h] = await card(); assert.deepEqual([w, h], [1080, 1080]);
+  await page.uncheck('#scardDays'); [, , text] = await card(); assert.doesNotMatch(text, /days/);
+  // Back closes the card and stays in Profile
+  await page.goBack({ waitUntil: 'commit' }); await page.waitForSelector('#scard', { state: 'hidden' });
+  assert.ok(await page.evaluate(() => document.getElementById('sheet').classList.contains('on')));
+  // no share sheet here (a computer): the text with the link is copied
+  await page.click('#invite');
+  await page.waitForFunction(() => /copied/.test(document.getElementById('toastMsg').textContent));
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^I use «Sand Clock» .+ Give it a try: https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/$/);
+});

@@ -229,6 +229,8 @@
     const { uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
     await Share.share({ title, files: [uri] });
   };
+  // a short text with a link (BUD-149 «Найзаа урих»)
+  NativeApp.shareText = (text, url, title) => Share.share({ title, text, url });
   // a picture (the share card, BUD-94): base64 PNG → a file in the cache → the share sheet, with a line of text
   NativeApp.shareImage = async (name, base64, title, text) => {
     const { uri } = await FS.writeFile({ path: name, data: base64, directory: "CACHE" });

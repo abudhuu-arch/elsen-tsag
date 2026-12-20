@@ -1131,8 +1131,11 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <div class="pghead"><button type="button" class="backbtn" id="setBack" aria-label="Буцах"><span aria-hidden="true">‹</span> <span class="bl">Өдөр</span></button><h3 id="sheetTitle" tabindex="-1">Профайл</h3></div>
     <section class="pg on" id="pg-root" data-t="Профайл">
       <button type="button" class="me nrow" id="meEdit" data-go="pg-me"><span class="av big" id="meAv" aria-hidden="true"></span><span class="mei"><b class="men" id="meShow"></b><small id="meStat"></small></span></button>
-      <div class="gh" id="frGh" hidden>Найзууд</div>
-      <div class="grp" id="frGrp" hidden></div>
+      <div class="gh">Найзууд</div>
+      <div class="grp">
+        <button type="button" class="nrow" id="shareSky"><b>📤 Өнөөдрийн тэнгэрээ хуваалцах</b><small>Зураг карт: Story 9:16 эсвэл 1:1</small></button>
+        <button type="button" class="nrow" id="invite"><b>💌 Найзаа урих</b><small>Апп-ын холбоостой богино текст</small></button>
+      </div>
       <div class="grp"><button type="button" class="nrow" data-go="pg-badge"><b>🏅 Тэмдэг ба тем</b><small id="badgeSum">Амжилтаар нээгдэнэ</small></button></div>
       <div class="grp">
         <button type="button" class="nrow" data-go="pg-set"><b>⚙️ Тохиргоо</b><small>Хуваарь, мэдэгдэл, тэнгэр, хэл</small></button>
@@ -1356,7 +1359,9 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
   <div class="sh"><h2 id="scardT">Хуваалцах карт</h2><button class="iconbtn" id="scardX" aria-label="Хаах">×</button></div>
   <img id="scardImg" alt="">
   <div class="tabseg" id="scardSize" role="radiogroup" aria-label="Хэмжээ"><button data-s="story" role="radio">Story 9:16</button><button data-s="square" role="radio">1:1</button></div>
-  <label class="tg"><input type="checkbox" id="scardNames"> Дадлын нэрийг харуулах</label>
+  <label class="tg" id="scardNamesL"><input type="checkbox" id="scardNames"> Дадлын нэрийг харуулах</label>
+  <label class="tg" id="scardDaysL" hidden><input type="checkbox" id="scardDays" checked> «N өдөр» харуулах</label>
+  <label class="tg" id="scardPhotoL" hidden><input type="checkbox" id="scardPhoto"> Өнөөдрийн тэнгэрийн зураг</label>
   <p class="small" id="scardNote">Тэмдэглэл, нойр, ус зэрэг хувийн мэдээлэл зурагт орохгүй.</p>
   <div class="pair2"><button class="btn primary" id="scardGo">📤 Хуваалцах</button></div>
 </div></div>
@@ -2081,11 +2086,11 @@ function skyPalette(phase,wx,photo){
   return {glow, ga:Math.round(ga*100)/100, top, mid, bot:"#0d0c0b", rays:night?0:(golden?Math.max(.6,w.rays):w.rays)*(phase==="dawn"||phase==="evening"?.8:1),
     ray:golden?"#e5bd77":wx==="rays"?"#f0e5cf":"#f2b84b", stars:night&&(wx==="clear"||wx==="partly"), theme:top};
 }
-let skyKey="";
+let skyKey="", skyPalNow=null;   // today's sky colours (the share card uses them, BUD-149)
 function skyApply(phase,sunX){
   const w=wxNow(), sUp=phase!=="night", wx=w?wxState(w.code,w.cloud,sUp):"clear", de=document.documentElement;
   if(de.dataset.wx!==(w?wx:"")) { if(w) de.dataset.wx=wx; else delete de.dataset.wx }
-  const pal=skyPalette(phase,wx,typeof skyPhoto==="function"?skyPhoto():null), x=Math.round(sunX??50);
+  const pal=skyPalette(phase,wx,typeof skyPhoto==="function"?skyPhoto():null), x=Math.round(sunX??50); skyPalNow=pal;
   const a=Math.round(pal.ga*255).toString(16).padStart(2,"0");
   const sky=`radial-gradient(110% 48% at ${x}% 0%,${pal.glow}${a} 0%,transparent 72%),linear-gradient(180deg,${pal.top} 0%,${pal.mid} 50%,${pal.bot} 100%)`;
   // the sun's rays: 5 soft beams from where the sun is, on their own still layer that fades out downwards
@@ -5283,9 +5288,14 @@ navReg("scard",()=>!$("scard").hidden,()=>closeShareCard());
 const APP_URL="https://abudhuu-arch.github.io/elsen-tsag/";
 let scard=null;   // {kind:"badge",t,n,ic} | {kind:"week",mon}
 function openShareCard(o){
-  scard={size:"story",names:o.kind==="badge",...o};
+  scard={size:"story",names:o.kind==="badge",days:true,photo:false,...o};
   const el=$("scard"); el.hidden=false; document.body.classList.add("noscroll"); navOpen("scard");
-  $("scardNames").checked=scard.names;
+  $("scardNames").checked=scard.names; $("scardDays").checked=scard.days;
+  const sky=scard.kind==="sky"; $("scardNamesL").hidden=sky; $("scardDaysL").hidden=!sky; $("scardPhotoL").hidden=true; $("scardPhoto").checked=false;
+  $("scardT").textContent=sky?T("Өнөөдрийн тэнгэр"):T("Хуваалцах карт");
+  // BUD-149: today's sky photo, if there is one, is offered (off until chosen); it stays on the phone unless shared
+  if(sky&&isObj(skyLog[dayKey(new Date())])&&skyLog[dayKey(new Date())].ph) PH.get(dayKey(new Date())).then(b=>{ if(!b||!scard||scard.kind!=="sky") return;
+    const im=new Image(); im.onload=()=>{ if(scard&&scard.kind==="sky"){ scard.img=im; $("scardPhotoL").hidden=false } }; im.src=URL.createObjectURL(b) });
   drawShareCard();
   // the picture uses the app's fonts: draw again once they are loaded (offline, from fonts/)
   try{Promise.all(['600 40px "Cormorant Garamond"','500 40px Manrope'].map(f=>document.fonts.load(f,"Элсэн цаг 0123"))).then(()=>{if(scard) drawShareCard()},()=>{})}catch(e){}
@@ -5298,9 +5308,17 @@ $("scard").onclick=e=>{if(e.target===$("scard")) closeShareCard()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scard").hidden){e.stopImmediatePropagation(); closeShareCard()}},true);
 $("scardSize").querySelectorAll("button").forEach(b=>b.onclick=()=>{scard.size=b.dataset.s; drawShareCard()});
 $("scardNames").onchange=e=>{scard.names=e.target.checked; drawShareCard()};
+$("scardDays").onchange=e=>{scard.days=e.target.checked; drawShareCard()};
+$("scardPhoto").onchange=e=>{scard.photo=e.target.checked; drawShareCard()};
+$("shareSky").onclick=()=>openShareCard({kind:"sky"});
+// days with at least one habit done: the «N days» of the card and of Profile
+const daysUsed=()=>Object.keys(hist).filter(k=>isObj(hist[k])&&Object.keys(hist[k]).length).length;
 $("wkShare").onclick=()=>openShareCard({kind:"week",mon:wkMon||mondayOf(dayKey(new Date()))});
 // what the card says, as lines of text (also the text that goes with the picture)
 function shareCardData(c){
+  if(c.kind==="sky"){ const n=daysUsed();
+    return {sky:true, big:String(n), unit:T("{n} өдөр",{n}).replace(/^\S+\s*/,""), title:fmtLong(new Date()), names:[],
+      text:`☁️ ${T("Өнөөдрийн тэнгэр")}${c.days?" · "+T("{n} өдөр",{n}):""} · ${T("Элсэн цаг")} ${APP_URL}`} }
   if(c.kind==="badge"){
     return {icon:c.ic, big:String(c.n), unit:T("өдөр тасралтгүй",{n:c.n}), title:badgeName(c.n), names:c.names?[HN(c.t)]:[],
       text:`${c.ic} ${badgeName(c.n)}${c.names?": "+HN(c.t):""} · ${T("Элсэн цаг")} ${APP_URL}`};
@@ -5330,16 +5348,8 @@ function shareCanvas(o){
   // blocks top to bottom: [height, draw(y = top of the block)]; the whole stack is centred above the footer
   const blocks=[];
   const hw=170*z, hh=300*z;
-  blocks.push([hh,y=>{
-    g.save(); g.translate(cxm,y); g.strokeStyle="#c98f45"; g.lineWidth=8*z; g.lineCap="round";
-    g.beginPath(); g.moveTo(-hw*.62,0); g.lineTo(hw*.62,0); g.moveTo(-hw*.62,hh); g.lineTo(hw*.62,hh); g.stroke();
-    const bulb=()=>{g.beginPath(); g.moveTo(-hw/2,10*z); g.bezierCurveTo(-hw/2,hh*.36,-12*z,hh*.42,-10*z,hh/2); g.bezierCurveTo(-12*z,hh*.58,-hw/2,hh*.64,-hw/2,hh-10*z);
-      g.lineTo(hw/2,hh-10*z); g.bezierCurveTo(hw/2,hh*.64,12*z,hh*.58,10*z,hh/2); g.bezierCurveTo(12*z,hh*.42,hw/2,hh*.36,hw/2,10*z); g.closePath()};
-    bulb(); g.fillStyle="rgba(244,234,217,.05)"; g.fill(); g.lineWidth=5*z; g.strokeStyle="rgba(243,217,166,.7)"; g.stroke();
-    g.save(); bulb(); g.clip(); g.fillStyle="#e3b26b";
-    g.beginPath(); g.moveTo(-hw/2,hh); g.lineTo(-hw/2,hh*.86); g.quadraticCurveTo(0,hh*.66,hw/2,hh*.86); g.lineTo(hw/2,hh); g.fill();
-    g.beginPath(); g.moveTo(-hw*.32,hh*.3); g.quadraticCurveTo(0,hh*.36,hw*.32,hh*.3); g.lineTo(0,hh*.47); g.closePath(); g.fill();
-    g.fillRect(-2.5*z,hh*.47,5*z,hh*.3); g.restore(); g.restore()}]);
+  if(d.sky) return skyCard(o,c,g,d,W,H,sq,text);
+  blocks.push([hh,y=>cardGlass(g,cxm,y,hw,hh,z)]);
   blocks.push([40*z,()=>{}]);
   // the number: Manrope has lining figures (Cormorant's old-style 7 hangs below the line)
   blocks.push([250*z,y=>text(d.big,`700 ${230*z}px ${sans}`,"#f3d9a6",y+125*z)]);
@@ -5364,6 +5374,51 @@ function shareCanvas(o){
   text(T("Надтай хамт дадлаа хэвшүүлээрэй"),`400 ${(sq?30:36)}px ${sans}`,"#a99a85",H-(sq?44:104));
   return c;
 }
+// a small gold hourglass for the cards: dark-blue caps, gold sand, no glow (BUD-149)
+function cardGlass(g,x,y,hw,hh,z){
+  g.save(); g.translate(x,y); g.lineCap="round";
+  g.fillStyle="#1c2a4f"; g.strokeStyle="#c9973a"; g.lineWidth=3*z;
+  [[0],[hh]].forEach(([yy])=>{ roundRect(g,-hw*.66,yy-12*z,hw*1.32,24*z,8*z); g.fill(); g.stroke() });
+  const bulb=()=>{g.beginPath(); g.moveTo(-hw/2,12*z); g.bezierCurveTo(-hw/2,hh*.36,-12*z,hh*.42,-10*z,hh/2); g.bezierCurveTo(-12*z,hh*.58,-hw/2,hh*.64,-hw/2,hh-12*z);
+    g.lineTo(hw/2,hh-12*z); g.bezierCurveTo(hw/2,hh*.64,12*z,hh*.58,10*z,hh/2); g.bezierCurveTo(12*z,hh*.42,hw/2,hh*.36,hw/2,12*z); g.closePath()};
+  bulb(); g.fillStyle="rgba(244,234,217,.06)"; g.fill(); g.lineWidth=4*z; g.strokeStyle="rgba(243,217,166,.6)"; g.stroke();
+  g.save(); bulb(); g.clip();
+  const sg=g.createLinearGradient(0,hh*.55,0,hh); sg.addColorStop(0,"#ffe08a"); sg.addColorStop(.45,"#e2a93b"); sg.addColorStop(1,"#8a5a12"); g.fillStyle=sg;
+  g.beginPath(); g.moveTo(-hw/2,hh); g.lineTo(-hw/2,hh*.86); g.quadraticCurveTo(0,hh*.66,hw/2,hh*.86); g.lineTo(hw/2,hh); g.fill();
+  const tg=g.createLinearGradient(0,hh*.3,0,hh*.47); tg.addColorStop(0,"#ffe08a"); tg.addColorStop(1,"#c8902e"); g.fillStyle=tg;
+  g.beginPath(); g.moveTo(-hw*.32,hh*.3); g.quadraticCurveTo(0,hh*.36,hw*.32,hh*.3); g.lineTo(0,hh*.47); g.closePath(); g.fill();
+  g.fillStyle="#e2a93b"; g.fillRect(-2.5*z,hh*.47,5*z,hh*.3); g.restore(); g.restore();
+}
+/* «Өнөөдрийн тэнгэрээ хуваалцах» (BUD-149): today's sky (its colours, or the photo if chosen), a small gold hourglass,
+   «N days» if chosen, the app and its link. Nothing private: no notes, sleep, habits. */
+function skyCard(o,c,g,d,W,H,sq,text){
+  const pal=skyPalNow||skyPalette("day","clear"), cxm=W/2, z=sq?.55:.8, serif='"Cormorant Garamond",Georgia,serif', sans='Manrope,system-ui,sans-serif';
+  if(o.photo&&o.img&&o.img.naturalWidth){ const im=o.img, sc=Math.max(W/im.naturalWidth,H/im.naturalHeight), iw=im.naturalWidth*sc, ih=im.naturalHeight*sc;
+    g.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);
+    const sh=g.createLinearGradient(0,0,0,H); sh.addColorStop(0,"rgba(0,0,0,.15)"); sh.addColorStop(.55,"rgba(0,0,0,.35)"); sh.addColorStop(1,"rgba(0,0,0,.82)"); g.fillStyle=sh; g.fillRect(0,0,W,H) }
+  else { const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,pal.glow); bg.addColorStop(.35,pal.top); bg.addColorStop(.75,pal.mid); bg.addColorStop(1,pal.bot); g.fillStyle=bg; g.fillRect(0,0,W,H) }
+  g.textAlign="center"; g.textBaseline="middle";
+  text(T("Өнөөдрийн тэнгэр"),`600 ${sq?52:64}px ${serif}`,"#f4ead9",sq?90:200);
+  text(d.title,`500 ${sq?30:38}px ${sans}`,"rgba(244,234,217,.8)",sq?140:262);
+  const hw=170*z, hh=300*z, gy=sq?230:(o.days?520:640);
+  cardGlass(g,cxm,gy,hw,hh,z);
+  if(o.days){ text(d.big,`700 ${sq?150:200}px ${sans}`,"#ffe08a",gy+hh+(sq?110:170)); text(d.unit,`500 ${sq?40:48}px ${sans}`,"rgba(244,234,217,.85)",gy+hh+(sq?200:290)) }
+  text(T("Элсэн цаг"),`700 ${(sq?56:70)}px ${serif}`,"#f4ead9",H-(sq?140:230));
+  text(APP_URL.replace(/^https:\/\//,"").replace(/\/$/,""),`600 ${(sq?32:40)}px ${sans}`,"#e2a93b",H-(sq?88:160));
+  text(T("Надтай хамт дадлаа хэвшүүлээрэй"),`400 ${(sq?30:36)}px ${sans}`,"rgba(244,234,217,.75)",H-(sq?44:104));
+  return c;
+}
+/* «Найзаа урих» (BUD-149): a short text with the app's link through the phone's share sheet (Messenger, WhatsApp,
+   Telegram, X…). The web link for now; APP_STORE_URL takes over once the app is in the App Store. */
+const APP_STORE_URL="";
+async function inviteFriend(){
+  const url=APP_STORE_URL||APP_URL, text=T("Би «{app}»-аар өдөр бүр тэнгэр рүүгээ харж, жижиг дадлаа хэвшүүлж байна. Бүртгэл хэрэггүй. Чи ч оролдоод үз:",{app:T("Элсэн цаг")});
+  if(window.NATIVE&&NativeApp.shareText){ try{ await NativeApp.shareText(text,url,T("Элсэн цаг")); return }catch(e){ if(/cancel/i.test(e&&e.message||"")) return } }
+  try{ if(navigator.share){ await navigator.share({title:T("Элсэн цаг"),text,url}); return } }catch(e){ if(e&&e.name==="AbortError") return }
+  try{ await navigator.clipboard.writeText(text+" "+url) }catch(e){}
+  toast(T("Холбоостой текст хуулагдлаа ✓"),null,null,2500);
+}
+$("invite").onclick=inviteFriend;
 function fitText(g,t,max){ if(g.measureText(t).width<=max) return t; while(t.length>1&&g.measureText(t+"…").width>max) t=t.slice(0,-1); return t+"…" }
 function roundRect(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath() }
 $("scardGo").onclick=async()=>{
