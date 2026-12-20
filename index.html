@@ -757,6 +757,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 .av{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,var(--sand3),var(--sand2));
   color:#2a1d0c;font-weight:700;font-size:var(--t-small);line-height:1;overflow:hidden}
 .av.emo{background:rgba(255,255,255,.12);font-size:16px}
+.av:not(.emo){background:var(--avsky,linear-gradient(180deg,var(--sand3),var(--sand2)));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .tab.on .av{box-shadow:0 0 0 2px var(--sand)}
 .av.big{width:64px;height:64px;font-size:28px}.av.big.emo{font-size:34px}
 /* Profile (was ⚙): who you are on top, then the settings in rounded group cards */
@@ -790,6 +791,32 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 .segc button.on{background:rgba(227,178,107,.22);color:var(--sand3);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .segc button:focus-visible{outline:2px solid var(--sand);outline-offset:-2px}
 .grp>.row:has(+.segc){min-height:40px;padding-bottom:2px}
+/* BUD-149: Profile as a stack of pages: round ‹ and a 28 px title; rows with a grey line under the title and ›;
+   group labels 12 px; row titles 16 px; descriptions 14 px; every button ≥ 44 pt */
+.pghead{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.pghead .backbtn{width:44px;height:44px;padding:0;margin:0;justify-content:center;flex:none}
+.pghead .backbtn .bl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#sheetTitle{font-size:28px;line-height:1.15;margin:0;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg{display:none}.pg.on{display:block}
+#sheet .gh{font-size:12px;margin:18px 6px 8px}#sheet .gh label{font:inherit;color:inherit}
+#sheet small.hint{font-size:14px}
+.nrow{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:58px;padding:9px 26px 9px 0;position:relative;text-align:left;
+  background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;text-decoration:none}
+.nrow::after{content:"›";position:absolute;right:2px;top:50%;transform:translateY(-52%);font-size:24px;color:var(--dim)}
+.nrow b{font-size:16px;font-weight:600}.nrow small{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp>.nrow+.nrow{border-top:1px solid rgba(255,255,255,.07)}
+.grp:has(>.nrow){padding:0 14px}
+.me.nrow{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:12px 30px 12px 14px;margin:6px 0 4px;border-radius:18px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.me .mei{display:flex;flex-direction:column;gap:2px;min-width:0}.me small{font-size:14px;color:var(--dim)}
+.mebig{display:flex;justify-content:center;margin:6px 0 0}.mebig .av.big{width:84px;height:84px;font-size:36px}
+#sheet .grp+.grp{margin-top:14px}
+.appft{display:flex;flex-direction:column;align-items:center;gap:2px;margin:22px 0 4px;color:var(--dim);font-size:14px}.appft img{border-radius:7px;opacity:.85}.appft small{font-size:12px}
+.pgfoot{position:sticky;bottom:calc(-30px - env(safe-area-inset-bottom));margin:16px -18px calc(-30px - env(safe-area-inset-bottom));padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,17,20,0),rgba(18,17,20,.92) 30%)}
+.pgfoot .btn{margin:0}
+.ask{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,8,6,.7)}.ask[hidden]{display:none}
+.ask .bc{width:100%;max-width:340px;text-align:center;background:linear-gradient(180deg,#2f2418,#1d1712);border:1px solid var(--sand2);border-radius:22px;padding:22px 18px 16px}
+.ask b{font-size:20px;color:var(--ink)}.ask p{margin:8px 0 16px}
 </style>
 </head>
 <body>
@@ -1090,38 +1117,46 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 
 <div class="sheet" id="sheet">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <button type="button" class="backbtn" id="setBack" aria-label="Буцах"><span aria-hidden="true">‹</span> <span class="bl">Өдөр</span></button>
-    <h3 id="sheetTitle" tabindex="-1">Профайл</h3>
-    <!-- BUD-127: Profile (was ⚙): who you are on top, then the settings in grouped cards -->
-    <div class="me">
-      <span class="av big" id="meAv" aria-hidden="true"></span>
-      <div class="mei"><div class="men" id="meShow"></div>
-        <button type="button" class="melink" id="meEdit" aria-expanded="false" aria-controls="meBox">Хувийн мэдээлэл засах ›</button></div>
-    </div>
-    <div class="mebox" id="meBox" hidden>
-      <label class="mel" for="meName">Нэр</label>
-      <input type="text" id="meName" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Таны нэр">
-      <div class="mel">Аватар</div>
+    <!-- BUD-149: Profile is a stack of pages, like the phone's Settings. A row opens the next page (it slides in from
+         the right); ‹, a swipe from the left edge and the phone's Back go one page back. All ids are the old ones. -->
+    <div class="pghead"><button type="button" class="backbtn" id="setBack" aria-label="Буцах"><span aria-hidden="true">‹</span> <span class="bl">Өдөр</span></button><h3 id="sheetTitle" tabindex="-1">Профайл</h3></div>
+    <section class="pg on" id="pg-root" data-t="Профайл">
+      <button type="button" class="me nrow" id="meEdit" data-go="pg-me"><span class="av big" id="meAv" aria-hidden="true"></span><span class="mei"><b class="men" id="meShow"></b><small id="meStat"></small></span></button>
+      <div class="gh" id="frGh" hidden>Найзууд</div>
+      <div class="grp" id="frGrp" hidden></div>
+      <div class="grp"><button type="button" class="nrow" data-go="pg-badge"><b>🏅 Тэмдэг ба тем</b><small id="badgeSum">Амжилтаар нээгдэнэ</small></button></div>
+      <div class="grp">
+        <button type="button" class="nrow" data-go="pg-set"><b>⚙️ Тохиргоо</b><small>Хуваарь, мэдэгдэл, тэнгэр, хэл</small></button>
+        <button type="button" class="nrow" data-go="pg-bk"><b>💾 Нөөц ба сэргээх</b><small>Өгөгдлөө хуулбарлаж хадгалах</small></button>
+        <button type="button" class="nrow" data-go="pg-help"><b>💬 Тусламж ба нууцлал</b><small>Санал хүсэлт, нууцлалын бодлого</small></button>
+      </div>
+      <div class="appft"><img src="icons/favicon-32.png" alt="" width="28" height="28"><span>Элсэн цаг</span><small id="appVer">Хувилбар 1.0</small></div>
+    </section>
+    <section class="pg" id="pg-me" data-t="Хувийн мэдээлэл" data-up="pg-root" data-edit>
+      <div class="mebig"><span class="av big" id="meAv2" aria-hidden="true"></span></div>
+      <div class="gh">Дүрс солих</div>
       <div class="emos" id="meEmo" role="radiogroup" aria-label="Аватар"></div>
-    </div>
-    <div class="gh">Тохиргоо</div>
+      <div class="gh"><label for="meName">Нэр</label></div>
+      <input type="text" id="meName" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Таны нэр">
+      <div class="grp">
+        <div class="row"><label for="sunSel">🏙 Хот <small class="hint">Нар, цаг агаар. Байршил илгээгдэхгүй</small></label><select id="sunSel"></select></div>
+        <div class="row"><label for="wordSel">🗣 Сурч буй хэл <small class="hint">Цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
+      </div>
+    </section>
+    <section class="pg" id="pg-set" data-t="Тохиргоо" data-up="pg-root">
+      <div class="grp">
+        <button type="button" class="nrow" data-go="pg-sched"><b>🗓 Миний хуваарь</b><small>Унтах цаг, ажил, блокууд, ээлж</small></button>
+        <button type="button" class="nrow" data-go="pg-notif"><b>🔔 Мэдэгдэл ба сэрүүлэг</b><small>Сануулга, дуу, чичиргээ</small></button>
+        <button type="button" class="nrow" data-go="pg-sky"><b>🌦 Тэнгэр ба цаг агаар</b><small>Цаг агаар, бороо, тэнгэрийн хаяа</small></button>
+        <button type="button" class="nrow" data-go="pg-glass"><b>⏳ Элсэн цаг</b><small>Хэмжээ, горим, элсний дуу</small></button>
+        <button type="button" class="nrow" data-go="pg-lang"><b>🌐 Хэл ба цагийн үг</b><small>Апп-ын хэл, цагийн хэлбэр, 7 хоног</small></button>
+        <button type="button" class="nrow" data-go="pg-xtra"><b>➕ Нэмэлт (⏱, 🥣, 🌌)</b><small>Анхнаасаа унтраалттай хэсгүүд</small></button>
+        <button type="button" class="nrow" data-go="pg-priv"><b>🔒 Нууцлал</b><small>Таны өгөгдөл хаана хадгалагддаг вэ</small></button>
+      </div>
+    </section>
+    <section class="pg" id="pg-sched" data-t="Миний хуваарь" data-up="pg-set" data-edit>
     <div class="grp">
-    <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel" class="vh" tabindex="-1" aria-hidden="true"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
-    <div class="segc" data-for="langSel" role="radiogroup" aria-label="🌐 Хэл"></div>
-    <div class="row"><label for="themeSel">🎨 Элсний өнгө <small class="hint" id="themeHint">Амжилтаар нээгдэнэ</small></label><select id="themeSel"><option value="">Анхны</option><option value="gold">Алтан элс</option><option value="night">Шөнийн тэнгэр</option></select></div>
-    <div class="row"><label for="glassSel">⏳ Элсэн цаг <small class="hint">Блок солигдоход эргэнэ</small></label><select id="glassSel"><option value="day">Бүтэн өдөр</option><option value="block">Одоогийн блок</option></select></div>
-    <div class="row"><label for="sunSel">☀️ Нарны цаг</label><select id="sunSel"></select></div>
-    <label class="switch"><span>🌦 Цаг агаар <small class="hint">Тэнгэрийн өнгө таны байгаа газрын цаг агаарыг дагана. Open-Meteo, хот эсвэл ~10 км бөөрөнхий байршил</small></span><input type="checkbox" id="wxOn"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>☔ Блок дуусахад бороо орох бол <small class="hint">30 минутын өмнө нэг удаа сануулна</small></span><input type="checkbox" id="wxRainOn"><i aria-hidden="true"></i></label>
-    <div class="row"><label for="horSel">🏞 Миний тэнгэрийн хаяа</label><select id="horSel"><option value="">Байхгүй</option><option value="city">Хот</option><option value="forest">Ой</option><option value="steppe">Тал нутаг</option><option value="mountain">Уул</option></select></div>
-    <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Бүс нутгаар</option><option value="1" data-s="Да">Даваа</option><option value="0" data-s="Ня">Ням</option></select></div>
-    <div class="segc" data-for="weekSel" role="radiogroup" aria-label="📅 7 хоног эхлэх өдөр"></div>
-    <div class="row"><label>Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
-    </div>
-    <div class="gh">Цаг</div>
-    <div class="grp">
-    <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Утасны тохиргоогоор</option><option value="24" data-s="24">24 цаг</option><option value="12" data-s="12">12 цаг (AM/PM)</option></select></div>
-    <div class="segc" data-for="clockSel" role="radiogroup" aria-label="🕐 Цагийн хэлбэр"></div>
+    <div class="row"><label for="dayStart">Өдөр эхлэх цаг</label><input type="time" id="dayStart"></div>
     <label class="switch" id="shiftSw"><span>🔁 Ээлжээр ажилладаг <small class="hint">Унтах, ажлын цаг ээлжээр автоматаар солигдоно</small></span><input type="checkbox" id="shiftOn"><i aria-hidden="true"></i></label>
     <div id="fixedSch">
       <div class="row"><label>Унтах</label><div class="pair"><input type="time" id="sleepS">–<input type="time" id="sleepE"></div></div>
@@ -1135,6 +1170,9 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <div class="row"><label for="shiftFrom">Энэ ээлж эхэлсэн өдөр</label><input type="date" id="shiftFrom"></div>
       <div class="note" id="shiftNote"></div>
     </div>
+    </div>
+    <div class="gh">Блокууд</div>
+    <div class="grp">
     <div id="blkSec">
       <div id="blkList"></div>
       <button type="button" class="btn" id="blkAdd" aria-expanded="false" aria-controls="blkPre">+ Блок нэмэх</button>
@@ -1142,36 +1180,89 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <div class="note">Сургууль, хүүхэд, дасгал, зам… Өөрийн нэрээр. Блокгүй цаг бол чөлөөт.</div>
     </div>
     </div>
-    <div class="gh">Мэдэгдэл</div>
+    </section>
+    <section class="pg" id="pg-notif" data-t="Мэдэгдэл ба сэрүүлэг" data-up="pg-set" data-edit>
     <div class="grp">
     <div class="note" id="notifNote"></div>
     <button class="btn" id="notifBtn" hidden>🔔 Сануулга зөвшөөрөх</button>
     <button class="btn" id="notifTest" hidden>Туршиж үзэх</button>
     <label class="switch"><span>☀️🌙 Өглөө, оройн сануулга <small class="hint">Сэрэх цагт ба унтахаас 1 цагийн өмнө</small></span><input type="checkbox" id="ritualOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>☁️ Сэрээд тэнгэр рүү 10 секунд <small class="hint">Унтах блок дуусахад нэг мэдэгдэл: ✓ Харлаа · 📸 Зураг · Дараа</small></span><input type="checkbox" id="skyAmOn"><i aria-hidden="true"></i></label>
+    </div>
+    <div class="gh">Дуу ба чичиргээ</div>
+    <div class="grp">
     <label class="switch"><span>🔊 Дуу</span><input type="checkbox" id="soundOn" checked><i aria-hidden="true"></i></label>
     <label class="switch"><span>📳 Чичиргээ</span><input type="checkbox" id="vibrateOn" checked><i aria-hidden="true"></i></label>
+    </div>
     <div class="note" id="remNoteWeb">ℹ️ Сануулга зөвхөн апп нээлттэй үед ажиллана. Апп хаалттай байхад өнгөрсөн сануулга дараа нээхэд улаанаар харагдана. Таймер явж байхад дэлгэц унтрахгүй.</div>
     <div class="note" id="remNoteNat" hidden>ℹ️ Сануулга апп хаалттай үед ч ирнэ. Таймер явж байхад дэлгэц унтрахгүй.</div>
-    </div>
-    <div class="gh">Нэмэлт</div>
+    </section>
+    <section class="pg" id="pg-sky" data-t="Тэнгэр ба цаг агаар" data-up="pg-set" data-edit>
     <div class="grp">
+    <label class="switch"><span>🌦 Цаг агаар <small class="hint">Тэнгэрийн өнгө таны байгаа газрын цаг агаарыг дагана. Open-Meteo, хот эсвэл ~10 км бөөрөнхий байршил</small></span><input type="checkbox" id="wxOn"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>☔ Блок дуусахад бороо орох бол <small class="hint">30 минутын өмнө нэг удаа сануулна</small></span><input type="checkbox" id="wxRainOn"><i aria-hidden="true"></i></label>
+    <div class="row"><label for="horSel">🏞 Миний тэнгэрийн хаяа</label><select id="horSel"><option value="">Байхгүй</option><option value="city">Хот</option><option value="forest">Ой</option><option value="steppe">Тал нутаг</option><option value="mountain">Уул</option></select></div>
+    </div>
+    <div class="note">🏙 Хот: Профайл › Хувийн мэдээлэл</div>
+    </section>
+    <section class="pg" id="pg-glass" data-t="Элсэн цаг" data-up="pg-set" data-edit>
+    <div class="grp">
+    <div class="row"><label for="glassSel">⏳ Юуг харуулах <small class="hint">Блок солигдоход эргэнэ</small></label><select id="glassSel"><option value="day">Бүтэн өдөр</option><option value="block">Одоогийн блок</option></select></div>
+    </div>
+    <div class="gh">Элс</div>
+    <div class="grp">
+    <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
+    </div>
+    </section>
+    <section class="pg" id="pg-lang" data-t="Хэл ба цагийн үг" data-up="pg-set" data-edit>
+    <div class="grp">
+    <div class="row"><label for="langSel">🌐 Хэл</label><select id="langSel" class="vh" tabindex="-1" aria-hidden="true"><option value="mn">Монгол</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
+    <div class="segc" data-for="langSel" role="radiogroup" aria-label="🌐 Хэл"></div>
+    <div class="row"><label for="clockSel">🕐 Цагийн хэлбэр</label><select id="clockSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Утасны тохиргоогоор</option><option value="24" data-s="24">24 цаг</option><option value="12" data-s="12">12 цаг (AM/PM)</option></select></div>
+    <div class="segc" data-for="clockSel" role="radiogroup" aria-label="🕐 Цагийн хэлбэр"></div>
+    <div class="row"><label for="weekSel">📅 7 хоног эхлэх өдөр</label><select id="weekSel" class="vh" tabindex="-1" aria-hidden="true"><option value="auto" data-s="Авто">Бүс нутгаар</option><option value="1" data-s="Да">Даваа</option><option value="0" data-s="Ня">Ням</option></select></div>
+    <div class="segc" data-for="weekSel" role="radiogroup" aria-label="📅 7 хоног эхлэх өдөр"></div>
+    </div>
+    <div class="note">🗣 Сурч буй хэл: Профайл › Хувийн мэдээлэл</div>
+    </section>
+    <section class="pg" id="pg-xtra" data-t="Нэмэлт" data-up="pg-set" data-edit>
     <div class="note">Анхнаасаа унтраалттай. Хэрэгтэйгээ асаагаарай.</div>
+    <div class="grp">
     <label class="switch"><span>⏱ Секундомер <small class="hint">Доод цэсэнд ⏱ таб нэмэгдэнэ. Өгөгдөл хадгалагдсан</small></span><input type="checkbox" id="x_sw"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🥣 Хоол <small class="hint">Доод цэсэнд таб нэмэгдэнэ</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🕐 Цаг, «Одоо», «Дараа нь», өдрийн зураглал <small class="hint">⏱ дотор</small></span><input type="checkbox" id="x_now"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>🥣 Хоол <small class="hint">Доод цэсэнд таб нэмэгдэнэ</small></span><input type="checkbox" id="x_food"><i aria-hidden="true"></i></label>
+    <div class="row"><label for="waterGoalIn">💧 Өдөрт уух ус <small class="hint">0 бол нуух</small></label><div class="pair"><input type="number" id="waterGoalIn" min="0" max="20" inputmode="numeric" style="width:70px">аяга</div></div>
+    </div>
+    <div class="gh">📖 Өдрийн карт</div>
+    <div class="grp">
     <label class="switch"><span>🌱 Эхний 7 хоногийн зөвлөгөө</span><input type="checkbox" id="x_journey"><i aria-hidden="true"></i></label>
     <label class="switch"><span>☀️ Өглөө, оройн 1 минут <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_ritual"><i aria-hidden="true"></i></label>
     <label class="switch"><span>🧘 Тайван горим <small class="hint">📖 оройн картаас</small></span><input type="checkbox" id="x_calm"><i aria-hidden="true"></i></label>
     <label class="switch"><span>📖 Өдрийн сургамж <small class="hint">📖 дотор</small></span><input type="checkbox" id="x_lesson"><i aria-hidden="true"></i></label>
-    <div class="row"><label for="wordSel">🗣 Ямар хэл сурах вэ? <small class="hint">📖 дотор, цаг тутам нэг үг</small></label><select id="wordSel"><option value="">Сурахгүй</option><option value="en">English</option><option value="cs">Čeština</option></select></div>
-    <label class="switch"><span>📤 Хуваалцах карт</span><input type="checkbox" id="x_share"><i aria-hidden="true"></i></label>
-    <div class="row"><label for="waterGoalIn">💧 Өдөрт уух ус <small class="hint">0 бол нуух</small></label><div class="pair"><input type="number" id="waterGoalIn" min="0" max="20" inputmode="numeric" style="width:70px">аяга</div></div>
-    <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
-    <label class="switch"><span>🏜 Элс урсах намуухан дуу <small class="hint">Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="sandOn"><i aria-hidden="true"></i></label>
-    <label class="switch"><span>📱 Утсаа хазайлгахад элс хөдөлнө <small class="hint">Хөдөлгөөн мэдрэгч, зөвхөн Өдөр таб нээлттэй үед</small></span><input type="checkbox" id="tiltOn"><i aria-hidden="true"></i></label>
     </div>
-    <div class="gh">Нөөц</div>
+    <div class="gh">Бусад</div>
+    <div class="grp">
+    <label class="switch"><span>📤 Хуваалцах карт</span><input type="checkbox" id="x_share"><i aria-hidden="true"></i></label>
+    <label class="switch"><span>😊 Магтаалд эможи <small class="hint">Дадал хийх бүрд гарах богино магтаал</small></span><input type="checkbox" id="emojiOn" checked><i aria-hidden="true"></i></label>
+    </div>
+    <div class="note">🌌 Тэнгэр (сар, нар, сансрын зураг): элсэн цагийн доорх 🌌 товч</div>
+    </section>
+    <section class="pg" id="pg-priv" data-t="Нууцлал" data-up="pg-set">
+    <div class="grp">
+    <div class="note">🔒 Дадал, тэмдэглэл, нойр, зураг бүгд зөвхөн таны утсанд хадгалагдана. Бүртгэл, сервер, зар сурталчилгаа байхгүй.</div>
+    <div class="note">🌦 Цаг агаар: зөвхөн хот эсвэл ~10 км бөөрөнхий байршил Open-Meteo руу очно. 📸 Тэнгэрийн зургаас байршлын мэдээлэл (EXIF) устгагдана.</div>
+    </div>
+    <p class="legal"><a id="privLink2" href="https://abudhuu-arch.github.io/elsen-tsag/privacy.html" target="_blank" rel="noopener">🔒 Нууцлалын бодлого</a></p>
+    </section>
+    <section class="pg" id="pg-badge" data-t="Тэмдэг ба тем" data-up="pg-root" data-edit>
+    <div class="grp">
+    <div class="row"><label for="themeSel">🎨 Элсний өнгө <small class="hint" id="themeHint">Амжилтаар нээгдэнэ</small></label><select id="themeSel"><option value="">Анхны</option><option value="gold">Алтан элс</option><option value="night">Шөнийн тэнгэр</option></select></div>
+    </div>
+    <div class="note" id="unlockNote"></div>
+    <button type="button" class="btn" id="badgeGo">🏅 Дадал бүрийн тэмдэг › Өдрүүд</button>
+    </section>
+    <section class="pg" id="pg-bk" data-t="Нөөц ба сэргээх" data-up="pg-root">
     <div class="grp">
     <div class="note" id="backupNote"></div>
     <button class="btn" id="exportBtn">💾 Нөөц хуулбар хадгалах</button>
@@ -1183,7 +1274,13 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     </div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <div class="gh">Тусламж</div>
+    </section>
+    <section class="pg" id="pg-help" data-t="Тусламж ба нууцлал" data-up="pg-root">
+    <div class="grp">
+      <a class="nrow" id="helpLink" href="https://abudhuu-arch.github.io/elsen-tsag/support.html" target="_blank" rel="noopener"><b>💬 Санал хүсэлт илгээх</b><small>Асуулт, алдаа, санаа</small></a>
+      <a class="nrow" id="privLink" href="https://abudhuu-arch.github.io/elsen-tsag/privacy.html" target="_blank" rel="noopener"><b>🔒 Нууцлалын бодлого</b><small>Ямар өгөгдөл, хаана</small></a>
+      <a class="nrow" id="termsLink" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener"><b>📄 Үйлчилгээний нөхцөл</b><small>Apple-ийн стандарт нөхцөл (EULA)</small></a>
+    </div>
     <div class="grp about">
       <div class="abt">ℹ️ Апп тухай <span class="small">Элсэн цаг</span></div>
     <div id="appSec" hidden>
@@ -1196,12 +1293,12 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <div class="note" id="otaNote"></div>
       <button class="btn" id="otaBtn">🔄 Шинэчлэлт шалгах</button>
     </div>
-    <p class="legal"><a id="privLink" href="https://abudhuu-arch.github.io/elsen-tsag/privacy.html" target="_blank" rel="noopener">🔒 Нууцлалын бодлого</a> · <a id="helpLink" href="https://abudhuu-arch.github.io/elsen-tsag/support.html" target="_blank" rel="noopener">💬 Тусламж</a></p>
     </div>
-    <button class="btn primary" id="save">Хадгалах</button>
-    <button class="btn" id="close">Хаах</button>
+    </section>
+    <div class="pgfoot" id="pgFoot" hidden><button class="btn primary" id="save">Хадгалах</button></div>
   </div>
 </div>
+<div class="ask" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div class="bc"><b id="askT">Хадгалах уу?</b><p class="small" id="askP">Өөрчлөлт хадгалагдаагүй байна.</p><div class="pair2"><button class="btn" id="askNo">Хадгалахгүй</button><button class="btn primary" id="askYes">Хадгалах</button></div></div></div>
 
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbTitle">
   <div class="onbin">
@@ -1756,7 +1853,7 @@ let sandSrc=null, sandGain=null;
    another tap, Esc or Back returns. Nothing new is drawn: the same glass and grains, larger. */
 function watchSet(on){
   if(document.body.classList.contains("watch")===on) return;
-  document.body.classList.toggle("watch",on); $("hg").setAttribute("aria-pressed",String(on));
+  document.body.classList.toggle("watch",on); $("hg").setAttribute("aria-pressed",String(on)); if(on) navOpen("watch"); else navClose("watch");
   if(on&&$("v-day").classList.contains("on")===false) return;
   requestAnimationFrame(()=>{ sizeCanvas(); drawGlass(dayFrac) });
 }
@@ -1973,6 +2070,7 @@ function skyApply(phase,sunX){
   if(old&&o&&!REDUCED&&!LITE.on&&o.animate){ o.style.background=old; o.hidden=false;
     o.animate([{opacity:1},{opacity:0}],{duration:2000,easing:"ease"}).finished.then(()=>{o.hidden=true},()=>{o.hidden=true}) }
   de.style.setProperty("--sky",sky); de.classList.toggle("nostars",!pal.stars);
+  de.style.setProperty("--avsky",`linear-gradient(160deg,${pal.glow},${pal.top})`);   // the avatar: today's sky (BUD-149)
   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=pal.theme;
   return pal;
 }
@@ -2607,7 +2705,7 @@ function longPress(el,fn){
 let heT=null, heDraft=null, heY=0;
 function openHabit(id){
   const t=cfg.tasks.find(x=>x.id===id); if(!t) return;
-  heT=t; heDraft=[JSON.parse(JSON.stringify(t))];
+  heT=t; heDraft=[JSON.parse(JSON.stringify(t))]; heDirty=false;
   if(!$("hedit").classList.contains("on")){
     heY=window.scrollY; document.body.style.top=-heY+"px";
     $("hedit").classList.add("on"); document.body.classList.add("noscroll");
@@ -2650,7 +2748,12 @@ function closeHabitUI(){
   $("hedit").classList.remove("on"); document.body.classList.remove("noscroll"); document.body.style.top=""; window.scrollTo(0,heY);
   heT=null; heDraft=null; placeWater();
 }
-function closeHabit(){ closeHabitUI(); if(history.state&&history.state.hedit) histBack() }
+// a change not saved asks first (BUD-149)
+let heDirty=false;
+["input","change"].forEach(ev=>$("heEdit").addEventListener(ev,()=>{heDirty=true}));
+function closeHabit(){
+  if(heDirty&&$("hedit").classList.contains("on")){ askSave(()=>$("heSave").click(),()=>{ heDirty=false; closeHabit() }); return }
+  closeHabitUI(); if(history.state&&history.state.hedit) histBack() }
 function heApply(){ renderTasks(); renderWeek(); syncWaterTask(); drawBar() }
 $("heSave").onclick=()=>{
   const d=heDraft[0]; if(!d.name.trim()){ toast(T("Нэр хоосон байна")); return }
@@ -2660,13 +2763,13 @@ $("heSave").onclick=()=>{
   if(t.link==="water") cfg.tasks.forEach(x=>{ if(x!==heT) x.link="" });
   cfg.tasks[i]=t; applyDose(); store.set("elsen_cfg",cfg); lastRemCheck=-1;
   if(window.NATIVE&&t.rem) askNotify();          // a reminder needs the permission to reach a closed app
-  closeHabit(); heApply(); toast(T("Хадгаллаа ✓"));
+  heDirty=false; closeHabit(); heApply(); toast(T("Хадгаллаа ✓"));
 };
 $("heDel").onclick=()=>{
   const t=heT, i=cfg.tasks.indexOf(t); if(i<0) return;
   const a={...t,archived:dayKey(new Date())};
   cfg.tasks.splice(i,1); cfg.archive.push(a); store.set("elsen_cfg",cfg);       // to the archive, with its history: never erased
-  closeHabit(); heApply();
+  heDirty=false; closeHabit(); heApply();
   toast(T("«{name}» устгагдлаа",{name:HN(t)}),T("Буцаах"),()=>{
     const j=cfg.archive.indexOf(a); if(j>=0) cfg.archive.splice(j,1);
     if(!cfg.tasks.some(x=>x.id===t.id)) cfg.tasks.splice(Math.min(i,cfg.tasks.length),0,t);
@@ -2886,10 +2989,10 @@ function openCalm(){
   const n=new Date(), k=dayKey(n), wk=wakeKey(n), v=review[k], f=focus[wk];
   // what is already saved for tonight and for tomorrow morning is shown to edit, never replaced unseen
   cm={step:0,k,wk,rate:v?v.r:0,good:v?v.n:"",next:f?f.t:""};
-  $("calm").hidden=false; $("calmOffer").hidden=true; document.body.classList.add("noscroll"); stopGrains();
+  $("calm").hidden=false; $("calmOffer").hidden=true; document.body.classList.add("noscroll"); stopGrains(); navOpen("calm");
   renderCalm();
 }
-function closeCalm(){ stopBreath(); $("calm").hidden=true; cm=null; document.body.classList.remove("noscroll"); startGrains(); renderCalmOffer(); renderReview(); renderMorning() }
+function closeCalm(){ if($("calm").hidden) return; stopBreath(); $("calm").hidden=true; navClose("calm"); cm=null; document.body.classList.remove("noscroll"); startGrains(); renderCalmOffer(); renderReview(); renderMorning() }
 function calmSave(){
   if(!cm) return;
   if(cm.step===0&&cm.rate){ const g=$("calmGood"); if(g) cm.good=g.value.trim().slice(0,140);
@@ -3424,15 +3527,14 @@ function tick(){
 }
 
 /* ---------- settings ---------- */
-function openSettings(){
-  $("setBack").querySelector(".bl").textContent=backLabel();
+function openSettings(path){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
   $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; themeShow(); $("wxOn").checked=cfg.wx!==false; $("wxRainOn").checked=cfg.wxRain===true; $("horSel").value=cfg.horizon||""; sunSelShow(); renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("skyAmOn").checked=cfg.skyAm; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
-  segSync(); meDraft=meOf(cfg); $("meName").value=meDraft.name; $("meBox").hidden=true; $("meEdit").setAttribute("aria-expanded","false"); meRender();
+  segSync(); meDraft=meOf(cfg); $("meName").value=meDraft.name; meRender(); profRoot();
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
   // show the shift that is running today, counted from today
@@ -3445,7 +3547,8 @@ function openSettings(){
     $("sheet").classList.add("on"); document.body.classList.add("noscroll");
     histPush({...(history.state||{}),sheet:1});
   }
-  $("sheet").querySelector(".panel").scrollTop=0;
+  pgStack=[]; pgShow("pg-root",0); setDirty=false;
+  if(Array.isArray(path)) path.forEach(id=>pgGo(id,true));
   setTimeout(()=>$("sheetTitle").focus({preventScroll:true}),0);
 }
 let sheetY=0;
@@ -3455,11 +3558,14 @@ function closeSheetUI(){
   $("sheet").classList.remove("on"); document.body.classList.remove("noscroll"); document.body.style.top="";
   window.scrollTo(0,sheetY); $("openSet").focus({preventScroll:true});
 }
-function closeSettings(){closeSheetUI(); if(history.state&&history.state.sheet) histBack()}
+function closeSettings(){closeSheetUI(); setDirty=false; const st=history.state||{}; if(st.sheet) histBack(1+pgOf(st).length)}
 /* «‹» (BUD-127): Profile slides out to the right (250 ms; Reduce Motion: a fade), Days goes back to the screen it came from.
    A swipe from the left edge does the same. One button, one label: the screen you go back to. */
 function backLabel(v=viewNow||"v-day"){ return v==="v-day"?T("Өнөөдөр"):v==="v-stat"?T("Өдрүүд"):v==="v-sw"?T("Цаг"):v==="v-food"?T("Хоол"):v==="v-read"?T("Өдрийн карт"):T("Өнөөдөр") }
 function setBack(){
+  if(!$("ask").hidden) return;
+  if(pgStack.length){ pgBack(); return }
+  if(setDirty){ askSave(saveSettings,()=>closeSettings()); return }
   const p=$("sheet").querySelector(".panel");
   if(LITE.on||!p.animate){ closeSettings(); return }
   p.animate(REDUCED?[{opacity:1},{opacity:0}]:[{transform:"none"},{transform:"translateX(100%)"}],{duration:250,easing:"cubic-bezier(.3,0,.7,1)"}).finished.then(closeSettings,closeSettings);
@@ -3475,9 +3581,61 @@ $("statBack").onclick=()=>goView(viewPrev&&viewPrev!=="v-stat"&&viewOK(viewPrev)
   document.addEventListener("touchstart",e=>{ const t=e.touches[0]; ex=e.touches.length===1&&t.clientX<24?t.clientX:-1; ey=t.clientY },{passive:true,capture:true});
   document.addEventListener("touchend",e=>{ if(ex<0) return; const t=e.changedTouches[0], dx=t.clientX-ex, dy=Math.abs(t.clientY-ey); ex=-1;
     if(dx<70||dy>dx) return;
-    if($("sheet").classList.contains("on")){ e.stopImmediatePropagation(); setBack() }
-    else if(viewNow==="v-stat"){ e.stopImmediatePropagation(); $("statBack").click() } },{passive:true,capture:true}) }
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("on"))closeSettings()});
+    e.stopImmediatePropagation();
+    if($("sheet").classList.contains("on")) setBack(); else navBack() },{passive:true,capture:true}) }
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("on")&&$("ask").hidden) setBack()});
+// a window pulled down from its top closes (BUD-149): Profile asks first when something is not saved
+[["sheet",()=>leaveSheet()],["hedit",()=>closeHabit()],["lib",()=>closeLib()]].forEach(([id,close])=>{
+  const p=$(id).querySelector(".panel"); let y0=-1, dy=0;
+  p.addEventListener("touchstart",e=>{ y0=p.scrollTop<=0&&e.touches.length===1&&!e.target.closest("input,textarea,select,.segc")?e.touches[0].clientY:-1; dy=0 },{passive:true});
+  p.addEventListener("touchmove",e=>{ if(y0<0) return; dy=e.touches[0].clientY-y0; if(dy>0&&p.scrollTop<=0) p.style.transform=`translateY(${dy}px)`; else { p.style.transform=""; y0=-1 } },{passive:true});
+  p.addEventListener("touchend",()=>{ if(y0<0) return; y0=-1; p.style.transform=""; if(dy>90) close() },{passive:true});
+});
+/* ---------- Profile pages (BUD-149) ----------
+   pgStack: the pages above the first one ("pg-set", "pg-sky"…). Each page opened is one history entry
+   ({sheet:1, pg:"pg-set,pg-sky"}), so the phone's Back, ‹ and the edge swipe all go one page back. */
+let pgStack=[], setDirty=false;
+const pgOf=st=>String(st&&st.pg||"").split(",").filter(Boolean);
+function pgShow(id,dir){
+  const nx=$(id), cur=$("sheet").querySelector(".pg.on"); if(!nx) return;
+  if(cur!==nx){ if(cur) cur.classList.remove("on"); nx.classList.add("on") }
+  $("sheetTitle").textContent=T(nx.dataset.t);
+  $("setBack").querySelector(".bl").textContent=id==="pg-root"?backLabel():T($(nx.dataset.up).dataset.t);
+  $("pgFoot").hidden=!nx.hasAttribute("data-edit");
+  const p=$("sheet").querySelector(".panel"); p.scrollTop=0;
+  // in from the right (iOS); back: the page under it comes back from the left. Reduce Motion and lite: at once
+  if(dir&&cur!==nx&&!REDUCED&&!LITE.on&&nx.animate)
+    nx.animate(dir>0?[{transform:"translateX(100%)"},{transform:"none"}]:[{transform:"translateX(-30%)",opacity:.5},{transform:"none",opacity:1}],{duration:250,easing:"cubic-bezier(.2,.7,.3,1)"});
+  if(id==="pg-root") profRoot();
+}
+function pgGo(id,quiet){ if(!$(id)) return; pgStack.push(id); histPush({...(history.state||{}),sheet:1,pg:pgStack.join(",")}); pgShow(id,quiet?0:1); buzz(6) }
+function pgBack(){
+  if(useHist&&pgOf(history.state).length){ history.back(); return }
+  pgStack.pop(); pgShow(pgStack[pgStack.length-1]||"pg-root",-1);
+}
+function pgSync(st){ const want=pgOf(st); if(want.join()===pgStack.join()) return;
+  const dir=want.length<pgStack.length?-1:1; pgStack=want; pgShow(want[want.length-1]||"pg-root",dir) }
+$("sheet").addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); pgGo(g.dataset.go); return }
+  const b=e.target.closest("button"); if(b&&b.id!=="save"&&b.closest(".pg[data-edit]")) setDirty=true });
+["input","change"].forEach(ev=>$("sheet").addEventListener(ev,e=>{ if(e.target.closest(".pg[data-edit]")) setDirty=true }));
+// out of Profile: unsaved changes ask first
+function leaveSheet(){ if(setDirty) askSave(saveSettings,()=>closeSettings()); else closeSettings() }
+// the first page: who you are, how long, and the version
+function profRoot(){
+  const days=Object.keys(hist).filter(k=>isObj(hist[k])&&Object.keys(hist[k]).length).length, n=cfg.tasks.length;
+  $("meStat").textContent=T("{d} өдөр · {h} дадал",{d:days,h:n});
+  const u=[unlock.total100,unlock.gold,unlock.night].filter(Boolean).length;
+  $("badgeSum").textContent=u?T("Нээсэн: {n}",{n:u}):T("Амжилтаар нээгдэнэ");
+  $("appVer").textContent=T("Хувилбар {v}",{v:"1.0"+(typeof otaVer!=="undefined"&&otaVer?" · "+otaVer:"")});
+}
+$("badgeGo").onclick=()=>{ closeSettings(); setTimeout(()=>{ goView("v-stat"); const b=$("badgeSec"); if(b&&!b.hidden) b.scrollIntoView({block:"start"}) },60) };
+/* «Хадгалах уу?» (BUD-149): leaving a page with changes not saved */
+let askCb=null;
+function askSave(yes,no){ askCb={yes,no}; $("ask").hidden=false; setTimeout(()=>$("askYes").focus({preventScroll:true}),30) }
+function askDone(ok){ const c=askCb; askCb=null; $("ask").hidden=true; if(c) (ok?c.yes:c.no)() }
+$("askYes").onclick=()=>askDone(true); $("askNo").onclick=()=>askDone(false);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("ask").hidden){ e.stopImmediatePropagation(); askDone(false) } },true);
 function renderEdit(list,l){
   l.innerHTML="";
   if(!$("afterIdeas")){const dl=document.createElement("datalist"); dl.id="afterIdeas";
@@ -3646,10 +3804,9 @@ function freqEditor(t){
     w.appendChild(b)});
   return w;
 }
-$("openSet").onclick=openSettings;
-$("close").onclick=closeSettings;
-$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSettings()};
-$("save").onclick=()=>{
+$("sheet").onclick=e=>{if(e.target.id==="sheet") leaveSheet()};
+$("save").onclick=()=>saveSettings();
+function saveSettings(){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>{if($(id).value)cfg[id]=$(id).value});
   shDraft.list=shDraft.list.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim()}));
   shDraft.on=shDraft.on&&shDraft.list.length>0; shDraft.cur=Math.min(shDraft.cur,Math.max(0,shDraft.list.length-1));
@@ -3671,7 +3828,7 @@ $("save").onclick=()=>{
   closeSettings(); drawBar(); renderTasks(); renderWeek(); tick(); sandSoundSync(); renderFoodShift(); renderPlan(); syncWaterTask();
   renderCalmOffer(); renderIss(); arrangeToday(); if(!viewOK(viewNow)) goView("v-day");
   toast(T("Хадгаллаа ✓"));
-};
+}
 
 /* ---------- Profile (BUD-127) ----------
    cfg.me = {name, emo}: the one new field, inside elsen_cfg. The avatar is the emoji, else the name's first letter. */
@@ -3682,14 +3839,13 @@ function avPaint(el,m){ const e=m.emo||(meInitial(m)?"":"🙂"); el.classList.to
 function paintMe(){ avPaint($("tabAv"),meOf(cfg)); if(typeof renderGreet==="function") renderGreet() }
 let meDraft=null;
 function meRender(){
-  const m=meDraft; avPaint($("meAv"),m); $("meShow").textContent=m.name||T("Нэрээ оруулаарай");
+  const m=meDraft; avPaint($("meAv"),m); avPaint($("meAv2"),m); $("meShow").textContent=m.name||T("Нэрээ оруулаарай");
   const g=$("meEmo"); g.innerHTML="";
   ME_EMO.forEach(e=>{ const b=document.createElement("button"), on=m.emo===e; b.type="button"; b.className=on?"on":"";
     b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(on)); b.textContent=e||meInitial(m)||"Aa";
     if(!e) b.setAttribute("aria-label",T("Нэрийн эхний үсэг"));
     b.onclick=()=>{ buzz(6); m.emo=e; meRender() }; g.appendChild(b) });
 }
-$("meEdit").onclick=()=>{ const open=$("meBox").hidden; $("meBox").hidden=!open; $("meEdit").setAttribute("aria-expanded",String(open)); if(open) $("meName").focus() };
 $("meName").oninput=e=>{ meDraft.name=e.target.value.trim().slice(0,24); meRender() };
 $("meName").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur() } };
 paintMe();
@@ -3778,16 +3934,53 @@ const useHist=(()=>{try{return window.top===window&&!!history.pushState}catch(e)
 let ignorePop=0;
 try{if(useHist)history.scrollRestoration="manual"}catch(e){}   // we restore scroll ourselves
 function histPush(st){if(useHist)try{history.pushState(st,"")}catch(e){}}
-function histBack(){if(useHist){ignorePop++; history.back()}}
+function histBack(n=1){if(useHist&&n>0){ignorePop++; history.go(-n)}}
+/* One back stack for every screen (BUD-149): each window that opens adds a history entry ({scard:1}, {watch:1}…);
+   the phone's Back, ‹, Esc and the edge swipe take exactly one step. NAVS: [key, is it open, close it]. A close
+   function also calls navClose, which takes its entry away when it is still there (not after a Back). */
+const NAVS=[];
+const navReg=(k,on,close)=>NAVS.push({k,on,close});
+function navOpen(k){ const st=history.state||{}; if(!st[k]) histPush({...st,[k]:1}) }
+function navClose(k){ if(history.state&&history.state[k]) histBack() }
+function popTo(st){
+  if(!$("ask").hidden) askDone(false);
+  if(!st.sheet){ if($("sheet").classList.contains("on")&&setDirty) askSave(saveSettings,closeSheetUI); else closeSheetUI() }
+  else if($("sheet").classList.contains("on")) pgSync(st);
+  if(!st.lib) closeLibUI();
+  if(!st.hedit){ if(heDirty&&$("hedit").classList.contains("on")) askSave(()=>$("heSave").click(),()=>{ heDirty=false; closeHabitUI() }); else closeHabitUI() }
+  NAVS.slice().reverse().forEach(n=>{ if(!st[n.k]&&n.on()) n.close() });
+  if(!$("onb").hidden) onbPop(+st.onb||0);
+  const v=st.view||"v-day";
+  if(!$(v).classList.contains("on")) showView(v,true);
+}
 addEventListener("popstate",e=>{
   if(ignorePop){ignorePop--; return}
   const st=e.state||{};
-  if(!st.sheet) closeSheetUI();
-  if(!st.lib) closeLibUI();
-  if(!st.hedit) closeHabitUI();
-  const v=st.view||"v-day";
-  if(!$(v).classList.contains("on")) showView(v,true);
+  if(st.ex){ exitGuard(); return }
+  popTo(st);
 });
+/* The entry under the first screen ({ex:1}): Back on Today with nothing open says «press again to leave» for 2 s
+   and stays; a second Back then leaves (the phone does that itself: this is the first entry). After 2 s Today is
+   put back on top, so the next Back asks again. Anything open is closed first, without the question. */
+let exitT=0;
+function exitGuard(){
+  const busy=$("sheet").classList.contains("on")||$("lib").classList.contains("on")||$("hedit").classList.contains("on")||NAVS.some(n=>n.on())||viewNow!=="v-day";
+  popTo({});
+  if(busy){ histPush(null); return }
+  toast(T("Гарахын тулд дахин дар"),null,null,2000);
+  clearTimeout(exitT); exitT=setTimeout(()=>{ if(history.state&&history.state.ex) histPush(null) },2000);
+}
+// the phone's Back by hand (‹ on a window, the edge swipe): one step
+function navBack(){
+  if(!$("ask").hidden){ askDone(false); return }
+  if(useHist&&history.state&&!history.state.ex){ history.back(); return }
+  if(useHist&&history.state&&history.state.ex){ exitGuard(); return }
+  // no history (inside an iframe): the same order by hand
+  const top=NAVS.slice().reverse().find(n=>n.on()); if(top){ top.close(); return }
+  if($("hedit").classList.contains("on")){ closeHabit(); return }
+  if($("lib").classList.contains("on")){ closeLib(); return }
+  if(viewNow!=="v-day") goView("v-day");
+}
 function goView(v){
   const cur=(history.state||{}).view;
   if(!useHist||v===((document.querySelector(".view.on")||{}).id)){showView(v);return}
@@ -4030,7 +4223,7 @@ function nativePlan(){
   }catch(e){console.warn(e)} },400);
 }
 // privacy and support pages open in the browser, in the app's language (the iOS app hands other sites to Safari)
-["privLink","helpLink"].forEach(id=>{const a=$(id); a.href=a.href.split("?")[0]+"?lang="+cfg.lang});
+["privLink","privLink2","helpLink"].forEach(id=>{const a=$(id); a.href=a.href.split("?")[0]+"?lang="+cfg.lang});
 let otaLast=0, otaVer="", otaBusy=false;  // over-the-air updates, below
 if(window.NATIVE){
   $("remNoteWeb").hidden=true; $("remNoteNat").hidden=false;
@@ -4122,8 +4315,8 @@ function checkReminders(){
   updateTaskTimers();
 }
 const _openSettings=openSettings;
-openSettings=function(){_openSettings(); renderNotif(); renderInstall(); renderBackup()};
-$("openSet").onclick=openSettings;
+openSettings=function(path){_openSettings(path); renderNotif(); renderInstall(); renderBackup()};
+$("openSet").onclick=()=>openSettings();
 
 // Stopwatch can be attributed to one of the daily tasks: its time counts toward that task's timer and stats.
 function swRenderFor(){
@@ -4854,14 +5047,14 @@ $("minBtn").onclick=()=>{minuteOpen=!minuteOpen; renderMinute()};
 // BUD-107: 🌌 under the hourglass opens the day's picture (asked for only now, from the app's own site)
 async function openSpace(){
   const v=$("spaceView"), img=$("spaceImg"), cap=$("spaceCap"), none=()=>{img.hidden=true; cap.textContent=T("Интернэтэд холбогдоход өдрийн зураг харагдана.")};
-  v.hidden=false; img.hidden=true; cap.textContent=T("Ачаалж байна…"); setTimeout(()=>$("spaceX").focus(),0);
+  v.hidden=false; navOpen("space"); img.hidden=true; cap.textContent=T("Ачаалж байна…"); setTimeout(()=>$("spaceX").focus(),0);
   const p=await spaceToday(dayKey(new Date())); if(!p){ none(); return }
   img.onload=()=>{ img.hidden=false; cap.textContent="";
     const a=document.createElement("a"); a.target="_blank"; a.rel="noopener"; a.href=p.url&&/^https:\/\/images\.nasa\.gov\//.test(p.url)?p.url:"https://images.nasa.gov/";
     a.textContent=`📷 ${p.title} · ${p.credit||"NASA"}`; cap.appendChild(a) };
   img.onerror=none; img.alt=p.title; img.src=SPACE_BASE+p.file;
 }
-const closeSpace=()=>{ $("spaceView").hidden=true; $("spaceBtn").focus() };
+const closeSpace=()=>{ if($("spaceView").hidden) return; $("spaceView").hidden=true; navClose("space"); $("spaceBtn").focus() };
 $("spaceBtn").onclick=openSpace; $("spaceX").onclick=closeSpace;
 $("spaceView").onclick=e=>{ if(e.target.id==="spaceView") closeSpace() };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("spaceView").hidden) closeSpace() });
@@ -5027,7 +5220,7 @@ function showBadgePop(){
   const {t,n,ic}=bpopQ.shift(), el=$("bpop"); bpopOn=true;
   const line=tx((I18.praise&&I18.praise.mile||{})[n])||"";
   $("bpopI").textContent=ic; $("bpopT").textContent=badgeName(n); $("bpopS").textContent=HN(t); $("bpopP").textContent=line;
-  el.hidden=false; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); document.body.classList.add("noscroll");
+  el.hidden=false; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); document.body.classList.add("noscroll"); navOpen("bpop");
   if(typeof unlockAudio==="function"){unlockAudio(); chime()} buzz([40,60,40,60,120]); glowGlass();
   $("bpopShare").onclick=()=>openShareCard({kind:"badge",t,n,ic});
   $("bpopOk").onclick=closeBadgePop; el.onclick=e=>{if(e.target===el) closeBadgePop()};
@@ -5035,9 +5228,15 @@ function showBadgePop(){
 }
 function closeBadgePop(){
   const el=$("bpop"); if(el.hidden) return;
-  el.hidden=true; el.classList.remove("go"); document.body.classList.remove("noscroll"); bpopOn=false; showBadgePop();
+  el.hidden=true; el.classList.remove("go"); document.body.classList.remove("noscroll"); bpopOn=false; if(!bpopQ.length) navClose("bpop"); showBadgePop();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("bpop").hidden) closeBadgePop()});
+// the windows in the back stack (BUD-149), bottom to top
+navReg("watch",()=>document.body.classList.contains("watch"),()=>watchSet(false));
+navReg("calm",()=>!$("calm").hidden,()=>{ calmSave(); closeCalm() });
+navReg("space",()=>!$("spaceView").hidden,()=>closeSpace());
+navReg("bpop",()=>!$("bpop").hidden,()=>{ bpopQ.length=0; closeBadgePop() });
+navReg("scard",()=>!$("scard").hidden,()=>closeShareCard());
 /* ---------- share card (BUD-94): a picture of a milestone or of the week, made on the phone (canvas) ----------
    Story 9:16 or square 1:1. Only what the person sees in the preview goes out: the number, the week's bars and,
    if they choose, habit names. Notes, sleep, water and ratings are never drawn. The app's link is in the picture
@@ -5046,14 +5245,14 @@ const APP_URL="https://abudhuu-arch.github.io/elsen-tsag/";
 let scard=null;   // {kind:"badge",t,n,ic} | {kind:"week",mon}
 function openShareCard(o){
   scard={size:"story",names:o.kind==="badge",...o};
-  const el=$("scard"); el.hidden=false; document.body.classList.add("noscroll");
+  const el=$("scard"); el.hidden=false; document.body.classList.add("noscroll"); navOpen("scard");
   $("scardNames").checked=scard.names;
   drawShareCard();
   // the picture uses the app's fonts: draw again once they are loaded (offline, from fonts/)
   try{Promise.all(['600 40px "Cormorant Garamond"','500 40px Manrope'].map(f=>document.fonts.load(f,"Элсэн цаг 0123"))).then(()=>{if(scard) drawShareCard()},()=>{})}catch(e){}
   setTimeout(()=>$("scardX").focus({preventScroll:true}),30);
 }
-function closeShareCard(){ const el=$("scard"); if(el.hidden) return; el.hidden=true; scard=null;
+function closeShareCard(){ const el=$("scard"); if(el.hidden) return; el.hidden=true; scard=null; navClose("scard");
   if($("bpop").hidden&&!$("sheet").classList.contains("on")) document.body.classList.remove("noscroll") }
 $("scardX").onclick=closeShareCard;
 $("scard").onclick=e=>{if(e.target===$("scard")) closeShareCard()};
@@ -5287,7 +5486,9 @@ const saveOnb=()=>{try{sessionStorage.setItem("elsen_onb",JSON.stringify(onb))}c
 const ONB_STEPS=()=>["one","day","lang","city"];
 const ONB_DAY=[["fixed","💼 Тогтмол ажил эсвэл сургууль"],["shift","🔁 Ээлжээр"],["home","🏡 Гэртээ / хүүхэдтэй"],["free","🌤 Чөлөөтэй / тодорхойгүй"]];
 function showOnb(){$("onb").hidden=false; document.body.classList.add("noscroll"); renderOnb()}
-function onbGo(n){ onb.step=n; saveOnb(); if(n>=ONB_STEPS().length) endOnb(true); else renderOnb() }
+function onbGo(n){ const was=+onb.step||0; onb.step=n; saveOnb(); if(n>=ONB_STEPS().length) endOnb(true); else { if(n>was) histPush({...(history.state||{}),onb:n}); renderOnb() } }
+// Back on a question goes to the one before (BUD-149)
+function onbPop(n){ if(n<(+onb.step||0)){ onb.step=n; saveOnb(); renderOnb() } }
 function renderOnb(){
   const body=$("onbBody"), st=Math.max(0,Math.min(3,+onb.step||0));
   $("onbDots").innerHTML=ONB_STEPS().map((x,i)=>`<i class="${i===st?"on":""}"></i>`).join("");
@@ -5353,6 +5554,7 @@ function endOnb(apply){
   cfg.onboarded=true; applyDose(); store.set("elsen_cfg",cfg);
   try{sessionStorage.removeItem("elsen_onb")}catch(e){}
   $("onb").hidden=true; document.body.classList.remove("noscroll");
+  { const n=+(history.state||{}).onb||0; if(n) histBack(n) }
   drawBar(); renderTasks(); renderWeek(); tick();
   if(first){ syncWaterTask(); toast(T("Амжилт хүсье! Өнөөдрөөс эхэлцгээе ⏳")) }
   renderSun(); if(cfg.sun.mode==="city") wxCheck(true); if(gps) sunLocate();
@@ -5361,7 +5563,7 @@ function endOnb(apply){
 // "Start" keeps the typed habit and asks the 3 questions; "Skip" on the welcome screen skips everything (an empty list)
 $("onbNext").onclick=()=>{ if(!(+onb.step>0)){ if($("onbIn")) onb.text=$("onbIn").value; onbGo(1) } };
 $("onbSkip").onclick=()=>{ if(+onb.step>0) onbGo(+onb.step+1); else endOnb(false) };
-$("onbBack").onclick=()=>onbGo(Math.max(0,(+onb.step||0)-1));
+$("onbBack").onclick=()=>{ if(useHist&&+(history.state||{}).onb) history.back(); else onbGo(Math.max(0,(+onb.step||0)-1)) };
 // Settings: language. The page reloads so every text, date and name switches at once.
 $("langSel").value=cfg.lang;
 $("langSel").onchange=e=>{if(!LANGS.includes(e.target.value)) return; cfg.lang=e.target.value; store.set("elsen_cfg",cfg); location.reload()};
@@ -5376,10 +5578,9 @@ applyDose(); drawBar(); renderTasks(); renderWeek(); tick(); renderIss();
 (function loop(){setTimeout(()=>{try{tick()}catch(e){console.warn(e)}finally{loop()}},1000-Date.now()%1000+15)})();
 // Restore the tab after a reload / open a shortcut, keeping Day underneath it for the back button.
 try{
-  const st=history.state||{};
-  if(st.sheet) history.replaceState(st.view?{view:st.view}:null,"");
-  if(useHist&&startView!=="v-day"&&st.view!==startView){history.replaceState(null,""); history.pushState({view:startView},"")}
-  if(useHist&&startView==="v-day"&&st.view) history.replaceState(null,"");
+  // [{ex:1} the exit guard, null = Today, {view} another tab]; a reload starts the stack again on top of the old one
+  if(useHist){ if(!(history.state||{}).ex) history.replaceState({ex:1},""); history.pushState(null,"");
+    if(startView!=="v-day") history.pushState({view:startView},"") }
 }catch(e){}
 showView(startView);
 if(FIRST_RUN) showOnb();
@@ -5390,7 +5591,7 @@ try{performance.mark("elsen-ready")}catch(e){}
 // ISS: worked out after the first screen is up (it loads its own library), not during the start
 if(cfg.iss) setTimeout(issUpdate,1500);
 if(XMOVED){ store.set("elsen_cfg",cfg);
-  setTimeout(()=>toast(T("⏱ ба 🥣 одоо Профайл › Нэмэлт дотор. Өгөгдөл хадгалагдсан."),T("Харах"),()=>$("openSet").click(),9000),1200) }
+  setTimeout(()=>toast(T("⏱ ба 🥣 одоо Профайл › Нэмэлт дотор. Өгөгдөл хадгалагдсан."),T("Харах"),()=>openSettings(["pg-set","pg-xtra"]),9000),1200) }
 </script>
 </body>
 </html>

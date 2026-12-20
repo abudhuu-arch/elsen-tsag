@@ -62,6 +62,16 @@ const editHabit = async (page, i) => {
   return page.locator('#heEdit .editbox');
 };
 const saveHabit = page => page.click('#heSave');
+// BUD-149: Profile is a stack of pages. prof(page, sel) opens it (if closed) and taps down to the page that holds sel.
+const saveProf = async page => { if (await page.isVisible('#save')) await page.click('#save'); else await page.evaluate(() => saveSettings()); };
+async function prof(page, sel) {
+  const on = () => page.evaluate(() => document.getElementById('sheet').classList.contains('on'));
+  if (!(await on())) await page.click('#openSet');
+  const want = await page.evaluate(s => { const out = []; let pg = document.querySelector(s).closest('.pg');
+    while (pg && pg.id !== 'pg-root') { out.unshift(pg.id); pg = document.getElementById(pg.dataset.up); } return out; }, sel);
+  for (;;) { const st = await page.evaluate(() => pgStack.join()); if (want.join().startsWith(st)) break; await page.click('#setBack'); await page.waitForFunction(s => pgStack.join() !== s, st); }
+  for (const id of want.slice(await page.evaluate(() => pgStack.length))) await page.click(`#sheet .pg.on [data-go="${id}"]`);
+}
 // BUD-136 Б4: after "Start" come 3 skippable questions; skip whatever is left
 const onbRest = async page => { while (await page.isVisible('#onb')) await page.click('#onbSkip'); };
 async function showCard(page, id) {
@@ -107,20 +117,20 @@ test('tab bar (BUD-127): Day · Stats · Profile float at the bottom; ⏱ 🥣 j
   // Profile: the avatar tab opens it; a name gives the avatar its first letter, an emoji replaces it
   await page.click('#openSet'); assert.match(await page.textContent('#sheetTitle'), /Профайл/);
   assert.ok(await page.isHidden('#tabs'), 'Profile covers the bar');
-  await page.click('#meEdit'); await page.fill('#meName', 'budhuu'); await page.click('#save');
+  await page.click('#meEdit'); await prof(page, '#meName'); await page.fill('#meName', 'budhuu'); await saveProf(page);   // BUD-149: the head card opens «Personal details»
   assert.equal(await page.textContent('#tabAv'), 'B');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).me), { name: 'budhuu', emo: '' });
-  await page.click('#openSet'); await page.click('#meEdit'); await page.click('#meEmo button:has-text("🦊")'); await page.click('#save');
+  await page.click('#openSet'); await page.click('#meEdit'); await prof(page, '#meEmo'); await page.click('#meEmo button:has-text("🦊")'); await saveProf(page);
   assert.equal(await page.textContent('#tabAv'), '🦊');
   // groups in rounded cards; language, clock and week start as segmented controls
-  await page.click('#openSet');
+  await prof(page, '#langSel');
   assert.deepEqual(await page.$$eval('#sheet .gh', e => e.map(x => getComputedStyle(x).textTransform)).then(a => [...new Set(a)]), ['uppercase']);
   assert.ok((await page.locator('#sheet .gh').count()) >= 5);
   for (const id of ['langSel', 'clockSel', 'weekSel']) assert.equal(await page.locator(`.segc[data-for="${id}"] button`).count(), 3, id);
-  await page.click('.segc[data-for="clockSel"] button[data-val="12"]');
+  await prof(page, '#clockSel'); await page.click('.segc[data-for="clockSel"] button[data-val="12"]');
   assert.equal(await page.inputValue('#clockSel'), '12');
   assert.equal(await page.getAttribute('.segc[data-for="clockSel"] button[data-val="12"]', 'aria-checked'), 'true');
-  await page.click('#save'); assert.equal(await page.evaluate(() => cfg.clock), '12');
+  await saveProf(page); assert.equal(await page.evaluate(() => cfg.clock), '12');
 });
 
 test('extras (BUD-107): a new person starts with every extra off; Settings → Extras turns one on; anyone with data keeps them all', async t => {
@@ -148,16 +158,16 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   // Settings → Extras: everything is there, unticked; ticking two brings them back, and they stay after a reload
   await page.click('#openSet');
   for (const k of await page.evaluate(() => XTRA)) assert.equal(await page.isChecked('#x_' + k), false, k);
-  await page.click('label:has(#x_now)'); await page.click('label:has(#x_sw)'); await page.click('#save');
+  await prof(page, '#x_now'); await page.click('label:has(#x_now)'); await prof(page, '#x_sw'); await page.click('label:has(#x_sw)'); await saveProf(page);
   assert.ok(await page.isHidden('.now'), 'time things are not on the Day screen');
   await page.click('.vbtn[data-v="v-sw"]');
   for (const sel of ['#clock', '.now', '#dayMap', '#swGo']) assert.ok(await page.isVisible(sel), sel);   // ⏱: everything about time
   await page.reload();
   assert.ok(await page.isVisible('.now'));
   // ⏱ stays while "Now" is on; with both off, it goes back to the day
-  await page.click('#openSet'); await page.click('label:has(#x_sw)'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#x_sw'); await page.click('label:has(#x_sw)'); await saveProf(page);
   assert.ok(await page.isVisible('#v-sw'));
-  await page.click('#openSet'); await page.click('label:has(#x_now)'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#x_now'); await page.click('label:has(#x_now)'); await saveProf(page);
   assert.ok(await page.isVisible('#v-day'));
 
   // a person with data: nothing they had disappears
@@ -285,14 +295,14 @@ test('food plan works offline (fallbackPlan); Claude is not asked while the AI p
 
 test('backup downloads, restores, and can be undone', async t => {
   const { page } = await open(t, `()=>{localStorage.elsen_hist=${JSON.stringify(JSON.stringify({ [keyAgo(2)]: { t1: '08:00' } }))};localStorage.elsen_pantry='["Өндөг"]'}`);
-  await page.click('#openSet');
+  await prof(page, '#exportBtn');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportBtn')]);
   const file = path.join(os.tmpdir(), `elsen-${Date.now()}.json`); await dl.saveAs(file);
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.equal(j.app, 'elsen-tsag'); assert.ok(j.data.elsen_cfg && j.data.elsen_hist);
   await page.evaluate(() => { localStorage.elsen_pantry = '["Мах"]'; });
   await page.reload(); await page.click('#openSet');
-  await page.setInputFiles('#importFile', file);
+  await prof(page, '#importFile'); await page.setInputFiles('#importFile', file);
   await Promise.all([page.waitForNavigation(), page.click('#toastBtn')]);
   assert.equal(await page.evaluate(() => localStorage.elsen_pantry), '["Өндөг"]');
   await page.waitForSelector('#toastBtn:not([hidden])');
@@ -353,7 +363,7 @@ test('phone: back button, settings scroll lock, reminder clear, keyboard, 16px f
   assert.equal(await page.evaluate(() => scrollY), y);
   assert.equal(await view(), 'v-day');
   // Closing with the button also removes the history entry it added
-  await page.tap('#openSet'); await page.tap('#close');
+  await page.tap('#openSet'); await page.tap('#setBack');
   await page.waitForFunction(() => !(history.state && history.state.sheet));
   // Fields are 16px so iPhone does not zoom in; reminder can be cleared
   await editHabit(page, 0);
@@ -412,13 +422,13 @@ test('the clock keeps running even if one update throws; hero animates only on t
 test('shift rotation: hours follow the running shift and switch every N days', async t => {
   const { page } = await open(t);
   await page.click('#openSet');
-  await page.check('#shiftOn', { force: true });
+  await prof(page, '#shiftOn'); await page.check('#shiftOn', { force: true });
   assert.ok(await page.isVisible('#shiftSec')); assert.ok(!(await page.isVisible('#fixedSch')));
   assert.equal(await page.locator('#shiftList .shbox').count(), 3);
   // night shift is running since 2 days ago, rotates every 7 days
-  await page.selectOption('#shiftCur', '2');
-  await page.fill('#shiftFrom', keyAgo(2)); await page.dispatchEvent('#shiftFrom', 'change');
-  await page.click('#save');
+  await prof(page, '#shiftCur'); await page.selectOption('#shiftCur', '2');
+  await prof(page, '#shiftFrom'); await page.fill('#shiftFrom', keyAgo(2)); await prof(page, '#shiftFrom'); await page.dispatchEvent('#shiftFrom', 'change');
+  await saveProf(page);
   const r = await page.evaluate(() => {
     const k = dayKey(new Date()), now = shiftOn(k), later = shiftOn(addDays(k, 5)), before = shiftOn(addDays(k, -3));
     return { now: now.shift.name, day: now.day, later: later.shift.name, laterDay: later.day, before: before.shift.name,
@@ -438,18 +448,18 @@ test('shift rotation: hours follow the running shift and switch every N days', a
 test('backup by copy and paste: copies all data, paste restores it, bad text is refused', async t => {
   const { page } = await open(t, `()=>{localStorage.elsen_pantry='["Өндөг"]'}`);
   await page.click('#openSet');
-  await page.click('#copyBtn');
+  await prof(page, '#copyBtn'); await page.click('#copyBtn');
   const txt = await page.evaluate(() => navigator.clipboard.readText());
   assert.equal(JSON.parse(txt).app, 'elsen-tsag');
   assert.deepEqual(JSON.parse(txt).data.elsen_pantry, ['Өндөг']);
   await page.evaluate(() => { localStorage.elsen_pantry = '["Мах"]'; });
-  await page.click('#pasteBtn');
+  await prof(page, '#pasteBtn'); await page.click('#pasteBtn');
   await page.waitForFunction(x => document.getElementById('pasteIn').value === x, txt);   // picked up from the clipboard
-  await page.fill('#pasteIn', 'юу ч биш');
-  await page.click('#pasteGo');
+  await prof(page, '#pasteIn'); await page.fill('#pasteIn', 'юу ч биш');
+  await prof(page, '#pasteGo'); await page.click('#pasteGo');
   assert.match(await page.textContent('#toastMsg'), /нөөц биш/);
-  await page.fill('#pasteIn', txt);
-  await page.click('#pasteGo');
+  await prof(page, '#pasteIn'); await page.fill('#pasteIn', txt);
+  await prof(page, '#pasteGo'); await page.click('#pasteGo');
   await Promise.all([page.waitForNavigation(), page.click('#toastBtn')]);
   assert.equal(await page.evaluate(() => localStorage.elsen_pantry), '["Өндөг"]');
 });
@@ -466,7 +476,7 @@ test('water: count cups, tap a cup, goal from settings, shown in stats', async t
   assert.equal(await page.textContent('#wCnt'), '5');
   await page.click('#wMinus');
   assert.equal(await page.evaluate(() => water[dayKey(new Date())]), 4);
-  await page.click('#heClose'); await page.click('#openSet'); await page.fill('#waterGoalIn', '0'); await page.click('#save');
+  await page.click('#heClose'); await page.click('#openSet'); await prof(page, '#waterGoalIn'); await page.fill('#waterGoalIn', '0'); await saveProf(page);
   assert.ok(!(await page.isVisible('#waterSec')));
   await page.click('.vbtn[data-v="v-stat"]');
   assert.match(await page.textContent('#dayInfo'), /💧 4 аяга ус/);
@@ -732,7 +742,7 @@ test('data safety: a full copy is kept before the format upgrade; unknown fields
   assert.ok(!('elsen_undo' in pre.data));
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).v), 2);
   // a field this version doesn't know survives load and a save in Settings
-  await page.click('#openSet'); await page.click('#save');
+  await page.click('#openSet'); await saveProf(page);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tasks[0].future), { x: 1 });
   // removing a habit archives it: its history and its row in Stats stay
   await editHabit(page, 1); await page.click('#heDel');
@@ -938,7 +948,7 @@ test('international: 12 h AM/PM or 24 h clock, the week starts on Monday or Sund
   assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), '2026-11-15');
   // 24 h and Monday
   await page.click('.vbtn[data-v="v-day"]');
-  await page.click('#openSet'); await page.selectOption('#clockSel', '24'); await page.selectOption('#weekSel', '1'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#clockSel'); await page.selectOption('#clockSel', '24'); await prof(page, '#weekSel'); await page.selectOption('#weekSel', '1'); await saveProf(page);
   assert.equal((await page.textContent('#clock')).replace(/\s/g, ''), '19:04:09');
   assert.equal(await page.locator('#tasks .task .tm').first().textContent(), '07:05');
   assert.equal(await page.evaluate(() => mondayOf('2026-11-18')), '2026-11-16');
@@ -1201,7 +1211,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   const { page } = await open(t, null, { time: new Date(2026, 10, 17, 12, 0) });
   assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Өдрүүд');
   await page.click('#openSet');
-  await page.selectOption('#langSel', 'en');
+  await prof(page, '#langSel'); await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.equal(await page.textContent('h1'), 'Sand Clock');
   assert.equal(await page.textContent('#date'), 'Tue, 17 November 2026');
@@ -1210,7 +1220,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day · /);
   assert.equal(await page.textContent('#lessonT'), await page.evaluate(() => I18N.lessons[daysBetween('2026-01-01', '2026-11-17')][2]));
   await page.click('#openSet');
-  await page.selectOption('#langSel', 'cs');
+  await prof(page, '#langSel'); await page.selectOption('#langSel', 'cs');
   await page.waitForFunction(() => document.documentElement.lang === 'cs');
   assert.equal(await page.textContent('#date'), 'Út 17. listopadu 2026');
   await page.click('.vbtn[data-v="v-stat"]');
@@ -1227,7 +1237,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
     assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, v);
   }
   await page.click('#openSet');
-  await page.selectOption('#langSel', 'mn');
+  await prof(page, '#langSel'); await page.selectOption('#langSel', 'mn');
   await page.waitForFunction(() => document.documentElement.lang === 'mn');
   assert.equal(await page.textContent('h1'), 'Элсэн цаг');
 });
@@ -1257,13 +1267,14 @@ test('translations: every text the code shows has English and Czech', () => {
 test('translations: Czech and English everywhere (Settings, library, first start) and number words follow the language', async t => {
   for (const [lang, day] of [['cs', /^1 den\|2 dny\|5 dní\|0 dní$/], ['en', /^1 day\|2 days\|5 days\|0 days$/]]) {
     const { page } = await open(t, null, { fresh: true, time: new Date(2026, 10, 17, 12, 0) });
-    const noMn = async (sel, why) => { const txt = (await page.evaluate(s => document.querySelector(s).innerText, sel)).replace(/Монгол/g, ''); assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яӨөҮү][^\n]*/) || [''])[0]}`); };
+    const noMn = async (sel, why) => { const txt = (await page.evaluate(s => { const e = document.querySelector(s); if (s !== '#sheet') return e.innerText;   // BUD-149: every Profile page
+      const ps = [...e.querySelectorAll('.pg')], on = ps.find(p => p.classList.contains('on')); ps.forEach(p => p.classList.add('on')); const t = e.innerText; ps.forEach(p => p.classList.toggle('on', p === on)); return t; }, sel)).replace(/Монгол/g, ''); assert.doesNotMatch(txt, /[А-Яа-яӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яӨөҮү][^\n]*/) || [''])[0]}`); };
     await page.locator('#onbBody .langs button').nth(lang === 'cs' ? 2 : 1).click();
     await page.waitForFunction(l => document.documentElement.lang === l, lang);
     await noMn('#onb', 'first start');                                       // the welcome screen (BUD-107)
     await page.click('#onbNext');
     for (let i = 0; i < 3; i++) { await noMn('#onb', 'question ' + (i + 1)); await page.click('#onbSkip'); }   // BUD-136 Б4
-    await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#save');
+    await page.click('#openSet'); await noMn('#sheet', 'Settings'); await page.click('#setBack');
     // "+" (BUD-107): one field
     await page.click('#libPlus'); await noMn('#addF', '"+"'); await page.click('#libPlus');
     assert.match(await page.evaluate(() => [1, 2, 5, 0].map(n => T('{n} өдөр', { n })).join('|')), day);
@@ -1282,7 +1293,8 @@ test('every screen in English and Czech: library habits and units follow the lan
     for (let d = 10; d <= 17; d++) { const k = `2026-11-${d}`; hist[k] = { a: '08:00', c: '21:00' }; qty[k] = { c: 12 }; }
     const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify(cfg))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify(hist))};localStorage.elsen_qty=${JSON.stringify(JSON.stringify(qty))}}`,
       { time: new Date(2026, 10, 18, 12, 0) });
-    const noMn = async (sel, why) => { const txt = (await page.evaluate(s => document.querySelector(s).innerText, sel)).replace(/Монгол|Миний өглөөний цай/g, '');
+    const noMn = async (sel, why) => { const txt = (await page.evaluate(s => { const e = document.querySelector(s); if (s !== '#sheet') return e.innerText;   // BUD-149: every Profile page
+      const ps = [...e.querySelectorAll('.pg')], on = ps.find(p => p.classList.contains('on')); ps.forEach(p => p.classList.add('on')); const t = e.innerText; ps.forEach(p => p.classList.toggle('on', p === on)); return t; }, sel)).replace(/Монгол|Миний өглөөний цай/g, '');
       assert.doesNotMatch(txt, /[А-Яа-яЁёӨөҮү]/, `${lang} ${why}: ${(txt.match(/[^\n]*[А-Яа-яЁёӨөҮү][^\n]*/) || [''])[0]}`); };
     await page.waitForSelector('#tasks .task');
     const names = await page.locator('#tasks .task .t').allTextContents();
@@ -1291,7 +1303,7 @@ test('every screen in English and Czech: library habits and units follow the lan
     for (const v of ['v-day', 'v-sw', 'v-stat', 'v-food']) { await go(page, v); await noMn(`#${v}`, v); }
     assert.match(await page.textContent('#v-stat'), words);
     await page.click('#openSet'); await noMn('#sheet', 'Settings');
-    await page.click('#save');
+    await page.click('#setBack');
     assert.equal(await (await editHabit(page, 0)).locator('input.nm').first().inputValue(), names[0]);
     await noMn('#hedit', 'habit editor'); await page.click('#heClose');
     // the stored names are untouched (only the template id is added); a renamed habit shows its own name
@@ -1376,7 +1388,7 @@ test('praise: a short warm line after each tick, by habit kind, never the same w
   assert.equal(Object.keys(seen).filter(k => k.startsWith('any')).length, 22);
   assert.ok(await page.evaluate(() => DATA_KEYS.includes('elsen_praise')));
   // settings: emoji off removes the emoji; vibration has its own switch (old "sound off" keeps vibration off)
-  await page.click('#openSet'); await page.evaluate(() => { $('emojiOn').checked = false; $('vibrateOn').checked = false; }); await page.click('#save');
+  await page.click('#openSet'); await page.evaluate(() => { $('emojiOn').checked = false; $('vibrateOn').checked = false; }); await saveProf(page);
   assert.match(await page.evaluate(() => pickPraise('mini')), /^[A-Za-zА-Яа-яӨөҮү0-9]/);
   const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg));
   assert.equal(c.emoji, false); assert.equal(c.vibrate, false); assert.notEqual(c.sound, false);
@@ -1415,7 +1427,7 @@ test('old phone data: every saved key survives the upgrade and language changes 
   await same('after upgrade');
   assert.ok(await page.isHidden('#onb'));
   for (const lang of ['en', 'cs', 'mn']) {
-    await page.click('#openSet'); await page.selectOption('#langSel', lang);
+    await page.click('#openSet'); await prof(page, '#langSel'); await page.selectOption('#langSel', lang);
     await page.waitForFunction(l => document.documentElement.lang === l, lang);
     await same(lang);
     assert.equal(await page.locator('#tasks .task').count(), 3);
@@ -1525,9 +1537,9 @@ test('iOS app: reminders and a running timer are handed to the system for when t
   const { page } = await open(t, `()=>{localStorage.elsen_cfg=${JSON.stringify(JSON.stringify({ dayStart: '00:00', tasks }))};localStorage.elsen_hist=${JSON.stringify(JSON.stringify({ [k0]: { d: '07:50' } }))}}`, { setup: nat.setup, time: day });
   await page.waitForTimeout(800);
   assert.equal(nat.st.pending.size, 0, 'nothing is scheduled before the permission');
-  await page.click('#openSet');
+  await prof(page, '#notifBtn');
   assert.ok(await page.isVisible('#notifBtn'));
-  await page.click('#notifBtn');
+  await prof(page, '#notifBtn'); await page.click('#notifBtn');
   await until(() => nat.st.pending.size > 0, 'scheduled');
   await page.waitForTimeout(600);
   const keys = [...nat.st.pending.values()].map(n => n.extra.key);
@@ -1543,7 +1555,7 @@ test('iOS app: reminders and a running timer are handed to the system for when t
   assert.match(a0.title, /Англи хэл/);
   assert.match(await page.textContent('#notifNote'), /апп хаалттай үед ч/);
   // a running timer: its end is scheduled; pausing takes it away
-  await page.click('#save');
+  await saveProf(page);
   await page.locator('#tasks .task').nth(0).locator('.tbtn').click();
   await until(() => [...nat.st.pending.values()].some(n => n.extra.key === 'timer-a'), 'timer scheduled');
   const tmr = [...nat.st.pending.values()].find(n => n.extra.key === 'timer-a');
@@ -1576,7 +1588,7 @@ test('iOS app: food plan never asks Claude, shows the medical note; backup goes 
   assert.ok(await page.isHidden('#remNoteWeb')); assert.match(await page.textContent('#remNoteNat'), /апп хаалттай үед ч ирнэ/);
   await page.evaluate(() => { cfg.tasks[0].rem = '23:59'; lastRemCheck = -1; tick(); });
   assert.equal(await page.locator('#remHint').count(), 0, 'no "only while open" hint on the Day screen (BUD-107)');
-  await page.click('#exportBtn');
+  await prof(page, '#exportBtn'); await page.click('#exportBtn');
   await until(() => nat.st.shared.length, 'share sheet');
   assert.match(nat.st.file.path, /^elsen-tsag-\d{4}-\d\d-\d\d\.json$/);
   assert.deepEqual(JSON.parse(nat.st.file.data).data.elsen_hist, { [keyAgo(1)]: { t1: '08:00' } });
@@ -1646,12 +1658,12 @@ test('iOS over-the-air update (BUD-87): the page says it drew, finds a new versi
   await until(() => nat.st.ota.applied === 1, 'applied on the button');
   // Settings: version and a check on request
   nat.st.ota.status = 'none';
-  await page.click('#openSet');
+  await prof(page, '#otaSec');
   assert.ok(await page.isVisible('#otaSec'));
-  await page.click('#otaBtn');
+  await prof(page, '#otaBtn'); await page.click('#otaBtn');
   await until(async () => /Хувилбар abc1234 · Хамгийн сүүлийн хувилбар байна ✓/.test(await page.textContent('#otaNote')), 'up to date');
   nat.st.ota.status = 'app';
-  await page.click('#otaBtn');
+  await prof(page, '#otaBtn'); await page.click('#otaBtn');
   await until(async () => /App Store/.test(await page.textContent('#otaNote')), 'needs a new app');
   // coming back to the screen does not check again within 30 min
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -1827,7 +1839,7 @@ test('iOS first start shows how to add the widget, folded on the same screen; th
 test('web: the medical note is there in every language and native.js stays out of the way', async t => {
   const { page } = await open(t);
   assert.equal(await page.evaluate(() => window.NATIVE), false);
-  await page.click('#openSet'); await page.selectOption('#langSel', 'en');
+  await page.click('#openSet'); await prof(page, '#langSel'); await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.match(await page.textContent('#v-food .disclaim'), /not medical advice/);
   assert.ok(await page.isHidden('#otaSec'), 'the web version updates through its service worker, no update section');
@@ -1836,10 +1848,10 @@ test('web: the medical note is there in every language and native.js stays out o
 
 test('privacy and support pages: one language at a time, the other page keeps it; linked from Settings', async t => {
   const { page, ctx } = await open(t);
-  await page.click('#openSet'); await page.selectOption('#langSel', 'cs');
+  await page.click('#openSet'); await prof(page, '#langSel'); await page.selectOption('#langSel', 'cs');
   await page.waitForFunction(() => document.documentElement.lang === 'cs');
   await page.click('#openSet');
-  assert.equal(await page.textContent('#privLink'), '🔒 Ochrana soukromí');
+  assert.equal(await page.textContent('#privLink b'), '🔒 Ochrana soukromí');
   assert.match(await page.getAttribute('#privLink', 'href'), /^https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/privacy\.html\?lang=cs$/);
   assert.equal(await page.getAttribute('#helpLink', 'target'), '_blank');
   for (const name of ['privacy', 'support']) {
@@ -2019,7 +2031,7 @@ test('weather (BUD-107): Open-Meteo with the sun\'s place, no new permission; ra
   assert.ok(await page.isHidden('#wxLine'));
   await page.evaluate(() => { wxBusy = false; });
   // Settings: turned off → no ask, nothing shown
-  await page.click('#openSet'); assert.ok(await page.isChecked('#wxOn')); await page.click('label:has(#wxOn)'); await page.click('#save');
+  await page.click('#openSet'); assert.ok(await page.isChecked('#wxOn')); await prof(page, '#wxOn'); await page.click('label:has(#wxOn)'); await saveProf(page);
   const n = asked.length; await page.evaluate(() => wxCheck(true)); assert.equal(asked.length, n);
   assert.ok(await page.isHidden('#wxLine'));
   // a rough place (unknown time zone) is never sent
@@ -2077,7 +2089,7 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   assert.equal(await page.evaluate(() => cfg.tilt), false);
   const tilt = g => page.evaluate(g => dispatchEvent(Object.assign(new Event('deviceorientation'), { gamma: g, beta: 0, alpha: 0 })), g);
   await tilt(45); assert.equal(await page.evaluate(() => tiltX), 0, 'nothing is read while it is off');
-  await page.click('#openSet'); await page.click('label:has(#tiltOn)'); assert.ok(await page.isChecked('#tiltOn')); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#tiltOn'); await page.click('label:has(#tiltOn)'); assert.ok(await page.isChecked('#tiltOn')); await saveProf(page);
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).tilt), true);
   await page.click('.vbtn[data-v="v-sw"]'); await page.click('.vbtn[data-v="v-day"]');
   await tilt(45); assert.equal(await page.evaluate(() => tiltX), 1);
@@ -2089,9 +2101,9 @@ test('tilting sand (BUD-90): off until turned on in Settings; the tilt pulls the
   assert.equal(perm.asked, 1);
   // refused: the setting goes back off and says why
   await page.click('.vbtn[data-v="v-day"]');
-  await page.click('#openSet'); await page.click('label:has(#tiltOn)'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#tiltOn'); await page.click('label:has(#tiltOn)'); await saveProf(page);
   perm.answer = 'denied';
-  await page.click('#openSet'); await page.click('label:has(#tiltOn)'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#tiltOn'); await page.click('label:has(#tiltOn)'); await saveProf(page);
   await page.waitForFunction(() => cfg.tilt === false && JSON.parse(localStorage.elsen_cfg).tilt === false);
 });
 
@@ -2117,7 +2129,7 @@ test('sun clock (BUD-96): sunrise and sunset from the time zone, the sand change
   assert.equal(await page.textContent('#sunLine'), '🌑 Өнөөдөр нар мандахгүй');
   assert.equal(await page.getAttribute('#hg', 'data-sun'), 'night');
   // Settings: a city; there is no "off" any more (BUD-107: the sun is for everyone)
-  await page.click('#openSet'); await page.selectOption('#sunSel', { label: 'Улаанбаатар' });
+  await page.click('#openSet'); await prof(page, '#sunSel'); await page.selectOption('#sunSel', { label: 'Улаанбаатар' });
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).sun), { mode: 'city', lat: 47.92, lon: 106.92 });
   assert.equal(await page.locator('#sunSel option[value="off"]').count(), 0);
   // someone who had turned it off sees it again, from the time zone
@@ -2310,17 +2322,18 @@ test('a habit row (BUD-107 stage 3): a tap ticks, ▶ runs its timer, a long pre
   // a habit with a timer opens with "Details" open
   await page.keyboard.press('Escape'); await page.locator('#tasks .task').nth(0).locator('.tx').dispatchEvent('contextmenu');
   assert.equal(await page.locator('#heEdit details.more').getAttribute('open'), ''); await page.click('#heClose');
-  // closing without saving changes nothing; Back (the phone's back) closes it too
+  // Back (the phone's back) with a change not saved asks first (BUD-149); «Don't save» changes nothing
   await editHabit(page, 2); await page.locator('#heEdit input.nm').fill('xxx'); await page.goBack();
+  await page.waitForSelector('#ask:not([hidden])'); await page.click('#askNo');
   assert.ok(await page.isHidden('#hedit')); assert.equal(await row(2).locator('.t').textContent(), 'Гүйх');
   // an empty name is not saved
   await editHabit(page, 2); await page.locator('#heEdit input.nm').fill('  '); await page.click('#heSave');
   assert.ok(await page.isVisible('#hedit')); assert.equal(await page.textContent('#toastMsg'), 'Нэр хоосон байна');
-  await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#hedit'));
+  await page.keyboard.press('Escape'); await page.click('#askNo'); assert.ok(await page.isHidden('#hedit'));   // BUD-149: «Save?» first
   // Settings: no habit list any more
   await page.click('#openSet');
   assert.equal(await page.locator('#sheet #editList, #sheet #addTask, #sheet .editbox').count(), 0);
-  await page.click('#close');
+  await page.click('#setBack');
 });
 
 test('clean-up (BUD-136 A1): early habits in every language, Czech "ty", 24 h in Mongolian and Czech, buttons ≥ 44 pt, no "0/1 day"', async t => {
@@ -2348,8 +2361,8 @@ test('clean-up (BUD-136 A1): early habits in every language, Czech "ty", 24 h in
     assert.equal(await page.textContent('#dayStart + .tv'), lang === 'en' ? '12:00 AM' : '00:00', lang);
     assert.equal(await page.inputValue('#dayStart'), '00:00');
     if (lang === 'cs') {                                                 // the label follows typing and the 12 h choice
-      await page.fill('#sleepS', '22:30'); assert.equal(await page.textContent('#sleepS + .tv'), '22:30');
-      await page.click('.segc[data-for="clockSel"] button[data-val="12"]'); await page.click('#save'); await page.click('#openSet');
+      await prof(page, '#sleepS'); await page.fill('#sleepS', '22:30'); assert.equal(await page.textContent('#sleepS + .tv'), '22:30');
+      await prof(page, '#clockSel'); await page.click('.segc[data-for="clockSel"] button[data-val="12"]'); await saveProf(page); await page.click('#openSet');
       assert.equal(await page.textContent('#sleepS + .tv'), '10:30 PM');
       // the sun's place fits its field
       assert.ok(await page.$eval('#sunSel', e => e.scrollWidth <= e.clientWidth + 1 || e.options[e.selectedIndex].text.length < 26));
@@ -2382,7 +2395,7 @@ test('hide (BUD-136 A2): ⏱ and 🥣 move to Extras once, data kept; a running 
   assert.equal(await page.evaluate(() => localStorage.elsen_pantry), '["Өндөг"]');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_sw).laps.length), 1);
   // "Show" opens Profile, where they come back with one switch
-  await page.click('#toastBtn'); await page.click('label:has(#x_food)'); await page.click('#save');
+  await page.click('#toastBtn'); await prof(page, '#x_food'); await page.click('label:has(#x_food)'); await saveProf(page);
   assert.ok(await page.isVisible('.tab[data-v="v-food"]'));
   // only once: a reload keeps the choice and says nothing
   await page.reload(); await page.waitForTimeout(1500);
@@ -2413,14 +2426,14 @@ test('My schedule (BUD-138): work becomes a block; own blocks by weekday, over m
   assert.deepEqual(await page.evaluate(() => cfg.blocks.map(b => b.id)), ['work']);
   assert.equal(await page.evaluate(() => blockAt(600)), 'work');
   // Profile: add "🎓 School" (weekdays 08–14), rename it, and a late "✍️ Project" every day 22:00–02:00
-  await page.click('#openSet'); await page.click('#blkAdd');
-  await page.click('#blkPre .chip:has-text("🎓")');
+  await page.click('#openSet'); await prof(page, '#blkAdd'); await page.click('#blkAdd');
+  await prof(page, '#blkPre'); await page.click('#blkPre .chip:has-text("🎓")');
   const box = page.locator('#blkList .blkbox').last();
   await box.locator('.nm').fill('Их сургууль');
-  await page.click('#blkAdd'); await page.click('#blkPre .chip:has-text("✍️")');
+  await prof(page, '#blkAdd'); await page.click('#blkAdd'); await prof(page, '#blkPre'); await page.click('#blkPre .chip:has-text("✍️")');
   const pj = page.locator('#blkList .blkbox').last();
   await pj.locator('input[data-f="s"]').fill('22:00'); await pj.locator('input[data-f="e"]').fill('02:00');
-  await page.click('#save');
+  await saveProf(page);
   const c = await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).blocks);
   assert.deepEqual(c.map(b => [b.id === 'work' ? 'work' : b.p, b.s || '', b.e || '', b.days.join(''), b.name]),
     [['work', '', '', '', ''], ['school', '08:00', '14:00', '12345', 'Их сургууль'], ['project', '22:00', '02:00', '', '']]);
@@ -2491,7 +2504,7 @@ test('big hourglass (BUD-137): half the screen, the time left in big type; a tap
   assert.match(await page.textContent('#left span'), /Ажл|Work/);
   // the whole day by default; Profile → "Current block": the work block's 10 s are left
   assert.equal(await page.evaluate(() => cfg.glass), 'day');
-  await page.click('#openSet'); await page.selectOption('#glassSel', 'block'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#glassSel'); await page.selectOption('#glassSel', 'block'); await saveProf(page);
   await page.evaluate(() => tick());
   assert.equal(await page.textContent('#left b'), '0 ц 0 мин');
   assert.ok(await page.evaluate(() => G.rem < 0.01), 'the block is nearly over');
@@ -2551,7 +2564,7 @@ test('the word list (84 KB) loads only for someone learning a language (BUD-89 s
   const got = [];
   const { page } = await open(t, null, { time: new Date(2026, 11, 1, 10), setup: ctx => ctx.on('request', r => { if (/words\.js/.test(r.url())) got.push(r.url()); }) });
   assert.equal(got.length, 0); assert.equal(await page.evaluate(() => typeof WORDS), 'undefined');
-  await page.click('#openSet'); await page.selectOption('#wordSel', 'cs'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#wordSel'); await page.selectOption('#wordSel', 'cs'); await saveProf(page);
   await page.waitForFunction(() => typeof WORDS !== 'undefined' && TOPICS.length > 0);
   assert.ok(await page.evaluate(() => !!wordAt(new Date())));
   await page.reload(); assert.equal(await page.evaluate(() => typeof WORDS), 'object', 'from then on it loads at start');
@@ -2587,7 +2600,7 @@ test('weather sky (BUD-128): 8 states × 6 times of day, all WCAG AA; data-wx, t
   // rain at the end of work (18:00, 80 % at that hour): once, only when turned on
   await page.evaluate(() => { wxRainCheck(); });
   assert.equal(await page.locator('.toast:has-text("дуусахад")').count(), 0, 'off unless turned on');
-  await page.click('#openSet'); await page.click('label:has(#wxRainOn)'); await page.selectOption('#horSel', 'steppe'); await page.click('#save');
+  await page.click('#openSet'); await prof(page, '#wxRainOn'); await page.click('label:has(#wxRainOn)'); await prof(page, '#horSel'); await page.selectOption('#horSel', 'steppe'); await saveProf(page);
   await page.clock.setFixedTime(new Date(2026, 11, 9, 17, 35)); await page.evaluate(() => wxRainCheck());
   await until(async () => /18:00-д дуусахад бороо орно ☔/.test(await page.evaluate(() => document.body.innerText)), 'the rain note');
   assert.ok(await page.isVisible('#horizon'));
@@ -2702,7 +2715,7 @@ test('unlocks (BUD-133, no account): 💯 at 100 ticks; 21 days in a row → «G
   await page.click('#openSet');
   assert.equal(await page.evaluate(() => document.querySelector('#themeSel option[value=gold]').disabled), false);
   assert.match(await page.textContent('#themeSel option[value=night]'), /🔒 66 days in a row/);
-  await page.selectOption('#themeSel', 'gold'); await page.click('#save');
+  await prof(page, '#themeSel'); await page.selectOption('#themeSel', 'gold'); await saveProf(page);
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#f9dc8a');
   // a locked colour cannot be set by hand
   await page.evaluate(() => { cfg.theme = 'night'; }); assert.equal(await page.evaluate(() => unlockedTheme()), '');
@@ -2754,4 +2767,42 @@ test('speed budget (BUD-89): opens in under 1 s, a tap and a tab switch answer i
   const r = await measure({ cpu: 4, runs: 3, browser });
   const over = Object.entries(BUDGET).filter(([k, max]) => !(r[k] <= max)).map(([k, max]) => `${k} ${Math.round(r[k])} > ${max}`);
   assert.deepEqual(over, [], JSON.stringify(r));
+});
+
+/* ---------- Profile v3 and the back stack (BUD-149) ---------- */
+test('Profile v3 (BUD-149): one screen of rows, pages one level at a time, every setting still there; Back takes one step everywhere', async t => {
+  const { page } = await open(t, null, { mobile: true });
+  const st = () => page.evaluate(() => ({ sheet: document.getElementById('sheet').classList.contains('on'), pg: document.querySelector('#sheet .pg.on').id, watch: document.body.classList.contains('watch') }));
+  await page.tap('#openSet');
+  // the first page: no scrolling at 390×844, a 28 px title, the head card, rows with a grey line and ›
+  const pnl = await page.evaluate(() => { const p = document.querySelector('#sheet .panel'); return [p.scrollHeight, p.clientHeight]; });
+  assert.ok(pnl[0] <= pnl[1], `Profile fits: ${pnl}`);
+  assert.equal(await page.$eval('#sheetTitle', e => getComputedStyle(e).fontSize), '28px');
+  assert.match(await page.textContent('#meStat'), /өдөр · \d+ дадал/);
+  for (const b of await page.locator('#pg-root .nrow').all()) assert.ok((await b.boundingBox()).height >= 44);
+  // every setting is on a page under Profile (none lost)
+  for (const id of ['langSel', 'themeSel', 'glassSel', 'sunSel', 'wxOn', 'wxRainOn', 'horSel', 'weekSel', 'dayStart', 'clockSel', 'shiftOn', 'sleepS', 'workS', 'blkAdd', 'ritualOn', 'skyAmOn', 'soundOn', 'vibrateOn',
+    'x_sw', 'x_food', 'x_now', 'x_journey', 'x_ritual', 'x_calm', 'x_lesson', 'wordSel', 'x_share', 'waterGoalIn', 'emojiOn', 'sandOn', 'tiltOn', 'exportBtn', 'importBtn', 'copyBtn', 'pasteBtn', 'meName', 'privLink', 'helpLink'])
+    assert.ok(await page.evaluate(i => !!document.getElementById(i).closest('#sheet .pg'), id), id);
+  // three levels in: Profile › Settings › Sky; the phone's Back three times → Today; a fourth asks before leaving
+  await page.tap('[data-go="pg-set"]'); await page.tap('#pg-set [data-go="pg-sky"]');
+  assert.equal(await page.textContent('#sheetTitle'), 'Тэнгэр ба цаг агаар');
+  await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => document.querySelector('#sheet .pg.on').id === 'pg-set');
+  await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => document.querySelector('#sheet .pg.on').id === 'pg-root');
+  await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => !document.getElementById('sheet').classList.contains('on'));
+  assert.equal(await page.evaluate(() => document.querySelector('.view.on').id), 'v-day');
+  await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => document.getElementById('toastMsg').textContent === 'Гарахын тулд дахин дар');
+  assert.equal(await page.evaluate(() => document.querySelector('.view.on').id), 'v-day');
+  await page.waitForFunction(() => history.state === null, null, { timeout: 4000 });   // after 2 s Today is on top again
+  // ‹ goes one page back too; a change not saved asks «Save?» on the way out
+  await prof(page, '#soundOn'); await page.tap('#soundOn + i'); await page.tap('#setBack');
+  assert.equal((await st()).pg, 'pg-set'); await page.tap('#setBack'); assert.equal((await st()).pg, 'pg-root');
+  await page.tap('#setBack'); await page.waitForSelector('#ask:not([hidden])');
+  await page.tap('#askYes'); await page.waitForFunction(() => !document.getElementById('sheet').classList.contains('on'));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).sound), false);
+  // other windows: «Watch the time» and a tab come back with Back as well
+  await page.tap('#hg'); assert.ok((await st()).watch);
+  await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => !document.body.classList.contains('watch'));
+  await page.tap('.vbtn[data-v="v-stat"]'); await page.goBack({ waitUntil: 'commit' });
+  await page.waitForFunction(() => document.getElementById('v-day').classList.contains('on'));
 });
