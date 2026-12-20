@@ -52,6 +52,8 @@ async function once(browser, base, cpu) {
     const n = performance.getEntriesByType('navigation')[0];
     return { fcp: p ? p.startTime : NaN, ready: r ? r.startTime : n.domContentLoadedEventEnd, dcl: n.domContentLoadedEventEnd, load: n.loadEventEnd, longTasks: window.__lt.slice() };
   });
+  // BUD-149: "first start" is what opening the app loads; what a tab loads later (words.js, daily.js on 📖) is not counted
+  const startBytes = bytes;
   // tap → the next frame is drawn
   const tapAt = async sel => page.evaluate(sel => new Promise(res => {
     const el = document.querySelector(sel); const t0 = performance.now(); el.click();
@@ -73,7 +75,7 @@ async function once(browser, base, cpu) {
   const m1 = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const idle = (m1.TaskDuration - m0.TaskDuration) / ((m1.Timestamp - m0.Timestamp) || 3) * 100;
   await ctx.close();
-  return { ...start, tap, tab: Math.max(...tabs), idle, bytes };
+  return { ...start, tap, tab: Math.max(...tabs), idle, bytes: startBytes };
 }
 
 export async function measure({ cpu = 4, runs = 5, browser: given } = {}) {

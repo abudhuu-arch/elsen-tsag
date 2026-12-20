@@ -1,11 +1,12 @@
 {
- "version": "1fb181816e43",
- "seq": 48,
+ "version": "4f57c3a53de1",
+ "seq": 50,
  "minNative": 1,
  "files": {
-  "index.html": "e7a1f9f0cbb8dc999be558c493b8c8072e6f8a745e1b3c53c6d89cda859d1f82",
-  "i18n.js": "0cd608fd37cdccf965159fea14666cb8b4e1bfc42c7ea5d75d7f966e903125dc",
+  "index.html": "3cc38081c7859a90537046a0abdbc1dddbffcd1b898e665b1c0ec37036199a15",
+  "i18n.js": "83076420d1e1ac2c450466be6fb8546c761e5931dcbe6bae41f98874cf5de6f8",
   "words.js": "5375e50739a976e5cd9c46689a26eff737298472e3675601ab1c3269628f584b",
+  "daily.js": "a191ecc697e1ff358ba3f7775ab38f7d79708ec115b465f9212a90b428c17297",
   "native.js": "9ed61452f2e3fd7dc172d94ea62099749aa61a9132ac6364510fbaba2e66af31",
   "manifest.json": "7597d924aa3b53c23fa09435837185d8ac7ce58a9f6ee9661c64ae11156a2cde",
   "icons/apple-touch-icon.png": "7984779a11d2263cf28cc8d6a33c0a33109c70465608e1aa6f40f2871623fa37",

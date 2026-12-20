@@ -77,6 +77,7 @@ const onbRest = async page => { while (await page.isVisible('#onb')) await page.
 async function showCard(page, id) {
   // BUD-107: the cards of the day live in 📖
   if (!(await page.isVisible('#v-read'))) await page.click('.vbtn[data-v="v-read"]');
+  await page.waitForSelector('#' + id, { state: 'visible', timeout: 3000 }).catch(() => {});   // BUD-149: the lesson's texts (daily.js) load when 📖 opens
   assert.ok(await page.isVisible('#' + id), `card in 📖: ${id}`);
 }
 const keyAgo = days => { const d = new Date(); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -177,7 +178,7 @@ test('extras (BUD-107): a new person starts with every extra off; Settings → E
   // BUD-127: ⏱ and 🥣 are tabs; the header keeps 📖 only
   assert.deepEqual(await old.evaluate(() => [...document.querySelectorAll('header .hbtns>button')].map(b => b.textContent.trim())), ['📖 Өдрийн карт'], '📖 says what it is (BUD-136 A2)');
   await old.click('.vbtn[data-v="v-sw"]'); assert.ok(await old.isVisible('.now'));
-  await old.click('.vbtn[data-v="v-read"]'); assert.ok(await old.isVisible('#lesson'));
+  await old.click('.vbtn[data-v="v-read"]'); await old.waitForSelector('#lesson', { state: 'visible', timeout: 3000 }); assert.ok(await old.isVisible('#lesson'));
   await old.click('.vbtn[data-v="v-day"]');
   await old.click('#openSet'); assert.ok(await old.isChecked('#x_lesson'));
 });
@@ -965,7 +966,7 @@ test('international: "as on the phone" follows the region (en-US: 12 h, weeks fr
 });
 
 test('1-minute lesson: 60 in 5 pillars and 3 languages; own areas come more often; read ones go to My library', async t => {
-  const src = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'daily.js'), 'utf8');   // BUD-149: the day's texts in daily.js
   const I = new Function(src + ';return I18N')();
   assert.equal(I.minute.length, 60);
   for (const p of ['body', 'mind', 'soul', 'rel', 'work']) assert.equal(I.minute.filter(m => m.p === p).length, 12, p);
@@ -1070,8 +1071,10 @@ test('stats follow habits: per-habit streaks, weekly goals, rest days, days with
   assert.match(await page.textContent('#wkStat'), /Анхаарах дадал: Сэлэх 0\/2 удаа/);
 });
 
-test('lesson of the day: one of 365, changes with the date, offline from i18n.js', async t => {
+test('lesson of the day: one of 365, changes with the date, offline from daily.js (loaded when 📖 opens, BUD-149)', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 0, 1, 12, 0) });
+  assert.equal(await page.evaluate(() => typeof I18N.lessons), 'undefined', 'not at start');
+  await showCard(page, 'lesson');
   assert.equal(await page.evaluate(() => I18N.lessons.length), 365);
   assert.equal(await page.evaluate(() => new Set(I18N.lessons.map(l => l[1])).size), 365);
   const first = await page.textContent('#lessonT');
@@ -1217,6 +1220,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   assert.equal(await page.textContent('#date'), 'Tue, 17 November 2026');
   assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Days');          // BUD-140: Today · Days · Profile
   assert.equal(await page.locator('#tasks .task').count(), 6);                       // the list itself is the person's text
+  await showCard(page, 'lesson'); await go(page, 'v-day');   // BUD-149: the lesson's texts come when 📖 opens
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day · /);
   assert.equal(await page.textContent('#lessonT'), await page.evaluate(() => I18N.lessons[daysBetween('2026-01-01', '2026-11-17')][2]));
   await page.click('#openSet');
@@ -1244,7 +1248,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
 
 test('translations: every text the code shows has English and Czech', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const src = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'daily.js'), 'utf8');   // BUD-149: the day's texts in daily.js
   const I18N = new Function(src + ';return I18N')();
   const ui = I18N.ui;
   for (const [k, v] of Object.entries(ui)) assert.ok(Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'string' && x.length), k);
@@ -1403,6 +1407,7 @@ test('offline in English: translations, lessons and the library come from the ca
   await ctx.setOffline(true);
   await page.reload();
   assert.equal(await page.title(), 'Sand Clock');
+  await showCard(page, 'lesson');
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day/);
   assert.equal(await page.locator('#tasks .task .t').first().textContent(), 'Learn new words');
   await ctx.setOffline(false);
@@ -2115,6 +2120,9 @@ test('sun clock (BUD-96): sunrise and sunset from the time zone, the sand change
   assert.match(await page.textContent('#sunLine'), /^🌇 Нар жаргахад 4ц [45]м · 🌅 07:40$/);
   assert.equal(await page.locator('#bar .sunmk').count(), 2);
   assert.equal(await page.getAttribute('#hg', 'data-sun'), 'noon');
+  // BUD-149: the sand is «pure gold» now; «Sand» (Badges and themes) still follows the sun
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#ffe08a');
+  await page.evaluate(() => { cfg.theme = 'sand'; renderSun(); });
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#f6e7c6');
   for (const [h, m, ph] of [[7, 0, 'night'], [7, 20, 'dawn'], [9, 0, 'morning'], [15, 0, 'evening'], [22, 0, 'night']]) {
     ({ page } = await open(t, null, { tz: 'Europe/Prague', time: at(h, m) }));
@@ -2266,7 +2274,7 @@ test('one thing, one place (BUD-107): Day = hourglass, sky, habits, "+"; cards o
   for (const sel of ['.now', '#dayMap', '#clock', '#journey', '#morning', '#reviewSec', '#lesson', '#wkStat']) assert.ok(await page.isHidden(sel), sel);
   assert.equal(await page.locator('#v-day #todayX, #v-day #cnt, #v-day #prog, #v-day #remHint').count(), 0);
   // 📖: every card that applies, none to close
-  await page.click('.vbtn[data-v="v-read"]');
+  await page.click('.vbtn[data-v="v-read"]'); await page.waitForSelector('#lesson', { state: 'visible', timeout: 3000 });
   const shown = await page.evaluate(() => TODAY_CARDS.filter(id => document.getElementById(id).offsetParent !== null));
   assert.ok(shown.includes('morning') && shown.includes('lesson'), shown.join());
   assert.equal(await page.locator('#todayX').count(), 0);
@@ -2301,6 +2309,7 @@ test('a habit row (BUD-107 stage 3): a tap ticks, ▶ runs its timer, a long pre
   assert.match(await row(0).getAttribute('class'), /\brunning\b/); assert.equal(await row(0).locator('.box').getAttribute('aria-checked'), 'false');
   await row(0).locator('.tbtn').click();
   // a real press and hold (600 ms) opens the editor and does not tick
+  await row(2).evaluate(e => e.scrollIntoView({ block: 'center' }));   // BUD-149: the smaller hourglass puts it right under the tab bar
   const b = await row(2).locator('.t').boundingBox();
   await page.mouse.move(b.x + 5, b.y + 5); await page.mouse.down(); await page.waitForTimeout(650); await page.mouse.up();
   assert.ok(await page.isVisible('#hedit'));
@@ -2498,8 +2507,10 @@ test('first start (BUD-136 Б4): 3 questions — the days set My schedule, the l
 
 test('big hourglass (BUD-137): half the screen, the time left in big type; a tap fills the screen; "current block" mode; a new block turns it over', async t => {
   const { page } = await open(t, null, { time: new Date(2026, 11, 1, 17, 59, 50) });
-  const g = await page.evaluate(() => { const r = document.getElementById('gwrap').getBoundingClientRect(), l = document.getElementById('left').getBoundingClientRect(); return [r.height, l.bottom, innerHeight]; });
-  assert.ok(g[0] >= 420, 'hourglass ' + g[0] + ' px'); assert.ok(g[1] <= g[2], 'the time left shows without scrolling');
+  // BUD-149: the real size, about 30 % of the screen (250–280 px at 390×844), 1.7 : 1 like a real hourglass
+  const g = await page.evaluate(() => { const r = document.getElementById('gwrap').getBoundingClientRect(), l = document.getElementById('left').getBoundingClientRect(); return [r.height, l.bottom, innerHeight, r.width]; });
+  assert.ok(g[0] >= 250 && g[0] <= 280, 'hourglass ' + g[0] + ' px'); assert.ok(g[1] <= g[2], 'the time left shows without scrolling');
+  const ratio = (g[0] * 292 / 320) / (g[3] * 144 / 200); assert.ok(ratio > 1.6 && ratio < 1.8, 'height : width ' + ratio);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#left b')).fontSize), '34px');
   assert.match(await page.textContent('#left span'), /Ажл|Work/);
   // the whole day by default; Profile → "Current block": the work block's 10 s are left
@@ -2704,7 +2715,7 @@ test('never miss twice (BUD-136 З12): missed yesterday → one soft line and it
   assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /streak lost|you missed|failed/i);
 });
 
-test('unlocks (BUD-133, no account): 💯 at 100 ticks; 21 days in a row → «Golden sand», 66 → «Night sky»; locked ones say what opens them', async t => {
+test('unlocks (BUD-133, no account): 💯 at 100 ticks; 21 days in a row is marked; 66 → «Night sky»; locked ones say what opens them; gold is everyone\'s (BUD-149)', async t => {
   const seed = `()=>{const h={},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     for(let i=1;i<=25;i++){const d=new Date(2026,11,10-i);h[key(d)]={a:'08:00',b:'08:00',c:'08:00',d:'08:00',e:'08:00'}}
     localStorage.elsen_hist=JSON.stringify(h);localStorage.elsen_cfg=JSON.stringify({lang:'en',tasks:['a','b','c','d','e'].map(id=>({id,name:'H'+id,start:'2026-11-01'}))})}`;
@@ -2713,10 +2724,12 @@ test('unlocks (BUD-133, no account): 💯 at 100 ticks; 21 days in a row → «G
   const u = await page.evaluate(() => JSON.parse(localStorage.elsen_unlock));
   assert.ok(u.total100 && u.gold); assert.equal(u.night, undefined);
   await page.click('#openSet');
-  assert.equal(await page.evaluate(() => document.querySelector('#themeSel option[value=gold]').disabled), false);
+  assert.equal(await page.evaluate(() => document.querySelector('#themeSel option[value=sand]').disabled), false);
   assert.match(await page.textContent('#themeSel option[value=night]'), /🔒 66 days in a row/);
-  await prof(page, '#themeSel'); await page.selectOption('#themeSel', 'gold'); await saveProf(page);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#f9dc8a');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#ffe08a');   // gold from the start
+  await prof(page, '#themeSel'); await page.selectOption('#themeSel', 'sand'); await saveProf(page);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).theme), 'sand');
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.getElementById('hg')).getPropertyValue('--sg1').trim()), '#ffe08a');
   // a locked colour cannot be set by hand
   await page.evaluate(() => { cfg.theme = 'night'; }); assert.equal(await page.evaluate(() => unlockedTheme()), '');
   await page.click('.tab[data-v="v-stat"]'); assert.match(await page.textContent('#badges'), /First 100 habits/);
@@ -2805,4 +2818,20 @@ test('Profile v3 (BUD-149): one screen of rows, pages one level at a time, every
   await page.goBack({ waitUntil: 'commit' }); await page.waitForFunction(() => !document.body.classList.contains('watch'));
   await page.tap('.vbtn[data-v="v-stat"]'); await page.goBack({ waitUntil: 'commit' });
   await page.waitForFunction(() => document.getElementById('v-day').classList.contains('on'));
+});
+
+test('gold hourglass (BUD-149): small · medium · large, no glow, grains from 3 ready pictures, «Time is gold» when watching', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en',xv:2})}`);
+  const h = () => page.evaluate(() => document.getElementById('gwrap').getBoundingClientRect().height);
+  const mid = await h(); assert.ok(mid >= 250 && mid <= 280, 'medium ' + mid);
+  assert.doesNotMatch(await page.$eval('#hg .glass', e => getComputedStyle(e).filter), /227, 178, 107/, 'no golden halo');
+  assert.equal(await page.evaluate(() => grainSprites().length), 4);
+  await prof(page, '#gsizeSel');
+  assert.deepEqual(await page.locator('.segc[data-for="gsizeSel"] button').allTextContents(), ['Small', 'Medium', 'Large']);
+  await page.click('.segc[data-for="gsizeSel"] button[data-val="l"]'); await saveProf(page);
+  assert.ok((await h()) > mid + 30, 'large'); assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).gsize), 'l');
+  await prof(page, '#gsizeSel'); await page.click('.segc[data-for="gsizeSel"] button[data-val="s"]'); await saveProf(page);
+  assert.ok((await h()) < mid - 20, 'small');
+  assert.ok(await page.isHidden('#goldLine'));
+  await page.click('#hg'); assert.equal(await page.textContent('#goldLine'), 'Time is gold'); assert.ok(await page.isVisible('#goldLine'));
 });

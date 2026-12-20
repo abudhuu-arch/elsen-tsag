@@ -54,9 +54,11 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 .hero{display:flex;flex-direction:column;align-items:center;margin:8px 0 6px}
 /* hourglass inside a seconds ring (one turn per minute) */
 /* BUD-137: the hourglass is the app — about half the Day screen (≈ 455 px tall on a 390 × 844 phone); the second ring stands behind it */
-.hg{position:relative;--gh:clamp(300px,54svh,470px);--hs:min(330px,calc(100vw - 48px));width:100%;max-width:400px;height:var(--gh)}
+.hg{position:relative;--gh:clamp(220px,31svh,300px);--hs:min(calc(var(--gh)*1.02),calc(100vw - 48px));width:100%;max-width:400px;height:var(--gh)}
+/* BUD-149: the real size of an hourglass, about 30 % of the screen (Profile › Settings › Hourglass: small · medium · large) */
+html[data-gs=s] .hg{--gh:clamp(170px,23svh,230px)}html[data-gs=l] .hg{--gh:clamp(280px,42svh,380px)}
 .hg .ring{position:absolute;left:50%;top:50%;width:var(--hs);height:var(--hs);margin:calc(var(--hs)/-2) 0 0 calc(var(--hs)/-2);opacity:.75}
-.gwrap{position:absolute;left:50%;top:0;height:100%;width:calc(var(--gh)*200/320);margin-left:calc(var(--gh)*-100/320)}
+.gwrap{position:absolute;left:50%;top:0;height:100%;width:calc(var(--gh)*.74);margin-left:calc(var(--gh)*-.37)}
 .gwrap.flip.fast{animation-duration:.8s}
 .left{display:flex;flex-direction:column;align-items:center;gap:2px}
 .left b{font-size:34px;line-height:1.1;font-weight:700;color:var(--sand3,#f3d9a6);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -64,9 +66,10 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 /* «Цаг харах» (BUD-137): only the hourglass, the time left and the sky; a tap goes back */
 body.watch{overflow:hidden}
 body.watch .hero{position:fixed;inset:0;z-index:60;margin:0;justify-content:center;background:var(--sky,#0b0c13);background-color:#0b0c13;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-body.watch .hero .hg{--gh:min(76svh,calc((100vw - 32px)*1.6))}
+body.watch .hero .hg{--gh:min(72svh,calc((100vw - 32px)*1.35))}
+.goldline{display:none}body.watch .goldline{display:block;margin-top:10px;font-size:var(--t-small);letter-spacing:.14em;color:#e2a93b;opacity:.85}
 body.watch .hero .sky{display:none}
-@media (orientation:landscape){body.watch .hero{flex-direction:row;gap:5vw}body.watch .hero .hg{--gh:86svh;max-width:none;width:calc(var(--gh)*.7)}body.watch .left b{font-size:9vh}}
+@media (orientation:landscape){body.watch .hero{flex-direction:row;gap:5vw}body.watch .hero .hg{--gh:86svh;max-width:none;width:calc(var(--gh)*.78)}body.watch .left b{font-size:9vh}}
 .glass .shine{pointer-events:none}
 .horizon{position:absolute;left:-16px;right:-16px;width:calc(100% + 32px);bottom:4%;height:30px;z-index:-1;pointer-events:none}.horizon[hidden]{display:none}
 .horizon path{fill:rgba(6,6,8,.55)}
@@ -104,7 +107,7 @@ body.skyglow::before{animation:skyGlow 1.6s ease}
 html.lite .minihg{-webkit-backdrop-filter:none;backdrop-filter:none;background:#161412;animation:none}
 .gwrap.flip{animation:flip 1.6s cubic-bezier(.6,0,.3,1) both}
 @keyframes flip{0%{transform:rotate(0)}15%{transform:rotate(-8deg)}100%{transform:rotate(180deg)}}
-.glass{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}
+.glass{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 12px 16px rgba(0,0,0,.35))}
 #grains{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #ringTicks line{stroke:var(--dim);stroke-width:1.5;stroke-linecap:round}
 #ringTicks line.q{stroke:var(--mute);stroke-width:2}
@@ -579,7 +582,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left}
 @keyframes bpop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}
 @keyframes bspin{0%{transform:scale(.2) rotate(-90deg)}100%{transform:none}}
 .glass.glow{animation:glow 2.4s ease}
-@keyframes glow{0%,100%{filter:drop-shadow(0 18px 40px rgba(227,178,107,.12))}35%{filter:drop-shadow(0 0 26px rgba(243,217,166,.85)) brightness(1.18)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 12px 16px rgba(0,0,0,.35))}35%{filter:drop-shadow(0 12px 16px rgba(0,0,0,.35)) brightness(1.12)}}
 .hbtns{display:flex;gap:8px}
 /* BUD-107 header; BUD-127: the views moved to the tab bar at the bottom */
 .htl{display:flex;align-items:center;gap:10px;min-width:0}
@@ -846,21 +849,23 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98f45"/><stop offset="1" stop-color="#f3d9a6"/></linearGradient></defs>
     </svg>
     <div class="gwrap" id="gwrap">
-    <svg class="glass" viewBox="0 0 200 320">
+    <svg class="glass" viewBox="0 0 200 320" preserveAspectRatio="none">
       <defs>
         <clipPath id="topC"><path d="M44,32 L156,32 C156,98 108,132 103,160 L97,160 C92,132 44,98 44,32Z"/></clipPath>
         <clipPath id="botC"><path d="M97,160 L103,160 C108,188 156,222 156,288 L44,288 C44,222 92,188 97,160Z"/></clipPath>
         <linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style="stop-color:var(--sg1,#f3d9a6)"/><stop offset="1" style="stop-color:var(--sg2,#c98f45)"/>
+          <stop offset="0" style="stop-color:var(--sg1,#ffe08a)"/><stop offset=".45" style="stop-color:var(--sg3,#e2a93b)"/><stop offset="1" style="stop-color:var(--sg2,#8a5a12)"/>
         </linearGradient>
         <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="rgba(255,240,220,.10)"/><stop offset=".25" stop-color="rgba(255,240,220,.02)"/>
           <stop offset=".8" stop-color="rgba(255,240,220,.02)"/><stop offset="1" stop-color="rgba(255,240,220,.08)"/>
         </linearGradient>
-        <radialGradient id="neckG"><stop offset="0" style="stop-color:var(--sg1,#f3d9a6);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sg1,#f3d9a6);stop-opacity:0"/></radialGradient>
+        <radialGradient id="neckG"><stop offset="0" style="stop-color:var(--sg1,#f3d9a6);stop-opacity:.25"/><stop offset="1" style="stop-color:var(--sg1,#f3d9a6);stop-opacity:0"/></radialGradient>
+        <!-- BUD-149: the caps in the deep blue of Prague's astronomical clock, with a small plain gold pattern -->
         <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#4a2f1b"/>
+          <stop offset="0" stop-color="#2a3d6b"/><stop offset="1" stop-color="#121c36"/>
         </linearGradient>
+        <pattern id="orloj" width="12" height="18" patternUnits="userSpaceOnUse"><path d="M6,5 L9,9 L6,13 L3,9Z" fill="#c9973a" opacity=".85"/><circle cx="0" cy="9" r="1" fill="#e2b75a"/><circle cx="12" cy="9" r="1" fill="#e2b75a"/></pattern>
       </defs>
       <!-- glass body -->
       <path d="M44,32 L156,32 C156,98 108,132 103,160 C108,188 156,222 156,288 L44,288 C44,222 92,188 97,160 C92,132 44,98 44,32Z" fill="url(#glassG)" stroke="rgba(243,217,166,.35)" stroke-width="1.5"/>
@@ -868,16 +873,19 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
       <g clip-path="url(#topC)"><path id="sTop" d="M0,160Z" fill="url(#sandG)"/></g>
       <g clip-path="url(#botC)">
         <rect id="sBot" x="0" y="288" width="200" height="0" fill="url(#sandG)"/>
-        <path id="mound" d="M100,288Z" style="fill:var(--sgm,#e3b26b)"/>
+        <path id="mound" d="M100,288Z" style="fill:var(--sgm,#e2a93b)"/>
+        <path id="moundHi" d="M100,288Z" fill="none" style="stroke:var(--sg1,#ffe08a)" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
       </g>
       <line id="stream" x1="100" y1="160" x2="100" y2="288" style="stroke:var(--sg1,#f3d9a6)" stroke-width="1.6" stroke-dasharray="2 4">
         <animate attributeName="stroke-dashoffset" from="0" to="-12" dur=".4s" repeatCount="indefinite"/>
       </line>
       <!-- frame -->
-      <rect x="28" y="14" width="144" height="18" rx="5" fill="url(#woodG)"/>
-      <rect x="28" y="288" width="144" height="18" rx="5" fill="url(#woodG)"/>
-      <rect x="32" y="32" width="6" height="256" rx="3" fill="#5c3c24"/>
-      <rect x="162" y="32" width="6" height="256" rx="3" fill="#5c3c24"/>
+      <rect x="28" y="14" width="144" height="18" rx="5" fill="url(#woodG)" stroke="#c9973a" stroke-width=".8"/>
+      <rect x="34" y="18" width="132" height="10" fill="url(#orloj)"/>
+      <rect x="28" y="288" width="144" height="18" rx="5" fill="url(#woodG)" stroke="#c9973a" stroke-width=".8"/>
+      <rect x="34" y="292" width="132" height="10" fill="url(#orloj)"/>
+      <rect x="32" y="32" width="6" height="256" rx="3" fill="#1a2747" stroke="#c9973a" stroke-width=".5"/>
+      <rect x="162" y="32" width="6" height="256" rx="3" fill="#1a2747" stroke="#c9973a" stroke-width=".5"/>
       <!-- BUD-137: two reflections (a thin bright one on the left, a faint one on the right) and light at the neck -->
       <g class="shine">
       <path d="M58,40 C58,82 80,112 93,132" stroke="rgba(255,255,255,.30)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
@@ -893,6 +901,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <svg class="horizon" id="horizon" viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden="true" hidden><path id="horP"/></svg>
     </div>
     
+    <div class="goldline" id="goldLine">Цаг бол алт</div>
     <div class="hmeta"><div class="left" id="left"></div>
       <button type="button" class="wxline" id="wxLine" hidden aria-expanded="false" aria-controls="wxHours"></button>
       <div class="wxhours" id="wxHours" hidden></div>
@@ -1207,6 +1216,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     </section>
     <section class="pg" id="pg-glass" data-t="Элсэн цаг" data-up="pg-set" data-edit>
     <div class="grp">
+    <div class="row"><label for="gsizeSel">📏 Элсэн цагийн хэмжээ</label><select id="gsizeSel" class="vh" tabindex="-1" aria-hidden="true"><option value="s">Жижиг</option><option value="m" data-s="gs:Дунд">Дунд хэмжээ</option><option value="l">Том</option></select></div>
+    <div class="segc" data-for="gsizeSel" role="radiogroup" aria-label="📏 Элсэн цагийн хэмжээ"></div>
     <div class="row"><label for="glassSel">⏳ Юуг харуулах <small class="hint">Блок солигдоход эргэнэ</small></label><select id="glassSel"><option value="day">Бүтэн өдөр</option><option value="block">Одоогийн блок</option></select></div>
     </div>
     <div class="gh">Элс</div>
@@ -1257,7 +1268,7 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     </section>
     <section class="pg" id="pg-badge" data-t="Тэмдэг ба тем" data-up="pg-root" data-edit>
     <div class="grp">
-    <div class="row"><label for="themeSel">🎨 Элсний өнгө <small class="hint" id="themeHint">Амжилтаар нээгдэнэ</small></label><select id="themeSel"><option value="">Анхны</option><option value="gold">Алтан элс</option><option value="night">Шөнийн тэнгэр</option></select></div>
+    <div class="row"><label for="themeSel">🎨 Элсний өнгө <small class="hint" id="themeHint">Амжилтаар нээгдэнэ</small></label><select id="themeSel"><option value="">Шижир алт</option><option value="sand">Элс</option><option value="night">Шөнийн тэнгэр</option></select></div>
     </div>
     <div class="note" id="unlockNote"></div>
     <button type="button" class="btn" id="badgeGo">🏅 Дадал бүрийн тэмдэг › Өдрүүд</button>
@@ -1354,6 +1365,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 
 <script src="native.js"></script>
 <script src="i18n.js"></script>
+<!-- daily.js (120 KB, BUD-149 size budget): the lesson of the day and the 1-minute lessons. Not at start: it loads when
+     📖 opens with «Өдрийн сургамж» on (dailyLoad) -->
 <!-- words.js (84 KB, BUD-77) only for someone learning a language; turned on later it loads then (wordsLoad, BUD-89 size budget) -->
 <script>try{if((JSON.parse(localStorage.getItem("elsen_cfg")||"{}")||{}).wordLang)document.write('<script src="words.js"><\/script>')}catch(e){}</script>
 <script>
@@ -1421,7 +1434,7 @@ applyX();
    Mongolian text is the key; i18n.js gives [English, Čeština] for it. Missing → the Mongolian stays,
    so index.html alone (no i18n.js) still works in Mongolian. "{n}" parts are filled from `v`;
    "one|many" (English) and "one|few|many" (Czech) forms are chosen by v.n. */
-const I18=typeof I18N!=="undefined"?{pillars:{},minute:[],...I18N}:{langs:{},ui:{},lessons:[],cats:[],library:[],challenges:[],pillars:{},minute:[]};
+const I18=typeof I18N!=="undefined"?{pillars:{},minute:[],lessons:[],...I18N}:{langs:{},ui:{},lessons:[],cats:[],library:[],challenges:[],pillars:{},minute:[]};
 const LI=()=>Math.max(0,LANGS.indexOf(cfg.lang));
 const tx=a=>Array.isArray(a)?(a[LI()]||a[0]):String(a??"");
 const PLURAL=["mn","en","cs"].map(l=>{try{return new Intl.PluralRules(l)}catch(e){return {select:n=>n===1?"one":"other"}}});
@@ -1488,7 +1501,9 @@ if(!Array.isArray(cfg.tasks)) cfg.tasks=DEFAULT.tasks;
 cfg.sandSound=cfg.sandSound===true;          // off unless turned on
 cfg.tilt=cfg.tilt===true;
 cfg.glass=cfg.glass==="block"?"block":"day";
-if(!["gold","night"].includes(cfg.theme)) cfg.theme="";   // BUD-133: an earned sand colour
+if(!["s","m","l"].includes(cfg.gsize)) cfg.gsize="m";             // BUD-149: hourglass size, medium unless changed
+document.documentElement.dataset.gs=cfg.gsize;
+if(!["sand","night"].includes(cfg.theme)) cfg.theme="";   // BUD-133/149: "" «Шижир алт», "sand" the sun's colour, "night" earned
 cfg.wxRain=cfg.wxRain===true;
 cfg.skyAm=cfg.skyAm===true;                   // BUD-140: one morning note at the end of sleep, off unless turned on                 // BUD-128: rain at the end of a block, off unless turned on
 if(!["city","forest","steppe","mountain"].includes(cfg.horizon)) cfg.horizon="";   // a still silhouette under the sky   // BUD-137: the whole day (default) or the current block                    // tilting sand (BUD-90): off unless turned on
@@ -1689,7 +1704,8 @@ function drawGlass(elapsed){
   const topY=288-hBot, rx=Math.min(56,12+hBot*.55), ry=Math.min(12,1+hBot*.14);
   G.rx=rx; G.ry=ry;
   $("mound").setAttribute("d",hBot<=0.05?"M100,288Z":`M${100-rx},${topY+1} Q100,${topY-ry*2} ${100+rx},${topY+1}Z`);
-  $("mound").removeAttribute("transform");
+  $("moundHi").setAttribute("d",hBot<=0.05?"M100,288Z":`M${100-rx*.7},${topY+.2-ry*.5} Q100,${topY-ry*2+.9} ${100+rx*.7},${topY+.2-ry*.5}`);   // a thin metal edge
+  $("mound").removeAttribute("transform"); $("moundHi").removeAttribute("transform");
   $("stream").setAttribute("y2",topY);
   // the dashed SVG stream is the still picture; while grains are animating on the canvas they replace it
   $("stream").style.opacity = rem>0.002&&!grainsOn ? 1 : 0;
@@ -1785,9 +1801,9 @@ function grainFrame(ts){
   gLast=ts;
   drawRing(new Date());
   if(!cx||flipping||!sizeCanvas()) return;
-  const k=cv.width/200, flowing=G.rem>0.002;
+  const kx=cv.width/200, ky=cv.height/320, flowing=G.rem>0.002, spr=grainSprites();
   // spawn: a thin, steady trickle from the neck
-  if(flowing){gAcc+=dt*55; while(gAcc>=1){gAcc--; if(grains.length<150) grains.push({x:100+(Math.random()-.5)*1.6,y:162,vx:(Math.random()-.5)*4,vy:20+Math.random()*15,r:.7+Math.random()*.7,c:Math.random()})}}
+  if(flowing){gAcc+=dt*55; while(gAcc>=1){gAcc--; if(grains.length<150) grains.push({x:100+(Math.random()-.5)*1.6,y:162,vx:(Math.random()-.5)*4,vy:20+Math.random()*15,r:.7+Math.random()*.7,c:Math.random()*3|0,sp:Math.random()<.015})}}
   const floor=G.topY-(G.ry||1)*.9+1;   // the cone's peak
   const ax=tiltX*300;                            // tilting the phone: sideways pull (glass units / s²)
   grains=grains.filter(g=>{
@@ -1800,18 +1816,30 @@ function grainFrame(ts){
   });
   if(piles.length>60) piles.splice(0,piles.length-60);   // ≤ 150 grains and 60 rolling ones on screen (BUD-137)
   piles=piles.filter(p=>{p.x+=p.vx*dt; p.y+=Math.abs(p.vx)*dt*Math.min(.9,(G.ry||1)*1.8/Math.max(8,G.rx||8)); p.vx*=.93; p.life-=dt*1.6; return p.life>0});
-  cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.setTransform(k,0,0,k,0,0);
-  if(flowing){                                   // faint glow of the falling column
-    const gr=cx.createLinearGradient(0,160,0,G.topY); gr.addColorStop(0,"rgba(243,217,166,.35)"); gr.addColorStop(1,"rgba(243,217,166,.05)");
-    cx.fillStyle=gr; cx.fillRect(99.4,160,1.2,Math.max(0,G.topY-160));
-  }
-  for(const g of grains){cx.fillStyle=g.c<.5?SUN_GR[3]:SUN_GR[4]; cx.beginPath(); cx.arc(g.x,g.y,g.r,0,6.283); cx.fill()}
-  for(const p of piles){cx.globalAlpha=Math.max(0,p.life); cx.fillStyle="#d9a65e"; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill()}
+  cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.setTransform(kx,0,0,ky,0,0);
+  // BUD-149: each grain is one of three ready-made pictures (lit side, middle, shadow): no gradient per grain, no glow.
+  // 1–2 % of them catch the light now and then: a tiny four-point glint
+  const tw=ts/1000;
+  for(const g of grains){ const d=g.r*2.2; cx.drawImage(spr[g.c],g.x-d/2,g.y-d/2,d,d);
+    if(g.sp&&Math.sin(tw*9+g.x)>.6){ const z=g.r*4.5; cx.drawImage(spr[3],g.x-z/2,g.y-z/2,z,z) } }
+  for(const p of piles){cx.globalAlpha=Math.max(0,p.life); const d=p.r*2.2; cx.drawImage(spr[1],p.x-d/2,p.y-d/2,d,d)}
   cx.globalAlpha=1;
   if(WX_KIND) wxDraw(dt);
   // the cone shifts a little as grains land on it (and leans with the tilt)
   if(flowing&&G.hBot>0){const t=ts/1000, m=$("mound");
     m.setAttribute("transform",`translate(${(Math.sin(t*1.7)*.9+Math.sin(t*4.3)*.4+tiltX*6).toFixed(2)} ${(Math.sin(t*2.9)*.35).toFixed(2)})`)}
+}
+// the grain pictures for the sand's colours, made once per palette (BUD-149)
+let sprKey="", sprC=[];
+function grainSprites(){
+  const p=SUN_GR, key=p.join(); if(key===sprKey) return sprC; sprKey=key;
+  const one=(a,b,c)=>{ const e=document.createElement("canvas"); e.width=e.height=12; const g=e.getContext("2d");
+    const r=g.createRadialGradient(4.2,4,0.5,6,6,6); r.addColorStop(0,a); r.addColorStop(.55,b); r.addColorStop(1,c); g.fillStyle=r; g.beginPath(); g.arc(6,6,5.6,0,6.283); g.fill(); return e };
+  const dark=mixC(p[4],"#000000",.45);
+  sprC=[one(p[3],p[4],dark),one(p[0],p[2],dark),one(p[4],mixC(p[4],"#000000",.25),mixC(p[4],"#000000",.6))];
+  const st=document.createElement("canvas"); st.width=st.height=16; const g=st.getContext("2d");
+  g.fillStyle="rgba(255,248,220,.95)"; g.beginPath(); g.moveTo(8,0); g.lineTo(9,7); g.lineTo(16,8); g.lineTo(9,9); g.lineTo(8,16); g.lineTo(7,9); g.lineTo(0,8); g.lineTo(7,7); g.closePath(); g.fill();
+  sprC.push(st); return sprC;
 }
 const grainsWanted=()=>!REDUCED&&!LITE.on&&document.visibilityState==="visible"&&$("v-day").classList.contains("on");
 /* Tilting sand (BUD-90): with the setting on, the phone's left-right tilt pulls the falling grains and leans the mound.
@@ -1959,9 +1987,10 @@ function sunPhase(n,s){
 }
 let sunMemo={k:"",s:null}, SUN_GR=SUN_PAL.day;
 // earned sand colours (BUD-133): [top, bottom, mound, grain 1, grain 2] like SUN_PAL
-const THEME_PAL={gold:["#f9dc8a","#c9932f","#e6b552","#fbe7a6","#e0a83e"],night:["#dfe6f5","#5d6f99","#a9b6d3","#eef2fb","#8a9cc4"]};
+const THEME_PAL={gold:["#ffe08a","#8a5a12","#e2a93b","#ffe08a","#e2a93b","#b98226"],night:["#dfe6f5","#5d6f99","#a9b6d3","#eef2fb","#8a9cc4"]};
 let unlock=store.get("elsen_unlock",{}); if(!isObj(unlock)) unlock={};      // BUD-133, see checkUnlocks
-const unlockedTheme=()=>cfg.theme==="gold"&&unlock.gold||cfg.theme==="night"&&unlock.night?cfg.theme:"";
+// "" is «Шижир алт» (BUD-149, it was the earned «Алтан элс»); "sand" follows the sun as the sand did before; "night" is earned
+const unlockedTheme=()=>cfg.theme==="night"&&unlock.night?"night":cfg.theme==="sand"?"sand":"";
 function sunToday(n){
   const p=sunPlace(); if(!p) return null;
   const k=keyOfDate(n)+p.lat+","+p.lon;
@@ -1971,8 +2000,8 @@ function sunToday(n){
 function renderSun(){
   const n=new Date(), s=sunToday(n), line=$("sunLine"), hg=$("hg");
   document.querySelectorAll("#bar .sunmk").forEach(e=>e.remove());
-  const ph=sunPhase(n,s), pal=THEME_PAL[unlockedTheme()]||(s?SUN_PAL[ph]:SUN_PAL.day); SUN_GR=pal;
-  if(hg){ ["--sg1","--sg2","--sgm"].forEach((v,i)=>hg.style.setProperty(v,pal[i])); hg.dataset.sun=s?ph:"" }
+  const th=unlockedTheme(), ph=sunPhase(n,s), pal=th==="sand"?(s?SUN_PAL[ph]:SUN_PAL.day):THEME_PAL[th||"gold"]; SUN_GR=pal;
+  if(hg){ ["--sg1","--sg2","--sgm"].forEach((v,i)=>hg.style.setProperty(v,pal[i])); hg.style.setProperty("--sg3",pal[5]||pal[2]); hg.dataset.sun=s?ph:"" }
   if(s&&document.documentElement.dataset.sky!==ph) document.documentElement.dataset.sky=ph;      // the sky behind the page (BUD-107)
   { const fr=s&&s.rise&&s.set?(n-s.rise)/(s.set-s.rise):.5; skyApply(s?ph:(document.documentElement.dataset.sky||"day"),15+70*Math.max(0,Math.min(1,fr))) }   // BUD-128
   renderWxLine();
@@ -3530,7 +3559,7 @@ function tick(){
 function openSettings(path){
   ["dayStart","sleepS","sleepE","workS","workE"].forEach(id=>$(id).value=cfg[id]);
   $("soundOn").checked=cfg.sound!==false; $("vibrateOn").checked=cfg.vibrate!==false; $("emojiOn").checked=cfg.emoji!==false;
-  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; themeShow(); $("wxOn").checked=cfg.wx!==false; $("wxRainOn").checked=cfg.wxRain===true; $("horSel").value=cfg.horizon||""; sunSelShow(); renderIss();
+  $("sandOn").checked=cfg.sandSound; $("tiltOn").checked=cfg.tilt; $("glassSel").value=cfg.glass; $("gsizeSel").value=cfg.gsize; themeShow(); $("wxOn").checked=cfg.wx!==false; $("wxRainOn").checked=cfg.wxRain===true; $("horSel").value=cfg.horizon||""; sunSelShow(); renderIss();
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("skyAmOn").checked=cfg.skyAm; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
@@ -3817,7 +3846,8 @@ function saveSettings(){
   cfg.wxRain=$("wxRainOn").checked; cfg.horizon=["city","forest","steppe","mountain"].includes($("horSel").value)?$("horSel").value:""; renderHorizon();
   if(cfg.wx!==$("wxOn").checked){ cfg.wx=$("wxOn").checked; setTimeout(()=>{ wxApply(); wxCheck(true) },0) }
   cfg.glass=$("glassSel").value==="block"?"block":"day"; tick.left="";
-  { const v=$("themeSel").value; cfg.theme=(v==="gold"&&unlock.gold)||(v==="night"&&unlock.night)?v:"" }
+  { const v=$("gsizeSel").value; if(["s","m","l"].includes(v)&&v!==cfg.gsize){ cfg.gsize=v; document.documentElement.dataset.gs=v; requestAnimationFrame(()=>{ sizeCanvas(); drawGlass(dayFrac) }) } }
+  { const v=$("themeSel").value; cfg.theme=v==="sand"||(v==="night"&&unlock.night)?v:"" } renderSun();
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; { const on=$("skyAmOn").checked; if(on&&!cfg.skyAm) askNotify(true); cfg.skyAm=on } cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
@@ -4007,6 +4037,7 @@ function showView(v){
   try{sessionStorage.setItem("elsen_view",v)}catch(e){}
   window.scrollTo(0,0);
   if(v==="v-sw") swRender();
+  if(v==="v-read"&&X("lesson")&&typeof dailyLoad==="function") dailyLoad();
   if(typeof startGrains==="function"){ v==="v-day"?startGrains():stopGrains(); sandSoundSync() }
   if(v==="v-stat" && typeof renderStats==="function") renderStats();
 }
@@ -4988,6 +5019,14 @@ try{if(REDUCED)document.querySelector("svg.glass").pauseAnimations()}catch(e){}
 /* ---------- daily lesson, habit library, 30-day challenges (texts in i18n.js) ---------- */
 const LESSON_KIND={p:"Монгол зүйр үг",s:"Сургаал үг",t:"Зөвлөгөө"};
 // One lesson per day of the year, the same for everyone on that date.
+// daily.js comes in when 📖 is opened with the lesson on (showView)
+function dailyLoad(){
+  if(I18.lessons.length||dailyLoad.on) return; dailyLoad.on=true;
+  const s=document.createElement("script"); s.src="daily.js";
+  s.onload=()=>{ if(typeof renderLesson==="function") renderLesson() };
+  s.onerror=()=>{ dailyLoad.on=false };
+  document.head.appendChild(s);
+}
 function lessonOf(k){const L=I18.lessons; return L.length?L[daysBetween(k.slice(0,4)+"-01-01",k)%L.length]:null}
 function renderLesson(){
   const it=lessonOf(dayKey(new Date())), box=$("lesson"); box.hidden=!it; if(!it) return;
@@ -5186,10 +5225,10 @@ const ticksAll=()=>{ let n=0; for(const k in hist) if(isObj(hist[k])) n+=Object.
 function checkUnlocks(quiet){
   const k=dayKey(new Date()), best=Math.max(0,...[...cfg.tasks,...cfg.archive].map(t=>bestStreakOf(t))), got=[];
   if(!unlock.total100&&ticksAll()>=100){ unlock.total100=k; got.push("💯 "+T("Анхны 100 дадал")) }
-  if(!unlock.gold&&best>=21){ unlock.gold=k; got.push("🎨 "+T("«Алтан элс» нээгдлээ")) }
+  if(!unlock.gold&&best>=21){ unlock.gold=k; got.push("🔥 "+T("21 хоног дараалан!")) }   // BUD-149: the gold is everyone's now
   if(!unlock.night&&best>=66){ unlock.night=k; got.push("🎨 "+T("«Шөнийн тэнгэр» нээгдлээ")) }
   if(!got.length) return; store.set("elsen_unlock",unlock);
-  if(!quiet) toast(got.join(" · ")+(unlock.gold||unlock.night?" · "+T("Профайл › 🎨 Элсний өнгө"):""),null,null,8000);
+  if(!quiet) toast(got.join(" · ")+(unlock.night?" · "+T("Профайл › 🎨 Элсний өнгө"):""),null,null,8000);
 }
 /* ---------- badges: 7, 21, 66, 100 in a row, per habit; once earned, kept for good ---------- */
 const BADGES=[[7,"🌱"],[21,"🔥"],[66,"🏅"],[100,"🏆"]];
@@ -5411,8 +5450,8 @@ function glowGlass(){
 }
 // Profile › 🎨: locked ones show what opens them
 function themeShow(){
-  const sel=$("themeSel"); [["gold",21,unlock.gold],["night",66,unlock.night]].forEach(([v,n,ok])=>{ const o=sel.querySelector(`option[value="${v}"]`);
-    o.disabled=!ok; o.textContent=(v==="gold"?T("Алтан элс"):T("Шөнийн тэнгэр"))+(ok?"":" 🔒 "+T("{n} хоног дараалан",{n})) });
+  const sel=$("themeSel"); [["night",66,unlock.night]].forEach(([v,n,ok])=>{ const o=sel.querySelector(`option[value="${v}"]`);
+    o.disabled=!ok; o.textContent=T("Шөнийн тэнгэр")+(ok?"":" 🔒 "+T("{n} хоног дараалан",{n})) });
   sel.value=unlockedTheme();
 }
 function renderBadges(){
