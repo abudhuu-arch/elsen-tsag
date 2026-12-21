@@ -763,6 +763,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
 .av:not(.emo){background:var(--avsky,linear-gradient(180deg,var(--sand3),var(--sand2)));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .tab.on .av{box-shadow:0 0 0 2px var(--sand)}
 .av.big{width:64px;height:64px;font-size:28px}.av.big.emo{font-size:34px}
+.av.ph{background-size:cover;background-position:center;background-repeat:no-repeat}   /* the profile photo (BUD-152) */
+.meph{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}.meph .btn{width:auto;padding:8px 14px}
 /* Profile (was ⚙): who you are on top, then the settings in rounded group cards */
 #sheet .panel{max-height:94vh;max-height:94dvh}
 .me{display:flex;align-items:center;gap:14px;margin:2px 0 10px}
@@ -1146,6 +1148,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     </section>
     <section class="pg" id="pg-me" data-t="Хувийн мэдээлэл" data-up="pg-root" data-edit>
       <div class="mebig"><span class="av big" id="meAv2" aria-hidden="true"></span></div>
+      <div class="meph"><button type="button" class="btn" id="mePhotoBtn">📷 Зураг солих</button><button type="button" class="btn" id="mePhotoDel" hidden>Зургийг авах</button></div>
+      <input type="file" id="meFile" accept="image/*" hidden>
       <div class="gh">Дүрс солих</div>
       <div class="emos" id="meEmo" role="radiogroup" aria-label="Аватар"></div>
       <div class="gh"><label for="meName">Нэр</label></div>
@@ -3568,7 +3572,7 @@ function openSettings(path){
   $("wordSel").value=cfg.wordLang; $("ritualOn").checked=cfg.rituals; $("skyAmOn").checked=cfg.skyAm; $("clockSel").value=cfg.clock; $("weekSel").value=String(cfg.weekStart);
   $("waterGoalIn").value=cfg.waterGoal;
   XTRA.forEach(k=>$("x_"+k).checked=X(k));
-  segSync(); meDraft=meOf(cfg); $("meName").value=meDraft.name; meRender(); profRoot();
+  segSync(); meDraft=meOf(cfg); mePhotoDraft=null; $("meName").value=meDraft.name; meRender(); profRoot();
   shDraft=JSON.parse(JSON.stringify(cfg.shifts));
   if(!shDraft.from){shDraft.from=dayKey(new Date()); if(shDraft.every===7) shDraft.from=addDays(shDraft.from,-((dayDate(shDraft.from).getDay()+6)%7))}
   // show the shift that is running today, counted from today
@@ -3857,7 +3861,8 @@ function saveSettings(){
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; { const on=$("skyAmOn").checked; if(on&&!cfg.skyAm) askNotify(true); cfg.skyAm=on } cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
   cfg.x=Object.fromEntries(XTRA.map(k=>[k,$("x_"+k).checked])); applyX();
-  if(meDraft){ const m=meOf({me:meDraft}); if(m.name||m.emo||isObjT(cfg.me)) cfg.me=m; paintMe() }
+  if(meDraft){ const m=meOf({me:meDraft}); if(m.name||m.emo||isObjT(cfg.me)) cfg.me=m;
+    if(mePhotoDraft!==null&&mePhotoDraft!==mePhoto){ mePhoto=mePhotoDraft; store.set("elsen_avatar",mePhoto) } mePhotoDraft=null; paintMe() }
   store.set("elsen_cfg",cfg); lastRemCheck=-1; lastKey=dayKey(new Date());
   if(window.NATIVE&&cfg.tasks.some(t=>t.rem)) askNotify();          // a reminder needs the permission to reach a closed app
   closeSettings(); drawBar(); renderTasks(); renderWeek(); tick(); sandSoundSync(); renderFoodShift(); renderPlan(); syncWaterTask();
@@ -3870,17 +3875,37 @@ function saveSettings(){
 const ME_EMO=["","🙂","🌞","🌙","⭐","🦊","🐎","🏔","🌵","🔥"];
 function meOf(c){ const m=isObjT(c&&c.me)?c.me:{}; return {name:typeof m.name==="string"?m.name.trim().slice(0,24):"",emo:ME_EMO.includes(m.emo)?m.emo:""} }
 const meInitial=m=>([...m.name][0]||"").toLocaleUpperCase();
-function avPaint(el,m){ const e=m.emo||(meInitial(m)?"":"🙂"); el.classList.toggle("emo",!!e); el.textContent=e||meInitial(m) }
-function paintMe(){ avPaint($("tabAv"),meOf(cfg)); if(typeof renderGreet==="function") renderGreet() }
+/* The profile photo (BUD-152): picked from the gallery, cut to a centre square of ≤ 512 px and drawn again as a new JPEG,
+   so no EXIF (no GPS, no camera) is left. Kept only on this phone, in its own key elsen_avatar, and in the backup. */
+const isAvatar=s=>typeof s==="string"&&s.length<300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+let mePhoto=(v=>isAvatar(v)?v:"")(store.get("elsen_avatar","")), mePhotoDraft=null;
+async function avatarOf(file){
+  const url=URL.createObjectURL(file);
+  try{ const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url });
+    const s=Math.min(img.naturalWidth,img.naturalHeight); if(!s) return "";
+    const n=Math.min(512,s), c=document.createElement("canvas"); c.width=c.height=n;
+    c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,n,n);
+    const d=c.toDataURL("image/jpeg",.85); return isAvatar(d)?d:c.toDataURL("image/jpeg",.6);
+  }finally{ URL.revokeObjectURL(url) }
+}
+function avPaint(el,m,ph){
+  el.classList.toggle("ph",!!ph); el.style.backgroundImage=ph?`url("${ph}")`:"";
+  const e=ph?"":m.emo||(meInitial(m)?"":"🙂"); el.classList.toggle("emo",!!e); el.textContent=ph?"":e||meInitial(m) }
+function paintMe(){ avPaint($("tabAv"),meOf(cfg),mePhoto); if(typeof renderGreet==="function") renderGreet() }
 let meDraft=null;
 function meRender(){
-  const m=meDraft; avPaint($("meAv"),m); avPaint($("meAv2"),m); $("meShow").textContent=m.name||T("Нэрээ оруулаарай");
+  const m=meDraft, ph=mePhotoDraft??mePhoto; avPaint($("meAv"),m,ph); avPaint($("meAv2"),m,ph); $("meShow").textContent=m.name||T("Нэрээ оруулаарай");
+  $("mePhotoDel").hidden=!ph;
   const g=$("meEmo"); g.innerHTML="";
-  ME_EMO.forEach(e=>{ const b=document.createElement("button"), on=m.emo===e; b.type="button"; b.className=on?"on":"";
+  ME_EMO.forEach(e=>{ const b=document.createElement("button"), on=!ph&&m.emo===e; b.type="button"; b.className=on?"on":"";
     b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(on)); b.textContent=e||meInitial(m)||"Aa";
     if(!e) b.setAttribute("aria-label",T("Нэрийн эхний үсэг"));
-    b.onclick=()=>{ buzz(6); m.emo=e; meRender() }; g.appendChild(b) });
+    b.onclick=()=>{ buzz(6); m.emo=e; mePhotoDraft=""; meRender() }; g.appendChild(b) });   // a letter or an emoji in place of the photo
 }
+$("mePhotoBtn").onclick=()=>{ $("meFile").value=""; $("meFile").click() };
+$("mePhotoDel").onclick=()=>{ buzz(6); mePhotoDraft=""; meRender() };
+$("meFile").onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return;
+  try{ const d=await avatarOf(f); if(!d) throw 0; mePhotoDraft=d; setDirty=true; meRender() }catch(err){ toast(T("Зургийг уншиж чадсангүй")) } };
 $("meName").oninput=e=>{ meDraft.name=e.target.value.trim().slice(0,24); meRender() };
 $("meName").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur() } };
 paintMe();
@@ -4892,7 +4917,7 @@ renderInstall();
 /* ---------- backup: everything lives only on this phone, so let people keep a copy ---------- */
 const DATA_KEYS=["elsen_cfg","elsen_hist","elsen_tm","elsen_snap","elsen_sw","elsen_pantry","elsen_foodcfg","elsen_plan","elsen_water","elsen_qty","elsen_review","elsen_sleep","elsen_rest","elsen_chal","elsen_badges","elsen_mini","elsen_minute","elsen_focus","elsen_journey","elsen_words","elsen_praise","elsen_calm"];
 // BUD-136 И14: newer keys travel in the backup too; an older backup without them leaves them as they are
-const DATA_KEYS2=["elsen_sky","elsen_unlock"];
+const DATA_KEYS2=["elsen_sky","elsen_unlock","elsen_avatar"];   // BUD-152: the profile photo
 function backupData(){
   const data={};
   [...DATA_KEYS,...DATA_KEYS2].forEach(k=>{try{const v=localStorage.getItem(k); if(v!=null) data[k]=JSON.parse(v)}catch(e){}});

@@ -159,6 +159,8 @@ ui:{
 "Нээсэн: {n}":["Unlocked: {n}", "Odemčeno: {n}"],
 "Гарахын тулд дахин дар":["Press again to exit", "Pro odchod stiskni znovu"],
 "Элсэн цаг":["Elsen", "Elsen"],
+"📷 Зураг солих":["📷 Change photo", "📷 Změnit fotku"],
+"Зургийг авах":["Remove photo", "Odebrat fotku"],
 "Өдрийн элсэн цаг":["The day's hourglass", "Přesýpací hodiny dne"],
 "Одоо":["Now", "Teď"],
 "Дараа нь":["Next", "Potom"],

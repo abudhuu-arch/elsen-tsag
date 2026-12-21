@@ -2875,3 +2875,42 @@ test('share today\'s sky and invite a friend (BUD-149): a 9:16 or 1:1 picture wi
   await page.waitForFunction(() => /copied/.test(document.getElementById('toastMsg').textContent));
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^I use «Elsen» .+ Give it a try: https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/$/);
 });
+
+test('profile photo (BUD-152): the first letter on today\'s sky by default; a gallery photo becomes ≤ 512 px with no EXIF, stays on the phone and comes back from a backup', async t => {
+  const { page } = await open(t, `()=>{localStorage.elsen_hist='{}';localStorage.elsen_cfg=JSON.stringify({lang:'en',xv:2,me:{name:'budhuu',emo:''},tasks:[{id:'a',name:'Read'}]})}`);
+  assert.equal(await page.textContent('#tabAv'), 'B');
+  assert.match(await page.$eval('#tabAv', e => getComputedStyle(e).backgroundImage), /linear-gradient/);   // the sky's colours
+  // a 1200×800 JPEG from the "gallery", with an EXIF block (GPS and camera would live there)
+  const b64 = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 800; const x = c.getContext('2d');
+    x.fillStyle = '#c33'; x.fillRect(0, 0, 1200, 800); x.fillStyle = '#36c'; x.fillRect(200, 0, 800, 800); return c.toDataURL('image/jpeg', .9).split(',')[1]; });
+  const jpg = Buffer.from(b64, 'base64');
+  const tiff = Buffer.concat([Buffer.from('MM\0*\0\0\0\x08\0\0\0\0\0\0', 'binary'), Buffer.from('SECRET-GPS-49.19N-16.61E')]);
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1]), Buffer.from([0, 0]), Buffer.from('Exif\0\0', 'binary'), tiff]); app1.writeUInt16BE(app1.length - 2, 2);
+  const file = Buffer.concat([jpg.subarray(0, 2), app1, jpg.subarray(2)]);
+  assert.ok(file.includes('SECRET-GPS'));
+  await page.click('#openSet'); await page.click('#meEdit');
+  assert.equal(await page.textContent('#mePhotoBtn'), '📷 Change photo'); assert.ok(await page.isHidden('#mePhotoDel'));
+  await page.setInputFiles('#meFile', { name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: file });
+  await page.waitForFunction(() => document.getElementById('meAv2').classList.contains('ph'));
+  assert.equal(await page.evaluate(() => localStorage.elsen_avatar), undefined, 'nothing kept before Save');
+  await saveProf(page);
+  const ph = await page.evaluate(() => JSON.parse(localStorage.elsen_avatar));
+  assert.match(ph, /^data:image\/jpeg;base64,/);
+  const out = Buffer.from(ph.split(',')[1], 'base64');
+  assert.ok(!out.includes('Exif') && !out.includes('SECRET-GPS'), 'no EXIF left');
+  assert.deepEqual(await page.evaluate(s => new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = s; }), ph), [512, 512]);
+  assert.ok(ph.length < 300000);
+  assert.equal(await page.textContent('#tabAv'), ''); assert.match(await page.$eval('#tabAv', e => e.style.backgroundImage), /data:image\/jpeg/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).me.photo), undefined, 'not inside the settings (they go to the widget)');
+  // the backup carries it; restoring brings it back
+  const bk = await page.evaluate(() => backupData());
+  assert.equal(bk.data.elsen_avatar, ph);
+  await page.evaluate(() => { localStorage.elsen_avatar = '""'; });
+  await page.reload(); assert.equal(await page.textContent('#tabAv'), 'B');
+  await page.evaluate(d => { applyBackup(d); }, bk.data); await page.reload();
+  assert.equal(await page.textContent('#tabAv'), ''); assert.match(await page.$eval('#tabAv', e => e.style.backgroundImage), /data:image\/jpeg/);
+  // a letter or an emoji in place of the photo
+  await page.click('#openSet'); await page.click('#meEdit'); assert.ok(await page.isVisible('#mePhotoDel'));
+  await page.click('#mePhotoDel'); await saveProf(page);
+  assert.equal(await page.textContent('#tabAv'), 'B'); assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_avatar)), '');
+});
