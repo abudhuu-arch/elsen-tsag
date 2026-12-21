@@ -157,7 +157,7 @@ struct TodayStatusIntent: AppIntent {
     }
 }
 
-/// The phrases Siri knows without any setup. "Elsen Tsag" and "Sand Clock" are the app's spoken names
+/// The phrases Siri knows without any setup. "Elsen Tsag" and "Elsen" are the app's spoken names
 /// (INAlternativeAppNames in Info.plist), since Siri cannot say "Элсэн цаг".
 @available(iOS 17.0, *)
 struct ElsenShortcuts: AppShortcutsProvider {

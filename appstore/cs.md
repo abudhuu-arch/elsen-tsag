@@ -1,6 +1,7 @@
 # App Store · čeština
 
-**Název** (30): Элсэн цаг – Návyky
+**Název** (30): Elsen – přesýpací hodiny
+**Název v aplikaci:** Elsen (mongolsky Элсэн цаг). Volnost názvu ověřit v App Store Connect po zaplacení $99 (BUD-152)
 **Podtitul** (30): Návyky mongolsky i česky
 **Kategorie:** Zdraví a fitness · druhá: Produktivita
 **Věková kategorie:** 4+ · **Cena:** zdarma · **Sběr dat:** žádná data se neshromažďují
@@ -9,7 +10,7 @@
 Celý den jako přesýpací hodiny. Návyky, které vydrží: začni zlehka, řadu udrž i 2minutovou verzí, každou hodinu nové slovo. Mongolsky, anglicky a česky.
 
 ## Popis
-Элсэн цаг (Přesýpací hodiny) ukazuje celý tvůj den jako přesýpací hodiny: vidíš, kolik dne už uplynulo a kolik zbývá, a naplníš ho návyky, na kterých ti záleží.
+Elsen (Элсэн цаг) ukazuje celý tvůj den jako přesýpací hodiny: vidíš, kolik dne už uplynulo a kolik zbývá, a naplníš ho návyky, na kterých ti záleží.
 
 Aplikace na návyky vznikla nejdřív v mongolštině a stejně přirozeně funguje v angličtině a češtině. Bez účtu, bez reklam, bez sledování: všechno zůstává v tvém telefonu.
 

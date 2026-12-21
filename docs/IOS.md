@@ -111,7 +111,7 @@ Xcode 27-д тусдаа *Simulator* апп байхгүй. Симуляторы
 
 - `ios/App/App/ElsenIntents.swift` (iOS 17+): «Log a habit», «Start a habit timer», «What's left today».
 - Siri-д хэлэх нь: “Hey Siri, log Run in Elsen Tsag”, “Start Read a book timer in Elsen Tsag”, “What's left today in Elsen Tsag”.
-  Апп-ын ярианы нэр: «Elsen Tsag», «Sand Clock» (Info.plist → `INAlternativeAppNames`).
+  Апп-ын ярианы нэр: «Elsen Tsag», «Elsen» (Info.plist → `INAlternativeAppNames`).
 - Виджеттэй ижил App Group-ээр ажиллана: тэмдэглэх үед апп нээгдэхгүй, ✓ нь «pending» болж хадгалагдана, апп нээгдэхэд түүхэнд нэмэгдэнэ.
   Таймер апп-ыг нээнэ.
 - Siri зөвхөн өөрийн дэмждэг хэлээр ярина (монгол, чех биш). Shortcuts апп ба Action товчоор бүх хэлээр ажиллана, хариулт нь апп-ын хэлээр.

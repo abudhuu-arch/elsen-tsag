@@ -224,7 +224,7 @@ struct DayView: View {
                     VStack(alignment: .leading, spacing: family == .systemLarge ? 9 : 6) {
                         Text(entry.labels["habits"] ?? "Элсэн цаг").font(.system(size: 12, weight: .semibold)).foregroundStyle(sand)
                         if !entry.hasData || entry.items.isEmpty {
-                            Text(entry.labels[entry.hasData ? "empty" : "open"] ?? "Open Sand Clock to add habits")
+                            Text(entry.labels[entry.hasData ? "empty" : "open"] ?? "Open Elsen to add habits")
                                 .font(.system(size: 12)).foregroundStyle(mute)
                         } else {
                             ForEach(Array(entry.items.prefix(limit)), id: \.self) { HabitRow(habit: $0.habit, done: $0.done) }
@@ -272,7 +272,7 @@ struct StreakView: View {
 struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ElsenDay", provider: Provider()) { DayView(entry: $0) }
-            .configurationDisplayName(Store.load()?.l["title"] ?? "Sand Clock")
+            .configurationDisplayName(Store.load()?.l["title"] ?? "Elsen")
             .description(Store.load()?.l["desc"] ?? "The day's hourglass and today's habits.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }

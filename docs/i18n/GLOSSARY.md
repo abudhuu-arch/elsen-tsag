@@ -5,7 +5,7 @@
 
 | Монгол | English | Čeština | Тайлбар |
 |---|---|---|---|
-| Элсэн цаг | Sand Clock | Přesýpací hodiny | Аппын нэр. Англи, чех текстэд «Sand Clock (Элсэн цаг)» гэж хаалтанд бичиж болно |
+| Элсэн цаг | Elsen | Elsen | Аппын нэр (BUD-152). App Store: «Elsen: Sky Hourglass», «Elsen – přesýpací hodiny». Англи, чех текстэд «Elsen (Элсэн цаг)» гэж бичиж болно. Элсэн цаг гэдэг эд зүйл нь hourglass / přesýpací hodiny хэвээр |
 | дадал | habit | návyk | «zvyk» биш |
 | дадлын сан | habit library | knihovna návyků | |
 | тасралтгүй (дараалал) | streak | série (… v řadě) | BUD-84: «🔥 12 өдөр тасралтгүй» = «12-day streak» / «12 dní v řadě». Нэр үгээр: série |

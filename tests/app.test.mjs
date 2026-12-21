@@ -1216,7 +1216,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   await page.click('#openSet');
   await prof(page, '#langSel'); await page.selectOption('#langSel', 'en');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
-  assert.equal(await page.textContent('h1'), 'Sand Clock');
+  assert.equal(await page.textContent('h1'), 'Elsen');                               // BUD-152: the new name
   assert.equal(await page.textContent('#date'), 'Tue, 17 November 2026');
   assert.equal(await page.textContent('.tab[data-v="v-stat"] .tl'), 'Days');          // BUD-140: Today · Days · Profile
   assert.equal(await page.locator('#tasks .task').count(), 6);                       // the list itself is the person's text
@@ -1226,6 +1226,7 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   await page.click('#openSet');
   await prof(page, '#langSel'); await page.selectOption('#langSel', 'cs');
   await page.waitForFunction(() => document.documentElement.lang === 'cs');
+  assert.equal(await page.textContent('h1'), 'Elsen');
   assert.equal(await page.textContent('#date'), 'Út 17. listopadu 2026');
   await page.click('.vbtn[data-v="v-stat"]');
   assert.equal(await page.textContent('#mTitle'), 'Listopad 2026');
@@ -1244,6 +1245,22 @@ test('language: Settings switches mn → en → cs; every text, date and the dat
   await prof(page, '#langSel'); await page.selectOption('#langSel', 'mn');
   await page.waitForFunction(() => document.documentElement.lang === 'mn');
   assert.equal(await page.textContent('h1'), 'Элсэн цаг');
+});
+
+test('the app is called Elsen in English and Czech, Элсэн цаг in Mongolian; the old names are gone (BUD-152)', () => {
+  const I = new Function(fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8') + ';return I18N')();
+  assert.deepEqual(I.ui['Элсэн цаг'], ['Elsen', 'Elsen']);
+  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<title>Элсэн цаг<\/title>/);
+  const files = ['i18n.js', 'index.html', 'privacy.html', 'support.html', 'manifest.json', 'appstore/en.md', 'appstore/cs.md', 'appstore/mn.md', 'appstore/premium.md',
+    'ios/App/App/Info.plist', 'ios/App/App/ElsenIntents.swift', 'ios/App/ElsenWidget/ElsenWidget.swift'];
+  for (const f of files) {
+    const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.doesNotMatch(s, /Sand Clock/i, f);
+    // the Czech word for the thing stays («přesýpací hodiny»), never as the app's name
+    assert.doesNotMatch(s, /„Přesýpací hodiny“|Přesýpací hodiny \(|Přesýpacích hodin\b|Přesýpací hodiny ·|Přesýpací hodiny (ti|o vás|ukazují|nainstalovány)/, f);
+  }
+  assert.match(fs.readFileSync(path.join(ROOT, 'appstore/en.md'), 'utf8'), /\*\*Name\*\* \(30\): Elsen: Sky Hourglass\n/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'appstore/cs.md'), 'utf8'), /\*\*Název\*\* \(30\): Elsen – přesýpací hodiny\n/);
 });
 
 test('translations: every text the code shows has English and Czech', () => {
@@ -1406,7 +1423,7 @@ test('offline in English: translations, lessons and the library come from the ca
   await page.reload();
   await ctx.setOffline(true);
   await page.reload();
-  assert.equal(await page.title(), 'Sand Clock');
+  assert.equal(await page.title(), 'Elsen');
   await showCard(page, 'lesson');
   assert.match(await page.textContent('#lessonK'), /^Lesson of the day/);
   assert.equal(await page.locator('#tasks .task .t').first().textContent(), 'Learn new words');
@@ -2846,7 +2863,7 @@ test('share today\'s sky and invite a friend (BUD-149): a 9:16 or 1:1 picture wi
   assert.ok(await page.isHidden('#scardNamesL'), 'no habit names on the sky card');
   const card = () => page.evaluate(() => [scard.canvas.width, scard.canvas.height, shareCardData(scard).text]);
   let [w, h, text] = await card();
-  assert.deepEqual([w, h], [1080, 1920]); assert.match(text, /Today's sky · 3 days · Sand Clock https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\//);
+  assert.deepEqual([w, h], [1080, 1920]); assert.match(text, /Today's sky · 3 days · Elsen https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\//);
   assert.doesNotMatch(text, /Secret|sleep|6/i);
   await page.click('#scardSize button[data-s="square"]'); [w, h] = await card(); assert.deepEqual([w, h], [1080, 1080]);
   await page.uncheck('#scardDays'); [, , text] = await card(); assert.doesNotMatch(text, /days/);
@@ -2856,5 +2873,5 @@ test('share today\'s sky and invite a friend (BUD-149): a 9:16 or 1:1 picture wi
   // no share sheet here (a computer): the text with the link is copied
   await page.click('#invite');
   await page.waitForFunction(() => /copied/.test(document.getElementById('toastMsg').textContent));
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^I use «Sand Clock» .+ Give it a try: https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/$/);
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^I use «Elsen» .+ Give it a try: https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/$/);
 });

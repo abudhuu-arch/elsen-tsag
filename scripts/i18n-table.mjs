@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const I18N = new Function(readFileSync(join(root, "i18n.js"), "utf8") + ";return I18N")();
+// daily.js (lessons, minute texts) adds to I18N and loads apart since BUD-149, so read both.
+const I18N = new Function(readFileSync(join(root, "i18n.js"), "utf8") + ";" + readFileSync(join(root, "daily.js"), "utf8") + ";return I18N")();
 const html = readFileSync(join(root, "index.html"), "utf8").split("\n");
 
 // Where a line sits: the nearest function above it in the script, or the nearest id="…" above it in the markup.

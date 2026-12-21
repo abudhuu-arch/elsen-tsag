@@ -1,6 +1,7 @@
 # App Store listing · English (U.S. and U.K.)
 
-**Name** (30): Элсэн цаг – Habit Tracker
+**Name** (30): Elsen: Sky Hourglass
+**In-app name:** Elsen (Mongolian: Элсэн цаг). Check that the name is free in App Store Connect after the $99 (BUD-152)
 **Subtitle** (30): Habits in Mongolian & English
 **Category:** Health & Fitness · secondary: Productivity
 **Age rating:** 4+ · **Price:** Free · **Data collection:** Data Not Collected
@@ -9,7 +10,7 @@
 Your whole day as an hourglass. Build habits that last: start small, keep your streak with a 2-minute version, learn a new word every hour. In Mongolian, English, Czech.
 
 ## Description
-Элсэн цаг (Sand Clock) shows your whole day as an hourglass: you see how much of today has run and how much is left, and you fill it with the habits that matter to you.
+Elsen (Элсэн цаг) shows your whole day as an hourglass: you see how much of today has run and how much is left, and you fill it with the habits that matter to you.
 
 A habit app made in Mongolian first, and just as natural in English and Czech. No account, no ads, no tracking: everything stays on your phone.
 
