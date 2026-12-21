@@ -4,7 +4,7 @@
 **Název v aplikaci:** Elsen (mongolsky Элсэн цаг). Volnost názvu ověřit v App Store Connect po zaplacení $99 (BUD-152)
 **Podtitul** (30): Návyky mongolsky i česky
 **Kategorie:** Zdraví a fitness · druhá: Produktivita
-**Věková kategorie:** 4+ · **Cena:** zdarma · **Sběr dat:** žádná data se neshromažďují
+**Věková kategorie:** 4+ · **Cena:** zdarma · **Soukromí v aplikaci:** jen přibližná poloha (Coarse Location) → funkce aplikace · nepropojená s vámi · nepoužívá se ke sledování (poloha pro počasí, ~10 km, BUD-152)
 
 ## Propagační text (170)
 Celý den jako přesýpací hodiny. Návyky, které vydrží: začni zlehka, řadu udrž i 2minutovou verzí, každou hodinu nové slovo. Mongolsky, anglicky a česky.

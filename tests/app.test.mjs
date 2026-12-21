@@ -2954,3 +2954,14 @@ test('21 days in a row (BUD-152): a «21 days» card in the sky card\'s design a
   await prof(page, '#frameSel'); await page.selectOption('#frameSel', ''); await saveProf(page);
   assert.match(await capFill(), /woodG/);
 });
+
+test('App Store privacy label (BUD-152): Coarse Location → App Functionality, not linked, not for tracking; the listing, the iOS notes and the privacy policy in 3 languages say the same', () => {
+  const r = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  assert.match(r('appstore/en.md'), /Coarse Location only → App Functionality · Not linked to you · Not used for tracking/);
+  assert.match(r('appstore/cs.md'), /Coarse Location\) → funkce aplikace · nepropojená s vámi · nepoužívá se ke sledování/);
+  assert.match(r('docs/IOS.md'), /\*\*Coarse Location\*\*.+\*\*App Functionality\*\*.+\*\*Not linked to you\*\*.+\*\*Not used for tracking\*\*/);
+  const p = r('privacy.html');
+  assert.equal((p.match(/Coarse Location/g) || []).length, 3);
+  for (const s of ['App Functionality', 'not linked to you', 'nepropojená s vámi', 'Not linked to you']) assert.ok(p.includes(s), s);
+  for (const f of ['appstore/en.md', 'appstore/cs.md', 'docs/IOS.md']) assert.doesNotMatch(r(f), /Data Not Collected|neshromažďují/, f);
+});

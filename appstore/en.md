@@ -4,7 +4,7 @@
 **In-app name:** Elsen (Mongolian: Элсэн цаг). Check that the name is free in App Store Connect after the $99 (BUD-152)
 **Subtitle** (30): Habits in Mongolian & English
 **Category:** Health & Fitness · secondary: Productivity
-**Age rating:** 4+ · **Price:** Free · **Data collection:** Data Not Collected
+**Age rating:** 4+ · **Price:** Free · **App Privacy:** Coarse Location only → App Functionality · Not linked to you · Not used for tracking (the weather’s ~10 km position, BUD-152)
 
 ## Promotional text (170)
 Your whole day as an hourglass. Build habits that last: start small, keep your streak with a 2-minute version, learn a new word every hour. In Mongolian, English, Czech.

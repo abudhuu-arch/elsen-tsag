@@ -175,7 +175,7 @@ Xcode 27-д тусдаа *Simulator* апп байхгүй. Симуляторы
 |---|---|
 | Privacy Policy URL | https://abudhuu-arch.github.io/elsen-tsag/privacy.html |
 | Support URL | https://abudhuu-arch.github.io/elsen-tsag/support.html |
-| App Privacy (өгөгдөл цуглуулах) | **Data Not Collected**: апп ямар ч өгөгдөл хөгжүүлэгч рүү илгээдэггүй, гуравдагч талын SDK, аналитик, зар байхгүй |
+| App Privacy (өгөгдөл цуглуулах) | **Coarse Location** (BUD-152): Purpose → **App Functionality**; **Not linked to you**; **Not used for tracking**. «🌦 Цаг агаар» асаалттай үед хот эсвэл ~10 км бөөрөнхий байршил Open-Meteo руу очдог тул. Өөр өгөгдөл байхгүй: хөгжүүлэгч рүү юу ч илгээгддэггүй, гуравдагч талын SDK, аналитик, зар байхгүй |
 | Tracking (ATT) | Үгүй |
 | Насны ангилал | Бүх асуултад «None / No». Хүчирхийлэл, мөрийтэй тоглоом, хэрэглэгчийн контент, интернэт хөтөч байхгүй. Хоолны хөтөлбөр нь эмнэлгийн зөвлөгөө биш гэсэн анхааруулгатай |
 | Export compliance | `ITSAppUsesNonExemptEncryption = NO` (Info.plist-д бий), асуулт гарахгүй |
