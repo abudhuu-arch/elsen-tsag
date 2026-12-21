@@ -56,6 +56,8 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:30px;letter-
 /* BUD-137: the hourglass is the app — about half the Day screen (≈ 455 px tall on a 390 × 844 phone); the second ring stands behind it */
 .hg{position:relative;--gh:clamp(220px,31svh,300px);--hs:min(calc(var(--gh)*1.02),calc(100vw - 48px));width:100%;max-width:400px;height:var(--gh)}
 /* BUD-149: the real size of an hourglass, about 30 % of the screen (Profile › Settings › Hourglass: small · medium · large) */
+/* «Прагийн алтан хүрээ» (BUD-152): 21 days in a row open it; gold caps with the blue Orloj pattern, gold posts */
+html[data-frame=prague] .glass .cap{fill:url(#capGold);stroke:#5a3d0e}html[data-frame=prague] .glass .capp{fill:url(#orlojB)}html[data-frame=prague] .glass .post{fill:url(#postGold);stroke:#5a3d0e}
 html[data-gs=s] .hg{--gh:clamp(170px,23svh,230px)}html[data-gs=l] .hg{--gh:clamp(280px,42svh,380px)}
 .hg .ring{position:absolute;left:50%;top:50%;width:var(--hs);height:var(--hs);margin:calc(var(--hs)/-2) 0 0 calc(var(--hs)/-2);opacity:.75}
 .gwrap{position:absolute;left:50%;top:0;height:100%;width:calc(var(--gh)*.74);margin-left:calc(var(--gh)*-.37)}
@@ -868,6 +870,10 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
           <stop offset="0" stop-color="#2a3d6b"/><stop offset="1" stop-color="#121c36"/>
         </linearGradient>
         <pattern id="orloj" width="12" height="18" patternUnits="userSpaceOnUse"><path d="M6,5 L9,9 L6,13 L3,9Z" fill="#c9973a" opacity=".85"/><circle cx="0" cy="9" r="1" fill="#e2b75a"/><circle cx="12" cy="9" r="1" fill="#e2b75a"/></pattern>
+        <!-- BUD-152: «Прагийн алтан хүрээ», the same frame in gold with the pattern in the clock's blue -->
+        <linearGradient id="capGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d77a"/><stop offset=".5" stop-color="#c9973a"/><stop offset="1" stop-color="#7a5414"/></linearGradient>
+        <linearGradient id="postGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a12"/><stop offset=".45" stop-color="#f3d088"/><stop offset="1" stop-color="#9c6a1c"/></linearGradient>
+        <pattern id="orlojB" width="12" height="18" patternUnits="userSpaceOnUse"><path d="M6,5 L9,9 L6,13 L3,9Z" fill="#1c2a4f"/><circle cx="0" cy="9" r="1.2" fill="#2a3d6b"/><circle cx="12" cy="9" r="1.2" fill="#2a3d6b"/></pattern>
       </defs>
       <!-- glass body -->
       <path d="M44,32 L156,32 C156,98 108,132 103,160 C108,188 156,222 156,288 L44,288 C44,222 92,188 97,160 C92,132 44,98 44,32Z" fill="url(#glassG)" stroke="rgba(243,217,166,.35)" stroke-width="1.5"/>
@@ -882,12 +888,12 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
         <animate attributeName="stroke-dashoffset" from="0" to="-12" dur=".4s" repeatCount="indefinite"/>
       </line>
       <!-- frame -->
-      <rect x="28" y="14" width="144" height="18" rx="5" fill="url(#woodG)" stroke="#c9973a" stroke-width=".8"/>
-      <rect x="34" y="18" width="132" height="10" fill="url(#orloj)"/>
-      <rect x="28" y="288" width="144" height="18" rx="5" fill="url(#woodG)" stroke="#c9973a" stroke-width=".8"/>
-      <rect x="34" y="292" width="132" height="10" fill="url(#orloj)"/>
-      <rect x="32" y="32" width="6" height="256" rx="3" fill="#1a2747" stroke="#c9973a" stroke-width=".5"/>
-      <rect x="162" y="32" width="6" height="256" rx="3" fill="#1a2747" stroke="#c9973a" stroke-width=".5"/>
+      <rect class="cap" x="28" y="14" width="144" height="18" rx="5" fill="url(#woodG)" stroke="#c9973a" stroke-width=".8"/>
+      <rect class="capp" x="34" y="18" width="132" height="10" fill="url(#orloj)"/>
+      <rect class="cap" x="28" y="288" width="144" height="18" rx="5" fill="url(#woodG)" stroke="#c9973a" stroke-width=".8"/>
+      <rect class="capp" x="34" y="292" width="132" height="10" fill="url(#orloj)"/>
+      <rect class="post" x="32" y="32" width="6" height="256" rx="3" fill="#1a2747" stroke="#c9973a" stroke-width=".5"/>
+      <rect class="post" x="162" y="32" width="6" height="256" rx="3" fill="#1a2747" stroke="#c9973a" stroke-width=".5"/>
       <!-- BUD-137: two reflections (a thin bright one on the left, a faint one on the right) and light at the neck -->
       <g class="shine">
       <path d="M58,40 C58,82 80,112 93,132" stroke="rgba(255,255,255,.30)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
@@ -1276,6 +1282,8 @@ html.lite .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1b
     <section class="pg" id="pg-badge" data-t="Тэмдэг ба тем" data-up="pg-root" data-edit>
     <div class="grp">
     <div class="row"><label for="themeSel">🎨 Элсний өнгө <small class="hint" id="themeHint">Амжилтаар нээгдэнэ</small></label><select id="themeSel"><option value="">Шижир алт</option><option value="sand">Элс</option><option value="night">Шөнийн тэнгэр</option></select></div>
+    <div class="row"><label for="frameSel">🖼 Элсэн цагийн хүрээ <small class="hint">21 хоног дараалан → алтан хүрээ</small></label><select id="frameSel"><option value="">Орлож хөх</option><option value="prague">Прагийн алтан хүрээ</option></select></div>
+    <button type="button" class="nrow" id="share21" hidden><b>📤 «21 өдөр» карт</b><small>Амжилтаа найзуудтайгаа хуваалцах</small></button>
     </div>
     <div class="note" id="unlockNote"></div>
     <button type="button" class="btn" id="badgeGo">🏅 Дадал бүрийн тэмдэг › Өдрүүд</button>
@@ -1512,6 +1520,7 @@ cfg.tilt=cfg.tilt===true;
 cfg.glass=cfg.glass==="block"?"block":"day";
 if(!["s","m","l"].includes(cfg.gsize)) cfg.gsize="m";             // BUD-149: hourglass size, medium unless changed
 document.documentElement.dataset.gs=cfg.gsize;
+function frameApply(){ const f=cfg.frame==="prague"&&unlock.gold?"prague":""; if(f) document.documentElement.dataset.frame=f; else delete document.documentElement.dataset.frame }
 if(!["sand","night"].includes(cfg.theme)) cfg.theme="";   // BUD-133/149: "" «Шижир алт», "sand" the sun's colour, "night" earned
 cfg.wxRain=cfg.wxRain===true;
 cfg.skyAm=cfg.skyAm===true;                   // BUD-140: one morning note at the end of sleep, off unless turned on                 // BUD-128: rain at the end of a block, off unless turned on
@@ -1998,6 +2007,7 @@ let sunMemo={k:"",s:null}, SUN_GR=SUN_PAL.day;
 // earned sand colours (BUD-133): [top, bottom, mound, grain 1, grain 2] like SUN_PAL
 const THEME_PAL={gold:["#ffe08a","#8a5a12","#e2a93b","#ffe08a","#e2a93b","#b98226"],night:["#dfe6f5","#5d6f99","#a9b6d3","#eef2fb","#8a9cc4"]};
 let unlock=store.get("elsen_unlock",{}); if(!isObj(unlock)) unlock={};      // BUD-133, see checkUnlocks
+frameApply();
 // "" is «Шижир алт» (BUD-149, it was the earned «Алтан элс»); "sand" follows the sun as the sand did before; "night" is earned
 const unlockedTheme=()=>cfg.theme==="night"&&unlock.night?"night":cfg.theme==="sand"?"sand":"";
 function sunToday(n){
@@ -3857,6 +3867,7 @@ function saveSettings(){
   cfg.glass=$("glassSel").value==="block"?"block":"day"; tick.left="";
   { const v=$("gsizeSel").value; if(["s","m","l"].includes(v)&&v!==cfg.gsize){ cfg.gsize=v; document.documentElement.dataset.gs=v; requestAnimationFrame(()=>{ sizeCanvas(); drawGlass(dayFrac) }) } }
   { const v=$("themeSel").value; cfg.theme=v==="sand"||(v==="night"&&unlock.night)?v:"" } renderSun();
+  cfg.frame=$("frameSel").value==="prague"&&unlock.gold?"prague":""; frameApply();
   {const on=$("tiltOn").checked; if(on&&!cfg.tilt) tiltAsk(); cfg.tilt=on; if(!on) tiltStop()}
   cfg.wordLang=$("wordSel").value; cfg.rituals=$("ritualOn").checked; { const on=$("skyAmOn").checked; if(on&&!cfg.skyAm) askNotify(true); cfg.skyAm=on } cfg.clock=$("clockSel").value; tfRefresh(); {const w=$("weekSel").value; cfg.weekStart=w==="auto"?"auto":+w}
   {const w=parseInt($("waterGoalIn").value,10); if(w>=0&&w<=20) cfg.waterGoal=w}
@@ -5255,10 +5266,12 @@ const ticksAll=()=>{ let n=0; for(const k in hist) if(isObj(hist[k])) n+=Object.
 function checkUnlocks(quiet){
   const k=dayKey(new Date()), best=Math.max(0,...[...cfg.tasks,...cfg.archive].map(t=>bestStreakOf(t))), got=[];
   if(!unlock.total100&&ticksAll()>=100){ unlock.total100=k; got.push("💯 "+T("Анхны 100 дадал")) }
-  if(!unlock.gold&&best>=21){ unlock.gold=k; got.push("🔥 "+T("21 хоног дараалан!")) }   // BUD-149: the gold is everyone's now
+  if(!unlock.gold&&best>=21){ unlock.gold=k; got.push("🔥 "+T("21 хоног дараалан!")+" "+T("«Прагийн алтан хүрээ» нээгдлээ")) }   // BUD-152: the reward is the frame and the «21 days» card
   if(!unlock.night&&best>=66){ unlock.night=k; got.push("🎨 "+T("«Шөнийн тэнгэр» нээгдлээ")) }
   if(!got.length) return; store.set("elsen_unlock",unlock);
-  if(!quiet) toast(got.join(" · ")+(unlock.night?" · "+T("Профайл › 🎨 Элсний өнгө"):""),null,null,8000);
+  if(quiet) return;
+  if(unlock.gold===k&&got.some(s=>s.startsWith("🔥"))) toast(got.join(" · "),T("📤 Хуваалцах"),()=>openShareCard({kind:"d21"}),10000);
+  else toast(got.join(" · ")+(unlock.night?" · "+T("Профайл › 🎨 Элсний өнгө"):""),null,null,8000);
 }
 /* ---------- badges: 7, 21, 66, 100 in a row, per habit; once earned, kept for good ---------- */
 const BADGES=[[7,"🌱"],[21,"🔥"],[66,"🏅"],[100,"🏆"]];
@@ -5316,7 +5329,7 @@ function openShareCard(o){
   scard={size:"story",names:o.kind==="badge",days:true,photo:false,...o};
   const el=$("scard"); el.hidden=false; document.body.classList.add("noscroll"); navOpen("scard");
   $("scardNames").checked=scard.names; $("scardDays").checked=scard.days;
-  const sky=scard.kind==="sky"; $("scardNamesL").hidden=sky; $("scardDaysL").hidden=!sky; $("scardPhotoL").hidden=true; $("scardPhoto").checked=false;
+  const sky=scard.kind==="sky", d21=scard.kind==="d21"; $("scardNamesL").hidden=sky||d21; $("scardDaysL").hidden=!sky; $("scardPhotoL").hidden=true; $("scardPhoto").checked=false;
   $("scardT").textContent=sky?T("Өнөөдрийн тэнгэр"):T("Хуваалцах карт");
   // BUD-149: today's sky photo, if there is one, is offered (off until chosen); it stays on the phone unless shared
   if(sky&&isObj(skyLog[dayKey(new Date())])&&skyLog[dayKey(new Date())].ph) PH.get(dayKey(new Date())).then(b=>{ if(!b||!scard||scard.kind!=="sky") return;
@@ -5336,11 +5349,15 @@ $("scardNames").onchange=e=>{scard.names=e.target.checked; drawShareCard()};
 $("scardDays").onchange=e=>{scard.days=e.target.checked; drawShareCard()};
 $("scardPhoto").onchange=e=>{scard.photo=e.target.checked; drawShareCard()};
 $("shareSky").onclick=()=>openShareCard({kind:"sky"});
+$("share21").onclick=()=>{ if(unlock.gold) openShareCard({kind:"d21"}) };
 // days with at least one habit done: the «N days» of the card and of Profile
 const daysUsed=()=>Object.keys(hist).filter(k=>isObj(hist[k])&&Object.keys(hist[k]).length).length;
 $("wkShare").onclick=()=>openShareCard({kind:"week",mon:wkMon||mondayOf(dayKey(new Date()))});
 // what the card says, as lines of text (also the text that goes with the picture)
 function shareCardData(c){
+  // «21 өдөр» (BUD-152): the sky card's design with «21» and the gold frame; no habit name, nothing private
+  if(c.kind==="d21") return {sky:true, d21:true, head:T("21 өдөр"), big:"21", unit:T("өдөр дараалан"), title:fmtLong(new Date()), names:[],
+      text:`🔥 ${T("21 хоног дараалан!")} · ${T("Элсэн цаг")} ${APP_URL}`};
   if(c.kind==="sky"){ const n=daysUsed();
     return {sky:true, big:String(n), unit:T("{n} өдөр",{n}).replace(/^\S+\s*/,""), title:fmtLong(new Date()), names:[],
       text:`☁️ ${T("Өнөөдрийн тэнгэр")}${c.days?" · "+T("{n} өдөр",{n}):""} · ${T("Элсэн цаг")} ${APP_URL}`} }
@@ -5400,10 +5417,11 @@ function shareCanvas(o){
   return c;
 }
 // a small gold hourglass for the cards: dark-blue caps, gold sand, no glow (BUD-149)
-function cardGlass(g,x,y,hw,hh,z){
+function cardGlass(g,x,y,hw,hh,z,gold){
   g.save(); g.translate(x,y); g.lineCap="round";
-  g.fillStyle="#1c2a4f"; g.strokeStyle="#c9973a"; g.lineWidth=3*z;
-  [[0],[hh]].forEach(([yy])=>{ roundRect(g,-hw*.66,yy-12*z,hw*1.32,24*z,8*z); g.fill(); g.stroke() });
+  g.fillStyle="#1c2a4f"; g.strokeStyle=gold?"#5a3d0e":"#c9973a"; g.lineWidth=3*z;   // gold: «Прагийн алтан хүрээ», each cap its own gradient
+  [[0],[hh]].forEach(([yy])=>{ if(gold){ const cg=g.createLinearGradient(0,yy-12*z,0,yy+12*z); cg.addColorStop(0,"#f6d77a"); cg.addColorStop(.5,"#c9973a"); cg.addColorStop(1,"#7a5414"); g.fillStyle=cg }
+    roundRect(g,-hw*.66,yy-12*z,hw*1.32,24*z,8*z); g.fill(); g.stroke() });
   const bulb=()=>{g.beginPath(); g.moveTo(-hw/2,12*z); g.bezierCurveTo(-hw/2,hh*.36,-12*z,hh*.42,-10*z,hh/2); g.bezierCurveTo(-12*z,hh*.58,-hw/2,hh*.64,-hw/2,hh-12*z);
     g.lineTo(hw/2,hh-12*z); g.bezierCurveTo(hw/2,hh*.64,12*z,hh*.58,10*z,hh/2); g.bezierCurveTo(12*z,hh*.42,hw/2,hh*.36,hw/2,12*z); g.closePath()};
   bulb(); g.fillStyle="rgba(244,234,217,.06)"; g.fill(); g.lineWidth=4*z; g.strokeStyle="rgba(243,217,166,.6)"; g.stroke();
@@ -5423,11 +5441,11 @@ function skyCard(o,c,g,d,W,H,sq,text){
     const sh=g.createLinearGradient(0,0,0,H); sh.addColorStop(0,"rgba(0,0,0,.15)"); sh.addColorStop(.55,"rgba(0,0,0,.35)"); sh.addColorStop(1,"rgba(0,0,0,.82)"); g.fillStyle=sh; g.fillRect(0,0,W,H) }
   else { const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,pal.glow); bg.addColorStop(.35,pal.top); bg.addColorStop(.75,pal.mid); bg.addColorStop(1,pal.bot); g.fillStyle=bg; g.fillRect(0,0,W,H) }
   g.textAlign="center"; g.textBaseline="middle";
-  text(T("Өнөөдрийн тэнгэр"),`600 ${sq?52:64}px ${serif}`,"#f4ead9",sq?90:200);
+  text(d.head||T("Өнөөдрийн тэнгэр"),`600 ${sq?52:64}px ${serif}`,"#f4ead9",sq?90:200);
   text(d.title,`500 ${sq?30:38}px ${sans}`,"rgba(244,234,217,.8)",sq?140:262);
-  const hw=170*z, hh=300*z, gy=sq?230:(o.days?520:640);
-  cardGlass(g,cxm,gy,hw,hh,z);
-  if(o.days){ text(d.big,`700 ${sq?150:200}px ${sans}`,"#ffe08a",gy+hh+(sq?110:170)); text(d.unit,`500 ${sq?40:48}px ${sans}`,"rgba(244,234,217,.85)",gy+hh+(sq?200:290)) }
+  const days=o.days||d.d21, hw=170*z, hh=300*z, gy=sq?230:(days?520:640);
+  cardGlass(g,cxm,gy,hw,hh,z,d.d21);
+  if(days){ text(d.big,`700 ${sq?150:200}px ${sans}`,"#ffe08a",gy+hh+(sq?110:170)); text(d.unit,`500 ${sq?40:48}px ${sans}`,"rgba(244,234,217,.85)",gy+hh+(sq?200:290)) }
   text(T("Элсэн цаг"),`700 ${(sq?56:70)}px ${serif}`,"#f4ead9",H-(sq?140:230));
   text(APP_URL.replace(/^https:\/\//,"").replace(/\/$/,""),`600 ${(sq?32:40)}px ${sans}`,"#e2a93b",H-(sq?88:160));
   text(T("Надтай хамт дадлаа хэвшүүлээрэй"),`400 ${(sq?30:36)}px ${sans}`,"rgba(244,234,217,.75)",H-(sq?44:104));
@@ -5533,6 +5551,9 @@ function themeShow(){
   const sel=$("themeSel"); [["night",66,unlock.night]].forEach(([v,n,ok])=>{ const o=sel.querySelector(`option[value="${v}"]`);
     o.disabled=!ok; o.textContent=T("Шөнийн тэнгэр")+(ok?"":" 🔒 "+T("{n} хоног дараалан",{n})) });
   sel.value=unlockedTheme();
+  const fs=$("frameSel"), fo=fs.querySelector('option[value="prague"]'); fo.disabled=!unlock.gold;
+  fo.textContent=T("Прагийн алтан хүрээ")+(unlock.gold?"":" 🔒 "+T("{n} хоног дараалан",{n:21})); fs.value=cfg.frame==="prague"&&unlock.gold?"prague":"";
+  $("share21").hidden=!unlock.gold;
 }
 function renderBadges(){
   const list=[...cfg.tasks,...cfg.archive.filter(a=>badges[a.id])], box=$("badges"); box.innerHTML="";

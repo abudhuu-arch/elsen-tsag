@@ -2914,3 +2914,43 @@ test('profile photo (BUD-152): the first letter on today\'s sky by default; a ga
   await page.click('#mePhotoDel'); await saveProf(page);
   assert.equal(await page.textContent('#tabAv'), 'B'); assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_avatar)), '');
 });
+
+test('21 days in a row (BUD-152): a «21 days» card in the sky card\'s design and the «Prague gold frame» for the hourglass, chosen in «Badges and themes»; locked before', async t => {
+  const seed = `()=>{const h={},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    for(let i=1;i<=21;i++){const d=new Date(2026,11,10-i);h[key(d)]={a:'08:00'}}
+    localStorage.elsen_hist=JSON.stringify(h);localStorage.elsen_cfg=JSON.stringify({lang:'en',xv:2,tasks:[{id:'a',name:'Secret habit',start:'2026-11-01'}]})}`;
+  const { page } = await open(t, seed, { time: new Date(2026, 11, 10, 9, 0) });
+  const capFill = () => page.$eval('#hg .glass .cap', e => getComputedStyle(e).fill);
+  assert.match(await capFill(), /woodG/);
+  // locked before 21 days: the gold frame cannot be picked, even by hand
+  await page.evaluate(() => { unlock = {}; cfg.frame = 'prague'; frameApply(); });
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.frame), undefined);
+  await prof(page, '#frameSel');
+  assert.equal(await page.evaluate(() => document.querySelector('#frameSel option[value=prague]').disabled), true);
+  assert.match(await page.textContent('#frameSel option[value=prague]'), /Prague gold frame 🔒 21 days in a row/);
+  assert.ok(await page.isHidden('#share21'));
+  await page.click('#setBack'); await page.click('#setBack');
+  if (await page.isVisible('#askNo')) await page.click('#askNo');
+  // the 21st day: the toast offers the card
+  await page.evaluate(() => { cfg.frame = ''; lastTickAt = Date.now(); checkBadges(); });
+  assert.match(await page.textContent('#toastMsg'), /21 days in a row! The «Prague gold frame» is yours/);
+  assert.equal(await page.textContent('#toastBtn'), '📤 Share');
+  await page.click('#toastBtn'); await page.waitForSelector('#scard:not([hidden])');
+  assert.ok(await page.isHidden('#scardNamesL')); assert.ok(await page.isHidden('#scardDaysL'));
+  const [w, h, text] = await page.evaluate(() => [scard.canvas.width, scard.canvas.height, shareCardData(scard).text]);
+  assert.deepEqual([w, h], [1080, 1920]);
+  assert.match(text, /^🔥 21 days in a row! · Elsen https:\/\/abudhuu-arch\.github\.io\/elsen-tsag\/$/);
+  assert.doesNotMatch(text, /Secret/);
+  // gold caps on the card (the frame's top cap sits at the glass's top)
+  assert.ok(await page.evaluate(() => { const g = scard.canvas.getContext('2d'), d = g.getImageData(540, 520, 1, 1).data; return d[0] > 150 && d[1] > 100 && d[2] < 120; }), 'gold cap');
+  await page.click('#scardX'); await page.waitForSelector('#scard', { state: 'hidden' }); await page.waitForTimeout(400);   // the back stack settles
+  // «Badges and themes»: the frame is open, the card again, and the hourglass wears it after Save
+  await prof(page, '#frameSel');
+  assert.ok(await page.isVisible('#share21'));
+  await page.selectOption('#frameSel', 'prague'); await saveProf(page);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.elsen_cfg).frame), 'prague');
+  assert.match(await capFill(), /capGold/);
+  await page.reload(); assert.match(await capFill(), /capGold/);
+  await prof(page, '#frameSel'); await page.selectOption('#frameSel', ''); await saveProf(page);
+  assert.match(await capFill(), /woodG/);
+});
