@@ -62,6 +62,8 @@ EOF
 esac
 
 mkdir -p "$CFG" "${LOG:h}"
+# a long-lived Claude sign-in for unattended runs (`claude setup-token`), kept only in this 0600 file, never printed
+[ -r "$CFG/claude-token" ] && export CLAUDE_CODE_OAUTH_TOKEN="$(tr -d ' \n\r' < "$CFG/claude-token")"
 say() { print -r -- "[$(date '+%F %T')] $*" >> "$LOG"; }
 notify() { /usr/bin/osascript -e "display notification \"$2\" with title \"$1\"" >/dev/null 2>&1; say "мэдэгдэл: $1 — $2"; }
 # A 1–2 line comment on BUD-153. Claude gets only the Linear comment tool and the exact text.
@@ -73,7 +75,7 @@ $text" --permission-mode dontAsk --allowedTools mcp__linear__PostComment >> "$LO
     || say "Linear comment бичиж чадсангүй"
 }
 # drop e-mail addresses and the user's home path from anything that goes to Linear
-clean() { sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<Apple ID>/g; s#/Users/[^/ ]+#~#g' | tr '\n' ' ' | cut -c1-300; }
+clean() { local s; s=$(sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<Apple ID>/g; s#/Users/[^/ ]+#~#g' | tr '\n' ' '); print -r -- "${s[1,400]}"; }   # 400 letters, not bytes
 
 # one run at a time; a lock older than 3 h is from a run that died
 if ! mkdir "$LOCK" 2>/dev/null; then
