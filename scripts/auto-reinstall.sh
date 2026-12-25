@@ -9,6 +9,7 @@
 # once; an Apple ID / signing / no-iPhone problem it leaves alone, and Budhuu gets a Mac notification and a ❓ on BUD-153.
 # Passwords and 2FA are never automated. The OTA key is never read here (the build signs with it, as always).
 set -u
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8   # launchd gives no locale; cutting Mongolian text by letters needs one
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 CLAUDE=$HOME/.local/bin/claude NODE=/opt/homebrew/bin/node NPM=/opt/homebrew/bin/npm GIT=/usr/bin/git
 DIR=${0:A:h:h}
